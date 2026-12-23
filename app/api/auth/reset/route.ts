@@ -5,7 +5,7 @@ import { db, persist, hashPw, rateLimited, sha } from "@/lib/server";
 export async function POST(req:Request){ if(rateLimited(req,"reset",5)) return Response.json({ok:true});
  const p=z.object({email:z.string().trim().toLowerCase().email()}).safeParse(await req.json().catch(()=>null));
  if(p.success){ const u=db().users.find(x=>x.email===p.data.email);
-  if(u){ u.resetHash=sha(randomBytes(24).toString("hex")); u.resetExp=Date.now()+3600e3; persist();
+  if(u){ const token=randomBytes(24).toString("hex"); u.resetHash=sha(token); void token; u.resetExp=Date.now()+3600e3; persist();
    /* TODO Resend : envoyer le lien de réinitialisation. Sans Resend, aucun email ne part. */ } }
  return Response.json({ok:true,message:"Si un compte existe avec cet email, un lien de réinitialisation sera envoyé."}); }
 export async function PUT(req:Request){ const p=z.object({token:z.string().min(10),password:z.string().min(8).max(200)}).safeParse(await req.json().catch(()=>null));

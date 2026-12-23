@@ -8,7 +8,7 @@ import type { DB, User } from "./store";
 // - sur Vercel : /tmp (éphémère — brancher Supabase pour la production réelle,
 //   voir docs/INTEGRATIONS.md et supabase/rls.sql)
 export interface ServerUser extends User { passwordHash:string; resetHash?:string; resetExp?:number }
-export interface ServerDB extends Omit<DB,"users"|"session"|"saved"> { users:ServerUser[]; savedBy:Record<string,string[]>; contact:{name:string;email:string;message:string;at:string}[] }
+export interface ServerDB extends Omit<DB,"users"|"session"|"saved"|"savedMissions"> { users:ServerUser[]; savedBy:Record<string,string[]>; savedMissionsBy?:Record<string,string[]>; contact:{name:string;email:string;message:string;at:string}[] }
 const dir = process.env.VERCEL ? "/tmp/sellink" : join(process.cwd(),"data");
 const file = join(dir,"sellink.json");
 const uid = () => randomBytes(8).toString("hex");
@@ -18,15 +18,15 @@ export function checkPw(pw:string, stored:string){ const [s,h]=stored.split(":")
   const a=scryptSync(pw,s,64), b=Buffer.from(h,"hex"); return a.length===b.length && timingSafeEqual(a,b); }
 const demoPw = () => process.env.SELLINK_DEMO_PASSWORD || randomBytes(12).toString("hex");
 function seed(): ServerDB { const pw=hashPw(demoPw()); return {
-  savedBy:{}, contact:[], applications:[], messages:[], sales:[], notifications:[],
+  savedBy:{}, savedMissionsBy:{}, contact:[], applications:[], messages:[], sales:[], notifications:[],
   users:[
    {id:"demo-co1",name:"Entreprise démo — Cosmétiques",email:"demo-entreprise@sellink.local",passwordHash:pw,role:"company",city:"Casablanca",sector:"Cosmétiques",bio:"Profil de démonstration. Remplacez-le par votre vraie entreprise après inscription.",skills:"",languages:"Français, Darija",experience:"",demo:true},
    {id:"demo-co2",name:"Entreprise démo — Agroalimentaire",email:"demo-agro@sellink.local",passwordHash:pw,role:"company",city:"Agadir",sector:"Agroalimentaire",bio:"Profil de démonstration.",skills:"",languages:"Français, Arabe",experience:"",demo:true},
    {id:"demo-rep1",name:"Commercial démo — Casablanca",email:"demo-commercial@sellink.local",passwordHash:pw,role:"rep",city:"Casablanca",sector:"Cosmétiques",bio:"Profil de démonstration : prospection terrain et vente en boutique.",skills:"Prospection, négociation, suivi client",languages:"Darija, Français",experience:"3 ans",demo:true},
    {id:"demo-rep2",name:"Commerciale démo — Rabat",email:"demo-commerciale@sellink.local",passwordHash:pw,role:"rep",city:"Rabat",sector:"Services B2B",bio:"Profil de démonstration : vente B2B par téléphone et rendez-vous.",skills:"Télévente, CRM, rendez-vous",languages:"Français, Anglais, Darija",experience:"5 ans",demo:true}],
   missions:[
-   {id:"demo-m1",companyId:"demo-co1",companyName:"Entreprise démo — Cosmétiques",title:"Mission démo : vendre une crème aux boutiques",sector:"Cosmétiques",city:"Casablanca",description:"Exemple de mission. L'entreprise paie seulement après une vente confirmée : 10% du montant, dont 7% pour le commercial et 3% pour Sellink.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",demo:true},
-   {id:"demo-m2",companyId:"demo-co2",companyName:"Entreprise démo — Agroalimentaire",title:"Mission démo : ouvrir des points de vente",sector:"Agroalimentaire",city:"Agadir",description:"Exemple de mission terrain auprès des épiceries et supérettes.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",demo:true}]}; }
+   {id:"demo-m1",companyId:"demo-co1",companyName:"Entreprise démo — Cosmétiques",title:"Mission démo : vendre une crème aux boutiques",sector:"Cosmétiques",city:"Casablanca",description:"Exemple de mission. L'entreprise paie seulement après une vente confirmée : 10% du montant, dont 7% pour le commercial et 3% pour Sellink.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",status:"publiée",demo:true},
+   {id:"demo-m2",companyId:"demo-co2",companyName:"Entreprise démo — Agroalimentaire",title:"Mission démo : ouvrir des points de vente",sector:"Agroalimentaire",city:"Agadir",description:"Exemple de mission terrain auprès des épiceries et supérettes.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",status:"publiée",demo:true}]}; }
 let cache: ServerDB|null=null;
 export function db(): ServerDB { if(cache) return cache;
   try{ if(existsSync(file)){ cache=JSON.parse(readFileSync(file,"utf8")) as ServerDB; return cache; } }catch{}
@@ -57,8 +57,12 @@ export function rateLimited(req:Request,key:string,max=20,windowMs=60000){ const
 export function publicUser(u:ServerUser): User { const {passwordHash,resetHash,resetExp,...rest}=u; void passwordHash; void resetHash; void resetExp; return rest; }
 export function view(me:ServerUser|null): DB { const d=db();
   const myMissionIds = me? d.missions.filter(m=>m.companyId===me.id).map(m=>m.id):[];
-  return { users:d.users.map(publicUser), missions:d.missions, session:me?.id??null,
-    saved: me? d.savedBy[me.id]??[] : [],
+  // Vie privée : email/téléphone/ICE/RC seulement pour soi-même.
+  const users=d.users.map(u=>{ const pub=publicUser(u);
+    return me&&u.id===me.id? pub : {...pub,email:"",phone:undefined,ice:undefined,rc:undefined}; });
+  const missions=d.missions.filter(m=>(m.status??"publiée")==="publiée"||(me&&m.companyId===me.id));
+  return { users, missions, session:me?.id??null,
+    saved: me? d.savedBy[me.id]??[] : [], savedMissions: me? d.savedMissionsBy?.[me.id]??[] : [],
     applications: me? d.applications.filter(a=>a.repId===me.id||myMissionIds.includes(a.missionId)) : [],
     messages: me? d.messages.filter(m=>m.fromId===me.id||m.toId===me.id) : [],
     sales: me? d.sales.filter(s=>s.companyId===me.id||s.repId===me.id) : [],

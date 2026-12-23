@@ -9,4 +9,17 @@ export default function Page(){ const {db,act}=useDB(); const [f,setF]=useState(
  {(["name","city","sector","skills","languages","experience","phone","ice","rc"] as const).map(k=><div key={k}><label>{{name:"Nom",city:"Ville",sector:"Secteur",skills:"Compétences",languages:"Langues",experience:"Expérience",phone:"Téléphone (+212)",ice:"ICE (entreprise)",rc:"RC (entreprise)"}[k]}<input className="input mt-1" value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})}/></label></div>)}
  <div><label>Présentation<textarea rows={3} className="input mt-1" value={f.bio} onChange={e=>setF({...f,bio:e.target.value})}/></label></div>
  {err&&<p className="text-red-600 font-semibold text-sm" role="alert">{err}</p>}{done&&<p className="text-emerald-600 font-semibold text-sm">Profil enregistré.</p>}
- <button className="btn btn-p">Enregistrer</button></form></div></div>; }
+ <button className="btn btn-p">Enregistrer</button></form>
+ <div className="border-t mt-7 pt-6 space-y-4"><h2 className="font-extrabold">Mes données</h2>
+ <button className="btn btn-o" onClick={async()=>{const r=await fetch("/api/actions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"exportData"})});
+  const d=await r.json(); const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));
+  a.download="sellink-mes-donnees.json"; a.click();}}>Exporter mes données (JSON)</button>
+ <form className="space-y-2" onSubmit={async e=>{e.preventDefault();
+  if(!confirm("Supprimer définitivement votre compte et vos données ?"))return;
+  const fd=new FormData(e.currentTarget); const x=await act("deleteAccount",{password:String(fd.get("password")??"")});
+  if(x){setErr(x);return;} location.href="/";}}>
+ <label>Supprimer mon compte — confirmez avec votre mot de passe
+ <input required type="password" name="password" className="input mt-1"/></label>
+ <button className="btn !bg-red-600 text-white">Supprimer mon compte</button></form></div>
+ </div></div>; }

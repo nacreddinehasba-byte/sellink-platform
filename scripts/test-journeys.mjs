@@ -65,7 +65,36 @@ ok("bad login rejected",badLogin.status===401);
 const pubView=await call("/api/data");
 ok("public view hides applications/messages/sales",pubView.data.applications.length===0&&pubView.data.messages.length===0&&pubView.data.sales.length===0);
 ok("public view has no password hashes",!JSON.stringify(pubView.data).includes("passwordHash"));
-for(const route of ["/","/missions","/commerciaux","/entreprises","/comment-ca-marche","/faq","/contact","/conditions","/confidentialite","/connexion","/inscription","/dashboard","/messages","/parametres","/a-propos"]){
+// --- Master prompt Phase 1 : vie privée, statuts mission, favoris, export/suppression ---
+ok("public view hides email/phone/ICE/RC",pubView.data.users.every(u=>!u.email&&!u.phone&&!u.ice&&!u.rc));
+ok("own view keeps own email",coView.data.users.find(u=>u.id===co.data.session).email===`co${stamp}@test.ma`);
+const decideAgain=await call("/api/actions",{method:"POST",cookie:co.cookie,body:{type:"decideApplication",id:appId,status:"refusée"}});
+ok("application cannot be re-decided",decideAgain.status===409);
+const flipPaid=await call("/api/actions",{method:"POST",cookie:co.cookie,body:{type:"decideSale",id:s.id,status:"refusée"}});
+ok("paid sale status locked",flipPaid.status===409);
+const pause=await call("/api/actions",{method:"POST",cookie:co.cookie,body:{type:"missionStatus",id:mission.id,status:"en pause"}});
+ok("company pauses mission",pause.status===200&&pause.data.missions.find(m=>m.id===mission.id).status==="en pause");
+const pubPaused=await call("/api/data");
+ok("paused mission hidden from public",!pubPaused.data.missions.some(m=>m.id===mission.id));
+const rep2=await call("/api/auth/register",{method:"POST",body:{role:"rep",name:"Test Rep2 "+stamp,
+ email:`rep2${stamp}@test.ma`,password:"motdepasse-test-1",city:"Fès",sector:"Cosmétiques"}});
+const applyPaused=await call("/api/actions",{method:"POST",cookie:rep2.cookie,body:{type:"apply",missionId:mission.id,message:"x"}});
+ok("cannot apply to paused mission",applyPaused.status===409);
+const wrongPause=await call("/api/actions",{method:"POST",cookie:rep.cookie,body:{type:"missionStatus",id:mission.id,status:"publiée"}});
+ok("rep cannot change mission status (403)",wrongPause.status===403);
+const reopen=await call("/api/actions",{method:"POST",cookie:co.cookie,body:{type:"missionStatus",id:mission.id,status:"publiée"}});
+ok("company reopens mission",reopen.status===200);
+const saveM=await call("/api/actions",{method:"POST",cookie:rep.cookie,body:{type:"toggleSavedMission",missionId:mission.id}});
+ok("rep saves mission",saveM.status===200&&saveM.data.savedMissions.includes(mission.id));
+const exp=await call("/api/actions",{method:"POST",cookie:rep.cookie,body:{type:"exportData"}});
+ok("export own data",exp.status===200&&exp.data.profile.email===`rep${stamp}@test.ma`&&exp.data.sales.length===1);
+const delBad=await call("/api/actions",{method:"POST",cookie:rep2.cookie,body:{type:"deleteAccount",password:"wrong-password"}});
+ok("delete with wrong password rejected",delBad.status===403);
+const del=await call("/api/actions",{method:"POST",cookie:rep2.cookie,body:{type:"deleteAccount",password:"motdepasse-test-1"}});
+ok("delete account works",del.status===200&&del.data.deleted===true);
+const afterDel=await call("/api/data",{cookie:rep2.cookie});
+ok("deleted session no longer valid",!afterDel.data.session);
+for(const route of ["/","/missions","/commerciaux","/entreprises","/comment-ca-marche","/faq","/contact","/conditions","/confidentialite","/connexion","/inscription","/dashboard","/messages","/parametres","/a-propos","/tarifs","/aide"]){
  const r=await fetch(BASE+route); ok("route "+route+" 200",r.status===200); }
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

@@ -6,9 +6,12 @@ export default function Page({params}:{params:Promise<{id:string}>}){ const {id}
  <div className="flex gap-2 text-sm text-gray-500"><span>{m.sector}</span>·<span>{m.city}</span>·<span>{m.contract}</span>{m.demo&&<Demo/>}</div>
  <h1 className="text-3xl font-extrabold mt-2">{m.title}</h1><p className="text-gray-600 mt-1">{m.companyName}</p>
  <p className="mt-5 leading-relaxed">{m.description}</p>
+ {me&&<button className="btn btn-o !py-1.5 text-sm mt-4" onClick={async()=>{const x=await act("toggleSavedMission",{missionId:id}); if(x)setErr(x);}}>
+  {db.savedMissions.includes(id)?"Retirer des favoris":"Sauvegarder la mission"}</button>}
  <p className="font-bold text-[#2563EB] mt-5">{m.commission} — 7% commercial, 3% Sellink. Inscription gratuite.</p>
  <div className="mt-7 border-t pt-6">{!me?<Link href="/connexion" className="btn btn-p">Connectez-vous pour postuler</Link>
  : me.role!=="rep"?<p className="text-sm text-gray-600">Seuls les comptes commerciaux peuvent postuler.</p>
+ : (m.status??"publiée")!=="publiée"?<p className="font-semibold text-gray-600">Cette mission n'accepte plus de candidatures.</p>
  : applied||done?<p className="font-semibold text-emerald-600">Candidature envoyée. L'entreprise la voit dans son tableau de bord.</p>
  : <form onSubmit={async e=>{e.preventDefault(); const x=await act("apply",{missionId:id,message:msg}); if(x){setErr(x);return;} setDone("ok");}}>
    <label>Votre message à l'entreprise<textarea required className="input mt-1" rows={4} value={msg} onChange={e=>setMsg(e.target.value)} placeholder="Votre expérience, votre zone, quand vous pouvez commencer…"/></label>

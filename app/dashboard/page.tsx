@@ -2,7 +2,7 @@
 import { useDB, Empty, MissionCard, UserCard, Skeleton } from "@/components/ui";
 import { profileCompletion } from "@/lib/store";
 export default function Page(){ const {db,act}=useDB();
- const [f,setF]=useState({title:"",sector:"",city:"Casablanca",description:""});
+ const [f,setF]=useState({title:"",sector:"",city:"Casablanca",description:"",commissionPayer:"entreprise"});
  const [sale,setSale]=useState({missionId:"",amount:"",clientRef:"",evidence:""});
  const [err,setErr]=useState(""); const [ok,setOk]=useState("");
  if(!db) return <Skeleton/>; const me=db.users.find(u=>u.id===db.session);
@@ -39,14 +39,24 @@ export default function Page(){ const {db,act}=useDB();
 
  {me.role==="company"&&<><section className="card p-6 mt-8"><h2 className="font-extrabold text-xl">Publier une mission</h2>
   <form className="grid sm:grid-cols-2 gap-4 mt-4" onSubmit={async e=>{e.preventDefault();
-   if(await run("publishMission",f,"Mission publiée.")) setF({title:"",sector:"",city:"Casablanca",description:""});}}>
+   if(await run("publishMission",f,"Mission publiée.")) setF({title:"",sector:"",city:"Casablanca",description:"",commissionPayer:"entreprise"});}}>
   <div className="sm:col-span-2"><label>Titre<input required className="input mt-1" value={f.title} onChange={e=>setF({...f,title:e.target.value})}/></label></div>
   <div><label>Secteur<input required className="input mt-1" value={f.sector} onChange={e=>setF({...f,sector:e.target.value})}/></label></div>
   <div><label>Ville<input required className="input mt-1" value={f.city} onChange={e=>setF({...f,city:e.target.value})}/></label></div>
   <div className="sm:col-span-2"><label>Description<textarea required rows={3} className="input mt-1" value={f.description} onChange={e=>setF({...f,description:e.target.value})}/></label></div>
+  <div><label>Qui paie la commission de 10% ?<select className="input mt-1" value={f.commissionPayer} onChange={e=>setF({...f,commissionPayer:e.target.value})}>
+   <option value="entreprise">L'entreprise (10% : 7% commercial + 3% Sellink)</option>
+   <option value="partagée">Partagée selon contrat (détail dans la description)</option></select></label></div>
   <button className="btn btn-p">Publier la mission</button></form></section>
   <h2 className="font-extrabold text-xl mt-8">Mes missions</h2>
-  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{myMissions.map(m=><MissionCard key={m.id} m={m}/>)}</div>
+  <div className="space-y-3 mt-4">{myMissions.map(m=><div key={m.id} className="card p-5">
+   <p className="font-bold">{m.title}</p><p className="text-sm text-gray-500">{m.city} · {m.sector} · Statut : {m.status??"publiée"}</p>
+   <div className="flex gap-2 mt-3 flex-wrap"><Link href={`/missions/${m.id}`} className="btn btn-o !py-1.5 text-sm">Voir</Link>
+   {(m.status??"publiée")==="publiée"
+    ?<><button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("missionStatus",{id:m.id,status:"en pause"},"Mission en pause.")}>Mettre en pause</button>
+      <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("missionStatus",{id:m.id,status:"fermée"},"Mission fermée.")}>Fermer</button></>
+    :<button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("missionStatus",{id:m.id,status:"publiée"},"Mission rouverte.")}>Rouvrir</button>}
+   </div></div>)}</div>
   {myMissions.length===0&&<div className="mt-4"><Empty text="Aucune mission publiée. Publiez la première ci-dessus."/></div>}
   <h2 className="font-extrabold text-xl mt-8">Candidatures reçues</h2><div className="space-y-3 mt-4">
   {received.map(a=>{const m=db.missions.find(x=>x.id===a.missionId); return <div key={a.id} className="card p-5">
@@ -79,7 +89,7 @@ export default function Page(){ const {db,act}=useDB();
    <p className="font-bold">{s.missionTitle}</p>
    <p className="text-sm text-gray-500">{s.repName} · Client : {s.clientRef} · {s.createdAt.slice(0,10)}</p>
    <p className="mt-2 text-sm">Vente : <b>{s.amount} DH</b> · Statut : <b>{s.status}</b> · Paiement : <b>{s.paymentStatus}</b></p>
-   <p className="text-sm">Commission 10% : <b>{s.commissionTotal} DH</b> — commercial 7% : {s.repShare} DH · Sellink 3% : {s.platformShare} DH</p>
+   <p className="text-sm">Payeur commission : {s.commissionPayer} · Commission 10% : <b>{s.commissionTotal} DH</b> — commercial 7% : {s.repShare} DH · Sellink 3% : {s.platformShare} DH</p>
    <p className="text-sm text-gray-500 mt-1">Preuve : {s.evidence}</p>
    <div className="flex gap-2 mt-3 flex-wrap">
    {me.role==="company"&&s.status==="déclarée"&&<>
@@ -93,6 +103,8 @@ export default function Page(){ const {db,act}=useDB();
    </div></div>)}
   {db.sales.length===0&&<Empty text="Aucune vente pour le moment. Les commissions apparaîtront ici après confirmation."/>}</div>
 
+ {db.savedMissions.length>0&&<><h2 className="font-extrabold text-xl mt-8">Missions sauvegardées</h2>
+  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{db.missions.filter(m=>db.savedMissions.includes(m.id)).map(m=><MissionCard key={m.id} m={m}/>)}</div></>}
  {savedUsers.length>0&&<><h2 className="font-extrabold text-xl mt-8">Favoris</h2>
   <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{savedUsers.map(u=><UserCard key={u.id} u={u}/>)}</div></>}
  </div>; }
