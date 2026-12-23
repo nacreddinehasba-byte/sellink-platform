@@ -2,7 +2,7 @@
 import { useDB, Empty, MissionCard, UserCard, Skeleton } from "@/components/ui";
 import { profileCompletion } from "@/lib/store";
 export default function Page(){ const {db,act}=useDB();
- const [f,setF]=useState({title:"",sector:"",city:"Casablanca",description:"",commissionPayer:"entreprise"});
+ const [f,setF]=useState({title:"",sector:"",city:"Casablanca",description:"",commissionPayer:"entreprise",mode:"Terrain"});
  const [sale,setSale]=useState({missionId:"",amount:"",clientRef:"",evidence:""});
  const [err,setErr]=useState(""); const [ok,setOk]=useState("");
  if(!db) return <Skeleton/>; const me=db.users.find(u=>u.id===db.session);
@@ -39,7 +39,7 @@ export default function Page(){ const {db,act}=useDB();
 
  {me.role==="company"&&<><section className="card p-6 mt-8"><h2 className="font-extrabold text-xl">Publier une mission</h2>
   <form className="grid sm:grid-cols-2 gap-4 mt-4" onSubmit={async e=>{e.preventDefault();
-   if(await run("publishMission",f,"Mission publiée.")) setF({title:"",sector:"",city:"Casablanca",description:"",commissionPayer:"entreprise"});}}>
+   if(await run("publishMission",f,"Mission publiée.")) setF({title:"",sector:"",city:"Casablanca",description:"",commissionPayer:"entreprise",mode:"Terrain"});}}>
   <div className="sm:col-span-2"><label>Titre<input required className="input mt-1" value={f.title} onChange={e=>setF({...f,title:e.target.value})}/></label></div>
   <div><label>Secteur<input required className="input mt-1" value={f.sector} onChange={e=>setF({...f,sector:e.target.value})}/></label></div>
   <div><label>Ville<input required className="input mt-1" value={f.city} onChange={e=>setF({...f,city:e.target.value})}/></label></div>
@@ -47,7 +47,7 @@ export default function Page(){ const {db,act}=useDB();
   <div><label>Qui paie la commission de 10% ?<select className="input mt-1" value={f.commissionPayer} onChange={e=>setF({...f,commissionPayer:e.target.value})}>
    <option value="entreprise">L'entreprise (10% : 7% commercial + 3% Sellink)</option>
    <option value="partagée">Partagée selon contrat (détail dans la description)</option></select></label></div>
-  <button className="btn btn-p">Publier la mission</button></form></section>
+  <div><label>Mode de travail<select className="input mt-1" value={f.mode} onChange={e=>setF({...f,mode:e.target.value})}><option>Terrain</option><option>À distance</option><option>Hybride</option></select></label></div><button className="btn btn-p">Publier la mission</button></form></section>
   <h2 className="font-extrabold text-xl mt-8">Mes missions</h2>
   <div className="space-y-3 mt-4">{myMissions.map(m=><div key={m.id} className="card p-5">
    <p className="font-bold">{m.title}</p><p className="text-sm text-gray-500">{m.city} · {m.sector} · Statut : {m.status??"publiée"}</p>

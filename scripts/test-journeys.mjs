@@ -142,4 +142,21 @@ const supBadEmail=await call("/api/actions",{method:"POST",body:{type:"contact",
 ok("support invalid email rejected",supBadEmail.status===400);
 const supHoney=await call("/api/actions",{method:"POST",body:{type:"contact",name:"Bot",email:`bot${stamp}@test.ma`,message:"spam",consent:true,website:"http://spam.example"}});
 ok("support honeypot rejected",supHoney.status===400);
+
+// Homepage 3.0
+const home=await fetch(BASE+"/"); const homeHtml=(await home.text()).replace(/[\u202f\u00a0]/g," ");
+ok("home 200 + hero slogan",home.status===200&&homeHtml.includes("Vendez plus.")&&homeHtml.includes("Recrutez zéro."));
+ok("home dual CTA",homeHtml.includes("Trouver un commercial")&&homeHtml.includes("Trouver une mission"));
+ok("home search form to missions with filters",homeHtml.includes('action="/missions"')&&homeHtml.includes('name="sector"')&&homeHtml.includes('name="city"')&&homeHtml.includes('name="type"'));
+ok("home calculator 700/300/1000 MAD",homeHtml.includes("700 MAD")&&homeHtml.includes("300 MAD")&&homeHtml.includes("1 000 MAD"));
+ok("home sectors + how + trust",homeHtml.includes("Explorez les secteurs")&&homeHtml.includes("Comment Sellink fonctionne")&&homeHtml.includes("Confiance et transparence"));
+ok("home no fake stats/testimonials/social",!homeHtml.includes("témoignages")&&!homeHtml.includes("1000 entreprises")&&!homeHtml.includes("facebook.com")&&!homeHtml.includes("instagram.com"));
+ok("home FAQ preview 6 + final CTA roles",((homeHtml.match(/<details/g)||[]).length>=6)&&homeHtml.includes("/inscription?role=company")&&homeHtml.includes("/inscription?role=rep"));
+ok("home SEO title/meta",homeHtml.includes("Sellink — Vendez plus. Recrutez zéro.")&&homeHtml.includes("Publiez vos missions gratuitement et développez vos ventes"));
+const searchPage=await fetch(BASE+"/missions?q=cr%C3%A8me&sector=Cosm%C3%A9tiques&city=Casablanca&type=Terrain");
+ok("missions search URL filters 200",searchPage.status===200&&(await searchPage.text()).includes("Missions commerciales"));
+const pubMode=await call("/api/actions",{method:"POST",cookie:co.cookie,body:{type:"publishMission",title:"Mission hybride "+stamp,sector:"Technologie",city:"Rabat",description:"Vente à distance.",mode:"Hybride"}});
+ok("publish mission with mode",pubMode.status===200&&pubMode.data.missions.some(m=>m.mode==="Hybride"));
+const badMode=await call("/api/actions",{method:"POST",cookie:co.cookie,body:{type:"publishMission",title:"Bad mode",sector:"X",city:"Rabat",description:"x",mode:"Partout"}});
+ok("invalid mission mode rejected",badMode.status===400);
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);

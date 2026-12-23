@@ -2,7 +2,7 @@ import { z } from "zod";
 import { db, persist, newId, now, notify, rateLimited, sessionUser, view, checkPw, cookieHeader, publicUser } from "@/lib/server";
 const str=(max:number)=>z.string().trim().min(1).max(max);
 const S=z.discriminatedUnion("type",[
- z.object({type:z.literal("publishMission"),title:str(160),sector:str(80),city:str(80),description:str(3000),commissionPayer:z.enum(["entreprise","partagée"]).default("entreprise")}),
+ z.object({type:z.literal("publishMission"),title:str(160),sector:str(80),city:str(80),description:str(3000),commissionPayer:z.enum(["entreprise","partagée"]).default("entreprise"),mode:z.enum(["Terrain","À distance","Hybride"]).default("Terrain")}),
  z.object({type:z.literal("apply"),missionId:str(60),message:str(2000)}),
  z.object({type:z.literal("decideApplication"),id:str(60),status:z.enum(["acceptée","refusée"])}),
  z.object({type:z.literal("sendMessage"),toId:str(60),text:str(2000)}),
@@ -43,7 +43,7 @@ export async function POST(req:Request){ if(rateLimited(req,"actions",60)) retur
  switch(a.type){
   case "publishMission":{ if(me.role!=="company") return err("Seules les entreprises publient des missions.",403);
    d.missions.unshift({id:newId(),companyId:me.id,companyName:me.name,title:a.title,sector:a.sector,city:a.city,description:a.description,
-    commission:"10% après vente confirmée",contract:"Indépendant",commissionPayer:a.commissionPayer,status:"publiée",createdAt:now().slice(0,10)}); break; }
+    commission:"10% après vente confirmée",contract:"Indépendant",commissionPayer:a.commissionPayer,mode:a.mode,status:"publiée",createdAt:now().slice(0,10)}); break; }
   case "apply":{ if(me.role!=="rep") return err("Seuls les commerciaux postulent.",403);
    const m=d.missions.find(x=>x.id===a.missionId); if(!m) return err("Mission introuvable.",404);
    if((m.status??"publiée")!=="publiée") return err("Cette mission n'accepte plus de candidatures.",409);

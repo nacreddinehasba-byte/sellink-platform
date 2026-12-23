@@ -1,5 +1,19 @@
 # Sellink — Journal des changements
 
+## 2026-12-23 — Homepage 3.0
+- Homepage reconstruite : hero « Vendez plus. Recrutez zéro. », double CTA,
+  recherche réelle vers /missions (mot-clé, secteur, ville, type dans l'URL),
+  calculateur de commission interactif, missions réelles (démo étiquetée,
+  états chargement/erreur/vide), 15 secteurs (comptes réels seulement),
+  4 étapes, sections entreprises/commerciaux, profils réels/démo étiquetés,
+  confiance/transparence, FAQ 6, CTA final par rôle.
+- Aucune statistique ni témoignage inventés : section avantages à la place.
+- Navigation : Accueil ajouté, état actif, menu mobile ; footer 4 colonnes
+  sans réseaux sociaux ni contact fictifs.
+- Missions : champ mode (Terrain / À distance / Hybride) à la publication,
+  filtre type sur /missions, filtres synchronisés dans l'URL.
+- Tests : 95/95. Titres/CTA traduits FR/EN/AR RTL, corps détaillé FR.
+
 ## 2026-12-23 — Master prompt, Phase 1 (local, non poussé)
 - Vie privée : email/téléphone/ICE/RC visibles seulement par leur
   propriétaire (avant : exposés à tout visiteur via `/api/data`).
