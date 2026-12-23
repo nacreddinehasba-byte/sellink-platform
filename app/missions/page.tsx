@@ -15,7 +15,7 @@ export default function Page(){ const {db,error,retry}=useDB(); const router=use
  const cities=[...new Set(all.map(m=>m.city))];
  const sectors=[...new Set([...SECTORS,...all.map(m=>m.sector)])];
  const filtered=all.filter(m=>(!q||(m.title+" "+m.description+" "+m.companyName+" "+m.sector+" "+m.city).toLowerCase().includes(q.toLowerCase()))&&(!city||m.city===city)&&(!sector||m.sector===sector)&&(!mode||m.mode===mode));
- const list=[...filtered].sort((a,b)=>sort==="az"?a.title.localeCompare(b.title):sort==="city"?a.city.localeCompare(b.city):b.createdAt.localeCompare(a.createdAt));
+ const list=[...filtered].sort((a,b)=>sort==="az"?a.title.localeCompare(b.title):sort==="city"?a.city.localeCompare(b.city):sort==="sector"?a.sector.localeCompare(b.sector)||b.createdAt.localeCompare(a.createdAt):b.createdAt.localeCompare(a.createdAt));
  const pages=Math.max(1,Math.ceil(list.length/PER)); const cur=Math.min(page,pages);
  const clear=()=>{ setQ(""); setCity(""); setSector(""); setMode(""); setPage(1); };
  return <div className="max-w-7xl mx-auto px-4 py-10"><h1 className="text-3xl font-extrabold">Missions commerciales</h1>
@@ -26,7 +26,7 @@ export default function Page(){ const {db,error,retry}=useDB(); const router=use
  <select className="input" aria-label="Ville" value={city} onChange={e=>{setCity(e.target.value);setPage(1);}}><option value="">Toutes les villes</option>{cities.map(c=><option key={c}>{c}</option>)}</select>
  <select className="input" aria-label="Type de mission" value={mode} onChange={e=>{setMode(e.target.value);setPage(1);}}><option value="">Tous les types</option>{MODES.map(m=><option key={m}>{m}</option>)}</select>
  <select className="input" aria-label="Trier" value={sort} onChange={e=>setSort(e.target.value)}>
-  <option value="recent">Plus récentes</option><option value="az">Titre A → Z</option><option value="city">Ville A → Z</option></select></div>
+  <option value="recent">Plus récentes</option><option value="az">Titre A → Z</option><option value="city">Ville A → Z</option><option value="sector">Secteur A → Z</option></select></div>
  {(q||city||sector||mode)&&<button onClick={clear} className="btn btn-o !py-1.5 text-sm mt-3">Effacer les filtres</button>}
  {error&&<div className="card p-8 text-center mt-6" role="alert"><p className="font-semibold">Impossible de charger les missions.</p><button onClick={retry} className="btn btn-p mt-3">Réessayer</button></div>}
  {!db&&!error&&<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6" aria-busy="true" aria-label="Chargement">{[1,2,3].map(i=><div key={i} className="card p-5 space-y-3"><div className="h-4 w-1/3 bg-gray-200 rounded animate-pulse"/><div className="h-5 w-4/5 bg-gray-200 rounded animate-pulse"/></div>)}</div>}

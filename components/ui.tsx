@@ -24,7 +24,7 @@ export function useLocale(){ const [loc,setLoc]=useState<Locale>("fr");
  return {loc,set}; }
 export function Nav(){ const {db,auth}=useDB(); const {loc,set}=useLocale(); const me=db?.users.find(u=>u.id===db.session);
  const path=usePathname(); const [open,setOpen]=useState(false);
- const links:[string,string][]=[["/","nav.home"],["/missions","nav.missions"],["/agents","Agents commerciaux"],["/entreprises","nav.companies"],["/comment-ca-marche","nav.howItWorks"],["/tarifs","Tarifs"],["/a-propos","À propos"]];
+ const links:[string,string][]=[["/","nav.home"],["/missions","nav.missions"],["/agents","nav.agents"],["/entreprises","nav.companies"],["/comment-ca-marche","nav.howItWorks"],["/tarifs","nav.pricing"],["/a-propos","nav.about"]];
  const active=(h:string)=>h==="/"?path==="/":path.startsWith(h);
  return <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-gray-200"><div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
   <Link href="/" className="font-extrabold text-xl text-[#101828]" aria-label="Sellink — Accueil">Sell<span className="text-[#2563EB]">ink</span></Link>
@@ -94,3 +94,16 @@ export function AgentCard({u,score,reasons}:{u:User;score?:number;reasons?:strin
   </div>}
   <div className="flex gap-2 mt-4 pt-1 mt-auto"><Link href={`/agents/${u.id}`} className="btn btn-p !py-1.5 text-sm">Voir le profil</Link>
   <Link href={`/messages?to=${u.id}`} className="btn btn-o !py-1.5 text-sm">Message</Link></div></article>; }
+
+export function ApplicationTracker({status}:{status:string}){
+ const steps=["Candidature envoyée","En attente de décision",status==="acceptée"?"Acceptée — collaboration active":status==="refusée"?"Refusée":status==="retirée"?"Retirée":"Décision"];
+ const reached=status==="en attente"?2:3;
+ const bad=status==="refusée"||status==="retirée";
+ return <ol className="flex items-center gap-0 mt-4" aria-label={"Suivi de candidature : "+status}>
+  {steps.map((label,i)=>{const done=i<reached; const last=i===steps.length-1;
+   return <li key={label} className="flex items-center flex-1 last:flex-none min-w-0">
+    <span className="flex flex-col items-center text-center">
+     <span aria-hidden="true" className={`w-6 h-6 rounded-full grid place-items-center text-xs font-bold shrink-0 ${done?(bad&&last?"bg-red-500 text-white":"bg-[#10B981] text-white"):"bg-gray-200 text-gray-500"}`}>{done?"✓":i+1}</span>
+     <span className={`text-[11px] mt-1 leading-tight ${done?"font-bold":"text-gray-400"}`}>{label}</span></span>
+    {!last&&<span aria-hidden="true" className={`h-0.5 flex-1 mx-1 mb-5 rounded ${i<reached-1?"bg-[#10B981]":"bg-gray-200"}`}/>}</li>;})}
+ </ol>; }

@@ -180,4 +180,11 @@ ok("no admin data for normal user",!repData.data.admin);
 const adminPage=await fetch(BASE+"/admin");
 ok("admin page 200 (gated content client-side)",adminPage.status===200);
 ok("home hero marketplace preview + agents + demo testimonials",homeHtml.includes("Marketplace Sellink")&&homeHtml.includes("Agents commerciaux à découvrir")&&homeHtml.includes("fictifs"));
+
+// Visual audit redesign: companies, matching preview, benefits, translations nav
+ok("home featured companies + matching preview",homeHtml.includes("Entreprises à découvrir")&&homeHtml.includes("Trouver le bon agent"));
+ok("home benefits strip",homeHtml.includes("Agents indépendants")&&homeHtml.includes("Commission après vente confirmée"));
+ok("home matching criteria transparent, no AI claim",homeHtml.includes("même secteur 40 points")&&homeHtml.includes("pas une évaluation par IA"));
+const missionsPage=await fetch(BASE+"/missions"); const missionsHtml=await missionsPage.text();
+ok("missions sorting incl sector + pagination UI code",missionsHtml.includes("Secteur A")&&missionsHtml.includes("Plus récentes"));
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);

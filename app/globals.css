@@ -2,11 +2,16 @@
 @theme { --color-navy:#101828; --color-brand:#2563EB; --color-mist:#F8FAFC; --color-ink:#111827; --color-mint:#10B981; }
 html{scroll-behavior:smooth} body{overflow-x:hidden;background:#F8FAFC;color:#111827;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 :focus-visible{outline:2px solid #2563EB;outline-offset:2px}
-.card{background:#fff;border:1px solid #E5E7EB;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
-.btn{display:inline-flex;align-items:center;gap:.5rem;border-radius:10px;padding:.65rem 1.1rem;font-weight:600;transition:.15s}
+.card{background:#fff;border:1px solid #E5E7EB;border-radius:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px -18px rgba(16,24,40,.18);transition:border-color .15s,box-shadow .15s,transform .15s}
+.card:hover{box-shadow:0 2px 4px rgba(16,24,40,.05),0 16px 32px -20px rgba(16,24,40,.28)}
+.btn{display:inline-flex;align-items:center;gap:.5rem;border-radius:12px;padding:.65rem 1.1rem;font-weight:600;transition:.15s}
+.btn:active{transform:translateY(1px)}
+.eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#2563EB}
+.hero-bg{background:radial-gradient(720px 420px at 85% -10%,rgba(37,99,235,.45),transparent 60%),radial-gradient(520px 360px at 0% 110%,rgba(16,185,129,.28),transparent 60%),#101828}
 .btn-p{background:#2563EB;color:#fff}.btn-p:hover{background:#1D4ED8}
 .btn-o{border:1px solid #D1D5DB;background:#fff}.btn-o:hover{border-color:#2563EB;color:#2563EB}
-.input{width:100%;border:1px solid #D1D5DB;border-radius:10px;padding:.6rem .8rem;background:#fff}
+.input{width:100%;border:1px solid #D1D5DB;border-radius:12px;padding:.6rem .8rem;background:#fff;transition:border-color .15s,box-shadow .15s}
+.input:focus{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.15);outline:none}
 label{font-size:.85rem;font-weight:600;color:#374151}
 
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

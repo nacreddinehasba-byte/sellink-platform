@@ -2,6 +2,7 @@
 import Link from "next/link"; import { useState } from "react";
 import { useDB, useLocale, MissionCard, UserCard, AgentCard } from "@/components/ui";
 import { SECTORS, MOROCCAN_CITIES } from "@/lib/store";
+import { matchScore, MATCH_CRITERIA } from "@/lib/match";
 import type { LucideIcon } from "lucide-react";
 import { Search, Building2, UserRound, BadgeCheck, ShieldCheck, FileText, Scale, Wallet, ArrowRight, Check,
  Home as HomeIcon, Car, Cpu, Phone, ShoppingCart, Landmark, Umbrella, Shirt, Sparkles, GraduationCap, Sprout, Plane, Briefcase, Zap, HeartPulse } from "lucide-react";
@@ -15,7 +16,7 @@ const T={
   calc:"Un modèle transparent, basé sur les résultats.",calcSub:"Vous ne payez une commission qu'après une vente confirmée.",
   missions:"Découvrez les opportunités commerciales.",missionsSub:"Explorez les missions proposées par les entreprises sur Sellink.",
   sectors:"Explorez les secteurs d'activité.",how:"Comment Sellink fonctionne",faq:"Questions fréquentes",
-  final:"Prêt à développer votre potentiel commercial ?",finalSub:"Rejoignez un écosystème qui rapproche les entreprises et les talents commerciaux indépendants."},
+  final:"Prêt à développer votre potentiel commercial ?",finalSub:"Rejoignez un écosystème qui rapproche les entreprises et les talents commerciaux indépendants.",companies:"Entreprises à découvrir",agents:"Agents commerciaux à découvrir",matching:"Trouver le bon agent",trust:"Confiance et transparence",benefits:["Inscription gratuite","Agents indépendants","Missions commerciales","Commission après vente confirmée"]},
  en:{badge:"Commercial marketplace — Morocco",h1a:"Sell more.",h1b:"Hire zero.",
   sub:"Connect your company with independent sales representatives and grow sales with a performance-based model.",
   note:"Publish missions for free. Find the right profiles. Pay commission only after a confirmed sale.",
@@ -23,7 +24,7 @@ const T={
   calc:"A transparent, results-based model.",calcSub:"You pay commission only after a confirmed sale.",
   missions:"Discover commercial opportunities.",missionsSub:"Explore missions published by companies on Sellink.",
   sectors:"Explore business sectors.",how:"How Sellink works",faq:"Frequently asked questions",
-  final:"Ready to grow your commercial potential?",finalSub:"Join an ecosystem connecting companies and independent sales talent."},
+  final:"Ready to grow your commercial potential?",finalSub:"Join an ecosystem connecting companies and independent sales talent.",companies:"Companies to discover",agents:"Sales agents to discover",matching:"Find the right agent",trust:"Trust and transparency",benefits:["Free registration","Independent agents","Commercial missions","Commission after confirmed sale"]},
  ar:{badge:"سوق تجاري — المغرب",h1a:"بع أكثر.",h1b:"وظّف صفرًا.",
   sub:"اربط شركتك بالمندوبين التجاريين المستقلين وطوّر مبيعاتك بنموذج قائم على الأداء.",
   note:"انشر مهامك مجانًا. اعثر على الملفات المناسبة. ادفع العمولة فقط بعد بيع مؤكد.",
@@ -31,7 +32,7 @@ const T={
   calc:"نموذج شفاف قائم على النتائج.",calcSub:"تدفع العمولة فقط بعد بيع مؤكد.",
   missions:"اكتشف الفرص التجارية.",missionsSub:"استكشف المهام التي تنشرها الشركات على Sellink.",
   sectors:"استكشف قطاعات النشاط.",how:"كيف تعمل Sellink",faq:"الأسئلة الشائعة",
-  final:"جاهز لتطوير إمكاناتك التجارية؟",finalSub:"انضم إلى منظومة تربط الشركات بالمواهب التجارية المستقلة."},
+  final:"جاهز لتطوير إمكاناتك التجارية؟",finalSub:"انضم إلى منظومة تربط الشركات بالمواهب التجارية المستقلة.",companies:"شركات للاكتشاف",agents:"وكلاء تجاريون للاكتشاف",matching:"اعثر على الوكيل المناسب",trust:"الثقة والشفافية",benefits:["تسجيل مجاني","وكلاء مستقلون","مهام تجارية","عمولة بعد بيع مؤكد"]},
 } as const;
 
 const SECTOR_ICONS:Record<string,LucideIcon>={Immobilier:HomeIcon,Automobile:Car,Technologie:Cpu,Télécommunications:Phone,"E-commerce":ShoppingCart,Finance:Landmark,Assurance:Umbrella,Mode:Shirt,Cosmétiques:Sparkles,Éducation:GraduationCap,Agriculture:Sprout,Tourisme:Plane,"Services aux entreprises":Briefcase,Énergie:Zap,Santé:HeartPulse};
@@ -51,16 +52,19 @@ const FAQ6:[string,string][]=[
 ];
 
 export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useLocale(); const t=T[loc];
- const [amount,setAmount]=useState(10000);
+ const [amount,setAmount]=useState(10000); const [matchMission,setMatchMission]=useState("");
  const a=Math.max(0,Math.round(amount)||0);
  const published=(db?.missions??[]).filter(m=>(m.status??"publiée")==="publiée");
  const featured=[...published].sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)||y.createdAt.localeCompare(x.createdAt)).slice(0,6);
  const realCount=(s:string)=>published.filter(m=>m.sector===s&&!m.demo).length;
- const profiles=[...(db?.users??[])].sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)).slice(0,4);
+ const companies=[...(db?.users??[])].filter(u=>u.role==="company").sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)).slice(0,4);
+ const matchTarget=published.find(m=>m.id===matchMission)??featured[0];
+ const matched=matchTarget?[...(db?.users??[])].filter(u=>u.role==="rep")
+  .map(u=>({u,...matchScore(u,matchTarget)})).sort((x,y)=>y.score-x.score||Number(!!x.u.demo)-Number(!!y.u.demo)).slice(0,3):[];
  const section="max-w-7xl mx-auto px-4";
  return <div>
  {/* HERO + SEARCH */}
- <section className="bg-[#101828] text-white"><div className={`${section} py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center`}>
+ <section className="hero-bg text-white"><div className={`${section} py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center`}>
   <div>
    <p className="inline-block text-xs font-bold uppercase tracking-wider bg-white/10 rounded-full px-3 py-1">{t.badge}</p>
    <h1 className="text-4xl sm:text-6xl font-extrabold leading-[1.05] mt-5">{t.h1a}<br/><span className="text-[#60A5FA]">{t.h1b}</span></h1>
@@ -105,6 +109,11 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
      <span className="text-sm min-w-0"><span className="font-bold block truncate">{u.name}</span>
      <span className="text-xs text-gray-500">{u.city} · {u.sector}{u.demo?" · démo":""}</span></span></Link>)}
   </div>
+ </div></section>
+
+ {/* BENEFITS */}
+ <section className="bg-white border-b border-gray-200"><div className={`${section} py-5 grid grid-cols-2 lg:grid-cols-4 gap-3`}>
+  {t.benefits.map(b=><p key={b} className="flex items-center gap-2 font-semibold text-sm"><Check className="text-emerald-600 shrink-0" size={18}/>{b}</p>)}
  </div></section>
 
  {/* CALCULATOR */}
@@ -194,26 +203,43 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
   </article>
  </section>
 
- {/* PROFILES */}
- <section className={`${section} pb-16`} aria-labelledby="profiles-h">
-  <h2 id="profiles-h" className="text-3xl font-extrabold">Commerciaux et entreprises sur Sellink</h2>
-  <p className="text-gray-500 mt-2">Les profils marqués « démo » sont des exemples, pas de vrais utilisateurs. Le badge « vérifié » n'apparaît qu'après une vérification réelle.</p>
-  {profiles.length>0
-   ? <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">{profiles.map(u=><UserCard key={u.id} u={u}/>)}</div>
-   : <div className="card p-10 text-center mt-6"><p className="font-semibold">Les premiers profils arrivent bientôt.</p>
-      <Link href="/inscription" className="btn btn-p mt-4">Créer le vôtre gratuitement</Link></div>}
+ {/* FEATURED COMPANIES */}
+ <section className={`${section} pb-16`} aria-labelledby="companies-h">
+  <div className="flex flex-wrap justify-between items-end gap-3">
+   <div><p className="eyebrow">Entreprises</p><h2 id="companies-h" className="text-3xl font-extrabold mt-1">{t.companies}</h2>
+   <p className="text-gray-500 mt-2">Entreprises réelles d'abord ; les exemples sont marqués « démo ». Le badge « vérifié » n'apparaît qu'après une vérification réelle.</p></div>
+   <Link href="/entreprises" className="text-[#2563EB] font-semibold">Toutes les entreprises <ArrowRight size={16} className="inline"/></Link></div>
+  {companies.length>0
+   ? <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">{companies.map(u=><UserCard key={u.id} u={u}/>)}</div>
+   : <div className="card p-10 text-center mt-6"><p className="font-semibold">Les premières entreprises arrivent bientôt.</p>
+      <Link href="/inscription?role=company" className="btn btn-p mt-4">Créer un compte entreprise</Link></div>}
  </section>
 
  {/* FEATURED AGENTS */}
  <section className={`${section} pb-16`} aria-labelledby="agents-h">
   <div className="flex flex-wrap justify-between items-end gap-3">
-   <div><h2 id="agents-h" className="text-3xl font-extrabold">Agents commerciaux à découvrir</h2>
+   <div><h2 id="agents-h" className="text-3xl font-extrabold">{t.agents}</h2>
    <p className="text-gray-500 mt-2">Profils réels d'abord ; les exemples sont marqués « démo ».</p></div>
    <Link href="/agents" className="text-[#2563EB] font-semibold">Tous les agents <ArrowRight size={16} className="inline"/></Link></div>
   <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
    {[...(db?.users??[])].filter(u=>u.role==="rep").sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)).slice(0,3).map(u=><AgentCard key={u.id} u={u}/>)}
   </div>
  </section>
+
+ {/* MATCHING PREVIEW */}
+ <section className="bg-white border-y border-gray-200"><div className={`${section} py-16`} aria-labelledby="matching-h">
+  <p className="eyebrow">Matching</p>
+  <h2 id="matching-h" className="text-3xl font-extrabold mt-1">{t.matching}</h2>
+  <p className="text-gray-500 mt-2 max-w-3xl">{MATCH_CRITERIA}</p>
+  {published.length>0&&<div className="mt-6 max-w-xl"><label htmlFor="match-mission">Mission de référence</label>
+   <select id="match-mission" className="input mt-1" value={matchTarget?.id??""} onChange={e=>setMatchMission(e.target.value)}>
+    {published.map(m=><option key={m.id} value={m.id}>{m.title} — {m.city} · {m.sector}{m.demo?" (démo)":""}</option>)}</select></div>}
+  {matched.length>0
+   ? <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">{matched.map(({u,score,reasons})=><AgentCard key={u.id} u={u} score={score} reasons={reasons}/>)}</div>
+   : <div className="card p-10 text-center mt-6"><p className="font-semibold">Publiez une mission pour voir les agents compatibles.</p>
+      <Link href="/inscription?role=company" className="btn btn-p mt-4">Publier une mission</Link></div>}
+  <Link href="/agents" className="text-[#2563EB] font-semibold mt-6 inline-block">Explorer tous les agents <ArrowRight size={16} className="inline"/></Link>
+ </div></section>
 
  {/* TESTIMONIALS — démonstration étiquetée, pas de vrais avis */}
  <section className={`${section} pb-16`} aria-labelledby="temoignages-h">
@@ -229,8 +255,8 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
  </section>
 
  {/* TRUST + BENEFITS (pas de stats ni témoignages inventés) */}
- <section className="bg-[#101828] text-white"><div className={`${section} py-16`}>
-  <h2 className="text-3xl font-extrabold">Confiance et transparence</h2>
+ <section className="hero-bg text-white"><div className={`${section} py-16`}>
+  <h2 className="text-3xl font-extrabold">{t.trust}</h2>
   <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
    {[[Wallet,"Inscription et publication gratuites","Aucun frais avant la première vente confirmée. La commission est le seul coût, annoncé dès le départ."],
      [FileText,"Conditions écrites","Chaque mission affiche produit, zone, client cible et commission avant toute candidature."],
