@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MessageCircle, X, Send } from "lucide-react";
 import { answerChat, QUICK_ACTIONS, type ChatAnswer } from "@/lib/chatbot";
-interface Msg { from: "user" | "bot"; text: string; links?: ChatAnswer["links"] }
+interface Msg { from: "user" | "bot"; text: string; links?: ChatAnswer["links"]; suggestions?: string[] }
 export function Chatbot() {
  const [open, setOpen] = useState(false);
  const [input, setInput] = useState("");
@@ -11,7 +11,7 @@ export function Chatbot() {
  const endRef = useRef<HTMLDivElement>(null);
  useEffect(() => { endRef.current?.scrollIntoView({ behavior:"smooth", block:"nearest" }); }, [msgs, open]);
  useEffect(() => { const h = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); }; window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, []);
- const ask = (q: string) => { const query = q.trim(); if (!query) return; const a = answerChat(query); setMsgs(m => [...m, { from:"user", text:query }, { from:"bot", text:a.text, links:a.links }]); setInput(""); };
+ const ask = (q: string) => { const query = q.trim(); if (!query) return; const a = answerChat(query); setMsgs(m => [...m, { from:"user", text:query }, { from:"bot", text:a.text, links:a.links, suggestions:a.suggestions }]); setInput(""); };
  return <>
   <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={open ? "Fermer l'assistant Sellink" : "Ouvrir l'assistant Sellink"}
    className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-[#101828] text-white px-4 py-3 shadow-lg hover:bg-[#2563EB] transition motion-reduce:transition-none">
@@ -29,6 +29,7 @@ export function Chatbot() {
     {msgs.map((m, i) => <div key={i} className={m.from === "user" ? "text-right" : "text-left"}>
      <p className={`inline-block rounded-2xl px-3 py-2 text-sm leading-relaxed ${m.from === "user" ? "bg-[#2563EB] text-white" : "bg-[#F8FAFC] text-gray-800 border border-gray-100"}`}>{m.text}</p>
      {m.links && <span className="flex flex-wrap gap-2 mt-2">{m.links.map(l => <Link key={l.href + l.label} href={l.href} onClick={() => setOpen(false)} className="text-xs font-bold text-[#2563EB] underline">{l.label}</Link>)}</span>}
+     {m.suggestions && i === msgs.length - 1 && <span className="flex flex-wrap gap-1.5 mt-2">{m.suggestions.map(s => <button key={s} type="button" onClick={() => ask(s)} className="text-xs font-semibold rounded-full border border-gray-200 bg-white px-2.5 py-1 hover:border-[#2563EB] hover:text-[#2563EB]">{s}</button>)}</span>}
     </div>)}
     <div ref={endRef}/>
    </div>

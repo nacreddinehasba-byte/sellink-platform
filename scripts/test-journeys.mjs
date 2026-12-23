@@ -194,4 +194,8 @@ ok("chatbot rules v1 answers",chatSrc.includes("700 MAD")&&chatSrc.includes("sou
 ok("chatbot fallback to contact",chatSrc.includes("CHAT_FALLBACK")&&chatSrc.includes("/contact"));
 ok("chatbot quick links roles/missions/agents",chatSrc.includes("/inscription?role=company")&&chatSrc.includes("/inscription?role=rep")&&chatSrc.includes("/missions")&&chatSrc.includes("/agents"));
 ok("chatbot Darija/AR keywords",chatSrc.includes("khallas")&&chatSrc.includes("العمولة"));
+ok("chatbot expanded KB faq/glossary/matching/statuses",chatSrc.includes('from "./faq"')&&chatSrc.includes("glossaire")&&chatSrc.includes("matching")&&chatSrc.includes("retirée")&&chatSrc.includes("recrutement"));
+ok("chatbot amount calc + city/sector links",chatSrc.includes("amountAnswer")&&chatSrc.includes("0.07")&&chatSrc.includes("placeAnswer")&&chatSrc.includes("MOROCCAN_CITIES")&&chatSrc.includes("SECTORS"));
+ok("chatbot synonyms misspellings darija en ar",chatSrc.includes("comission")&&chatSrc.includes("ntsajjel")&&chatSrc.includes("paid")&&chatSrc.includes("AR_SYNONYMS"));
+ok("chatbot suggestions follow-up",chatSrc.includes("suggestions"));
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);
