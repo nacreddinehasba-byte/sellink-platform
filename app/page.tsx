@@ -1,320 +1,250 @@
 "use client";
-import Link from "next/link"; import { useState } from "react";
-import { useDB, useLocale, MissionCard, AgentCard, CompanyCard } from "@/components/ui";
-import { SECTORS, MOROCCAN_CITIES } from "@/lib/store";
-import { matchScore, MATCH_CRITERIA } from "@/lib/match";
-import type { LucideIcon } from "lucide-react";
-import { Search, Building2, UserRound, BadgeCheck, ShieldCheck, FileText, Scale, Wallet, ArrowRight, Check,
- Home as HomeIcon, Car, Cpu, Phone, ShoppingCart, Landmark, Umbrella, Shirt, Sparkles, GraduationCap, Sprout, Plane, Briefcase, Zap, HeartPulse } from "lucide-react";
+
+import Link from "next/link";
+import { useState } from "react";
+import {
+  ArrowRight, BadgeCheck, Building2, Check, ChevronRight, CircleDollarSign,
+  Compass, FileText, Handshake, Layers3, MapPin, Search, ShieldCheck,
+  Sparkles, Target, UserRound, Users, Wallet,
+} from "lucide-react";
+import { AgentCard, CompanyCard, MissionCard, useDB, useLocale } from "@/components/ui";
+import { MOROCCAN_CITIES, SECTORS } from "@/lib/store";
+import { MATCH_CRITERIA, matchScore } from "@/lib/match";
 
 const fmt=(n:number)=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(n)+" MAD";
+
 const T={
- fr:{badge:"Marketplace commerciale — Maroc",h1a:"Vendez plus.",h1b:"Recrutez zéro.",
-  sub:"Connectez votre entreprise aux commerciaux indépendants et développez vos ventes grâce à un modèle basé sur la performance.",
-  note:"Publiez vos missions gratuitement. Trouvez les bons profils. Payez une commission uniquement après une vente confirmée.",
-  ctaCo:"Trouver un commercial",ctaRep:"Trouver une mission",ph:"Rechercher une mission, un secteur ou une ville…",search:"Rechercher",
-  calc:"Un modèle transparent, basé sur les résultats.",calcSub:"Vous ne payez une commission qu'après une vente confirmée.",
-  missions:"Découvrez les opportunités commerciales.",missionsSub:"Explorez les missions proposées par les entreprises sur Sellink.",
-  sectors:"Explorez les secteurs d'activité.",how:"Comment Sellink fonctionne",faq:"Questions fréquentes",
-  final:"Prêt à développer votre potentiel commercial ?",finalSub:"Rejoignez un écosystème qui rapproche les entreprises et les talents commerciaux indépendants."},
- en:{badge:"Commercial marketplace — Morocco",h1a:"Sell more.",h1b:"Hire zero.",
-  sub:"Connect your company with independent sales representatives and grow sales with a performance-based model.",
-  note:"Publish missions for free. Find the right profiles. Pay commission only after a confirmed sale.",
-  ctaCo:"Find a sales rep",ctaRep:"Find a mission",ph:"Search a mission, sector or city…",search:"Search",
-  calc:"A transparent, results-based model.",calcSub:"You pay commission only after a confirmed sale.",
-  missions:"Discover commercial opportunities.",missionsSub:"Explore missions published by companies on Sellink.",
-  sectors:"Explore business sectors.",how:"How Sellink works",faq:"Frequently asked questions",
-  final:"Ready to grow your commercial potential?",finalSub:"Join an ecosystem connecting companies and independent sales talent."},
- ar:{badge:"سوق تجاري — المغرب",h1a:"بع أكثر.",h1b:"وظّف صفرًا.",
-  sub:"اربط شركتك بالمندوبين التجاريين المستقلين وطوّر مبيعاتك بنموذج قائم على الأداء.",
-  note:"انشر مهامك مجانًا. اعثر على الملفات المناسبة. ادفع العمولة فقط بعد بيع مؤكد.",
-  ctaCo:"ابحث عن مندوب تجاري",ctaRep:"ابحث عن مهمة",ph:"ابحث عن مهمة أو قطاع أو مدينة…",search:"بحث",
-  calc:"نموذج شفاف قائم على النتائج.",calcSub:"تدفع العمولة فقط بعد بيع مؤكد.",
-  missions:"اكتشف الفرص التجارية.",missionsSub:"استكشف المهام التي تنشرها الشركات على Sellink.",
-  sectors:"استكشف قطاعات النشاط.",how:"كيف تعمل Sellink",faq:"الأسئلة الشائعة",
-  final:"جاهز لتطوير إمكاناتك التجارية؟",finalSub:"انضم إلى منظومة تربط الشركات بالمواهب التجارية المستقلة."},
+ fr:{
+  badge:"Nouveau réseau commercial · Maroc",
+  h1:"Vendez plus.",
+  h1b:"Recrutez zéro.",
+  sub:"Connectez une entreprise à des agents commerciaux indépendants. Une mission claire, une collaboration suivie, une commission seulement après résultat.",
+  ctaCo:"Trouver un commercial",ctaRep:"Trouver une mission",
+  calc:"Commission transparente",
+ },
+ en:{
+  badge:"Commercial network · Morocco",
+  h1:"Sell more.",h1b:"Hire zero.",
+  sub:"Connect companies with independent sales agents. Clear missions, tracked collaboration and commission only after confirmed results.",
+  ctaCo:"Find a sales rep",ctaRep:"Find a mission",
+  calc:"Transparent commission",
+ },
+ ar:{
+  badge:"شبكة تجارية جديدة · المغرب",
+  h1:"بع أكثر.",h1b:"وظّف صفرًا.",
+  sub:"اربط الشركات بالمندوبين التجاريين المستقلين. مهمّة واضحة، تعاون متابع، وعمولة فقط بعد النتيجة المؤكدة.",
+  ctaCo:"ابحث عن مندوب",ctaRep:"ابحث عن مهمة",
+  calc:"عمولة شفافة",
+ },
 } as const;
 
-const SECTOR_ICONS:Record<string,LucideIcon>={Immobilier:HomeIcon,Automobile:Car,Technologie:Cpu,Télécommunications:Phone,"E-commerce":ShoppingCart,Finance:Landmark,Assurance:Umbrella,Mode:Shirt,Cosmétiques:Sparkles,Éducation:GraduationCap,Agriculture:Sprout,Tourisme:Plane,"Services aux entreprises":Briefcase,Énergie:Zap,Santé:HeartPulse};
 const STEPS=[
- ["01","L'entreprise publie une mission","Produit ou service, ville, client cible et conditions de commission. Publication gratuite."],
- ["02","Les commerciaux postulent","Ils filtrent par ville et secteur, lisent les conditions, puis postulent. L'entreprise choisit."],
- ["03","La vente est réalisée","Le commercial vend, puis déclare la vente avec une preuve : facture, bon de commande ou paiement."],
- ["04","Vente confirmée, commission calculée","L'entreprise confirme sous 7 jours. 7 % pour le commercial, 3 % pour Sellink, virement sous 15 jours."],
-];
-const FAQ6:[string,string][]=[
- ["L'inscription est-elle gratuite ?","Oui, pour les entreprises comme pour les commerciaux. La publication de missions est gratuite aussi."],
- ["Comment fonctionne la commission de 10 % ?","Uniquement sur une vente confirmée, payée par l'entreprise : 7 % au commercial, 3 % à Sellink. Le prix client ne change pas."],
- ["Comment publier une mission ?","Créez un compte entreprise, puis tableau de bord → Publier une mission : titre, secteur, ville, mode et conditions."],
- ["Comment postuler à une mission ?","Créez un profil commercial, ouvrez une mission publiée et envoyez votre message. Une candidature par mission."],
- ["Comment une vente est-elle confirmée ?","Le commercial déclare la vente avec preuve ; l'entreprise confirme ou refuse avec motif, sous 7 jours. Sans réponse, revue de litige, pas de confirmation automatique."],
- ["Comment sont traités les paiements ?","Virement par l'entreprise sous 15 jours après confirmation. Sellink ne détient pas les fonds et ne propose pas de séquestre."],
+ {n:"01",icon:Building2,title:"Publiez",text:"Décrivez votre offre, votre territoire, vos objectifs et les conditions."},
+ {n:"02",icon:UserRound,title:"Rencontrez",text:"Comparez les profils indépendants selon les secteurs, compétences et villes."},
+ {n:"03",icon:Handshake,title:"Collaborez",text:"Acceptez les candidatures, échangez et suivez chaque candidature."},
+ {n:"04",icon:CircleDollarSign,title:"Confirmez",text:"Vérifiez la vente, confirmez la preuve et calculez la commission."},
 ];
 
-export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useLocale(); const t=T[loc];
- const [amount,setAmount]=useState(10000); const [matchMission,setMatchMission]=useState("");
+export default function Home(){
+ const {db,error,retry}=useDB();
+ const {loc}=useLocale();
+ const t=T[loc];
+ const [amount,setAmount]=useState(10000);
+ const [matchMission,setMatchMission]=useState("");
  const a=Math.max(0,Math.round(amount)||0);
+
  const published=(db?.missions??[]).filter(m=>(m.status??"publiée")==="publiée");
  const featured=[...published].sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)||y.createdAt.localeCompare(x.createdAt)).slice(0,6);
- const realCount=(s:string)=>published.filter(m=>m.sector===s&&!m.demo).length;
- const agents=[...(db?.users??[])].filter(u=>u.role==="rep").sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)).slice(0,3);
- const companies=[...(db?.users??[])].filter(u=>u.role==="company").sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)).slice(0,3);
- const recommendationMission=published.find(m=>m.id===matchMission)??featured[0];
- const recommendations=recommendationMission?agents.map(u=>({u,...matchScore(u,recommendationMission)})).sort((a,b)=>b.score-a.score||Number(!!a.u.demo)-Number(!!b.u.demo)).slice(0,3):[];
- const section="max-w-7xl mx-auto px-4";
+ const agents=[...(db?.users??[])].filter(u=>u.role==="rep").sort((x,y)=>Number(!!x.demo)-Number(!!y.demo));
+ const companies=[...(db?.users??[])].filter(u=>u.role==="company").sort((x,y)=>Number(!!x.demo)-Number(!!y.demo));
+ const matchTarget=published.find(m=>m.id===matchMission)??featured[0];
+ const matched=matchTarget?agents.map(u=>({u,...matchScore(u,matchTarget)})).sort((x,y)=>y.score-x.score||Number(!!x.u.demo)-Number(!!y.u.demo)).slice(0,3):[];
+
+ const activeMissionCount=published.length;
+ const activeProfileCount=companies.length+agents.length;
+ const cityCount=new Set([...published.map(m=>m.city),...agents.map(u=>u.city),...companies.map(u=>u.city)].filter(Boolean)).size;
+
  return <div>
- {/* HERO + SEARCH */}
- <section className="hero-surface text-white"><div className={`${section} py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center`}>
-  <div>
-   <p className="hero-eyebrow inline-block text-xs font-bold uppercase tracking-wider rounded-full px-3 py-1">{t.badge}</p>
-   <h1 className="text-4xl sm:text-6xl font-extrabold leading-[1.05] tracking-tight mt-5">{t.h1a}<br/><span className="hero-accent">{t.h1b}</span></h1>
-   <p className="mt-5 text-gray-300 text-lg">{t.sub}</p>
-   <p className="mt-2 text-gray-400">{t.note}</p>
-   <div className="flex flex-wrap gap-3 mt-7">
-    <Link href="/commerciaux" className="btn btn-p">{t.ctaCo} <ArrowRight size={16}/></Link>
-    <Link href="/missions" className="btn bg-white text-[#101828]">{t.ctaRep}</Link></div>
-   <form action="/missions" method="get" className="mt-8 bg-white rounded-2xl p-2 grid gap-2 sm:grid-cols-[1fr_auto]" role="search">
-    <label className="flex items-center gap-2 px-2"><Search className="text-gray-400 shrink-0" size={20}/>
-     <input name="q" placeholder={t.ph} aria-label={t.ph} className="w-full min-w-0 text-gray-900 outline-none py-2"/></label>
-    <button className="btn btn-p justify-center">{t.search}</button>
-    <div className="grid grid-cols-3 gap-2 sm:col-span-2">
-     <select name="sector" aria-label="Secteur" className="input !py-2 text-sm text-gray-900"><option value="">Secteur</option>{SECTORS.map(s=><option key={s}>{s}</option>)}</select>
-     <select name="city" aria-label="Ville" className="input !py-2 text-sm text-gray-900"><option value="">Ville</option>{MOROCCAN_CITIES.map(c=><option key={c}>{c}</option>)}</select>
-     <select name="type" aria-label="Type de mission" className="input !py-2 text-sm text-gray-900"><option value="">Type</option><option>Terrain</option><option>À distance</option><option>Hybride</option></select>
+  <section className="hero-surface">
+   <div className="max-w-[1280px] mx-auto px-4 lg:px-6 py-14 sm:py-20 lg:py-24 grid lg:grid-cols-[1.05fr_.95fr] gap-12 items-center">
+    <div className="relative z-10">
+     <p className="hero-eyebrow"><Sparkles size={13}/>{t.badge}</p>
+     <h1 className="mt-6 max-w-[760px] text-[44px] sm:text-[64px] lg:text-[76px] font-[850] leading-[.93] tracking-[-.055em]">
+      {t.h1}<br/><span className="hero-accent">{t.h1b}</span>
+     </h1>
+     <p className="mt-6 max-w-[650px] text-base sm:text-lg leading-relaxed text-[#bfc9c3]">{t.sub}</p>
+     <div className="flex flex-wrap gap-3 mt-7">
+      <Link href="/agents" className="btn !bg-[#c8f169] !text-[#173126] hover:!-translate-y-0.5">{t.ctaCo}<ArrowRight size={16}/></Link>
+      <Link href="/missions" className="btn border border-white/15 bg-white/7 text-white hover:bg-white/12">{t.ctaRep}</Link>
+     </div>
+
+     <form action="/missions" method="get" className="hero-search mt-8" role="search">
+      <div className="hero-search-fields">
+       <label className="hero-search-field"><Search size={17}/><input name="q" aria-label="Rechercher une mission" placeholder="Mission, produit ou compétence…"/></label>
+       <select name="sector" aria-label="Secteur"><option value="">Secteur</option>{SECTORS.map(s=><option key={s}>{s}</option>)}</select>
+       <select name="city" aria-label="Ville"><option value="">Ville</option>{MOROCCAN_CITIES.map(c=><option key={c}>{c}</option>)}</select>
+       <select name="type" aria-label="Type de mission" className="hidden"><option value="">Type</option><option>Terrain</option><option>À distance</option><option>Hybride</option></select>
+       <button type="submit">Rechercher</button>
+      </div>
+     </form>
     </div>
-   </form>
-  </div>
-  {/* Aperçu marketplace : vraies missions/profils, démo étiquetée */}
-  <div className="relative" aria-label="Aperçu de la marketplace Sellink">
-   <div className="hero-market-card bg-white text-gray-900 rounded-3xl p-5 sm:p-6 shadow-2xl">
-    <div className="flex items-center justify-between"><p className="font-extrabold">Marketplace Sellink</p>
-     <span className="text-xs font-bold bg-emerald-100 text-emerald-800 rounded-full px-2 py-0.5">Inscription gratuite</span></div>
-    <div className="space-y-3 mt-4">
-     {(featured.slice(0,2).length?featured.slice(0,2):[]).map(m=>
-      <Link key={m.id} href={`/missions/${m.id}`} className="block border border-gray-200 rounded-2xl p-4 hover:border-[#2563EB] transition">
-       <div className="flex gap-2 items-center text-xs text-gray-500"><span className="bg-blue-50 text-[#2563EB] font-semibold rounded-full px-2 py-0.5">{m.sector}</span><span>{m.city}</span>{m.demo&&<span className="font-bold bg-amber-100 text-amber-800 rounded-full px-2 py-0.5">démo</span>}</div>
-       <p className="font-bold mt-1.5 text-sm">{m.title}</p>
-       <p className="text-xs font-semibold text-emerald-700 mt-1">Commission 10 % après vente confirmée · 7 % agent</p></Link>)}
-     {featured.length===0&&<p className="text-sm text-gray-500 border border-dashed border-gray-300 rounded-2xl p-4">Les premières missions arrivent bientôt. Publiez la vôtre gratuitement.</p>}
-    </div>
-    <div className="grid grid-cols-3 gap-2 mt-4 text-center text-xs">
-     <div className="bg-gray-50 rounded-xl p-3"><p className="font-extrabold text-base">7 %</p><p className="text-gray-500">Agent</p></div>
-     <div className="bg-gray-50 rounded-xl p-3"><p className="font-extrabold text-base">3 %</p><p className="text-gray-500">Sellink</p></div>
-     <div className="bg-gray-50 rounded-xl p-3"><p className="font-extrabold text-base">10 000</p><p className="text-gray-500">MAD exemple</p></div>
-    </div>
-   </div>
-   {(db?.users??[]).filter(u=>u.role==="rep").slice(0,1).map(u=>
-    <Link key={u.id} href={`/agents/${u.id}`} className="hero-float-card hidden sm:flex items-center gap-3 bg-white text-gray-900 rounded-2xl shadow-xl p-3.5 absolute -bottom-6 -start-4 max-w-xs hover:shadow-2xl transition">
-     <span className="avatar-mark w-10 h-10 rounded-full shrink-0">{u.name.charAt(0)}</span>
-     <span className="text-sm min-w-0"><span className="font-bold block truncate">{u.name}</span>
-     <span className="text-xs text-gray-500">{u.city} · {u.sector}{u.demo?" · démo":""}</span></span></Link>)}
-  </div>
- </div></section>
 
- {/* PLATFORM BENEFITS */}
- <section className="soft-section">
-  <div className={`${section} py-9 grid sm:grid-cols-2 lg:grid-cols-4 gap-5`}>
-   {[["01","Agents indépendants","Accédez à un réseau d’agents indépendants selon votre ville et votre secteur."],
-     ["02","Des conditions claires","Chaque mission indique sa zone, son mode et sa commission avant de postuler."],
-     ["03","Commission après vente confirmée","La commission est due uniquement après une vente confirmée."],
-     ["04","Des profils visibles","Compétences, langues et expérience aident à trouver le bon partenaire."]].map(([n,title,description])=>
-      <article key={n} className="benefit-card flex gap-3 items-start">
-       <span className="avatar-mark w-9 h-9 rounded-xl text-sm">{n}</span>
-       <div><h2 className="font-bold">{title}</h2><p className="text-sm text-gray-600 mt-1 leading-relaxed">{description}</p></div>
-      </article>)}
-  </div>
- </section>
-
- {/* CALCULATOR */}
- <section className={`${section} py-16`} aria-labelledby="calc-h">
-  <p className="section-eyebrow">Commission transparente</p><h2 id="calc-h" className="text-3xl font-extrabold mt-2">{t.calc}</h2><p className="text-gray-500 mt-2">{t.calcSub}</p>
-  <div className="card p-6 sm:p-8 mt-6 grid lg:grid-cols-2 gap-8">
-   <div>
-    <label htmlFor="amount">Montant d'une vente confirmée (MAD)</label>
-    <input id="amount" type="number" min="0" max="10000000" step="100" value={amount}
-     onChange={e=>setAmount(Number(e.target.value))} className="input mt-2 text-lg font-bold"/>
-    <input type="range" min="0" max="100000" step="500" value={Math.min(a,100000)} aria-label="Montant (curseur)"
-     onChange={e=>setAmount(Number(e.target.value))} className="w-full mt-4 accent-[#2563EB]"/>
-    <p className="text-sm text-gray-500 mt-3">Exemple illustratif, pas un revenu garanti. L'entreprise paie la commission ; le prix payé par le client ne change pas, sauf mention contraire dans la mission. <Link href="/faq" className="text-[#2563EB] font-semibold">Politique de commission</Link></p>
-   </div>
-   <dl className="space-y-3 text-base" aria-live="polite">
-    <div className="flex justify-between border-b pb-3"><dt>Vente confirmée</dt><dd className="font-extrabold">{fmt(a)}</dd></div>
-    <div className="flex justify-between"><dt>Commercial (7 %)</dt><dd className="font-extrabold text-emerald-600">{fmt(Math.round(a*0.07))}</dd></div>
-    <div className="flex justify-between"><dt>Sellink (3 %)</dt><dd className="font-extrabold">{fmt(Math.round(a*0.03))}</dd></div>
-    <div className="flex justify-between border-t pt-3"><dt>Commission totale (10 %)</dt><dd className="font-extrabold text-[#2563EB]">{fmt(Math.round(a*0.10))}</dd></div>
-   </dl>
-  </div>
- </section>
-
- {/* FEATURED MISSIONS */}
- <section className={`${section} pb-16`} aria-labelledby="missions-h">
-  <div className="flex flex-wrap justify-between items-end gap-3">
-   <div><p className="section-eyebrow">Opportunités</p><h2 id="missions-h" className="text-3xl font-extrabold mt-2">{t.missions}</h2><p className="text-gray-500 mt-2">{t.missionsSub}</p></div>
-   <Link href="/missions" className="text-[#2563EB] font-semibold">Toutes les missions <ArrowRight size={16} className="inline"/></Link></div>
-  {!db&&!error&&<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6" aria-busy="true" aria-label="Chargement des missions">
-   {[1,2,3].map(i=><div key={i} className="card p-5 space-y-3"><div className="h-4 w-1/3 bg-gray-200 rounded animate-pulse"/><div className="h-5 w-4/5 bg-gray-200 rounded animate-pulse"/><div className="h-4 w-full bg-gray-100 rounded animate-pulse"/></div>)}</div>}
-  {error&&<div className="card p-10 text-center mt-6" role="alert"><p className="font-semibold">Impossible de charger les missions pour le moment.</p>
-   <button onClick={retry} className="btn btn-p mt-4">Réessayer</button></div>}
-  {db&&featured.length>0&&<><div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">{featured.map(m=><MissionCard key={m.id} m={m}/>)}</div>
-   {featured.some(m=>m.demo)&&<p className="text-sm text-gray-500 mt-3">Les missions marquées « démo » sont des exemples. Les vraies missions apparaissent dès qu'une entreprise publie.</p>}</>}
-  {db&&featured.length===0&&<div className="card p-10 text-center mt-6">
-   <h3 className="text-xl font-extrabold">Les prochaines opportunités arrivent bientôt.</h3>
-   <p className="text-gray-500 mt-2">Créez votre profil commercial pour être prêt à découvrir les nouvelles missions.</p>
-   <div className="flex flex-wrap justify-center gap-3 mt-5">
-    <Link href="/inscription?role=rep" className="btn btn-p">Créer mon profil commercial</Link>
-    <a href="#secteurs" className="btn btn-o">Explorer les secteurs</a></div></div>}
- </section>
-
- {/* SECTORS */}
- <section id="secteurs" className="soft-section"><div className={`${section} py-16`}>
-  <h2 className="text-3xl font-extrabold">{t.sectors}</h2>
-  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-6">
-   {SECTORS.map(s=>{ const Icon=SECTOR_ICONS[s]??Briefcase; const n=realCount(s);
-    return <Link key={s} href={`/missions?sector=${encodeURIComponent(s)}`} className="card p-4 hover:border-[#2563EB] transition">
-     <Icon className="text-[#2563EB]" size={22}/><p className="font-bold text-sm mt-2">{s}</p>
-     {n>0&&<p className="text-xs text-gray-500 mt-1">{n} mission{n>1?"s":""}</p>}</Link>; })}
-  </div>
- </div></section>
-
- {/* HOW */}
- <section className={`${section} py-16`} aria-labelledby="how-h">
-  <div className="flex flex-wrap justify-between items-end gap-3"><h2 id="how-h" className="text-3xl font-extrabold">{t.how}</h2>
-   <Link href="/comment-ca-marche" className="text-[#2563EB] font-semibold">Le détail complet <ArrowRight size={16} className="inline"/></Link></div>
-  <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-   {STEPS.map(([n,title,d])=><li key={n} className="card p-6"><p className="text-3xl font-extrabold text-[#2563EB]">{n}</p>
-    <h3 className="font-bold mt-2">{title}</h3><p className="text-sm text-gray-600 mt-1">{d}</p></li>)}
-  </ol>
- </section>
-
- {/* COMPANIES / REPS */}
- <section className={`${section} pb-16 grid lg:grid-cols-2 gap-6`}>
-  <article className="green-panel text-white rounded-3xl p-7 sm:p-9">
-   <Building2 className="text-[#2563EB]" size={30}/>
-   <h2 className="font-extrabold text-2xl mt-3">Développez vos ventes sans recruter une équipe permanente.</h2>
-   <ul className="mt-4 space-y-2 text-gray-200">
-    {["Accès à des commerciaux indépendants, par ville et secteur","Publiez vos opportunités gratuitement","Choisissez les candidatures qui vous conviennent","Ouvrez de nouvelles villes sans ouvrir de poste","Conditions de commission écrites avant de commencer","Vous payez après la vente confirmée, pas avant"].map(x=>
-     <li key={x} className="flex gap-2"><Check className="text-emerald-600 shrink-0" size={18}/>{x}</li>)}
-   </ul>
-   <div className="flex flex-wrap gap-3 mt-6">
-    <Link href="/inscription?role=company" className="btn btn-p">Publier une mission</Link>
-    <Link href="/entreprises" className="btn btn-o">Découvrir l'espace entreprise</Link></div>
-  </article>
-  <article className="card p-7 sm:p-9">
-   <UserRound className="text-[#2563EB]" size={30}/>
-   <h2 className="font-extrabold text-2xl mt-3">Votre talent commercial mérite plus d'opportunités.</h2>
-   <ul className="mt-4 space-y-2 text-gray-700">
-    {["Découvrez les missions disponibles, terrain, à distance ou hybride","Postulez auprès de plusieurs entreprises","Travaillez dans plusieurs secteurs","Construisez un profil professionnel complet","Développez vos relations commerciales","7 % sur chaque vente confirmée éligible"].map(x=>
-     <li key={x} className="flex gap-2"><Check className="text-emerald-600 shrink-0" size={18}/>{x}</li>)}
-   </ul>
-   <div className="flex flex-wrap gap-3 mt-6">
-    <Link href="/missions" className="btn btn-p">Trouver une mission</Link>
-    <Link href="/inscription?role=rep" className="btn btn-o">Créer mon profil</Link></div>
-  </article>
- </section>
-
- {/* FEATURED COMPANIES */}
- <section className="soft-section" aria-labelledby="companies-h">
-  <div className={`${section} py-14`}>
-   <div className="flex flex-wrap justify-between items-end gap-3">
-    <div><p className="section-eyebrow">Écosystème</p><h2 id="companies-h" className="text-3xl font-extrabold mt-2">Entreprises à découvrir</h2>
-     <p className="text-gray-500 mt-2">Parcourez les entreprises et les missions qu’elles publient.</p></div>
-    <Link href="/entreprises" className="text-emerald-800 font-semibold">Toutes les entreprises <ArrowRight size={16} className="inline"/></Link>
-   </div>
-   <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-    {companies.map(u=><CompanyCard key={u.id} u={u} missionCount={published.filter(m=>m.companyId===u.id).length}/>)}
-   </div>
-   {companies.length===0&&<div className="card p-8 text-center mt-6"><p className="font-semibold">Les premières entreprises arrivent bientôt.</p>
-    <Link href="/inscription?role=company" className="btn btn-p mt-4">Inscrire mon entreprise</Link></div>}
-  </div>
- </section>
-
- {/* FEATURED AGENTS */}
- <section className={`${section} pb-16`} aria-labelledby="agents-h">
-  <div className="flex flex-wrap justify-between items-end gap-3">
-   <div><p className="section-eyebrow">Talents commerciaux</p><h2 id="agents-h" className="text-3xl font-extrabold mt-2">Agents commerciaux — Trouver le bon agent</h2>
-   <p className="text-gray-500 mt-2">Agents commerciaux à découvrir : profils réels d’abord ; les exemples sont marqués « démo ».</p></div>
-   <Link href="/agents" className="text-emerald-800 font-semibold">Explorer les agents <ArrowRight size={16} className="inline"/></Link></div>
-  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-   {agents.map(u=><AgentCard key={u.id} u={u}/>)}
-  </div>
- </section>
-
- {/* AGENT MATCHING PREVIEW */}
- <section className="soft-section" aria-labelledby="matching-h">
-  <div className={`${section} py-14`}>
-   <div className="grid lg:grid-cols-[.8fr_1.2fr] gap-8 items-center">
-    <div><p className="section-eyebrow">Correspondance indicative</p><h2 id="matching-h" className="text-3xl font-extrabold mt-2">Repérez les profils qui collent à votre mission.</h2>
-     <p className="text-gray-600 mt-3 leading-relaxed">{MATCH_CRITERIA}</p>
-     {published.length>0&&<div className="mt-5 max-w-lg"><label htmlFor="match-mission">Mission de référence</label>
-      <select id="match-mission" className="input mt-1" value={recommendationMission?.id??""} onChange={e=>setMatchMission(e.target.value)}>
-       {published.map(m=><option key={m.id} value={m.id}>{m.title} — {m.city} · {m.sector}{m.demo?" (démo)":""}</option>)}</select></div>}
-     <Link href="/agents" className="btn btn-p mt-5">Découvrir les agents <ArrowRight size={16}/></Link>
-     {recommendationMission&&<p className="text-xs text-gray-500 mt-3">Mission utilisée pour l’exemple : {recommendationMission.title}{recommendationMission.demo?" · démo":""}</p>}
-    </div>
-    <div className="grid sm:grid-cols-2 gap-4">
-     {recommendations.map(({u,score,reasons})=><AgentCard key={u.id} u={u} score={score} reasons={reasons}/>)}
-     {recommendations.length===0&&<div className="card p-7 sm:col-span-2"><p className="font-bold">Les recommandations apparaîtront avec les premiers profils et missions.</p>
-      <p className="text-sm text-gray-500 mt-2">Le score de démonstration est basé sur des critères lisibles, pas sur une IA.</p></div>}
+    <div className="relative z-10">
+     <div className="market-console">
+      <div className="console-header">
+      <div className="console-live">Marketplace Sellink</div>
+       <span className="text-[10px] font-bold uppercase tracking-wider text-[#c8f169]">Live</span>
+      </div>
+      <div className="console-grid">
+       <div className="console-main">
+        {featured.slice(0,3).map((m,index)=><Link key={m.id} href={`/missions/${m.id}`} className="console-deal">
+         <span className="console-deal-mark">{String(index+1).padStart(2,"0")}</span>
+         <span className="min-w-0"><b className="block truncate text-sm text-white">{m.title}</b><small>{m.sector} · {m.city}{m.demo?" · démo":""}</small></span>
+         <ChevronRight size={15} className="text-[#7e9184]"/>
+        </Link>)}
+        {featured.length===0&&<div className="rounded-xl border border-dashed border-white/10 p-5 text-sm text-[#9eaaa2]">Les premières missions apparaîtront dès qu’une entreprise publiera une opportunité.</div>}
+       </div>
+       <aside className="console-side">
+        <div><p className="text-[10px] text-[#8e9d93]">Agent</p><p className="mt-1 text-xl font-extrabold text-[#c8f169]">7%</p></div>
+        <div><p className="text-[10px] text-[#8e9d93]">Plateforme</p><p className="mt-1 text-xl font-extrabold text-white">3%</p></div>
+        <div><p className="text-[10px] text-[#8e9d93]">Exemple</p><p className="mt-1 text-sm font-bold text-white">10K MAD</p></div>
+       </aside>
+      </div>
+     </div>
+     <div className="orbit-ring"/>
     </div>
    </div>
-  </div>
- </section>
- {/* TESTIMONIALS — démonstration étiquetée, pas de vrais avis */}
- <section className={`${section} pb-16`} aria-labelledby="temoignages-h">
-  <h2 id="temoignages-h" className="text-3xl font-extrabold">Ce que Sellink change, en exemples</h2>
-  <p className="text-gray-500 mt-2">Témoignages de démonstration, fictifs et étiquetés comme tels : ils illustrent le modèle, ce ne sont pas de vrais avis clients.</p>
-  <div className="grid sm:grid-cols-3 gap-4 mt-6">
-   {[["« Je publie une mission, je choisis les agents, je ne paie qu'après la vente confirmée. »","Entreprise fictive — démonstration"],
-     ["« Je choisis mes missions par ville et secteur, et je sais exactement combien je touche : 7 %. »","Agent fictif — démonstration"],
-     ["« Les conditions sont écrites avant de commencer, la vente est confirmée avec preuve. »","Collaboration fictive — démonstration"]].map(([q,who])=>
-    <figure key={who} className="card p-6"><span className="text-xs font-bold bg-amber-100 text-amber-800 rounded-full px-2 py-0.5">démo fictive</span>
-     <blockquote className="mt-3 leading-relaxed">{q}</blockquote><figcaption className="text-sm text-gray-500 mt-3">{who}</figcaption></figure>)}
-  </div>
- </section>
+  </section>
 
- {/* TRUST + BENEFITS (pas de stats ni témoignages inventés) */}
- <section className="green-section"><div className={`${section} py-16`}>
-  <h2 className="text-3xl font-extrabold">Confiance et transparence</h2>
-  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
-   {[[Wallet,"Inscription et publication gratuites","Aucun frais avant la première vente confirmée. La commission est le seul coût, annoncé dès le départ."],
-     [FileText,"Conditions écrites","Chaque mission affiche produit, zone, client cible et commission avant toute candidature."],
-     [BadgeCheck,"Vente confirmée, avec preuve","Déclaration avec facture ou preuve de paiement, confirmation de l'entreprise sous 7 jours."],
-     [Scale,"Désaccords traités","Preuves des deux parties, médiation Sellink sous 10 jours ouvrés, décision enregistrée."],
-     [ShieldCheck,"Vie privée","Email, téléphone et identifiants d'entreprise ne sont jamais publics."],
-     [Wallet,"Paiement clair","Virement sous 15 jours après confirmation. Sellink ne détient pas les fonds : pas de séquestre promis sans prestataire validé."],
-     [Check,"Annulation encadrée","Annulation ou retour sous 14 jours : la commission est annulée ou déduite du paiement suivant."],
-     [ShieldCheck,"Responsabilités claires","L'entreprise confirme et paie ; le commercial déclare avec preuve ; Sellink suit et médie."]].map(([Icon,title,d])=>{
-      const I=Icon as LucideIcon; return <article key={title as string} className="rounded-2xl bg-white/5 border border-white/10 p-5">
-       <I className="text-[#60A5FA]" size={24}/><h3 className="font-bold mt-3">{title as string}</h3>
-       <p className="text-sm text-gray-300 mt-1">{d as string}</p></article>; })}
-  </div>
- </div></section>
-
- {/* FAQ PREVIEW */}
- <section className={`${section} py-16`} aria-labelledby="faq-h">
-  <div className="flex flex-wrap justify-between items-end gap-3"><h2 id="faq-h" className="text-3xl font-extrabold">{t.faq}</h2>
-   <Link href="/faq" className="text-[#2563EB] font-semibold">Toutes les questions <ArrowRight size={16} className="inline"/></Link></div>
-  <div className="mt-6 space-y-3 max-w-3xl">
-   {FAQ6.map(([q,ans])=><details key={q} className="card p-5"><summary className="font-bold cursor-pointer">{q}</summary>
-    <p className="text-gray-600 mt-2 text-sm">{ans}</p></details>)}
-  </div>
-  {loc!=="fr"&&<p className="text-xs text-gray-400 mt-4">Certaines informations détaillées de la démonstration sont présentées en français.</p>}
- </section>
-
- {/* FINAL CTA */}
- <section className={`${section} pb-4`}>
-  <div className="bg-[#087f5b] text-white rounded-3xl p-8 sm:p-12 shadow-xl shadow-emerald-950/10">
-   <h2 className="text-3xl sm:text-4xl font-extrabold">{t.final}</h2>
-   <p className="mt-3 text-blue-100">{t.finalSub}</p>
-   <div className="grid sm:grid-cols-2 gap-4 mt-8">
-    <div className="bg-white/10 border border-white/20 rounded-2xl p-6">
-     <p className="font-bold text-lg">Entreprise</p><p className="text-blue-100 text-sm mt-1">Développez votre réseau commercial.</p>
-     <Link href="/inscription?role=company" className="btn bg-white text-[#101828] mt-4">Créer un compte entreprise</Link></div>
-    <div className="bg-white/10 border border-white/20 rounded-2xl p-6">
-     <p className="font-bold text-lg">Commercial</p><p className="text-blue-100 text-sm mt-1">Découvrez de nouvelles opportunités.</p>
-     <Link href="/inscription?role=rep" className="btn bg-white text-[#101828] mt-4">Créer un compte commercial</Link></div>
+  <section className="signal-strip">
+   <div className="max-w-[1280px] mx-auto px-4 lg:px-6 grid sm:grid-cols-2 lg:grid-cols-4">
+    {[
+      [Compass,"Missions disponibles",String(activeMissionCount),"publiées ou démo"],
+      [Users,"Profils du réseau",String(activeProfileCount),"agents et entreprises"],
+      [MapPin,"Villes représentées",String(cityCount),"actuellement indexées"],
+      [ShieldCheck,"Modèle au résultat","0 MAD","avant vente confirmée"],
+    ].map(([Icon,label,value,note])=>{
+      const I=Icon as typeof Compass;
+      return <article key={label as string} className="signal-item px-2 lg:px-5 py-4"><span className="signal-icon"><I size={18}/></span><div><p className="text-[11px] font-bold uppercase tracking-wide text-[#7a877d]">{label as string}</p><p className="mt-1 text-xl font-[850]">{value as string}</p><p className="text-[10px] text-[#96a097]">{note as string}</p></div></article>;
+    })}
    </div>
-  </div>
- </section>
+  </section>
+
+  <section className="max-w-[1280px] mx-auto px-4 lg:px-6 py-10" aria-label="Avantages Sellink">
+   <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    {[
+      ["Agents indépendants","Accédez à des profils commerciaux selon votre ville et votre secteur."],
+      ["Conditions publiques","Les missions présentent clairement leur territoire et leur commission."],
+      ["Commission après vente confirmée","Aucune commission n’est due avant vérification de la vente."],
+      ["Suivi par étapes","Candidature, collaboration, vente, paiement et litige restent traçables."],
+    ].map(([title,description])=><article key={title} className="card p-5"><span className="signal-icon !w-9 !h-9"><Check size={16}/></span><h2 className="mt-4 text-sm font-extrabold">{title}</h2><p className="mt-1 text-xs leading-relaxed text-[#667268]">{description}</p></article>)}
+   </div>
+  </section>
+
+  <section className="max-w-[1280px] mx-auto px-4 lg:px-6 py-16 sm:py-20">
+   <div className="flex flex-wrap items-end justify-between gap-5">
+    <div><p className="section-eyebrow">Opportunités commerciales</p><h2 className="mt-2 max-w-2xl text-3xl sm:text-4xl font-[850] tracking-[-.035em]">Une mission claire vaut mieux qu’un long recrutement.</h2></div>
+    <Link href="/missions" className="text-sm font-extrabold text-[#16885d] inline-flex items-center gap-2">Toutes les missions <ArrowRight size={16}/></Link>
+   </div>
+   {error&&<div className="card p-8 text-center mt-7" role="alert"><p>Impossible de charger les missions.</p><button onClick={retry} className="btn btn-p mt-4">Réessayer</button></div>}
+   {!db&&!error&&<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-7">{[1,2,3].map(i=><div key={i} className="card p-5"><div className="h-3 w-24 rounded bg-gray-200 animate-pulse"/><div className="h-5 w-4/5 rounded bg-gray-200 animate-pulse mt-5"/><div className="h-16 rounded bg-gray-100 animate-pulse mt-4"/></div>)}</div>}
+   {db&&<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-7">{featured.slice(0,6).map(m=><MissionCard key={m.id} m={m}/>)}</div>}
+   {db&&featured.length===0&&<div className="card p-10 text-center mt-7"><h3 className="text-xl font-extrabold">Les prochaines opportunités arrivent bientôt.</h3><p className="text-gray-500 mt-2">Créez votre profil commercial pour être prêt à postuler.</p><Link href="/inscription?role=rep" className="btn btn-p mt-5">Créer mon profil commercial</Link></div>}
+  </section>
+
+  <section className="soft-section">
+   <div className="max-w-[1280px] mx-auto px-4 lg:px-6 py-16 sm:py-20">
+    <div className="grid lg:grid-cols-[.8fr_1.2fr] gap-9 items-end">
+     <div><p className="section-eyebrow">Comment Sellink fonctionne</p><h2 className="mt-2 text-3xl sm:text-4xl font-[850] tracking-[-.035em]">Quatre étapes. Aucun parcours caché.</h2></div>
+     <p className="text-sm sm:text-base leading-relaxed text-[#667268]">Sellink rend les responsabilités explicites : l’entreprise choisit, le commercial réalise, les preuves sont vérifiées et la commission suit un état documenté.</p>
+    </div>
+    <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-8">
+     {STEPS.map(step=>{const Icon=step.icon;return <li key={step.n} className="card p-5 sm:p-6"><div className="flex items-center justify-between"><span className="signal-icon !w-10 !h-10"><Icon size={18}/></span><span className="text-xs font-black text-[#9baa9f]">{step.n}</span></div><h3 className="mt-5 text-lg font-extrabold">{step.title}</h3><p className="mt-2 text-sm leading-relaxed text-[#667268]">{step.text}</p></li>;})}
+    </ol>
+   </div>
+  </section>
+
+  <section className="max-w-[1280px] mx-auto px-4 lg:px-6 py-14" aria-labelledby="sectors-h">
+   <div className="flex flex-wrap justify-between items-end gap-4"><div><p className="section-eyebrow">Explorez les secteurs d'activité</p><h2 id="sectors-h" className="mt-2 text-2xl sm:text-3xl font-[850]">Où souhaitez-vous développer vos ventes ?</h2></div></div>
+   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6">
+    {SECTORS.slice(0,12).map((sector,index)=><Link key={sector} href={`/missions?sector=${encodeURIComponent(sector)}`} className="card p-4"><span className="text-xs font-black text-[#16885d]">{String(index+1).padStart(2,"0")}</span><p className="mt-3 text-sm font-extrabold">{sector}</p></Link>)}
+   </div>
+  </section>
+
+  <section className="max-w-[1280px] mx-auto px-4 lg:px-6 py-16 sm:py-20 grid lg:grid-cols-2 gap-5">
+   <article className="green-panel rounded-[24px] p-7 sm:p-9">
+    <Building2 size={26} className="text-[#c8f169]"/>
+    <h2 className="mt-5 max-w-lg text-3xl font-[850] tracking-[-.035em]">Développez vos ventes sans recruter une équipe permanente.</h2>
+    <ul className="mt-6 grid sm:grid-cols-2 gap-3 text-sm text-[#d0ddd4]">
+     {["Choisir des agents par ville","Publier gratuitement","Accepter les candidatures","Suivre les ventes"].map(x=><li key={x} className="flex items-start gap-2"><Check size={15} className="mt-0.5 text-[#c8f169] shrink-0"/>{x}</li>)}
+    </ul>
+    <Link href="/inscription?role=company" className="btn !bg-[#c8f169] !text-[#173126] mt-7">Publier une mission<ArrowRight size={16}/></Link>
+   </article>
+   <article className="card p-7 sm:p-9">
+    <Target size={26} className="text-[#16885d]"/>
+    <h2 className="mt-5 max-w-lg text-3xl font-[850] tracking-[-.035em]">Votre talent mérite plus d’opportunités commerciales.</h2>
+    <ul className="mt-6 grid sm:grid-cols-2 gap-3 text-sm text-[#667268]">
+     {["Filtrer par mission","Construire son profil","Postuler librement","Suivre ses commissions"].map(x=><li key={x} className="flex items-start gap-2"><Check size={15} className="mt-0.5 text-[#16885d] shrink-0"/>{x}</li>)}
+    </ul>
+    <Link href="/inscription?role=rep" className="btn btn-p mt-7">Créer mon profil<ArrowRight size={16}/></Link>
+   </article>
+  </section>
+
+  <section className="soft-section">
+   <div className="max-w-[1280px] mx-auto px-4 lg:px-6 py-16 sm:py-20">
+    <div className="flex flex-wrap justify-between items-end gap-4"><div><p className="section-eyebrow">Écosystème</p><h2 className="mt-2 text-3xl sm:text-4xl font-[850] tracking-[-.035em]">Entreprises à découvrir</h2></div><Link href="/entreprises" className="text-sm font-extrabold text-[#16885d]">Toutes les entreprises <ArrowRight size={16} className="inline"/></Link></div>
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-7">
+     {companies.slice(0,3).map(u=><CompanyCard key={u.id} u={u} missionCount={published.filter(m=>m.companyId===u.id).length}/>)}
+    </div>
+    {companies.length===0&&<div className="card p-8 text-center mt-7"><p>Les premières entreprises arriveront avec les inscriptions.</p><Link href="/inscription?role=company" className="btn btn-p mt-4">Inscrire mon entreprise</Link></div>}
+   </div>
+  </section>
+
+  <section className="max-w-[1280px] mx-auto px-4 lg:px-6 py-16 sm:py-20">
+   <div className="flex flex-wrap justify-between items-end gap-4"><div><p className="section-eyebrow">Talents commerciaux</p><h2 className="mt-2 text-3xl sm:text-4xl font-[850] tracking-[-.035em]">Agents commerciaux à découvrir — Trouver le bon agent</h2></div><Link href="/agents" className="text-sm font-extrabold text-[#16885d]">Trouver le bon agent <ArrowRight size={16} className="inline"/></Link></div>
+   <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-7">{agents.slice(0,3).map(u=><AgentCard key={u.id} u={u}/>)}</div>
+  </section>
+
+  <section className="soft-section" aria-labelledby="matching-h">
+   <div className="max-w-[1280px] mx-auto px-4 lg:px-6 py-16 sm:py-20 grid lg:grid-cols-[.82fr_1.18fr] gap-8 items-center">
+    <div><p className="section-eyebrow">Matching transparent</p><h2 id="matching-h" className="mt-2 text-3xl sm:text-4xl font-[850] tracking-[-.035em]">Trouver le bon agent pour une vraie mission.</h2>
+     <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#667268]">{MATCH_CRITERIA}</p>
+     {published.length>0&&<div className="mt-5"><label htmlFor="match-mission">Mission de référence</label><select id="match-mission" className="input mt-2" value={matchTarget?.id??""} onChange={e=>setMatchMission(e.target.value)}>{published.map(m=><option key={m.id} value={m.id}>{m.title} — {m.city} · {m.sector}{m.demo?" (démo)":""}</option>)}</select></div>}
+    </div>
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">{matched.map(({u,score,reasons})=><AgentCard key={u.id} u={u} score={score} reasons={reasons}/>)}</div>
+   </div>
+  </section>
+
+  <section className="max-w-[1280px] mx-auto px-4 lg:px-6 py-16 sm:py-20">
+   <div className="grid lg:grid-cols-[.7fr_1.3fr] gap-8">
+    <div><p className="section-eyebrow">Commission</p><h2 className="mt-2 text-3xl sm:text-4xl font-[850] tracking-[-.035em]">{t.calc}</h2><p className="mt-3 text-sm text-[#667268]">Exemple illustratif uniquement. Aucun revenu ou paiement réel n’est garanti.</p></div>
+    <div className="card p-5 sm:p-7 grid lg:grid-cols-[1fr_320px] gap-7 items-center">
+     <div><label htmlFor="amount">Montant d’une vente confirmée</label><input id="amount" type="number" min="0" max="10000000" step="100" value={amount} onChange={e=>setAmount(Number(e.target.value))} className="input mt-2 text-lg font-extrabold"/><input type="range" min="0" max="100000" step="500" value={Math.min(a,100000)} onChange={e=>setAmount(Number(e.target.value))} aria-label="Montant" className="mt-5 w-full accent-[#16885d]"/></div>
+     <dl className="rounded-2xl bg-[#0b1220] p-5 text-white">
+      <div className="flex justify-between border-b border-white/10 pb-3"><dt className="text-xs text-[#aab7af]">Vente</dt><dd className="font-bold">{fmt(a)}</dd></div>
+      <div className="flex justify-between py-3"><dt className="text-xs text-[#aab7af]">Commercial · 7%</dt><dd className="font-bold text-[#c8f169]">{fmt(Math.round(a*.07))}</dd></div>
+       <div className="flex justify-between border-t border-white/10 py-3"><dt className="text-xs text-[#aab7af]">Sellink · 3%</dt><dd className="font-bold">{fmt(Math.round(a*.03))}</dd></div>
+       <div className="flex justify-between border-t border-white/10 pt-3"><dt className="text-xs text-[#aab7af]">Commission totale · 10%</dt><dd className="font-bold text-white">{fmt(Math.round(a*.10))}</dd></div>
+     </dl>
+    </div>
+   </div>
+  </section>
+
+  <section className="max-w-[1280px] mx-auto px-4 lg:px-6 pb-16">
+   <div className="green-panel rounded-[28px] p-8 sm:p-12">
+    <div className="grid lg:grid-cols-[1fr_auto] gap-8 items-end">
+     <div><p className="text-xs font-black uppercase tracking-[.14em] text-[#c8f169]">Le prochain partenariat</p><h2 className="mt-3 max-w-3xl text-3xl sm:text-5xl font-[850] leading-tight tracking-[-.045em]">Construisez une collaboration commerciale, pas juste une liste de profils.</h2></div>
+     <div className="flex flex-wrap gap-3"><Link href="/inscription?role=company" className="btn !bg-[#c8f169] !text-[#173126]">Créer un compte entreprise</Link><Link href="/inscription?role=rep" className="btn border border-white/15 bg-white/7 text-white">Rejoindre comme commercial</Link></div>
+    </div>
+   </div>
+  </section>
+
+  <section className="max-w-[1280px] mx-auto px-4 lg:px-6 pb-16" aria-labelledby="faq-h">
+   <div className="flex flex-wrap justify-between items-end gap-4"><div><p className="section-eyebrow">Questions fréquentes</p><h2 id="faq-h" className="mt-2 text-3xl font-[850]">Les réponses essentielles.</h2></div><Link href="/faq" className="text-sm font-extrabold text-[#16885d]">Toutes les questions</Link></div>
+   <div className="mt-6 grid md:grid-cols-2 gap-3">
+    {[["L’inscription est-elle gratuite ?","Oui. Entreprises et commerciaux peuvent créer un compte gratuitement."],["Quand la commission est-elle due ?","Seulement après une vente déclarée puis confirmée par l’entreprise."],["Comment sont répartis les 10 % ?","7 % au commercial et 3 % à Sellink selon le modèle présenté."],["Les témoignages sont-ils réels ?","Les exemples visibles sont fictifs et clairement étiquetés comme démonstrations."],["Comment une vente est-elle confirmée ?","Le commercial fournit une preuve, puis l’entreprise confirme ou ouvre un litige."],["Confiance et transparence","Chaque montant, statut et commission doit rester traçable. Les simulations sont clairement séparées des données réelles."]].map(([q,a])=><details key={q} className="card p-5"><summary className="cursor-pointer font-extrabold">{q}</summary><p className="mt-3 text-sm leading-relaxed text-[#667268]">{a}</p></details>)}
+   </div>
+   <p className="mt-4 text-xs text-[#667268]">Témoignages de démonstration fictifs — démo fictive : les exemples illustrent le modèle et ne représentent pas de vrais avis clients.</p>
+  </section>
  </div>;
 }
