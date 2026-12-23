@@ -1,6 +1,6 @@
 // Sellink — schéma de base de données (PostgreSQL, via Supabase ou local)
 // Plateforme qui connecte des entreprises et des commerciaux indépendants.
-// Modèle économique : 0 DH à l'entrée, commission de 10 % uniquement après
+// Modèle économique : inscription gratuite, commission de 10 % uniquement après
 // une vente confirmée (7 % pour le commercial, 3 % pour Sellink).
 // Langue par défaut de l'interface : français.
 
@@ -69,7 +69,7 @@ model User {
   supabaseId   String? @unique
   name         String
   avatarUrl    String?
-  phone        String?
+  phone        String? // format marocain +212…
   role         Role
   locale       String  @default("fr")
   isVerified   Boolean @default(false)
@@ -106,6 +106,8 @@ model Company {
   country     String  @default("Maroc")
   // Tranche d'effectif libre, ex. "1-10", "11-50" — pas de chiffre inventé.
   size        String?
+  ice         String? // Identifiant Commun de l'Entreprise (15 chiffres)
+  rc          String? // Registre de Commerce
   isVerified  Boolean @default(false)
 
   createdAt DateTime @default(now())
@@ -139,6 +141,8 @@ model SalesRep {
 
   applications  Application[]
   conversations Conversation[]
+  sales         Sale[]
+  experiences   Experience[]
   reviews       Review[]       @relation("ReviewTargetRep")
 
   @@index([city])
@@ -161,7 +165,7 @@ model Opportunity {
   isRemote    Boolean           @default(false)
   status      OpportunityStatus @default(DRAFT)
 
-  // Modèle Sellink : 0 DH à l'entrée, commission après vente confirmée.
+  // Modèle Sellink : inscription gratuite, commission après vente confirmée.
   entryFeeMad       Decimal @default(0) @db.Decimal(10, 2)
   commissionPercent Decimal @default(10) @db.Decimal(5, 2) // total
   repPercent        Decimal @default(7) @db.Decimal(5, 2) // part commercial
@@ -176,6 +180,7 @@ model Opportunity {
   applications  Application[]
   conversations Conversation[]
   savedBy       SavedOpportunity[]
+  sales         Sale[]
   reviews       Review[]
 
   @@index([companyId])
@@ -329,3 +334,51 @@ model Review {
   @@index([authorId])
   @@map("reviews")
 }
+
+// ---------------------------------------------------------------------------
+// Ventes confirmées et commissions (10 % = 7 % commercial + 3 % Sellink)
+// ---------------------------------------------------------------------------
+
+enum SaleStatus { DECLARED CONFIRMED REJECTED DISPUTED }
+enum PaymentStatus { DUE PAYMENT_DECLARED PAID }
+
+model Sale {
+  id              String        @id @default(cuid())
+  opportunityId   String
+  opportunity     Opportunity   @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  repId           String
+  rep             SalesRep      @relation(fields: [repId], references: [id], onDelete: Cascade)
+  amountMad       Decimal       @db.Decimal(12, 2)
+  clientRef       String
+  evidence        String
+  status          SaleStatus    @default(DECLARED)
+  paymentStatus   PaymentStatus @default(DUE)
+  commissionTotal Decimal       @db.Decimal(12, 2) // 10 %
+  repShare        Decimal       @db.Decimal(12, 2) // 7 %
+  platformShare   Decimal       @db.Decimal(12, 2) // 3 %
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  // Anti-doublon : même mission + commercial + client + montant
+  @@unique([opportunityId, repId, clientRef, amountMad])
+  @@index([repId])
+  @@index([status])
+  @@map("sales")
+}
+
+// ---------------------------------------------------------------------------
+// Sprint 01 — référentiels et invitations
+// ---------------------------------------------------------------------------
+
+model Industry { id String @id @default(cuid()) name String @unique @@map("industries") }
+model Skill { id String @id @default(cuid()) name String @unique @@map("skills") }
+model Language { id String @id @default(cuid()) code String @unique name String @@map("languages") }
+model Location { id String @id @default(cuid()) city String region String? country String @default("Maroc")
+  @@unique([city, country]) @@map("locations") }
+model Experience {
+  id String @id @default(cuid()) repId String rep SalesRep @relation(fields: [repId], references: [id], onDelete: Cascade)
+  title String company String? years Decimal? @db.Decimal(4,1) description String?
+  @@index([repId]) @@map("experiences") }
+model Invitation {
+  id String @id @default(cuid()) companyId String repId String opportunityId String
+  status String @default("envoyée") createdAt DateTime @default(now())
+  @@unique([companyId, repId, opportunityId]) @@index([repId]) @@map("invitations") }

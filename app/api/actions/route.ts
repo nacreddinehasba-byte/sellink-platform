@@ -1,0 +1,78 @@
+import { z } from "zod";
+import { db, persist, newId, now, notify, rateLimited, sessionUser, view } from "@/lib/server";
+const str=(max:number)=>z.string().trim().min(1).max(max);
+const S=z.discriminatedUnion("type",[
+ z.object({type:z.literal("publishMission"),title:str(160),sector:str(80),city:str(80),description:str(3000)}),
+ z.object({type:z.literal("apply"),missionId:str(60),message:str(2000)}),
+ z.object({type:z.literal("decideApplication"),id:str(60),status:z.enum(["acceptée","refusée"])}),
+ z.object({type:z.literal("sendMessage"),toId:str(60),text:str(2000)}),
+ z.object({type:z.literal("markRead"),toId:str(60)}),
+ z.object({type:z.literal("toggleSaved"),userId:str(60)}),
+ z.object({type:z.literal("updateProfile"),name:str(120),city:str(80),sector:str(80),bio:z.string().max(2000),skills:z.string().max(500),languages:z.string().max(200),experience:z.string().max(80),
+  phone:z.string().trim().regex(/^(\+212|0)([5-7]\d{8})$/).optional().or(z.literal("")),
+  ice:z.string().trim().regex(/^\d{15}$/).optional().or(z.literal("")),rc:z.string().trim().max(30).optional().or(z.literal(""))}),
+ z.object({type:z.literal("declareSale"),missionId:str(60),amount:z.number().positive().max(1e9),clientRef:str(120),evidence:str(2000)}),
+ z.object({type:z.literal("decideSale"),id:str(60),status:z.enum(["confirmée","refusée","litige"])}),
+ z.object({type:z.literal("declarePayment"),id:str(60)}),
+ z.object({type:z.literal("confirmPayment"),id:str(60)}),
+ z.object({type:z.literal("markNotificationsRead")}),
+ z.object({type:z.literal("inviteRep"),repId:str(60),missionId:str(60)}),
+ z.object({type:z.literal("contact"),name:str(120),email:z.string().trim().toLowerCase().email(),message:str(3000)}),
+]);
+const err=(m:string,s=400)=>Response.json({error:m},{status:s});
+export async function POST(req:Request){ if(rateLimited(req,"actions",60)) return err("Trop de requêtes. Réessayez dans une minute.",429);
+ const p=S.safeParse(await req.json().catch(()=>null)); if(!p.success) return err("Données invalides. Vérifiez les champs.");
+ const a=p.data, d=db();
+ if(a.type==="contact"){ d.contact.push({name:a.name,email:a.email,message:a.message,at:now()}); persist(); return Response.json({ok:true}); }
+ const me=sessionUser(req); if(!me) return err("Connectez-vous d'abord.",401);
+ switch(a.type){
+  case "publishMission":{ if(me.role!=="company") return err("Seules les entreprises publient des missions.",403);
+   d.missions.unshift({id:newId(),companyId:me.id,companyName:me.name,title:a.title,sector:a.sector,city:a.city,description:a.description,
+    commission:"10% après vente confirmée",contract:"Indépendant",createdAt:now().slice(0,10)}); break; }
+  case "apply":{ if(me.role!=="rep") return err("Seuls les commerciaux postulent.",403);
+   const m=d.missions.find(x=>x.id===a.missionId); if(!m) return err("Mission introuvable.",404);
+   if(d.applications.some(x=>x.missionId===m.id&&x.repId===me.id)) return err("Vous avez déjà postulé à cette mission.",409);
+   d.applications.push({id:newId(),missionId:m.id,repId:me.id,repName:me.name,message:a.message,status:"en attente",createdAt:now()});
+   notify(m.companyId,`Nouvelle candidature de ${me.name} pour « ${m.title} ».`,"/dashboard"); break; }
+  case "decideApplication":{ const app=d.applications.find(x=>x.id===a.id); if(!app) return err("Candidature introuvable.",404);
+   const m=d.missions.find(x=>x.id===app.missionId);
+   if(!m||m.companyId!==me.id) return err("Vous ne pouvez décider que pour vos missions.",403);
+   app.status=a.status; notify(app.repId,`Votre candidature pour « ${m.title} » est ${a.status}.`,"/dashboard"); break; }
+  case "sendMessage":{ const to=d.users.find(u=>u.id===a.toId); if(!to||to.id===me.id) return err("Destinataire invalide.");
+   d.messages.push({id:newId(),fromId:me.id,toId:to.id,text:a.text,at:now(),read:false});
+   notify(to.id,`Nouveau message de ${me.name}.`,`/messages?to=${me.id}`); break; }
+  case "markRead":{ d.messages.forEach(m=>{ if(m.fromId===a.toId&&m.toId===me.id) m.read=true; }); break; }
+  case "toggleSaved":{ if(a.userId===me.id) return err("Vous ne pouvez pas vous sauvegarder.");
+   const cur=d.savedBy[me.id]??[]; d.savedBy[me.id]=cur.includes(a.userId)?cur.filter(s=>s!==a.userId):[...cur,a.userId]; break; }
+  case "updateProfile":{ Object.assign(me,{name:a.name,city:a.city,sector:a.sector,bio:a.bio,skills:a.skills,languages:a.languages,experience:a.experience,phone:a.phone,ice:a.ice,rc:a.rc});
+   d.missions.forEach(m=>{ if(m.companyId===me.id) m.companyName=me.name; }); break; }
+  case "declareSale":{ if(me.role!=="rep") return err("Seuls les commerciaux déclarent une vente.",403);
+   const m=d.missions.find(x=>x.id===a.missionId); if(!m) return err("Mission introuvable.",404);
+   const accepted=d.applications.some(x=>x.missionId===m.id&&x.repId===me.id&&x.status==="acceptée");
+   if(!accepted) return err("Déclarez une vente seulement après une candidature acceptée sur cette mission.",403);
+   const dup=d.sales.some(s=>s.missionId===m.id&&s.repId===me.id&&s.clientRef.toLowerCase()===a.clientRef.toLowerCase()
+     &&s.amount===a.amount&&s.status!=="refusée");
+   if(dup) return err("Cette vente semble déjà déclarée (même client et même montant).",409);
+   const total=Math.round(a.amount*0.10*100)/100, rep=Math.round(a.amount*0.07*100)/100;
+   d.sales.unshift({id:newId(),missionId:m.id,missionTitle:m.title,companyId:m.companyId,repId:me.id,repName:me.name,
+    amount:a.amount,clientRef:a.clientRef,evidence:a.evidence,status:"déclarée",paymentStatus:"à payer",
+    commissionTotal:total,repShare:rep,platformShare:Math.round((total-rep)*100)/100,createdAt:now()});
+   notify(m.companyId,`Vente déclarée par ${me.name} : ${a.amount} DH (${a.clientRef}). À confirmer.`,"/dashboard"); break; }
+  case "decideSale":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
+   if(s.companyId!==me.id) return err("Seule l'entreprise de la mission confirme la vente.",403);
+   s.status=a.status; notify(s.repId,`Vente ${a.status} : ${s.amount} DH. Commission 10% = ${s.commissionTotal} DH (votre part 7% = ${s.repShare} DH).`,"/dashboard"); break; }
+  case "declarePayment":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
+   if(s.companyId!==me.id) return err("Seule l'entreprise déclare le paiement.",403);
+   if(s.status!=="confirmée") return err("La vente doit être confirmée avant le paiement.");
+   s.paymentStatus="paiement déclaré"; notify(s.repId,`Paiement déclaré pour la vente de ${s.amount} DH. Confirmez la réception.`,"/dashboard"); break; }
+  case "confirmPayment":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
+   if(s.repId!==me.id) return err("Seul le commercial confirme la réception.",403);
+   if(s.paymentStatus!=="paiement déclaré") return err("Aucun paiement déclaré pour cette vente.");
+   s.paymentStatus="payée"; notify(s.companyId,`Réception du paiement confirmée par ${me.name} (${s.amount} DH).`,"/dashboard"); break; }
+  case "inviteRep":{ if(me.role!=="company") return err("Seules les entreprises invitent des commerciaux.",403);
+   const m=d.missions.find(x=>x.id===a.missionId&&x.companyId===me.id); if(!m) return err("Mission introuvable ou pas à vous.",404);
+   const rep=d.users.find(u=>u.id===a.repId&&u.role==="rep"); if(!rep) return err("Commercial introuvable.",404);
+   notify(rep.id,`Invitation : ${me.name} vous invite à postuler à « ${m.title} ».`,`/missions/${m.id}`); break; }
+  case "markNotificationsRead":{ d.notifications.forEach(n=>{ if(n.userId===me.id) n.read=true; }); break; }
+ }
+ persist(); return Response.json(view(me)); }

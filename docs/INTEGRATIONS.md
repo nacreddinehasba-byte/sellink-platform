@@ -3,8 +3,7 @@
 Guide simple pour brancher les services externes de Sellink.
 
 **Point important : le mode local fonctionne sans aucune clé.**
-Sans configuration, l'application démarre, les données restent dans le
-navigateur, et les fonctions liées à Supabase, Stripe et Resend sont
+Sans configuration, l'application démarre, les données restent sur le serveur, et les fonctions liées à Supabase, Stripe et Resend sont
 simplement désactivées. On ajoute les clés quand on en a besoin, un
 service à la fois. Toutes les variables sont listées dans `.env.example` :
 copiez-le en `.env.local`, remplissez ce que vous avez, laissez le reste vide.
@@ -35,12 +34,13 @@ Sellink). Aucun service ci-dessous ne change ce modèle.
    - l'URL « direct connection » (port 5432) → `DIRECT_URL`
 4. Créer les tables depuis le schéma Prisma :
    `npx prisma migrate dev` (ou `npx prisma db push` pour un premier test).
+   Puis exécuter `supabase/rls.sql` dans le SQL Editor Supabase (Row Level Security).
 5. Dans **Authentication → Providers**, activer Email (et les autres
    fournisseurs voulus). Vérifier les e-mails de confirmation dans
    **Authentication → Email Templates** si besoin.
 
-Sans Supabase : pas de comptes partagés entre appareils, les données
-restent locales au navigateur.
+Sans Supabase : comptes et données vivent sur le serveur de l'application
+(fichier JSON ; éphémère sur Vercel). Définir `SESSION_SECRET` en production.
 
 ## 2. Stripe — encaissement des commissions
 

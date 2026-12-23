@@ -1,34 +1,98 @@
-"use client"; import { useState } from "react"; import Link from "next/link"; import { useDB, Empty, MissionCard, UserCard } from "@/components/ui"; import { uid } from "@/lib/store";
-export default function Page(){ const {db,update}=useDB(); const [f,setF]=useState({title:"",sector:"",city:"Casablanca",description:""});
- if(!db) return <p className="p-10">Chargement…</p>; const me=db.users.find(u=>u.id===db.session);
- if(!me) return <div className="max-w-md mx-auto px-4 py-14"><Empty text="Connectez-vous pour voir votre tableau de bord."/><Link href="/connexion" className="btn btn-p mt-4">Connexion</Link></div>;
+"use client"; import { useState } from "react"; import Link from "next/link";
+import { useDB, Empty, MissionCard, UserCard, Skeleton } from "@/components/ui";
+import { profileCompletion } from "@/lib/store";
+export default function Page(){ const {db,act}=useDB();
+ const [f,setF]=useState({title:"",sector:"",city:"Casablanca",description:""});
+ const [sale,setSale]=useState({missionId:"",amount:"",clientRef:"",evidence:""});
+ const [err,setErr]=useState(""); const [ok,setOk]=useState("");
+ if(!db) return <Skeleton/>; const me=db.users.find(u=>u.id===db.session);
+ if(!me) return <div className="max-w-md mx-auto px-4 py-14"><Empty text="Connectez-vous pour voir votre tableau de bord." cta="Connexion" href="/connexion"/></div>;
+ const run=async(type:string,payload:Record<string,unknown>={},done="")=>{ const x=await act(type,payload);
+  if(x){setErr(x);setOk("");return false;} setErr(""); setOk(done); return true; };
  const myMissions=db.missions.filter(m=>m.companyId===me.id);
  const received=db.applications.filter(a=>myMissions.some(m=>m.id===a.missionId));
  const mine=db.applications.filter(a=>a.repId===me.id);
+ const accepted=mine.filter(a=>a.status==="acceptée");
  const savedUsers=db.users.filter(u=>db.saved.includes(u.id));
+ const unread=db.messages.filter(m=>m.toId===me.id&&!m.read).length;
+ const confirmed=db.sales.filter(s=>s.status==="confirmée");
  return <div className="max-w-7xl mx-auto px-4 py-10"><h1 className="text-3xl font-extrabold">Bonjour, {me.name}</h1>
  <p className="text-gray-500">{me.role==="company"?"Compte entreprise":"Compte commercial"} · {me.city} · {me.sector}</p>
- <div className="grid sm:grid-cols-3 gap-4 mt-6">
+ <div className="card p-4 mt-4 max-w-xl"><div className="flex justify-between text-sm font-semibold"><span>Profil complété</span><span>{profileCompletion(me)}%</span></div>
+ <div className="h-2 bg-gray-100 rounded-full mt-2"><div className="h-2 bg-[#10B981] rounded-full" style={{width:profileCompletion(me)+"%"}}/></div>
+ {profileCompletion(me)<100&&<Link href="/parametres" className="text-sm text-[#2563EB] font-semibold mt-2 inline-block">Compléter mon profil</Link>}</div>
+ {err&&<p className="text-red-600 font-semibold mt-3" role="alert">{err}</p>}
+ {ok&&<p className="text-emerald-600 font-semibold mt-3">{ok}</p>}
+ <div className="grid sm:grid-cols-4 gap-4 mt-6">
   <div className="card p-5"><p className="text-sm text-gray-500">{me.role==="company"?"Missions publiées":"Candidatures"}</p><p className="text-3xl font-extrabold">{me.role==="company"?myMissions.length:mine.length}</p></div>
-  <div className="card p-5"><p className="text-sm text-gray-500">Candidatures {me.role==="company"?"reçues":"acceptées"}</p><p className="text-3xl font-extrabold">{me.role==="company"?received.length:mine.filter(a=>a.status==="acceptée").length}</p></div>
-  <div className="card p-5"><p className="text-sm text-gray-500">Messages</p><p className="text-3xl font-extrabold">{db.messages.filter(m=>m.toId===me.id).length}</p></div></div>
+  <div className="card p-5"><p className="text-sm text-gray-500">Candidatures {me.role==="company"?"reçues":"acceptées"}</p><p className="text-3xl font-extrabold">{me.role==="company"?received.length:accepted.length}</p></div>
+  <div className="card p-5"><p className="text-sm text-gray-500">Messages non lus</p><p className="text-3xl font-extrabold">{unread}</p></div>
+  <div className="card p-5"><p className="text-sm text-gray-500">{me.role==="company"?"Commissions dues (10%)":"Commissions gagnées (7%)"}</p>
+   <p className="text-3xl font-extrabold">{confirmed.reduce((s,x)=>s+(me.role==="company"?x.commissionTotal:x.repShare),0)} DH</p></div></div>
+
+ <section className="card p-6 mt-8"><div className="flex justify-between items-center gap-3 flex-wrap">
+  <h2 className="font-extrabold text-xl">Notifications</h2>
+  {db.notifications.some(n=>!n.read)&&<button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("markNotificationsRead")}>Tout marquer comme lu</button>}</div>
+  <div className="space-y-2 mt-4">{db.notifications.slice(0,10).map(n=>
+   <Link key={n.id} href={n.link} className={`block rounded-xl px-4 py-3 text-sm ${n.read?"bg-gray-50 text-gray-600":"bg-blue-50 font-semibold"}`}>{n.text}</Link>)}
+  {db.notifications.length===0&&<p className="text-gray-500 text-sm">Aucune notification pour le moment.</p>}</div></section>
+
  {me.role==="company"&&<><section className="card p-6 mt-8"><h2 className="font-extrabold text-xl">Publier une mission</h2>
-  <form className="grid sm:grid-cols-2 gap-4 mt-4" onSubmit={e=>{e.preventDefault(); update(d=>{d.missions.unshift({id:uid(),companyId:me.id,companyName:me.name,...f,commission:"10% après vente confirmée",contract:"Indépendant",createdAt:new Date().toISOString().slice(0,10)});}); setF({title:"",sector:"",city:"Casablanca",description:""});}}>
+  <form className="grid sm:grid-cols-2 gap-4 mt-4" onSubmit={async e=>{e.preventDefault();
+   if(await run("publishMission",f,"Mission publiée.")) setF({title:"",sector:"",city:"Casablanca",description:""});}}>
   <div className="sm:col-span-2"><label>Titre<input required className="input mt-1" value={f.title} onChange={e=>setF({...f,title:e.target.value})}/></label></div>
   <div><label>Secteur<input required className="input mt-1" value={f.sector} onChange={e=>setF({...f,sector:e.target.value})}/></label></div>
   <div><label>Ville<input required className="input mt-1" value={f.city} onChange={e=>setF({...f,city:e.target.value})}/></label></div>
   <div className="sm:col-span-2"><label>Description<textarea required rows={3} className="input mt-1" value={f.description} onChange={e=>setF({...f,description:e.target.value})}/></label></div>
   <button className="btn btn-p">Publier la mission</button></form></section>
-  <h2 className="font-extrabold text-xl mt-8">Mes missions</h2><div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{myMissions.map(m=><MissionCard key={m.id} m={m}/>)}</div>
+  <h2 className="font-extrabold text-xl mt-8">Mes missions</h2>
+  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{myMissions.map(m=><MissionCard key={m.id} m={m}/>)}</div>
   {myMissions.length===0&&<div className="mt-4"><Empty text="Aucune mission publiée. Publiez la première ci-dessus."/></div>}
   <h2 className="font-extrabold text-xl mt-8">Candidatures reçues</h2><div className="space-y-3 mt-4">
-  {received.map(a=>{const m=db.missions.find(x=>x.id===a.missionId); return <div key={a.id} className="card p-5"><p className="font-bold">{a.repName}</p><p className="text-sm text-gray-500">{m?.title} · {a.status}</p><p className="mt-2 text-sm">{a.message}</p>
-   {a.status==="en attente"&&<div className="flex gap-2 mt-3"><button className="btn btn-p !py-1.5 text-sm" onClick={()=>update(d=>{const x=d.applications.find(y=>y.id===a.id); if(x)x.status="acceptée";})}>Accepter</button>
-   <button className="btn btn-o !py-1.5 text-sm" onClick={()=>update(d=>{const x=d.applications.find(y=>y.id===a.id); if(x)x.status="refusée";})}>Refuser</button></div>}</div>;})}
-  {received.length===0&&<Empty text="Aucune candidature reçue pour le moment."/>}</div></>}
+  {received.map(a=>{const m=db.missions.find(x=>x.id===a.missionId); return <div key={a.id} className="card p-5">
+   <p className="font-bold">{a.repName}</p><p className="text-sm text-gray-500">{m?.title} · {a.status}</p><p className="mt-2 text-sm">{a.message}</p>
+   <div className="flex gap-2 mt-3 flex-wrap">
+   {a.status==="en attente"&&<><button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("decideApplication",{id:a.id,status:"acceptée"},"Candidature acceptée.")}>Accepter</button>
+   <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("decideApplication",{id:a.id,status:"refusée"})}>Refuser</button></>}
+   <Link href={`/messages?to=${a.repId}`} className="btn btn-o !py-1.5 text-sm">Message</Link></div></div>;})}
+  {received.length===0&&<Empty text="Aucune candidature reçue pour le moment." cta="Voir les commerciaux" href="/commerciaux"/>}</div></>}
+
  {me.role==="rep"&&<><h2 className="font-extrabold text-xl mt-8">Mes candidatures</h2><div className="space-y-3 mt-4">
-  {mine.map(a=>{const m=db.missions.find(x=>x.id===a.missionId); return <div key={a.id} className="card p-5"><p className="font-bold">{m?.title}</p><p className="text-sm text-gray-500">{m?.companyName} · Statut : {a.status}</p></div>;})}
-  {mine.length===0&&<Empty text="Aucune candidature. Parcourez les missions et postulez."/>}</div>
-  <Link href="/missions" className="btn btn-p mt-5">Voir les missions</Link></>}
- {savedUsers.length>0&&<><h2 className="font-extrabold text-xl mt-8">Favoris</h2><div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{savedUsers.map(u=><UserCard key={u.id} u={u}/>)}</div></>}
+  {mine.map(a=>{const m=db.missions.find(x=>x.id===a.missionId); return <div key={a.id} className="card p-5">
+   <p className="font-bold">{m?.title}</p><p className="text-sm text-gray-500">{m?.companyName} · Statut : {a.status}</p></div>;})}
+  {mine.length===0&&<Empty text="Aucune candidature. Parcourez les missions et postulez." cta="Voir les missions" href="/missions"/>}</div>
+  <section className="card p-6 mt-8"><h2 className="font-extrabold text-xl">Déclarer une vente</h2>
+  <p className="text-sm text-gray-500 mt-1">Après une candidature acceptée. L'entreprise confirme, puis la commission de 10% est calculée : 7% pour vous, 3% pour Sellink.</p>
+  {accepted.length===0?<p className="text-sm mt-3">Aucune mission acceptée pour le moment.</p>:
+  <form className="grid sm:grid-cols-2 gap-4 mt-4" onSubmit={async e=>{e.preventDefault();
+   if(await run("declareSale",{missionId:sale.missionId||accepted[0].missionId,amount:Number(sale.amount),clientRef:sale.clientRef,evidence:sale.evidence},"Vente déclarée. L'entreprise doit la confirmer."))
+    setSale({missionId:"",amount:"",clientRef:"",evidence:""});}}>
+   <div><label>Mission<select className="input mt-1" value={sale.missionId} onChange={e=>setSale({...sale,missionId:e.target.value})}>
+    {accepted.map(a=><option key={a.id} value={a.missionId}>{db.missions.find(m=>m.id===a.missionId)?.title}</option>)}</select></label></div>
+   <div><label>Montant de la vente (DH)<input required type="number" min="1" step="0.01" className="input mt-1" value={sale.amount} onChange={e=>setSale({...sale,amount:e.target.value})}/></label></div>
+   <div><label>Référence client<input required className="input mt-1" value={sale.clientRef} onChange={e=>setSale({...sale,clientRef:e.target.value})} placeholder="Nom boutique, n° facture…"/></label></div>
+   <div><label>Preuve / détail<input required className="input mt-1" value={sale.evidence} onChange={e=>setSale({...sale,evidence:e.target.value})} placeholder="Facture, bon de livraison…"/></label></div>
+   <button className="btn btn-p">Déclarer la vente</button></form>}</section></>}
+
+ <h2 className="font-extrabold text-xl mt-8">Ventes et commissions</h2><div className="space-y-3 mt-4">
+  {db.sales.map(s=><div key={s.id} className="card p-5">
+   <p className="font-bold">{s.missionTitle}</p>
+   <p className="text-sm text-gray-500">{s.repName} · Client : {s.clientRef} · {s.createdAt.slice(0,10)}</p>
+   <p className="mt-2 text-sm">Vente : <b>{s.amount} DH</b> · Statut : <b>{s.status}</b> · Paiement : <b>{s.paymentStatus}</b></p>
+   <p className="text-sm">Commission 10% : <b>{s.commissionTotal} DH</b> — commercial 7% : {s.repShare} DH · Sellink 3% : {s.platformShare} DH</p>
+   <p className="text-sm text-gray-500 mt-1">Preuve : {s.evidence}</p>
+   <div className="flex gap-2 mt-3 flex-wrap">
+   {me.role==="company"&&s.status==="déclarée"&&<>
+    <button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("decideSale",{id:s.id,status:"confirmée"},"Vente confirmée.")}>Confirmer la vente</button>
+    <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("decideSale",{id:s.id,status:"litige"})}>Ouvrir un litige</button>
+    <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("decideSale",{id:s.id,status:"refusée"})}>Refuser</button></>}
+   {me.role==="company"&&s.status==="confirmée"&&s.paymentStatus==="à payer"&&
+    <button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("declarePayment",{id:s.id},"Paiement déclaré. Le commercial confirme la réception.")}>Déclarer le paiement</button>}
+   {me.role==="rep"&&s.paymentStatus==="paiement déclaré"&&
+    <button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("confirmPayment",{id:s.id},"Réception confirmée. Commission payée.")}>Confirmer la réception</button>}
+   </div></div>)}
+  {db.sales.length===0&&<Empty text="Aucune vente pour le moment. Les commissions apparaîtront ici après confirmation."/>}</div>
+
+ {savedUsers.length>0&&<><h2 className="font-extrabold text-xl mt-8">Favoris</h2>
+  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{savedUsers.map(u=><UserCard key={u.id} u={u}/>)}</div></>}
  </div>; }

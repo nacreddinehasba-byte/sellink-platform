@@ -1,0 +1,66 @@
+import { randomBytes, scryptSync, timingSafeEqual, createHmac, createHash } from "crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
+import { join } from "path";
+import type { DB, User } from "./store";
+
+// Base serveur. Sans DATABASE_URL (Supabase), stockage JSON sur le serveur :
+// - en local : ./data/sellink.json (ignoré par git)
+// - sur Vercel : /tmp (éphémère — brancher Supabase pour la production réelle,
+//   voir docs/INTEGRATIONS.md et supabase/rls.sql)
+export interface ServerUser extends User { passwordHash:string; resetHash?:string; resetExp?:number }
+export interface ServerDB extends Omit<DB,"users"|"session"|"saved"> { users:ServerUser[]; savedBy:Record<string,string[]>; contact:{name:string;email:string;message:string;at:string}[] }
+const dir = process.env.VERCEL ? "/tmp/sellink" : join(process.cwd(),"data");
+const file = join(dir,"sellink.json");
+const uid = () => randomBytes(8).toString("hex");
+export const now = () => new Date().toISOString();
+export function hashPw(pw:string){ const s=randomBytes(16).toString("hex"); return s+":"+scryptSync(pw,s,64).toString("hex"); }
+export function checkPw(pw:string, stored:string){ const [s,h]=stored.split(":"); if(!s||!h) return false;
+  const a=scryptSync(pw,s,64), b=Buffer.from(h,"hex"); return a.length===b.length && timingSafeEqual(a,b); }
+const demoPw = () => process.env.SELLINK_DEMO_PASSWORD || randomBytes(12).toString("hex");
+function seed(): ServerDB { const pw=hashPw(demoPw()); return {
+  savedBy:{}, contact:[], applications:[], messages:[], sales:[], notifications:[],
+  users:[
+   {id:"demo-co1",name:"Entreprise démo — Cosmétiques",email:"demo-entreprise@sellink.local",passwordHash:pw,role:"company",city:"Casablanca",sector:"Cosmétiques",bio:"Profil de démonstration. Remplacez-le par votre vraie entreprise après inscription.",skills:"",languages:"Français, Darija",experience:"",demo:true},
+   {id:"demo-co2",name:"Entreprise démo — Agroalimentaire",email:"demo-agro@sellink.local",passwordHash:pw,role:"company",city:"Agadir",sector:"Agroalimentaire",bio:"Profil de démonstration.",skills:"",languages:"Français, Arabe",experience:"",demo:true},
+   {id:"demo-rep1",name:"Commercial démo — Casablanca",email:"demo-commercial@sellink.local",passwordHash:pw,role:"rep",city:"Casablanca",sector:"Cosmétiques",bio:"Profil de démonstration : prospection terrain et vente en boutique.",skills:"Prospection, négociation, suivi client",languages:"Darija, Français",experience:"3 ans",demo:true},
+   {id:"demo-rep2",name:"Commerciale démo — Rabat",email:"demo-commerciale@sellink.local",passwordHash:pw,role:"rep",city:"Rabat",sector:"Services B2B",bio:"Profil de démonstration : vente B2B par téléphone et rendez-vous.",skills:"Télévente, CRM, rendez-vous",languages:"Français, Anglais, Darija",experience:"5 ans",demo:true}],
+  missions:[
+   {id:"demo-m1",companyId:"demo-co1",companyName:"Entreprise démo — Cosmétiques",title:"Mission démo : vendre une crème aux boutiques",sector:"Cosmétiques",city:"Casablanca",description:"Exemple de mission. L'entreprise paie seulement après une vente confirmée : 10% du montant, dont 7% pour le commercial et 3% pour Sellink.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",demo:true},
+   {id:"demo-m2",companyId:"demo-co2",companyName:"Entreprise démo — Agroalimentaire",title:"Mission démo : ouvrir des points de vente",sector:"Agroalimentaire",city:"Agadir",description:"Exemple de mission terrain auprès des épiceries et supérettes.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",demo:true}]}; }
+let cache: ServerDB|null=null;
+export function db(): ServerDB { if(cache) return cache;
+  try{ if(existsSync(file)){ cache=JSON.parse(readFileSync(file,"utf8")) as ServerDB; return cache; } }catch{}
+  cache=seed(); persist(); return cache; }
+export function persist(){ try{ mkdirSync(dir,{recursive:true}); writeFileSync(file,JSON.stringify(cache)); }catch{} }
+export function newId(){ return uid(); }
+export function notify(userId:string,text:string,link:string){ db().notifications.unshift({id:uid(),userId,text,link,read:false,at:now()}); }
+// Session : cookie httpOnly signé HMAC. SESSION_SECRET en production.
+const secret = process.env.SESSION_SECRET || "sellink-dev-secret-change-in-production";
+export function makeSession(userId:string){ const exp=Date.now()+7*864e5; const body=`${userId}.${exp}`;
+  return body+"."+createHmac("sha256",secret).update(body).digest("hex"); }
+export function readSession(v:string|undefined): string|null { if(!v) return null;
+  const [id,exp,sig]=v.split("."); if(!id||!exp||!sig||Number(exp)<Date.now()) return null;
+  const good=createHmac("sha256",secret).update(`${id}.${exp}`).digest("hex");
+  return sig.length===good.length && timingSafeEqual(Buffer.from(sig),Buffer.from(good)) ? id : null; }
+export const COOKIE="sellink-session";
+export function sessionUser(req:Request): ServerUser|null { const c=req.headers.get("cookie")??"";
+  const m=c.split(";").map(s=>s.trim()).find(s=>s.startsWith(COOKIE+"="));
+  const id=readSession(m?decodeURIComponent(m.slice(COOKIE.length+1)):undefined);
+  return id? db().users.find(u=>u.id===id)??null : null; }
+export function cookieHeader(userId:string|null){ const v=userId?makeSession(userId):"";
+  return `${COOKIE}=${encodeURIComponent(v)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${userId?7*86400:0}${process.env.VERCEL?"; Secure":""}`; }
+// Rate limit basique en mémoire (par IP + route)
+const hits=new Map<string,number[]>();
+export function rateLimited(req:Request,key:string,max=20,windowMs=60000){ const ip=req.headers.get("x-forwarded-for")??"local";
+  const k=key+":"+ip, t=Date.now(), arr=(hits.get(k)??[]).filter(x=>t-x<windowMs); arr.push(t); hits.set(k,arr);
+  return arr.length>max; }
+export function publicUser(u:ServerUser): User { const {passwordHash,resetHash,resetExp,...rest}=u; void passwordHash; void resetHash; void resetExp; return rest; }
+export function view(me:ServerUser|null): DB { const d=db();
+  const myMissionIds = me? d.missions.filter(m=>m.companyId===me.id).map(m=>m.id):[];
+  return { users:d.users.map(publicUser), missions:d.missions, session:me?.id??null,
+    saved: me? d.savedBy[me.id]??[] : [],
+    applications: me? d.applications.filter(a=>a.repId===me.id||myMissionIds.includes(a.missionId)) : [],
+    messages: me? d.messages.filter(m=>m.fromId===me.id||m.toId===me.id) : [],
+    sales: me? d.sales.filter(s=>s.companyId===me.id||s.repId===me.id) : [],
+    notifications: me? d.notifications.filter(n=>n.userId===me.id).slice(0,50) : [] }; }
+export const sha=(s:string)=>createHash("sha256").update(s).digest("hex");
