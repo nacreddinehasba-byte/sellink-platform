@@ -44,33 +44,3 @@ implémenté / partiel / cassé / manquant / bloqué externe.
 1. Email/téléphone/ICE/RC de tous les utilisateurs exposés aux visiteurs.
 2. Jeton reset password inutilisable (hash d'un jeton jeté).
 3. Candidature/vente déjà décidée modifiable, paiement déclarable 2 fois.
-
-## Audit de l'état live et du dépôt — nouvelle passe
-
-### Livraisons bloquées
-- Le nom DNS `sellink-platform.vercel.app` ne résout actuellement pas (`NXDOMAIN`). Aucun lien public ne peut être considéré comme vérifié tant que le projet Vercel ou son domaine n'est pas restauré.
-- Aucun workflow GitHub Actions de build/déploiement n'est identifié dans cette passe.
-- La base JSON locale est éphémère sur Vercel. Supabase/PostgreSQL n'est pas configuré en production.
-- `SESSION_SECRET` utilise une valeur de développement si elle est absente.
-
-### Forces
-- Parcours entreprise/commercial fonctionnels : inscriptions, missions, candidatures, ventes, commissions, messagerie et administration.
-- Validation Zod côté serveur, cookie de session signé, vie privée des champs sensibles et tests métiers locaux.
-- Support FR/EN/AR et RTL, plus villes marocaines, MAD, téléphone +212, ICE/RC.
-
-### Risques prioritaires
-1. P1 — base JSON non persistante en production.
-2. P1 — secret de session par défaut hors production.
-3. P1 — domaine live indisponible.
-4. P1 — rôles agence/distributeur/manager absents.
-5. P2 — shell visuel générique entre les écrans.
-6. P2 — profils réels et démonstrations partageant la même interface.
-7. P2 — pages EN/AR encore partiellement en français.
-8. P2 — intégrations externes, logs, uploads privés et sauvegardes non configurés.
-
-### Plan priorisé retenu
-1. Shell visuel global : marque, navigation, footer, cartes, chargement et mobile.
-2. Assistant de découverte local transparent pour missions, secteurs, villes et profils.
-3. Renforcement des marketplaces et profils sans casser les workflows.
-4. CRM/collaboration/contrats après persistance PostgreSQL.
-5. Retour au déploiement Vercel après restauration du domaine ou création d'une nouvelle URL.
