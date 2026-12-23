@@ -118,4 +118,28 @@ ok("how calculator 10000 default 700/300/1000",howHtml.includes("700 MAD")&&howH
 ok("how FAQ 15 details",(howHtml.match(/<details/g)||[]).length>=15);
 ok("how business rules v1 payment 15d no escrow claim",howHtml.includes("15 jours")&&howHtml.includes("ne détient pas les fonds"));
 ok("how lifecycle planned payment distinguished",howHtml.includes("Selon accord"));
+
+// FAQ / About / Support 2.0
+const faq=await fetch(BASE+"/faq"); const faqHtml=await faq.text();
+ok("faq 200 + hero search",faq.status===200&&faqHtml.includes("Comment pouvons-nous vous aider")&&faqHtml.includes("Rechercher une question"));
+ok("faq categories",faqHtml.includes("Entreprises")&&faqHtml.includes("Commissions")&&faqHtml.includes("Contrats et sécurité"));
+ok("faq 36 questions accordion",(faqHtml.match(/<details/g)||[]).length>=36);
+ok("faq rules v1 in answers",faqHtml.includes("15 jours")&&faqHtml.includes("ne détient pas les fonds"));
+const about=await fetch(BASE+"/a-propos"); const aboutHtml=(await about.text()).replace(/[\u202f\u00a0]/g," ");
+ok("about 200 + hero/mission/vision",about.status===200&&aboutHtml.includes("Réinventer la collaboration commerciale")&&aboutHtml.includes("Notre mission")&&aboutHtml.includes("Notre vision"));
+ok("about values + ecosystem",aboutHtml.includes("Transparence")&&aboutHtml.includes("Écosystème")||aboutHtml.includes("écosystème"));
+ok("about model 700/300",aboutHtml.includes("700 MAD")&&aboutHtml.includes("300 MAD"));
+ok("about no invented founders/stats",!aboutHtml.includes("fondateur")&&!aboutHtml.includes("1000 entreprises"));
+const contactPage=await fetch(BASE+"/contact"); const contactHtml=await contactPage.text();
+ok("contact 200 + hero/form",contactPage.status===200&&contactHtml.includes("Parlons de votre projet")&&contactHtml.includes("Problème technique"));
+const sup=await call("/api/actions",{method:"POST",body:{type:"contact",name:"Support Test",email:`sup${stamp}@test.ma`,phone:"+212661234567",accountType:"entreprise",subject:"Commissions",message:"Question commission test",consent:true,website:""}});
+ok("support request stored with reference",sup.status===200&&/^SUP-/.test(sup.data.reference??""));
+const supNoConsent=await call("/api/actions",{method:"POST",body:{type:"contact",name:"X",email:`sup2${stamp}@test.ma`,message:"sans consentement",consent:false}});
+ok("support without consent rejected",supNoConsent.status===400);
+const supBadPhone=await call("/api/actions",{method:"POST",body:{type:"contact",name:"X",email:`sup3${stamp}@test.ma`,phone:"123",message:"tel invalide",consent:true}});
+ok("support invalid phone rejected",supBadPhone.status===400);
+const supBadEmail=await call("/api/actions",{method:"POST",body:{type:"contact",name:"X",email:"pas-un-email",message:"email invalide",consent:true}});
+ok("support invalid email rejected",supBadEmail.status===400);
+const supHoney=await call("/api/actions",{method:"POST",body:{type:"contact",name:"Bot",email:`bot${stamp}@test.ma`,message:"spam",consent:true,website:"http://spam.example"}});
+ok("support honeypot rejected",supHoney.status===400);
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);

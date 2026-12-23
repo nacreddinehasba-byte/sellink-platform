@@ -22,13 +22,23 @@ const S=z.discriminatedUnion("type",[
  z.object({type:z.literal("toggleSavedMission"),missionId:str(60)}),
  z.object({type:z.literal("deleteAccount"),password:str(200)}),
  z.object({type:z.literal("exportData")}),
- z.object({type:z.literal("contact"),name:str(120),email:z.string().trim().toLowerCase().email(),message:str(3000)}),
+ z.object({type:z.literal("contact"),name:str(120),email:z.string().trim().toLowerCase().email(),message:str(3000),
+  phone:z.string().trim().max(30).optional().default(""),accountType:z.enum(["entreprise","commercial","partenaire","autre"]).optional().default("autre"),
+  subject:z.string().trim().max(80).optional().default("Information générale"),consent:z.boolean().optional().default(false),
+  website:z.string().max(200).optional().default("")}),
 ]);
 const err=(m:string,s=400)=>Response.json({error:m},{status:s});
 export async function POST(req:Request){ if(rateLimited(req,"actions",60)) return err("Trop de requêtes. Réessayez dans une minute.",429);
  const p=S.safeParse(await req.json().catch(()=>null)); if(!p.success) return err("Données invalides. Vérifiez les champs.");
  const a=p.data, d=db();
- if(a.type==="contact"){ d.contact.push({name:a.name,email:a.email,message:a.message,at:now()}); persist(); return Response.json({ok:true}); }
+ if(a.type==="contact"){ if(rateLimited(req,"contact",5)) return err("Trop de demandes. Réessayez dans une minute.",429);
+  if(a.website) return err("Demande rejetée.",400);
+  if(!a.consent) return err("Merci d'accepter le traitement de vos informations pour envoyer la demande.");
+  if(a.phone&&!/^(\+212|0)([5-7]\d{8})$/.test(a.phone.replace(/[\s-]/g,""))) return err("Numéro de téléphone marocain invalide (+212...).");
+  const reference="SUP-"+newId().slice(0,8).toUpperCase();
+  d.contact.push({id:reference,name:a.name,email:a.email,phone:a.phone,accountType:a.accountType,subject:a.subject,
+   message:a.message,consent:true,status:"nouvelle",userId:sessionUser(req)?.id??null,at:now()});
+  persist(); return Response.json({ok:true,reference}); }
  const me=sessionUser(req); if(!me) return err("Connectez-vous d'abord.",401);
  switch(a.type){
   case "publishMission":{ if(me.role!=="company") return err("Seules les entreprises publient des missions.",403);

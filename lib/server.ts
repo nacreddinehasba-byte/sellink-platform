@@ -8,7 +8,7 @@ import type { DB, User } from "./store";
 // - sur Vercel : /tmp (éphémère — brancher Supabase pour la production réelle,
 //   voir docs/INTEGRATIONS.md et supabase/rls.sql)
 export interface ServerUser extends User { passwordHash:string; resetHash?:string; resetExp?:number }
-export interface ServerDB extends Omit<DB,"users"|"session"|"saved"|"savedMissions"> { users:ServerUser[]; savedBy:Record<string,string[]>; savedMissionsBy?:Record<string,string[]>; contact:{name:string;email:string;message:string;at:string}[] }
+export interface ServerDB extends Omit<DB,"users"|"session"|"saved"|"savedMissions"> { users:ServerUser[]; savedBy:Record<string,string[]>; savedMissionsBy?:Record<string,string[]>; contact:{id?:string;name:string;email:string;phone?:string;accountType?:string;subject?:string;message:string;consent?:boolean;status?:string;userId?:string|null;at:string}[] }
 const dir = process.env.VERCEL ? "/tmp/sellink" : join(process.cwd(),"data");
 const file = join(dir,"sellink.json");
 const uid = () => randomBytes(8).toString("hex");
