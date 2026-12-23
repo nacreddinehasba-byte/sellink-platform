@@ -13,7 +13,7 @@ function Inner(){ const {db,act}=useDB(); const sp=useSearchParams(); const [to,
  <div className="grid sm:grid-cols-[240px_1fr] gap-4 mt-6">
  <div className="card p-3 space-y-1 h-fit">{others.map(u=><button key={u.id} onClick={()=>setTo(u.id)} className={`w-full text-start px-3 py-2 rounded-lg text-sm font-medium flex justify-between gap-2 ${target===u.id?"bg-blue-50 text-[#2563EB]":"hover:bg-gray-50"}`}>
   <span className="truncate">{u.name}{u.demo?" (démo)":""}</span>{unread(u.id)>0&&<span className="bg-red-600 text-white text-xs rounded-full px-1.5 py-0.5">{unread(u.id)}</span>}</button>)}</div>
- <div className="card p-5"><div className="space-y-3 min-h-48">{thread.map(m=><div key={m.id} className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${m.fromId===me.id?"bg-[#2563EB] text-white ms-auto":"bg-gray-100"}`}>{m.text}</div>)}
+ <div className="card p-5"><div className="space-y-3 min-h-48">{thread.map(m=><div key={m.id} className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${m.fromId===me.id?"bg-[#2563EB] text-white ms-auto":"bg-gray-100"}`}>{m.text}<span className={`block text-[11px] mt-1 ${m.fromId===me.id?"text-blue-100":"text-gray-400"}`}>{new Date(m.at).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</span></div>)}
  {thread.length===0&&<p className="text-gray-500 text-sm">Aucun message avec ce contact. Écrivez le premier.</p>}</div>
  {err&&<p className="text-red-600 text-sm mt-3" role="alert">{err}</p>}
  <form className="flex gap-2 mt-5" onSubmit={async e=>{e.preventDefault(); if(!text.trim()||!target)return;

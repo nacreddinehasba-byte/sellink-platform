@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link"; import { useState } from "react";
-import { useDB, useLocale, MissionCard, UserCard } from "@/components/ui";
+import { useDB, useLocale, MissionCard, UserCard, AgentCard } from "@/components/ui";
 import { SECTORS, MOROCCAN_CITIES } from "@/lib/store";
 import type { LucideIcon } from "lucide-react";
 import { Search, Building2, UserRound, BadgeCheck, ShieldCheck, FileText, Scale, Wallet, ArrowRight, Check,
@@ -80,15 +80,31 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
     </div>
    </form>
   </div>
-  {/* Illustration écosystème SVG originale */}
-  <svg viewBox="0 0 520 400" role="img" aria-label="Entreprise, commercial, client et vente confirmée reliés par Sellink" className="w-full h-auto">
-   <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2563EB"/><stop offset="1" stopColor="#10B981"/></linearGradient></defs>
-   <g stroke="#334155" strokeWidth="2" strokeDasharray="6 6"><path d="M130 110 L260 200"/><path d="M390 110 L260 200"/><path d="M130 300 L260 200"/><path d="M390 300 L260 200"/></g>
-   <circle cx="260" cy="200" r="52" fill="url(#g)"/><text x="260" y="196" textAnchor="middle" fill="#fff" fontWeight="800" fontSize="20">Sellink</text><text x="260" y="218" textAnchor="middle" fill="#DBEAFE" fontSize="12">10 % confirmé</text>
-   {[[130,110,"Entreprise","#1E293B"],[390,110,"Commercial","#1E293B"],[130,300,"Produit / service","#1E293B"],[390,300,"Vente confirmée ✓","#065F46"]].map(([x,y,label,fill])=>
-    <g key={label as string}><rect x={(x as number)-78} y={(y as number)-30} width="156" height="60" rx="14" fill={fill as string} stroke="#475569"/>
-    <text x={x as number} y={(y as number)+5} textAnchor="middle" fill="#F8FAFC" fontWeight="700" fontSize="15">{label}</text></g>)}
-  </svg>
+  {/* Aperçu marketplace : vraies missions/profils, démo étiquetée */}
+  <div className="relative" aria-label="Aperçu de la marketplace Sellink">
+   <div className="bg-white text-gray-900 rounded-3xl p-5 shadow-2xl">
+    <div className="flex items-center justify-between"><p className="font-extrabold">Marketplace Sellink</p>
+     <span className="text-xs font-bold bg-emerald-100 text-emerald-800 rounded-full px-2 py-0.5">Inscription gratuite</span></div>
+    <div className="space-y-3 mt-4">
+     {(featured.slice(0,2).length?featured.slice(0,2):[]).map(m=>
+      <Link key={m.id} href={`/missions/${m.id}`} className="block border border-gray-200 rounded-2xl p-4 hover:border-[#2563EB] transition">
+       <div className="flex gap-2 items-center text-xs text-gray-500"><span className="bg-blue-50 text-[#2563EB] font-semibold rounded-full px-2 py-0.5">{m.sector}</span><span>{m.city}</span>{m.demo&&<span className="font-bold bg-amber-100 text-amber-800 rounded-full px-2 py-0.5">démo</span>}</div>
+       <p className="font-bold mt-1.5 text-sm">{m.title}</p>
+       <p className="text-xs font-semibold text-emerald-700 mt-1">Commission 10 % après vente confirmée · 7 % agent</p></Link>)}
+     {featured.length===0&&<p className="text-sm text-gray-500 border border-dashed border-gray-300 rounded-2xl p-4">Les premières missions arrivent bientôt. Publiez la vôtre gratuitement.</p>}
+    </div>
+    <div className="grid grid-cols-3 gap-2 mt-4 text-center text-xs">
+     <div className="bg-gray-50 rounded-xl p-3"><p className="font-extrabold text-base">7 %</p><p className="text-gray-500">Agent</p></div>
+     <div className="bg-gray-50 rounded-xl p-3"><p className="font-extrabold text-base">3 %</p><p className="text-gray-500">Sellink</p></div>
+     <div className="bg-gray-50 rounded-xl p-3"><p className="font-extrabold text-base">10 000</p><p className="text-gray-500">MAD exemple</p></div>
+    </div>
+   </div>
+   {(db?.users??[]).filter(u=>u.role==="rep").slice(0,1).map(u=>
+    <Link key={u.id} href={`/agents/${u.id}`} className="hidden sm:flex items-center gap-3 bg-white text-gray-900 rounded-2xl shadow-xl p-3.5 absolute -bottom-6 -start-4 max-w-xs hover:shadow-2xl transition">
+     <span className="w-10 h-10 rounded-full bg-[#101828] text-white grid place-items-center font-bold shrink-0">{u.name.charAt(0)}</span>
+     <span className="text-sm min-w-0"><span className="font-bold block truncate">{u.name}</span>
+     <span className="text-xs text-gray-500">{u.city} · {u.sector}{u.demo?" · démo":""}</span></span></Link>)}
+  </div>
  </div></section>
 
  {/* CALCULATOR */}
@@ -186,6 +202,30 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
    ? <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">{profiles.map(u=><UserCard key={u.id} u={u}/>)}</div>
    : <div className="card p-10 text-center mt-6"><p className="font-semibold">Les premiers profils arrivent bientôt.</p>
       <Link href="/inscription" className="btn btn-p mt-4">Créer le vôtre gratuitement</Link></div>}
+ </section>
+
+ {/* FEATURED AGENTS */}
+ <section className={`${section} pb-16`} aria-labelledby="agents-h">
+  <div className="flex flex-wrap justify-between items-end gap-3">
+   <div><h2 id="agents-h" className="text-3xl font-extrabold">Agents commerciaux à découvrir</h2>
+   <p className="text-gray-500 mt-2">Profils réels d'abord ; les exemples sont marqués « démo ».</p></div>
+   <Link href="/agents" className="text-[#2563EB] font-semibold">Tous les agents <ArrowRight size={16} className="inline"/></Link></div>
+  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+   {[...(db?.users??[])].filter(u=>u.role==="rep").sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)).slice(0,3).map(u=><AgentCard key={u.id} u={u}/>)}
+  </div>
+ </section>
+
+ {/* TESTIMONIALS — démonstration étiquetée, pas de vrais avis */}
+ <section className={`${section} pb-16`} aria-labelledby="temoignages-h">
+  <h2 id="temoignages-h" className="text-3xl font-extrabold">Ce que Sellink change, en exemples</h2>
+  <p className="text-gray-500 mt-2">Témoignages de démonstration, fictifs et étiquetés comme tels : ils illustrent le modèle, ce ne sont pas de vrais avis clients.</p>
+  <div className="grid sm:grid-cols-3 gap-4 mt-6">
+   {[["« Je publie une mission, je choisis les agents, je ne paie qu'après la vente confirmée. »","Entreprise fictive — démonstration"],
+     ["« Je choisis mes missions par ville et secteur, et je sais exactement combien je touche : 7 %. »","Agent fictif — démonstration"],
+     ["« Les conditions sont écrites avant de commencer, la vente est confirmée avec preuve. »","Collaboration fictive — démonstration"]].map(([q,who])=>
+    <figure key={who} className="card p-6"><span className="text-xs font-bold bg-amber-100 text-amber-800 rounded-full px-2 py-0.5">démo fictive</span>
+     <blockquote className="mt-3 leading-relaxed">{q}</blockquote><figcaption className="text-sm text-gray-500 mt-3">{who}</figcaption></figure>)}
+  </div>
  </section>
 
  {/* TRUST + BENEFITS (pas de stats ni témoignages inventés) */}

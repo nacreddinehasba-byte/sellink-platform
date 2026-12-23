@@ -17,6 +17,6 @@ export async function POST(req:Request){ if(rateLimited(req,"register",10)) retu
  const p=S.safeParse(await req.json().catch(()=>null));
  if(!p.success) return Response.json({error:"Vérifiez les champs : email valide, mot de passe de 8 caractères minimum, téléphone marocain (+212…), ICE de 15 chiffres si renseigné."},{status:400});
  const d=db(); if(d.users.some(u=>u.email===p.data.email)) return Response.json({error:"Un compte existe déjà avec cet email."},{status:409});
- const {password,...rest}=p.data; const user={id:newId(),...rest,verificationStatus:"unverified" as const,emailVerified:false,passwordHash:hashPw(password)};
+ const {password,...rest}=p.data; const user={id:newId(),...rest,verificationStatus:"unverified" as const,emailVerified:false,isAdmin:!!process.env.SELLINK_ADMIN_EMAIL&&p.data.email===process.env.SELLINK_ADMIN_EMAIL.toLowerCase(),passwordHash:hashPw(password)};
  d.users.push(user); persist();
  return Response.json(view(user),{headers:{"Set-Cookie":cookieHeader(user.id)}}); }

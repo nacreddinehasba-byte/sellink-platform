@@ -3,7 +3,10 @@ import { db, persist, newId, now, notify, rateLimited, sessionUser, view, checkP
 const str=(max:number)=>z.string().trim().min(1).max(max);
 const S=z.discriminatedUnion("type",[
  z.object({type:z.literal("publishMission"),title:str(160),sector:str(80),city:str(80),description:str(3000),commissionPayer:z.enum(["entreprise","partagée"]).default("entreprise"),mode:z.enum(["Terrain","À distance","Hybride"]).default("Terrain")}),
- z.object({type:z.literal("apply"),missionId:str(60),message:str(2000)}),
+ z.object({type:z.literal("apply"),missionId:str(60),message:str(2000),experience:z.string().max(1000).default(""),skills:z.string().max(500).default("")}),
+ z.object({type:z.literal("withdrawApplication"),id:str(60)}),
+ z.object({type:z.literal("adminMissionStatus"),id:str(60),status:z.enum(["publiée","en pause","fermée","archivée"])}),
+ z.object({type:z.literal("adminResolveSale"),id:str(60),status:z.enum(["confirmée","refusée"])}),
  z.object({type:z.literal("decideApplication"),id:str(60),status:z.enum(["acceptée","refusée"])}),
  z.object({type:z.literal("sendMessage"),toId:str(60),text:str(2000)}),
  z.object({type:z.literal("markRead"),toId:str(60)}),
@@ -47,9 +50,23 @@ export async function POST(req:Request){ if(rateLimited(req,"actions",60)) retur
   case "apply":{ if(me.role!=="rep") return err("Seuls les commerciaux postulent.",403);
    const m=d.missions.find(x=>x.id===a.missionId); if(!m) return err("Mission introuvable.",404);
    if((m.status??"publiée")!=="publiée") return err("Cette mission n'accepte plus de candidatures.",409);
-   if(d.applications.some(x=>x.missionId===m.id&&x.repId===me.id)) return err("Vous avez déjà postulé à cette mission.",409);
-   d.applications.push({id:newId(),missionId:m.id,repId:me.id,repName:me.name,message:a.message,status:"en attente",createdAt:now()});
+   if(d.applications.some(x=>x.missionId===m.id&&x.repId===me.id&&x.status!=="retirée")) return err("Vous avez déjà postulé à cette mission.",409);
+   d.applications.push({id:newId(),missionId:m.id,repId:me.id,repName:me.name,message:a.message,status:"en attente",experience:a.experience,skills:a.skills,createdAt:now()});
    notify(m.companyId,`Nouvelle candidature de ${me.name} pour « ${m.title} ».`,"/dashboard"); break; }
+  case "withdrawApplication":{ const app=d.applications.find(x=>x.id===a.id); if(!app) return err("Candidature introuvable.",404);
+   if(app.repId!==me.id) return err("Vous ne retirez que vos candidatures.",403);
+   if(app.status!=="en attente") return err("Seule une candidature en attente peut être retirée.",409);
+   app.status="retirée"; const m=d.missions.find(x=>x.id===app.missionId);
+   if(m) notify(m.companyId,`Candidature retirée par ${me.name} pour « ${m.title} ».`,"/dashboard"); break; }
+  case "adminMissionStatus":{ const isAdmin=me.isAdmin||(process.env.SELLINK_ADMIN_EMAIL&&me.email===process.env.SELLINK_ADMIN_EMAIL.toLowerCase());
+   if(!isAdmin) return err("Réservé à l'administration Sellink.",403);
+   const m=d.missions.find(x=>x.id===a.id); if(!m) return err("Mission introuvable.",404); m.status=a.status; break; }
+  case "adminResolveSale":{ const isAdmin=me.isAdmin||(process.env.SELLINK_ADMIN_EMAIL&&me.email===process.env.SELLINK_ADMIN_EMAIL.toLowerCase());
+   if(!isAdmin) return err("Réservé à l'administration Sellink.",403);
+   const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
+   if(s.status!=="litige") return err("Seul un litige peut être tranché par l'administration.",409);
+   s.status=a.status; notify(s.repId,`Litige tranché : vente ${a.status} (${s.amount} DH).`,"/dashboard");
+   notify(s.companyId,`Litige tranché : vente ${a.status} (${s.amount} DH).`,"/dashboard"); break; }
   case "decideApplication":{ const app=d.applications.find(x=>x.id===a.id); if(!app) return err("Candidature introuvable.",404);
    const m=d.missions.find(x=>x.id===app.missionId);
    if(!m||m.companyId!==me.id) return err("Vous ne pouvez décider que pour vos missions.",403);

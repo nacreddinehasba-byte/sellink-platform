@@ -150,7 +150,7 @@ ok("home dual CTA",homeHtml.includes("Trouver un commercial")&&homeHtml.includes
 ok("home search form to missions with filters",homeHtml.includes('action="/missions"')&&homeHtml.includes('name="sector"')&&homeHtml.includes('name="city"')&&homeHtml.includes('name="type"'));
 ok("home calculator 700/300/1000 MAD",homeHtml.includes("700 MAD")&&homeHtml.includes("300 MAD")&&homeHtml.includes("1 000 MAD"));
 ok("home sectors + how + trust",homeHtml.includes("Explorez les secteurs")&&homeHtml.includes("Comment Sellink fonctionne")&&homeHtml.includes("Confiance et transparence"));
-ok("home no fake stats/testimonials/social",!homeHtml.includes("témoignages")&&!homeHtml.includes("1000 entreprises")&&!homeHtml.includes("facebook.com")&&!homeHtml.includes("instagram.com"));
+ok("home no fake stats/social, testimonials demo-labelled",homeHtml.includes("démo fictive")&&!homeHtml.includes("1000 entreprises")&&!homeHtml.includes("facebook.com")&&!homeHtml.includes("instagram.com"));
 ok("home FAQ preview 6 + final CTA roles",((homeHtml.match(/<details/g)||[]).length>=6)&&homeHtml.includes("/inscription?role=company")&&homeHtml.includes("/inscription?role=rep"));
 ok("home SEO title/meta",homeHtml.includes("Sellink — Vendez plus. Recrutez zéro.")&&homeHtml.includes("Publiez vos missions gratuitement et développez vos ventes"));
 const searchPage=await fetch(BASE+"/missions?q=cr%C3%A8me&sector=Cosm%C3%A9tiques&city=Casablanca&type=Terrain");
@@ -159,4 +159,25 @@ const pubMode=await call("/api/actions",{method:"POST",cookie:co.cookie,body:{ty
 ok("publish mission with mode",pubMode.status===200&&pubMode.data.missions.some(m=>m.mode==="Hybride"));
 const badMode=await call("/api/actions",{method:"POST",cookie:co.cookie,body:{type:"publishMission",title:"Bad mode",sector:"X",city:"Rabat",description:"x",mode:"Partout"}});
 ok("invalid mission mode rejected",badMode.status===400);
+// Complete redesign: agents, matching, withdraw, admin gate, demo scenario
+const agentsPage=await fetch(BASE+"/agents"); const agentsHtml=await agentsPage.text();
+ok("agents 200 + Trouver le bon agent",agentsPage.status===200&&agentsHtml.includes("Trouver le bon agent"));
+const agentDetail=await fetch(BASE+"/agents/demo-rep1"); const agentHtml=await agentDetail.text();
+ok("agent detail 200 + privacy note",agentDetail.status===200&&agentHtml.includes("jamais publics")&&!agentHtml.includes("demo-commercial@sellink.local"));
+const pub2=await call("/api/actions",{method:"POST",cookie:co.cookie,body:{type:"publishMission",title:"Mission retrait "+stamp,sector:"Cosmétiques",city:"Casablanca",description:"Test retrait."}});
+const m2=pub2.data.missions.find(m=>m.title.includes("retrait"));
+const appW=await call("/api/actions",{method:"POST",cookie:rep.cookie,body:{type:"apply",missionId:m2.id,message:"Motivé",experience:"3 ans terrain",skills:"Prospection"}});
+const appWId=appW.data.applications.find(a=>a.missionId===m2.id)?.id;
+ok("apply with experience/skills stored",appW.status===200&&appW.data.applications.find(a=>a.id===appWId)?.experience==="3 ans terrain");
+const withdraw=await call("/api/actions",{method:"POST",cookie:rep.cookie,body:{type:"withdrawApplication",id:appWId}});
+ok("withdraw application -> retirée",withdraw.status===200&&withdraw.data.applications.find(a=>a.id===appWId)?.status==="retirée");
+const reapply=await call("/api/actions",{method:"POST",cookie:rep.cookie,body:{type:"apply",missionId:m2.id,message:"Je repostule"}});
+ok("re-apply after withdraw allowed",reapply.status===200);
+const adminDenied=await call("/api/actions",{method:"POST",cookie:rep.cookie,body:{type:"adminMissionStatus",id:m2.id,status:"en pause"}});
+ok("non-admin blocked from admin action (403)",adminDenied.status===403);
+const repData=await call("/api/data",{cookie:rep.cookie});
+ok("no admin data for normal user",!repData.data.admin);
+const adminPage=await fetch(BASE+"/admin");
+ok("admin page 200 (gated content client-side)",adminPage.status===200);
+ok("home hero marketplace preview + agents + demo testimonials",homeHtml.includes("Marketplace Sellink")&&homeHtml.includes("Agents commerciaux à découvrir")&&homeHtml.includes("fictifs"));
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);
