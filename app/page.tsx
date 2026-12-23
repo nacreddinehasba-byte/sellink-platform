@@ -114,9 +114,9 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
  {/* PLATFORM BENEFITS */}
  <section className="soft-section">
   <div className={`${section} py-9 grid sm:grid-cols-2 lg:grid-cols-4 gap-5`}>
-   {[["01","Un réseau flexible","Accédez à des agents indépendants selon votre ville et votre secteur."],
+   {[["01","Agents indépendants","Accédez à un réseau d’agents indépendants selon votre ville et votre secteur."],
      ["02","Des conditions claires","Chaque mission indique sa zone, son mode et sa commission avant de postuler."],
-     ["03","Un modèle au résultat","La commission est due uniquement après une vente confirmée."],
+     ["03","Commission après vente confirmée","La commission est due uniquement après une vente confirmée."],
      ["04","Des profils visibles","Compétences, langues et expérience aident à trouver le bon partenaire."]].map(([n,title,description])=>
       <article key={n} className="benefit-card flex gap-3 items-start">
        <span className="avatar-mark w-9 h-9 rounded-xl text-sm">{n}</span>
@@ -231,7 +231,7 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
  {/* FEATURED AGENTS */}
  <section className={`${section} pb-16`} aria-labelledby="agents-h">
   <div className="flex flex-wrap justify-between items-end gap-3">
-   <div><p className="section-eyebrow">Talents commerciaux</p><h2 id="agents-h" className="text-3xl font-extrabold mt-2">Agents commerciaux</h2>
+   <div><p className="section-eyebrow">Talents commerciaux</p><h2 id="agents-h" className="text-3xl font-extrabold mt-2">Agents commerciaux — Trouver le bon agent</h2>
    <p className="text-gray-500 mt-2">Agents commerciaux à découvrir : profils réels d’abord ; les exemples sont marqués « démo ».</p></div>
    <Link href="/agents" className="text-emerald-800 font-semibold">Explorer les agents <ArrowRight size={16} className="inline"/></Link></div>
   <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
