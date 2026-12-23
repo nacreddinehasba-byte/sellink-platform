@@ -87,10 +87,11 @@ function amountAnswer(q: string): ChatAnswer | null {
   const m = q.replace(/(\d)[ .](\d{3})\b/g, "$1$2").match(/\b(\d{3,9})\b/);
   if (!m) return null;
   const amount = parseInt(m[1], 10);
-  if (!amount || amount < 100) return null;
+  const bare = /^\d{3,9}( mad| dh| dirhams?)?$/.test(q.trim());
+  if (!amount || amount < 100 || (!bare && !/(commission|mad|dh|dirham|vente|calcul|montant|pour)/.test(q))) return null;
   return {
     intent: "calcul",
-    text: `Pour une vente confirmée de ${fmt(amount)} : agent 7% = ${fmt(Math.round(amount * 0.07))}, Sellink 3% = ${fmt(Math.round(amount * 0.03))}, total 10% = ${fmt(Math.round(amount * 0.1))}, payé par l'entreprise par virement sous 15 jours après confirmation. Exemple illustratif, selon les conditions de la mission.`,
+    text: `Pour une vente confirmée de ${fmt(amount)} : agent 7% = ${fmt(Math.round(amount * 7) / 100)}, Sellink 3% = ${fmt(Math.round(amount * 3) / 100)}, total 10% = ${fmt(Math.round(amount * 10) / 100)}, payé par l'entreprise par virement sous 15 jours après confirmation. Exemple illustratif, selon les conditions de la mission.`,
     links: [L.tarifs, L.faq],
     suggestions: ["Quand suis-je payé ?", "Comment une vente est-elle confirmée ?"],
   };

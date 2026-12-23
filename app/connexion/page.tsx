@@ -11,5 +11,10 @@ export default function Page(){ const {auth}=useDB(); const r=useRouter(); const
    if(!email){setErr("Écrivez votre email, puis cliquez sur mot de passe oublié.");return;}
    const res=await fetch("/api/auth/reset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})});
    const d=await res.json().catch(()=>({})); setErr(""); setMsg(d.message??"Demande envoyée.");}}>Mot de passe oublié ?</button>
+ <div className="mt-6 border-t pt-5"><p className="font-bold text-sm">Comptes de démonstration (soutenance)</p>
+ <p className="text-xs text-gray-500 mt-1">Données d'exemple étiquetées « démo », aucun email réel. Mot de passe démo public : <b>demo-sellink-2026</b></p>
+ <div className="grid grid-cols-2 gap-2 mt-3">
+ <button className="btn btn-o justify-center text-sm" onClick={async()=>{const x=await auth("/api/auth/demo",{role:"company"}); if(x){setErr(x);return;} r.push("/dashboard"); r.refresh();}}>Démo entreprise</button>
+ <button className="btn btn-o justify-center text-sm" onClick={async()=>{const x=await auth("/api/auth/demo",{role:"rep"}); if(x){setErr(x);return;} r.push("/dashboard"); r.refresh();}}>Démo commercial</button></div></div>
  <p className="text-sm mt-4">Pas de compte ? <Link className="text-[#2563EB] font-semibold" href="/inscription">Inscription gratuite</Link></p>
  </div></div>; }

@@ -195,7 +195,29 @@ ok("chatbot fallback to contact",chatSrc.includes("CHAT_FALLBACK")&&chatSrc.incl
 ok("chatbot quick links roles/missions/agents",chatSrc.includes("/inscription?role=company")&&chatSrc.includes("/inscription?role=rep")&&chatSrc.includes("/missions")&&chatSrc.includes("/agents"));
 ok("chatbot Darija/AR keywords",chatSrc.includes("khallas")&&chatSrc.includes("العمولة"));
 ok("chatbot expanded KB faq/glossary/matching/statuses",chatSrc.includes('from "./faq"')&&chatSrc.includes("glossaire")&&chatSrc.includes("matching")&&chatSrc.includes("retirée")&&chatSrc.includes("recrutement"));
-ok("chatbot amount calc + city/sector links",chatSrc.includes("amountAnswer")&&chatSrc.includes("0.07")&&chatSrc.includes("placeAnswer")&&chatSrc.includes("MOROCCAN_CITIES")&&chatSrc.includes("SECTORS"));
+ok("chatbot amount calc + city/sector links",chatSrc.includes("amountAnswer")&&chatSrc.includes("amount * 7")&&chatSrc.includes("placeAnswer")&&chatSrc.includes("MOROCCAN_CITIES")&&chatSrc.includes("SECTORS"));
 ok("chatbot synonyms misspellings darija en ar",chatSrc.includes("comission")&&chatSrc.includes("ntsajjel")&&chatSrc.includes("paid")&&chatSrc.includes("AR_SYNONYMS"));
 ok("chatbot suggestions follow-up",chatSrc.includes("suggestions"));
+
+// Audit 2 : sécurité / transitions / vie privée
+const xorigin=await fetch(BASE+"/api/actions",{method:"POST",headers:{"Content-Type":"application/json",Origin:"https://evil.example"},body:JSON.stringify({type:"contact",name:"X",email:"x@test.ma",message:"x",consent:true})});
+ok("cross-origin POST rejected (CSRF)",xorigin.status===403);
+const anonData=await call("/api/data");
+ok("anonymous view leaks no email/contactName/isAdmin",anonData.data.users.every(u=>!u.email&&!u.contactName&&u.isAdmin===undefined));
+const sitemap=await (await fetch(BASE+"/sitemap.xml")).text();
+ok("sitemap uses production URL",sitemap.includes("sellink-platform.vercel.app")&&!sitemap.includes("localhost"));
+const homeHeaders=await fetch(BASE+"/");
+ok("security headers CSP+HSTS",!!homeHeaders.headers.get("content-security-policy")&&!!homeHeaders.headers.get("strict-transport-security"));
+
+const demoCo=await call("/api/auth/demo",{method:"POST",body:{role:"company"}});
+ok("demo company login labelled + seeded sale/payment",demoCo.status===200&&demoCo.data.users.find(u=>u.id===demoCo.data.session)?.demo===true&&demoCo.data.sales.some(x=>x.id==="demo-sale1"&&x.paymentStatus==="à payer"&&x.repShare===700));
+const demoRep=await call("/api/auth/demo",{method:"POST",body:{role:"rep"}});
+ok("demo rep login + application/message/notification",demoRep.status===200&&demoRep.data.applications.some(a=>a.id==="demo-app1")&&demoRep.data.messages.length>=1&&demoRep.data.notifications.length>=1);
+const dashSrc=await (await fetch(BASE+"/dashboard")).text();
+ok("dashboard page serves",dashSrc.includes("Sellink"));
+import {readFileSync as rf2} from "fs";
+const dashCode=rf2("app/dashboard/page.tsx","utf8"), navCode=rf2("components/ui.tsx","utf8"), loginCode=rf2("app/connexion/page.tsx","utf8");
+ok("paiements section + 15d deadline + next actions + checklist",dashCode.includes('id="paiements"')&&dashCode.includes("15 jours")&&dashCode.includes("Prochaines actions")&&dashCode.includes("Votre parcours Sellink"));
+ok("nav paiements + mobile logged-in menu",navCode.includes("/dashboard#paiements")&&navCode.includes("Espace entreprise"));
+ok("login demo buttons documented",loginCode.includes("Démo entreprise")&&loginCode.includes("Démo commercial")&&loginCode.includes("demo-sellink-2026"));
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);

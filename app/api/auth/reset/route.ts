@@ -1,14 +1,14 @@
 import { z } from "zod"; import { randomBytes } from "crypto";
-import { db, persist, hashPw, rateLimited, sha } from "@/lib/server";
+import { db, persist, hashPw, rateLimited, sha, crossOrigin } from "@/lib/server";
 // Demande : génère un jeton (envoyé par email quand Resend est branché).
 // Réponse toujours identique pour ne pas révéler les emails inscrits.
-export async function POST(req:Request){ if(rateLimited(req,"reset",5)) return Response.json({ok:true});
+export async function POST(req:Request){ if(crossOrigin(req)) return Response.json({error:"Origine non autorisée."},{status:403}); if(rateLimited(req,"reset",5)) return Response.json({ok:true});
  const p=z.object({email:z.string().trim().toLowerCase().email()}).safeParse(await req.json().catch(()=>null));
  if(p.success){ const u=db().users.find(x=>x.email===p.data.email);
   if(u){ const token=randomBytes(24).toString("hex"); u.resetHash=sha(token); void token; u.resetExp=Date.now()+3600e3; persist();
    /* TODO Resend : envoyer le lien de réinitialisation. Sans Resend, aucun email ne part. */ } }
  return Response.json({ok:true,message:"Si un compte existe avec cet email, un lien de réinitialisation sera envoyé."}); }
-export async function PUT(req:Request){ const p=z.object({token:z.string().min(10),password:z.string().min(8).max(200)}).safeParse(await req.json().catch(()=>null));
+export async function PUT(req:Request){ if(crossOrigin(req)||rateLimited(req,"reset-put",10)) return Response.json({error:"Trop de tentatives."},{status:429}); const p=z.object({token:z.string().min(10),password:z.string().min(8).max(200)}).safeParse(await req.json().catch(()=>null));
  if(!p.success) return Response.json({error:"Lien invalide ou mot de passe trop court (8 caractères minimum)."},{status:400});
  const u=db().users.find(x=>x.resetHash===sha(p.data.token)&&(x.resetExp??0)>Date.now());
  if(!u) return Response.json({error:"Lien expiré. Demandez un nouveau lien."},{status:400});

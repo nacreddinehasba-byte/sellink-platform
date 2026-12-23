@@ -17,21 +17,32 @@ export default function Page(){ const {db,act}=useDB();
  const savedUsers=db.users.filter(u=>db.saved.includes(u.id));
  const unread=db.messages.filter(m=>m.toId===me.id&&!m.read).length;
  const confirmed=db.sales.filter(s=>s.status==="confirmée");
- const monthSeries=Array.from({length:6},(_,i)=>{
-  const date=new Date(); date.setDate(1); date.setMonth(date.getMonth()-5+i);
-  const total=confirmed.filter(s=>{const saleDate=new Date(s.createdAt);return saleDate.getFullYear()===date.getFullYear()&&saleDate.getMonth()===date.getMonth();}).length;
-  return {label:new Intl.DateTimeFormat("fr-FR",{month:"short"}).format(date),total};
- });
- const maxMonthlySales=Math.max(1,...monthSeries.map(x=>x.total));
- const recentActivity=db.notifications.filter(n=>n.userId===me.id).slice(0,5);
+ const payDue=confirmed.filter(s=>s.paymentStatus==="à payer");
+ const payDeclared=db.sales.filter(s=>s.paymentStatus==="paiement déclaré");
+ const payDone=db.sales.filter(s=>s.paymentStatus==="payée");
+ const myShare=(s:typeof db.sales[number])=>me.role==="company"?s.commissionTotal:s.repShare;
+ const deadline=(s:typeof db.sales[number])=>new Date(new Date(s.confirmedAt??s.createdAt).getTime()+15*864e5).toISOString().slice(0,10);
+ const nextActions:{label:string;href:string}[]=[];
+ if(profileCompletion(me)<100) nextActions.push({label:"Compléter votre profil ("+profileCompletion(me)+"%)",href:"/parametres"});
+ if(me.role==="company"&&myMissions.length===0) nextActions.push({label:"Publier votre première mission (gratuit)",href:"#publier"});
+ if(me.role==="company"&&received.some(a=>a.status==="en attente")) nextActions.push({label:"Répondre aux candidatures en attente",href:"#candidatures"});
+ if(me.role==="company"&&db.sales.some(x=>x.status==="déclarée")) nextActions.push({label:"Confirmer ou refuser les ventes déclarées (7 jours)",href:"#ventes"});
+ if(me.role==="company"&&payDue.length) nextActions.push({label:"Payer les commissions confirmées sous 15 jours",href:"#paiements"});
+ if(me.role==="rep"&&mine.length===0) nextActions.push({label:"Postuler à votre première mission",href:"/missions"});
+ if(me.role==="rep"&&accepted.length&&db.sales.length===0) nextActions.push({label:"Déclarer votre première vente avec preuve",href:"#vente"});
+ if(me.role==="rep"&&payDeclared.length) nextActions.push({label:"Confirmer la réception du paiement déclaré",href:"#paiements"});
+ if(unread>0) nextActions.push({label:"Lire vos messages non lus",href:"/messages"});
+ const checklist=me.role==="company"
+  ?[["Profil complété",profileCompletion(me)>=80],["Première mission publiée",myMissions.length>0],["Candidature reçue",received.length>0],["Vente confirmée",confirmed.length>0],["Commission payée",payDone.length>0]]
+  :[["Profil complété",profileCompletion(me)>=80],["Première candidature",mine.length>0],["Candidature acceptée",accepted.length>0],["Vente déclarée",db.sales.length>0],["Commission reçue",payDone.length>0]];
  const recommended=me.role==="rep"?db.missions.filter(m=>(m.status??"publiée")==="publiée"&&!mine.some(a=>a.missionId===m.id&&a.status!=="retirée"))
   .map(m=>({m,...matchScore(me,m)})).filter(x=>x.score>0).sort((x,y)=>y.score-x.score).slice(0,3):[];
- return <div className="max-w-7xl mx-auto px-4 py-8 sm:py-10 grid lg:grid-cols-[230px_1fr] gap-6 lg:gap-8 items-start">
+ return <div className="max-w-7xl mx-auto px-4 py-10 grid lg:grid-cols-[220px_1fr] gap-8 items-start">
  <aside className="card p-4 lg:sticky lg:top-24" aria-label="Sections du tableau de bord">
   <p className="font-extrabold">Sell<span className="text-[#2563EB]">ink</span></p>
   <p className="text-xs text-gray-500 mt-0.5">{me.role==="company"?"Espace entreprise":"Espace agent"}</p>
-  <nav className="dashboard-nav flex lg:flex-col gap-1 mt-4 text-sm font-medium overflow-x-auto">
-   {[["#apercu","Aperçu"],["#notifications","Notifications"],...(me.role==="company"?[["#publier","Publier une mission"],["#mes-missions","Mes missions"],["#candidatures","Candidatures reçues"],["/agents","Trouver le bon agent"]]:[["#candidatures","Mes candidatures"],["#vente","Déclarer une vente"],["/missions","Découvrir des missions"]]),["#ventes","Ventes et commissions"],["/messages","Messages"],["/parametres","Profil et paramètres"],...(db.admin?[["/admin","Administration"]]:[])].map(([h,label])=>
+  <nav className="flex lg:flex-col gap-1 mt-4 text-sm font-medium overflow-x-auto">
+   {[["#apercu","Aperçu"],["#notifications","Notifications"],...(me.role==="company"?[["#publier","Publier une mission"],["#mes-missions","Mes missions"],["#candidatures","Candidatures reçues"],["/agents","Trouver le bon agent"]]:[["#candidatures","Mes candidatures"],["#vente","Déclarer une vente"],["/missions","Découvrir des missions"]]),["#ventes","Ventes"],["#paiements","Paiements"],["/messages","Messages"],["/parametres","Profil et paramètres"],...(db.admin?[["/admin","Administration"]]:[])].map(([h,label])=>
     <Link key={h+label} href={h} className="px-3 py-2 rounded-lg hover:bg-blue-50 hover:text-[#2563EB] whitespace-nowrap">{label}</Link>)}
   </nav></aside>
  <div id="apercu" className="min-w-0"><h1 className="text-3xl font-extrabold">Bonjour, {me.name}</h1>
@@ -39,36 +50,22 @@ export default function Page(){ const {db,act}=useDB();
  <div className="card p-4 mt-4 max-w-xl"><div className="flex justify-between text-sm font-semibold"><span>Profil complété</span><span>{profileCompletion(me)}%</span></div>
  <div className="h-2 bg-gray-100 rounded-full mt-2"><div className="h-2 bg-[#10B981] rounded-full" style={{width:profileCompletion(me)+"%"}}/></div>
  {profileCompletion(me)<100&&<Link href="/parametres" className="text-sm text-[#2563EB] font-semibold mt-2 inline-block">Compléter mon profil</Link>}</div>
+ {me.demo&&<p className="card p-4 mt-4 bg-amber-50 border-amber-200 text-sm font-semibold">Compte de démonstration — données d'exemple pour la soutenance, pas de vrais utilisateurs ni de vrais paiements.</p>}
+ <div className="grid md:grid-cols-2 gap-4 mt-6">
+  <section className="card p-5" aria-label="Prochaines actions"><h2 className="font-extrabold">Prochaines actions</h2>
+   {nextActions.length?nextActions.map(a=><Link key={a.label} href={a.href} className="block mt-2 text-sm font-semibold text-[#2563EB] hover:underline">→ {a.label}</Link>)
+   :<p className="text-sm text-gray-500 mt-2">Tout est à jour. Parcourez {me.role==="company"?"les agents":"les missions"} pour la suite.</p>}</section>
+  <section className="card p-5" aria-label="Parcours de démarrage"><h2 className="font-extrabold">Votre parcours Sellink</h2>
+   <ol className="mt-2 space-y-1.5 text-sm">{checklist.map(([label,done])=><li key={label as string} className={done?"text-emerald-700 font-semibold":"text-gray-500"}>{done?"✓":"○"} {label}</li>)}</ol></section>
+ </div>
  {err&&<p className="text-red-600 font-semibold mt-3" role="alert">{err}</p>}
  {ok&&<p className="text-emerald-600 font-semibold mt-3">{ok}</p>}
  <div className="grid sm:grid-cols-4 gap-4 mt-6">
-  <div className="dashboard-metric card p-5"><p className="text-sm text-gray-500">{me.role==="company"?"Missions publiées":"Candidatures"}</p><p className="text-3xl font-extrabold mt-1">{me.role==="company"?myMissions.length:mine.length}</p></div>
-  <div className="dashboard-metric card p-5"><p className="text-sm text-gray-500">Candidatures {me.role==="company"?"reçues":"acceptées"}</p><p className="text-3xl font-extrabold mt-1">{me.role==="company"?received.length:accepted.length}</p></div>
-  <div className="dashboard-metric card p-5"><p className="text-sm text-gray-500">Messages non lus</p><p className="text-3xl font-extrabold mt-1">{unread}</p></div>
-  <div className="dashboard-metric card p-5"><p className="text-sm text-gray-500">{me.role==="company"?"Commissions dues (10%)":"Commissions gagnées (7%)"}</p>
+  <div className="card p-5"><p className="text-sm text-gray-500">{me.role==="company"?"Missions publiées":"Candidatures"}</p><p className="text-3xl font-extrabold">{me.role==="company"?myMissions.length:mine.length}</p></div>
+  <div className="card p-5"><p className="text-sm text-gray-500">Candidatures {me.role==="company"?"reçues":"acceptées"}</p><p className="text-3xl font-extrabold">{me.role==="company"?received.length:accepted.length}</p></div>
+  <div className="card p-5"><p className="text-sm text-gray-500">Messages non lus</p><p className="text-3xl font-extrabold">{unread}</p></div>
+  <div className="card p-5"><p className="text-sm text-gray-500">{me.role==="company"?"Commissions dues (10%)":"Commissions gagnées (7%)"}</p>
    <p className="text-3xl font-extrabold">{confirmed.reduce((s,x)=>s+(me.role==="company"?x.commissionTotal:x.repShare),0)} DH</p></div></div>
-
- <section className="grid lg:grid-cols-2 gap-4 mt-6" aria-label="Analyses et activité récente">
-  <div className="card p-5 sm:p-6">
-   <div className="flex items-start justify-between gap-3"><div><p className="section-eyebrow">Activité vérifiée</p><h2 className="font-extrabold text-lg mt-1">Ventes confirmées</h2></div>
-    <span className="text-xs text-gray-500">6 derniers mois</span></div>
-   <div className="grid grid-cols-6 gap-3 items-end h-36 mt-5" role="img" aria-label="Nombre de ventes confirmées par mois, basé sur les données enregistrées">
-    {monthSeries.map(({label,total},index)=><div key={`${index}-${label}`} className="h-full flex flex-col justify-end items-center gap-2">
-     <span className="text-xs font-semibold text-gray-600">{total}</span>
-     <div className="w-full max-w-10 rounded-t-lg bg-emerald-700/85 transition-all" style={{height:`${Math.max(total?8:2,total/maxMonthlySales*100)}%`}}/>
-     <span className="text-[11px] text-gray-500 capitalize">{label.replace(".","")}</span></div>)}
-   </div>
-   <p className="text-xs text-gray-500 mt-3">Données issues des ventes confirmées enregistrées sur votre compte. Aucun paiement n’est simulé.</p>
-  </div>
-  <div className="card p-5 sm:p-6">
-   <div className="flex items-start justify-between gap-3"><div><p className="section-eyebrow">Mises à jour</p><h2 className="font-extrabold text-lg mt-1">Activité récente</h2></div>
-    <Link href="#notifications" className="text-sm font-semibold text-emerald-800">Notifications</Link></div>
-   <div className="divide-y divide-gray-100 mt-3">
-    {recentActivity.map(n=><Link key={n.id} href={n.link} className="block py-3 text-sm hover:text-emerald-800">{n.text}<span className="block text-xs text-gray-400 mt-1">{n.at.slice(0,16).replace("T"," ")}</span></Link>)}
-    {recentActivity.length===0&&<p className="text-sm text-gray-500 py-5">Aucune activité enregistrée pour le moment.</p>}
-   </div>
-  </div>
- </section>
 
  <section id="notifications" className="card p-6 mt-8"><div className="flex justify-between items-center gap-3 flex-wrap">
   <h2 className="font-extrabold text-xl">Notifications</h2>
@@ -117,9 +114,9 @@ export default function Page(){ const {db,act}=useDB();
   {recommended.length>0?<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
    {recommended.map(({m,score,reasons})=><div key={m.id} className="space-y-2"><MissionCard m={m}/>
     <div className="card p-4"><div className="flex justify-between text-xs font-bold"><span>Correspondance (démo)</span><span>{score}/100</span></div>
-     <div className="h-2 bg-gray-200 rounded-full mt-1.5" role="progressbar" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100}><div className="h-2 bg-emerald-600 rounded-full" style={{width:score+"%"}}/></div>
-     {reasons.length>0&&<ul className="text-xs text-gray-600 mt-2 space-y-0.5">{reasons.map(r=><li key={r}>• {r}</li>)}</ul>}</div></div>)}
-  </div>:<div className="mt-4"><Empty text="Aucune recommandation pour le moment. Complétez votre profil ou parcourez toutes les missions." cta="Voir les missions" href="/missions"/></div>}
+    <div className="h-2 bg-gray-200 rounded-full mt-1.5" role="progressbar" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100}><div className="h-2 bg-[#10B981] rounded-full" style={{width:score+"%"}}/></div>
+    {reasons.length>0&&<ul className="text-xs text-gray-600 mt-2 space-y-0.5">{reasons.map(r=><li key={r}>• {r}</li>)}</ul>}</div></div>)}
+  </div>:<div className="mt-4"><Empty text="Aucune recommandation pour le moment. Complétez votre profil (secteur, ville, compétences, langues) ou parcourez toutes les missions." cta="Voir les missions" href="/missions"/></div>}
   <section id="vente" className="card p-6 mt-8"><h2 className="font-extrabold text-xl">Déclarer une vente</h2>
   <p className="text-sm text-gray-500 mt-1">Après une candidature acceptée. L'entreprise confirme, puis la commission de 10% est calculée : 7% pour vous, 3% pour Sellink.</p>
   {accepted.length===0?<p className="text-sm mt-3">Aucune mission acceptée pour le moment.</p>:
@@ -156,10 +153,30 @@ export default function Page(){ const {db,act}=useDB();
     <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("decideSale",{id:s.id,status:"refusée"})}>Refuser</button></>}
    {me.role==="company"&&s.status==="confirmée"&&s.paymentStatus==="à payer"&&
     <button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("declarePayment",{id:s.id},"Paiement déclaré. Le commercial confirme la réception.")}>Déclarer le paiement</button>}
+   {me.role==="rep"&&(s.status==="refusée"||s.status==="confirmée")&&s.paymentStatus==="à payer"&&
+    <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("disputeSale",{id:s.id},"Litige ouvert. Sellink médie avec les preuves des deux parties.")}>Ouvrir un litige</button>}
    {me.role==="rep"&&s.paymentStatus==="paiement déclaré"&&
     <button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("confirmPayment",{id:s.id},"Réception confirmée. Commission payée.")}>Confirmer la réception</button>}
    </div></div>)}
-  {db.sales.length===0&&<Empty text="Aucune vente pour le moment. Les commissions apparaîtront ici après confirmation."/>}</div>
+  {db.sales.length===0&&<Empty text="Aucune vente pour le moment. Les commissions apparaîtront ici après confirmation." cta={me.role==="company"?"Publier une mission":"Voir les missions"} href={me.role==="company"?"#publier":"/missions"}/>}</div>
+
+ <section id="paiements" className="card p-6 mt-8"><h2 className="font-extrabold text-xl">Paiements et commissions</h2>
+  <p className="text-sm text-gray-500 mt-1">Règle Sellink : après confirmation de la vente, l'entreprise paie par virement sous <b>15 jours</b> — 7% au commercial, 3% à Sellink. Sellink ne détient pas les fonds. « Payée » seulement après confirmation de réception par le commercial.</p>
+  <div className="grid sm:grid-cols-3 gap-4 mt-4">
+   <div className="card p-4"><p className="text-sm text-gray-500">À payer (confirmées)</p><p className="text-2xl font-extrabold">{payDue.reduce((t,x)=>t+myShare(x),0)} DH</p><p className="text-xs text-gray-400">{payDue.length} vente(s)</p></div>
+   <div className="card p-4"><p className="text-sm text-gray-500">Paiement déclaré, en attente de réception</p><p className="text-2xl font-extrabold">{payDeclared.reduce((t,x)=>t+myShare(x),0)} DH</p><p className="text-xs text-gray-400">{payDeclared.length} vente(s)</p></div>
+   <div className="card p-4"><p className="text-sm text-gray-500">Payé et reçu</p><p className="text-2xl font-extrabold text-emerald-600">{payDone.reduce((t,x)=>t+myShare(x),0)} DH</p><p className="text-xs text-gray-400">{payDone.length} vente(s)</p></div></div>
+  <div className="space-y-3 mt-5">
+  {db.sales.filter(x=>x.status==="confirmée"||x.paymentStatus!=="à payer").map(s=><div key={s.id} className="border rounded-xl p-4">
+   <p className="font-bold text-sm">{s.missionTitle} — vente {s.amount} DH</p>
+   <p className="text-sm mt-1">Commercial 7% : <b>{s.repShare} DH</b> · Sellink 3% : <b>{s.platformShare} DH</b> · Total 10% : <b>{s.commissionTotal} DH</b></p>
+   <p className="text-sm text-gray-500">Statut paiement : <b>{s.paymentStatus}</b>{s.paymentStatus==="à payer"&&<> · échéance (confirmation + 15 jours) : <b>{deadline(s)}</b></>}{s.paidAt&&<> · reçu le {s.paidAt.slice(0,10)}</>}</p>
+   <div className="flex gap-2 mt-2 flex-wrap">
+   {me.role==="company"&&s.status==="confirmée"&&s.paymentStatus==="à payer"&&<button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("declarePayment",{id:s.id},"Paiement déclaré. Le commercial confirme la réception.")}>J'ai payé par virement</button>}
+   {me.role==="rep"&&s.paymentStatus==="paiement déclaré"&&<button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("confirmPayment",{id:s.id},"Réception confirmée. Commission payée.")}>J'ai reçu le paiement</button>}
+   </div></div>)}
+  {confirmed.length===0&&<p className="text-sm text-gray-500">Aucune vente confirmée pour le moment — les paiements apparaîtront ici dès la première confirmation. {me.role==="company"?<Link href="#publier" className="text-[#2563EB] font-semibold">Publier une mission</Link>:<Link href="/missions" className="text-[#2563EB] font-semibold">Voir les missions</Link>}</p>}
+  </div></section>
 
  {db.savedMissions.length>0&&<><h2 className="font-extrabold text-xl mt-8">Missions sauvegardées</h2>
   <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{db.missions.filter(m=>db.savedMissions.includes(m.id)).map(m=><MissionCard key={m.id} m={m}/>)}</div></>}

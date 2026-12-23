@@ -1,5 +1,5 @@
 import { randomBytes, scryptSync, timingSafeEqual, createHmac, createHash } from "crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from "fs";
 import { join } from "path";
 import type { DB, User } from "./store";
 
@@ -34,11 +34,11 @@ let cache: ServerDB|null=null;
 export function db(): ServerDB { if(cache) return cache;
   try{ if(existsSync(file)){ cache=JSON.parse(readFileSync(file,"utf8")) as ServerDB; return cache; } }catch{}
   cache=seed(); persist(); return cache; }
-export function persist(){ try{ mkdirSync(dir,{recursive:true}); writeFileSync(file,JSON.stringify(cache)); }catch{} }
+export function persist(){ try{ mkdirSync(dir,{recursive:true}); const tmp=file+".tmp"; writeFileSync(tmp,JSON.stringify(cache)); renameSync(tmp,file); }catch{} }
 export function newId(){ return uid(); }
 export function notify(userId:string,text:string,link:string){ db().notifications.unshift({id:uid(),userId,text,link,read:false,at:now()}); }
 // Session : cookie httpOnly signé HMAC. SESSION_SECRET en production.
-const secret = process.env.SESSION_SECRET || "sellink-dev-secret-change-in-production";
+const secret = process.env.SESSION_SECRET || randomBytes(32).toString("hex"); // sans SESSION_SECRET : secret aléatoire par instance (sessions invalidées au redémarrage), jamais une valeur connue
 export function makeSession(userId:string){ const exp=Date.now()+7*864e5; const body=`${userId}.${exp}`;
   return body+"."+createHmac("sha256",secret).update(body).digest("hex"); }
 export function readSession(v:string|undefined): string|null { if(!v) return null;
@@ -54,7 +54,7 @@ export function cookieHeader(userId:string|null){ const v=userId?makeSession(use
   return `${COOKIE}=${encodeURIComponent(v)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${userId?7*86400:0}${process.env.VERCEL?"; Secure":""}`; }
 // Rate limit basique en mémoire (par IP + route)
 const hits=new Map<string,number[]>();
-export function rateLimited(req:Request,key:string,max=20,windowMs=60000){ const ip=req.headers.get("x-forwarded-for")??"local";
+export function rateLimited(req:Request,key:string,max=20,windowMs=60000){ const ip=(req.headers.get("x-forwarded-for")??"local").split(",")[0].trim(); if(hits.size>5000) hits.clear();
   const k=key+":"+ip, t=Date.now(), arr=(hits.get(k)??[]).filter(x=>t-x<windowMs); arr.push(t); hits.set(k,arr);
   return arr.length>max; }
 export function publicUser(u:ServerUser): User { const {passwordHash,resetHash,resetExp,...rest}=u; void passwordHash; void resetHash; void resetExp; return rest; }
@@ -62,7 +62,7 @@ export function view(me:ServerUser|null): DB { const d=db();
   const myMissionIds = me? d.missions.filter(m=>m.companyId===me.id).map(m=>m.id):[];
   // Vie privée : email/téléphone/ICE/RC seulement pour soi-même.
   const users=d.users.map(u=>{ const pub=publicUser(u);
-    return me&&u.id===me.id? pub : {...pub,email:"",phone:undefined,ice:undefined,rc:undefined}; });
+    return me&&u.id===me.id? pub : {...pub,email:"",phone:undefined,ice:undefined,rc:undefined,contactName:undefined,marketingConsent:undefined,preferences:undefined,isAdmin:undefined}; });
   const missions=d.missions.filter(m=>(m.status??"publiée")==="publiée"||(me&&m.companyId===me.id));
   return { users, missions, session:me?.id??null,
     saved: me? d.savedBy[me.id]??[] : [], savedMissions: me? d.savedMissionsBy?.[me.id]??[] : [],
@@ -70,7 +70,10 @@ export function view(me:ServerUser|null): DB { const d=db();
     messages: me? d.messages.filter(m=>m.fromId===me.id||m.toId===me.id) : [],
     sales: me? d.sales.filter(s=>s.companyId===me.id||s.repId===me.id) : [],
     notifications: me? d.notifications.filter(n=>n.userId===me.id).slice(0,50) : [],
-    admin: (me&&(me.isAdmin||(process.env.SELLINK_ADMIN_EMAIL&&me.email===process.env.SELLINK_ADMIN_EMAIL.toLowerCase())))
-     ? { users, missions:d.missions, applications:d.applications, sales:d.sales,
-         contact:d.contact.map(c=>({id:c.id,subject:c.subject,status:c.status,at:c.at})) } : undefined }; }
+    admin: (me&&isAdminUser(me))
+     ? { users:d.users.map(publicUser), missions:d.missions, applications:d.applications, sales:d.sales,
+         contact:d.contact.map(c=>({id:c.id,name:c.name,email:c.email,phone:c.phone,subject:c.subject,message:c.message,status:c.status,at:c.at})) } : undefined }; }
+export function crossOrigin(req:Request){ const o=req.headers.get("origin"); if(!o) return false;
+  try{ return new URL(o).host!==new URL(req.url).host; }catch{ return true; } }
+export const isAdminUser=(u:ServerUser)=>!!(process.env.SELLINK_ADMIN_EMAIL&&u.email===process.env.SELLINK_ADMIN_EMAIL.toLowerCase());
 export const sha=(s:string)=>createHash("sha256").update(s).digest("hex");

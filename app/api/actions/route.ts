@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { db, persist, newId, now, notify, rateLimited, sessionUser, view, checkPw, cookieHeader, publicUser } from "@/lib/server";
+import { db, persist, newId, now, notify, rateLimited, sessionUser, view, checkPw, cookieHeader, publicUser, crossOrigin, isAdminUser } from "@/lib/server";
 const str=(max:number)=>z.string().trim().min(1).max(max);
 const S=z.discriminatedUnion("type",[
  z.object({type:z.literal("publishMission"),title:str(160),sector:str(80),city:str(80),description:str(3000),commissionPayer:z.enum(["entreprise","partagée"]).default("entreprise"),mode:z.enum(["Terrain","À distance","Hybride"]).default("Terrain")}),
@@ -16,6 +16,7 @@ const S=z.discriminatedUnion("type",[
   ice:z.string().trim().regex(/^\d{15}$/).optional().or(z.literal("")),rc:z.string().trim().max(30).optional().or(z.literal(""))}),
  z.object({type:z.literal("declareSale"),missionId:str(60),amount:z.number().positive().max(1e9),clientRef:str(120),evidence:str(2000)}),
  z.object({type:z.literal("decideSale"),id:str(60),status:z.enum(["confirmée","refusée","litige"])}),
+ z.object({type:z.literal("disputeSale"),id:str(60)}),
  z.object({type:z.literal("declarePayment"),id:str(60)}),
  z.object({type:z.literal("confirmPayment"),id:str(60)}),
  z.object({type:z.literal("markNotificationsRead")}),
@@ -31,7 +32,7 @@ const S=z.discriminatedUnion("type",[
   website:z.string().max(200).optional().default("")}),
 ]);
 const err=(m:string,s=400)=>Response.json({error:m},{status:s});
-export async function POST(req:Request){ if(rateLimited(req,"actions",60)) return err("Trop de requêtes. Réessayez dans une minute.",429);
+export async function POST(req:Request){ if(crossOrigin(req)) return err("Origine non autorisée.",403); if(rateLimited(req,"actions",60)) return err("Trop de requêtes. Réessayez dans une minute.",429);
  const p=S.safeParse(await req.json().catch(()=>null)); if(!p.success) return err("Données invalides. Vérifiez les champs.");
  const a=p.data, d=db();
  if(a.type==="contact"){ if(rateLimited(req,"contact",5)) return err("Trop de demandes. Réessayez dans une minute.",429);
@@ -58,14 +59,14 @@ export async function POST(req:Request){ if(rateLimited(req,"actions",60)) retur
    if(app.status!=="en attente") return err("Seule une candidature en attente peut être retirée.",409);
    app.status="retirée"; const m=d.missions.find(x=>x.id===app.missionId);
    if(m) notify(m.companyId,`Candidature retirée par ${me.name} pour « ${m.title} ».`,"/dashboard"); break; }
-  case "adminMissionStatus":{ const isAdmin=me.isAdmin||(process.env.SELLINK_ADMIN_EMAIL&&me.email===process.env.SELLINK_ADMIN_EMAIL.toLowerCase());
+  case "adminMissionStatus":{ const isAdmin=isAdminUser(me);
    if(!isAdmin) return err("Réservé à l'administration Sellink.",403);
    const m=d.missions.find(x=>x.id===a.id); if(!m) return err("Mission introuvable.",404); m.status=a.status; break; }
-  case "adminResolveSale":{ const isAdmin=me.isAdmin||(process.env.SELLINK_ADMIN_EMAIL&&me.email===process.env.SELLINK_ADMIN_EMAIL.toLowerCase());
+  case "adminResolveSale":{ const isAdmin=isAdminUser(me);
    if(!isAdmin) return err("Réservé à l'administration Sellink.",403);
    const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
    if(s.status!=="litige") return err("Seul un litige peut être tranché par l'administration.",409);
-   s.status=a.status; notify(s.repId,`Litige tranché : vente ${a.status} (${s.amount} DH).`,"/dashboard");
+   s.status=a.status; if(a.status==="confirmée") s.confirmedAt=now(); notify(s.repId,`Litige tranché : vente ${a.status} (${s.amount} DH).`,"/dashboard");
    notify(s.companyId,`Litige tranché : vente ${a.status} (${s.amount} DH).`,"/dashboard"); break; }
   case "decideApplication":{ const app=d.applications.find(x=>x.id===a.id); if(!app) return err("Candidature introuvable.",404);
    const m=d.missions.find(x=>x.id===app.missionId);
@@ -78,7 +79,7 @@ export async function POST(req:Request){ if(rateLimited(req,"actions",60)) retur
   case "toggleSaved":{ if(!d.users.some(u=>u.id===a.userId)) return err("Profil introuvable.",404); if(a.userId===me.id) return err("Vous ne pouvez pas vous sauvegarder.");
    const cur=d.savedBy[me.id]??[]; d.savedBy[me.id]=cur.includes(a.userId)?cur.filter(s=>s!==a.userId):[...cur,a.userId]; break; }
   case "updateProfile":{ Object.assign(me,{name:a.name,city:a.city,sector:a.sector,bio:a.bio,skills:a.skills,languages:a.languages,experience:a.experience,phone:a.phone,ice:a.ice,rc:a.rc});
-   d.missions.forEach(m=>{ if(m.companyId===me.id) m.companyName=me.name; }); break; }
+   d.missions.forEach(m=>{ if(m.companyId===me.id) m.companyName=me.name; }); d.applications.forEach(x=>{ if(x.repId===me.id) x.repName=me.name; }); d.sales.forEach(x=>{ if(x.repId===me.id) x.repName=me.name; }); break; }
   case "declareSale":{ if(me.role!=="rep") return err("Seuls les commerciaux déclarent une vente.",403);
    const m=d.missions.find(x=>x.id===a.missionId); if(!m) return err("Mission introuvable.",404);
    const accepted=d.applications.some(x=>x.missionId===m.id&&x.repId===me.id&&x.status==="acceptée");
@@ -94,16 +95,23 @@ export async function POST(req:Request){ if(rateLimited(req,"actions",60)) retur
   case "decideSale":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
    if(s.companyId!==me.id) return err("Seule l'entreprise de la mission confirme la vente.",403);
    if(s.paymentStatus==="payée") return err("Vente déjà payée : statut verrouillé.",409);
-   if(s.status==="refusée"&&a.status!=="litige") return err("Vente refusée : seul un litige peut la rouvrir.",409);
-   s.status=a.status; notify(s.repId,`Vente ${a.status} : ${s.amount} DH. Commission 10% = ${s.commissionTotal} DH (votre part 7% = ${s.repShare} DH).`,"/dashboard"); break; }
+   const allowed:Record<string,string[]>={"déclarée":["confirmée","refusée","litige"],"confirmée":["litige"],"refusée":[],"litige":[]};
+   if(!allowed[s.status].includes(a.status)) return err(`Transition impossible : vente ${s.status} → ${a.status}.`,409);
+   if(a.status==="litige"&&s.paymentStatus!=="à payer") return err("Paiement déjà déclaré : litige impossible, contactez le support.",409);
+   s.status=a.status; if(a.status==="confirmée") s.confirmedAt=now(); notify(s.repId,`Vente ${a.status} : ${s.amount} DH. Commission 10% = ${s.commissionTotal} DH (votre part 7% = ${s.repShare} DH).`,"/dashboard"); break; }
+  case "disputeSale":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
+   if(s.repId!==me.id) return err("Seul le commercial de la vente peut ouvrir un litige.",403);
+   if(s.status!=="refusée"&&s.status!=="confirmée") return err("Litige possible seulement sur une vente confirmée ou refusée.",409);
+   if(s.paymentStatus!=="à payer") return err("Paiement déjà déclaré ou payé : contactez le support.",409);
+   s.status="litige"; notify(s.companyId,`Litige ouvert par ${me.name} sur la vente de ${s.amount} DH.`,"/dashboard"); break; }
   case "declarePayment":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
    if(s.companyId!==me.id) return err("Seule l'entreprise déclare le paiement.",403);
    if(s.status!=="confirmée") return err("La vente doit être confirmée avant le paiement.");
-   if(s.paymentStatus!=="à payer") return err("Paiement déjà déclaré ou payé.",409); s.paymentStatus="paiement déclaré"; notify(s.repId,`Paiement déclaré pour la vente de ${s.amount} DH. Confirmez la réception.`,"/dashboard"); break; }
+   if(s.paymentStatus!=="à payer") return err("Paiement déjà déclaré ou payé.",409); s.paymentStatus="paiement déclaré"; s.paymentDeclaredAt=now(); notify(s.repId,`Paiement déclaré pour la vente de ${s.amount} DH. Confirmez la réception.`,"/dashboard"); break; }
   case "confirmPayment":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
    if(s.repId!==me.id) return err("Seul le commercial confirme la réception.",403);
    if(s.paymentStatus!=="paiement déclaré") return err("Aucun paiement déclaré pour cette vente.");
-   s.paymentStatus="payée"; notify(s.companyId,`Réception du paiement confirmée par ${me.name} (${s.amount} DH).`,"/dashboard"); break; }
+   s.paymentStatus="payée"; s.paidAt=now(); notify(s.companyId,`Réception du paiement confirmée par ${me.name} (${s.amount} DH).`,"/dashboard"); break; }
   case "inviteRep":{ if(me.role!=="company") return err("Seules les entreprises invitent des commerciaux.",403);
    const m=d.missions.find(x=>x.id===a.missionId&&x.companyId===me.id); if(!m) return err("Mission introuvable ou pas à vous.",404);
    const rep=d.users.find(u=>u.id===a.repId&&u.role==="rep"); if(!rep) return err("Commercial introuvable.",404);
@@ -122,9 +130,14 @@ export async function POST(req:Request){ if(rateLimited(req,"actions",60)) retur
    sales:d.sales.filter(s=>s.companyId===me.id||s.repId===me.id),
    messages:d.messages.filter(m=>m.fromId===me.id||m.toId===me.id)}); }
   case "deleteAccount":{ if(!checkPw(a.password,me.passwordHash)) return err("Mot de passe incorrect.",403);
+   const myMissionIds=d.missions.filter(m=>m.companyId===me.id).map(m=>m.id);
    d.users=d.users.filter(u=>u.id!==me.id);
    d.missions=d.missions.filter(m=>m.companyId!==me.id);
-   d.applications=d.applications.filter(x=>x.repId!==me.id);
+   d.applications=d.applications.filter(x=>x.repId!==me.id&&!myMissionIds.includes(x.missionId));
+   d.sales.forEach(x=>{ if(x.repId===me.id) x.repName="Compte supprimé"; });
+   Object.keys(d.savedBy).forEach(k=>{ d.savedBy[k]=d.savedBy[k].filter(id=>id!==me.id); });
+   if(d.savedMissionsBy) Object.keys(d.savedMissionsBy).forEach(k=>{ d.savedMissionsBy![k]=d.savedMissionsBy![k].filter(id=>!myMissionIds.includes(id)); });
+   d.contact.forEach(c=>{ if(c.userId===me.id) c.userId=null; });
    d.messages=d.messages.filter(m=>m.fromId!==me.id&&m.toId!==me.id);
    d.notifications=d.notifications.filter(n=>n.userId!==me.id);
    delete d.savedBy[me.id]; if(d.savedMissionsBy) delete d.savedMissionsBy[me.id];
