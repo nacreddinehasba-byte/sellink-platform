@@ -25,7 +25,7 @@ const fr = {
     "Sellink met les entreprises en relation avec des commerciaux indépendants. Vous publiez une mission, un commercial vend pour vous, et vous ne payez qu'après une vente confirmée.",
   "hero.ctaCompany": "Publier une mission",
   "hero.ctaRep": "Trouver des missions",
-  "hero.note": "0 DH pour commencer. Commission uniquement sur les ventes confirmées.",
+  "hero.note": "Inscription gratuite. Commission uniquement sur les ventes confirmées.",
 
   // How it works
   "how.title": "Comment ça marche",
@@ -65,8 +65,8 @@ const fr = {
   "pricing.repShareLabel": "pour le commercial qui a conclu la vente",
   "pricing.sellinkShare": "3 %",
   "pricing.sellinkShareLabel": "pour Sellink, pour le suivi et la plateforme",
-  "pricing.entry": "0 DH",
-  "pricing.entryLabel": "de frais d'entrée, pour les entreprises comme pour les commerciaux",
+  "pricing.entry": "Inscription gratuite",
+  "pricing.entryLabel": "pour les entreprises comme pour les commerciaux",
   "pricing.exampleTitle": "Exemple",
   "pricing.exampleText":
     "Pour une vente confirmée de 10 000 DH, la commission est de 1 000 DH : 700 DH pour le commercial et 300 DH pour Sellink.",
@@ -181,7 +181,7 @@ const en: Record<TranslationKey, string> = {
     "Sellink connects companies with independent sales reps. You post a mission, a rep sells for you, and you only pay after a confirmed sale.",
   "hero.ctaCompany": "Post a mission",
   "hero.ctaRep": "Find missions",
-  "hero.note": "0 DH to get started. Commission only on confirmed sales.",
+  "hero.note": "Free registration. Commission only on confirmed sales.",
 
   // How it works
   "how.title": "How it works",
@@ -221,8 +221,8 @@ const en: Record<TranslationKey, string> = {
   "pricing.repShareLabel": "for the rep who closed the sale",
   "pricing.sellinkShare": "3%",
   "pricing.sellinkShareLabel": "for Sellink, for follow-up and the platform",
-  "pricing.entry": "0 DH",
-  "pricing.entryLabel": "entry fee, for companies and reps alike",
+  "pricing.entry": "Free registration",
+  "pricing.entryLabel": "for companies and reps alike",
   "pricing.exampleTitle": "Example",
   "pricing.exampleText":
     "On a confirmed sale of 10,000 DH, the commission is 1,000 DH: 700 DH for the rep and 300 DH for Sellink.",
@@ -335,7 +335,7 @@ const ar: Record<TranslationKey, string> = {
     "تربط Sellink الشركات بتجاريين مستقلين. تنشر مهمة، فيبيع التجاري لصالحك، ولا تدفع إلا بعد تأكيد البيع.",
   "hero.ctaCompany": "انشر مهمة",
   "hero.ctaRep": "ابحث عن مهمات",
-  "hero.note": "0 درهم للبدء. العمولة على المبيعات المؤكدة فقط.",
+  "hero.note": "التسجيل مجاني. العمولة على المبيعات المؤكدة فقط.",
 
   // How it works
   "how.title": "كيف تعمل المنصة",
@@ -375,8 +375,8 @@ const ar: Record<TranslationKey, string> = {
   "pricing.repShareLabel": "للتجاري الذي أتمّ البيع",
   "pricing.sellinkShare": "3٪",
   "pricing.sellinkShareLabel": "لـ Sellink مقابل المتابعة والمنصة",
-  "pricing.entry": "0 درهم",
-  "pricing.entryLabel": "رسوم دخول، للشركات والتجاريين على حد سواء",
+  "pricing.entry": "التسجيل مجاني",
+  "pricing.entryLabel": "للشركات والتجاريين على حد سواء",
   "pricing.exampleTitle": "مثال",
   "pricing.exampleText":
     "في بيع مؤكد بقيمة 10.000 درهم، تكون العمولة 1.000 درهم: 700 درهم للتجاري و300 درهم لـ Sellink.",

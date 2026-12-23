@@ -18,7 +18,7 @@ export default function Page(){ const {db,update}=useDB(); const [f,setF]=useSta
   <div><label>Secteur<input required className="input mt-1" value={f.sector} onChange={e=>setF({...f,sector:e.target.value})}/></label></div>
   <div><label>Ville<input required className="input mt-1" value={f.city} onChange={e=>setF({...f,city:e.target.value})}/></label></div>
   <div className="sm:col-span-2"><label>Description<textarea required rows={3} className="input mt-1" value={f.description} onChange={e=>setF({...f,description:e.target.value})}/></label></div>
-  <button className="btn btn-p">Publier — 0 DH</button></form></section>
+  <button className="btn btn-p">Publier la mission</button></form></section>
   <h2 className="font-extrabold text-xl mt-8">Mes missions</h2><div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{myMissions.map(m=><MissionCard key={m.id} m={m}/>)}</div>
   {myMissions.length===0&&<div className="mt-4"><Empty text="Aucune mission publiée. Publiez la première ci-dessus."/></div>}
   <h2 className="font-extrabold text-xl mt-8">Candidatures reçues</h2><div className="space-y-3 mt-4">

@@ -1,5 +1,5 @@
 import Link from "next/link";
-export default function Page(){ const steps=[["L'entreprise publie une mission","Produit, zone, conditions. Publication gratuite : 0 DH d'entrée."],
+export default function Page(){ const steps=[["L'entreprise publie une mission","Produit, zone, conditions. Inscription gratuite, publication gratuite."],
 ["Les commerciaux postulent","Chacun répond aux missions de son secteur et de sa ville. L'entreprise choisit."],
 ["La vente est confirmée","Le commercial vend, la vente est enregistrée et confirmée sur la plateforme, avec un contrat entre les deux parties."],
 ["La commission est payée","10% du montant confirmé : 7% pour le commercial, 3% pour Sellink. Si rien ne se vend, rien n'est payé."]];

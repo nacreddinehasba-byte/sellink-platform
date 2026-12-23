@@ -9,7 +9,7 @@ simplement désactivées. On ajoute les clés quand on en a besoin, un
 service à la fois. Toutes les variables sont listées dans `.env.example` :
 copiez-le en `.env.local`, remplissez ce que vous avez, laissez le reste vide.
 
-Rappel du modèle Sellink : **0 DH à l'entrée**, commission de **10 %
+Rappel du modèle Sellink : **inscription gratuite**, commission de **10 %
 uniquement après une vente confirmée** (7 % pour le commercial, 3 % pour
 Sellink). Aucun service ci-dessous ne change ce modèle.
 
@@ -45,7 +45,7 @@ restent locales au navigateur.
 ## 2. Stripe — encaissement des commissions
 
 À quoi ça sert : encaisser la commission de 10 % après une vente confirmée.
-Ce n'est pas un abonnement et il n'y a aucun frais d'entrée.
+Ce n'est pas un abonnement et l'inscription est gratuite.
 
 Étapes :
 

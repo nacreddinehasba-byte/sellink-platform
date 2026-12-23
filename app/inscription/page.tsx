@@ -19,4 +19,4 @@ export default function Page(){ const {db,update}=useDB(); const r=useRouter(); 
   <div><label>Langues<input className="input mt-1" value={f.languages} onChange={e=>set("languages",e.target.value)}/></label></div>
   <div className="sm:col-span-2"><label>Présentation<textarea className="input mt-1" rows={3} value={f.bio} onChange={e=>set("bio",e.target.value)}/></label></div>
   {err&&<p className="text-red-600 text-sm sm:col-span-2">{err}</p>}
-  <button className="btn btn-p sm:col-span-2 justify-center">Créer mon compte — 0 DH</button></form></div></div>; }
+  <button className="btn btn-p sm:col-span-2 justify-center">Créer mon compte — inscription gratuite</button></form></div></div>; }

@@ -1,4 +1,4 @@
-export default function Page(){ const qa=[["Combien ça coûte pour commencer ?","0 DH. Publier une mission et créer un profil sont gratuits."],
+export default function Page(){ const qa=[["Combien ça coûte pour commencer ?","Inscription gratuite. Publier une mission et créer un profil sont gratuits."],
 ["Quand est-ce que je paie ?","Après une vente confirmée : 10% du montant, dont 7% pour le commercial et 3% pour Sellink."],
 ["Et si le commercial ne vend rien ?","Vous ne payez rien. Il n'y a ni salaire fixe ni frais d'annonce."],
 ["Qui peut s'inscrire ?","Les entreprises qui ont un produit ou un service à vendre, et les commerciaux indépendants."],

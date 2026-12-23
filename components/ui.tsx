@@ -24,7 +24,7 @@ export function Nav(){ const {db,update}=useDB(); const {loc,set}=useLocale(); c
   </div></div>
   <nav className="md:hidden flex gap-4 px-4 pb-3 text-sm font-medium overflow-x-auto">{links.map(([h,k])=><Link key={h} href={h}>{t(loc,k as never)}</Link>)}</nav></header>; }
 export function Footer(){ return <footer className="bg-[#101828] text-gray-300 mt-20"><div className="max-w-7xl mx-auto px-4 py-12 grid sm:grid-cols-3 gap-8 text-sm">
- <div><p className="font-extrabold text-white text-lg">Sellink</p><p className="mt-2">Vendez plus. Recrutez zéro.</p><p className="mt-2">0 DH d'entrée. Commission de 10% seulement après une vente confirmée : 7% pour le commercial, 3% pour Sellink.</p></div>
+ <div><p className="font-extrabold text-white text-lg">Sellink</p><p className="mt-2">Vendez plus. Recrutez zéro.</p><p className="mt-2">Inscription gratuite. Commission de 10% seulement après une vente confirmée : 7% pour le commercial, 3% pour Sellink.</p></div>
  <div className="flex flex-col gap-2"><Link href="/a-propos">À propos</Link><Link href="/comment-ca-marche">Comment ça marche</Link><Link href="/faq">FAQ</Link><Link href="/contact">Contact</Link></div>
  <div className="flex flex-col gap-2"><Link href="/conditions">Conditions d'utilisation</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/parametres">Paramètres</Link></div>
  </div></footer>; }

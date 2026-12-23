@@ -1,7 +1,7 @@
 # Sellink — plateforme entreprises ↔ commerciaux indépendants
 
 **Vendez plus. Recrutez zéro.**
-0 DH d'entrée. Commission de 10% seulement après une vente confirmée : 7% pour le commercial, 3% pour Sellink.
+Inscription gratuite. Commission de 10% seulement après une vente confirmée : 7% pour le commercial, 3% pour Sellink.
 
 ## Lancer le site sur ton ordinateur (sans aucune clé)
 

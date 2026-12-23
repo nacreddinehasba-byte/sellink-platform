@@ -6,7 +6,7 @@ export default function Page({params}:{params:Promise<{id:string}>}){ const {id}
  <div className="flex gap-2 text-sm text-gray-500"><span>{m.sector}</span>·<span>{m.city}</span>·<span>{m.contract}</span>{m.demo&&<Demo/>}</div>
  <h1 className="text-3xl font-extrabold mt-2">{m.title}</h1><p className="text-gray-600 mt-1">{m.companyName}</p>
  <p className="mt-5 leading-relaxed">{m.description}</p>
- <p className="font-bold text-[#2563EB] mt-5">{m.commission} — 7% commercial, 3% Sellink, 0 DH d'entrée.</p>
+ <p className="font-bold text-[#2563EB] mt-5">{m.commission} — 7% commercial, 3% Sellink. Inscription gratuite.</p>
  <div className="mt-7 border-t pt-6">{!me?<Link href="/connexion" className="btn btn-p">Connectez-vous pour postuler</Link>
  : me.role!=="rep"?<p className="text-sm text-gray-600">Seuls les comptes commerciaux peuvent postuler.</p>
  : applied||done?<p className="font-semibold text-emerald-600">Candidature envoyée. L'entreprise la voit dans son tableau de bord.</p>
