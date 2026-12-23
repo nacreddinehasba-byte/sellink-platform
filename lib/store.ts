@@ -1,6 +1,6 @@
 // Types partagés client/serveur. Aucun mot de passe ici : l'auth est côté serveur.
 export type Role = "company" | "rep";
-export interface User { id:string; name:string; email:string; role:Role; city:string; sector:string; bio:string; skills:string; languages:string; experience:string; phone?:string; ice?:string; rc?:string; demo?:boolean; verificationStatus?:"unverified"|"submitted"|"under_review"|"verified"|"rejected"|"expired" }
+export interface User { id:string; name:string; email:string; role:Role; city:string; sector:string; bio:string; skills:string; languages:string; experience:string; phone?:string; ice?:string; rc?:string; contactName?:string; position?:string; website?:string; products?:string; targetCustomers?:string; targetCities?:string; preferredProfiles?:string; title?:string; preferences?:string; marketingConsent?:boolean; emailVerified?:boolean; demo?:boolean; verificationStatus?:"unverified"|"submitted"|"under_review"|"verified"|"rejected"|"expired" }
 export interface Mission { id:string; companyId:string; companyName:string; title:string; sector:string; city:string; description:string; commission:string; contract:string; commissionPayer?:string; status?:"publiée"|"en pause"|"fermée"|"archivée"; createdAt:string; demo?:boolean }
 export interface Application { id:string; missionId:string; repId:string; repName:string; message:string; status:"en attente"|"acceptée"|"refusée"; createdAt:string }
 export interface Msg { id:string; fromId:string; toId:string; text:string; at:string; read:boolean }

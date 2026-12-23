@@ -8,3 +8,5 @@ html{scroll-behavior:smooth} body{overflow-x:hidden;background:#F8FAFC;color:#11
 .btn-o{border:1px solid #D1D5DB;background:#fff}.btn-o:hover{border-color:#2563EB;color:#2563EB}
 .input{width:100%;border:1px solid #D1D5DB;border-radius:10px;padding:.6rem .8rem;background:#fff}
 label{font-size:.85rem;font-weight:600;color:#374151}
+
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

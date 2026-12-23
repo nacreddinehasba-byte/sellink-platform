@@ -7,11 +7,16 @@ const S=z.object({role:z.enum(["company","rep"]),name:z.string().trim().min(2).m
  languages:z.string().max(200).default(""),experience:z.string().max(80).default(""),
  phone:z.string().trim().regex(/^(\+212|0)([5-7]\d{8})$/,"Numéro marocain invalide (+212…).").optional().or(z.literal("")),
  ice:z.string().trim().regex(/^\d{15}$/).optional().or(z.literal("")),
- rc:z.string().trim().max(30).optional().or(z.literal(""))});
+ rc:z.string().trim().max(30).optional().or(z.literal("")),
+ contactName:z.string().max(120).default(""),position:z.string().max(120).default(""),
+ website:z.string().max(300).default(""),products:z.string().max(1000).default(""),
+ targetCustomers:z.string().max(500).default(""),targetCities:z.string().max(500).default(""),
+ preferredProfiles:z.string().max(500).default(""),title:z.string().max(160).default(""),
+ preferences:z.string().max(500).default(""),marketingConsent:z.boolean().default(false)});
 export async function POST(req:Request){ if(rateLimited(req,"register",10)) return Response.json({error:"Trop de tentatives. Réessayez dans une minute."},{status:429});
  const p=S.safeParse(await req.json().catch(()=>null));
  if(!p.success) return Response.json({error:"Vérifiez les champs : email valide, mot de passe de 8 caractères minimum, téléphone marocain (+212…), ICE de 15 chiffres si renseigné."},{status:400});
  const d=db(); if(d.users.some(u=>u.email===p.data.email)) return Response.json({error:"Un compte existe déjà avec cet email."},{status:409});
- const {password,...rest}=p.data; const user={id:newId(),...rest,verificationStatus:"unverified" as const,passwordHash:hashPw(password)};
+ const {password,...rest}=p.data; const user={id:newId(),...rest,verificationStatus:"unverified" as const,emailVerified:false,passwordHash:hashPw(password)};
  d.users.push(user); persist();
  return Response.json(view(user),{headers:{"Set-Cookie":cookieHeader(user.id)}}); }

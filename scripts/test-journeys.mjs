@@ -96,5 +96,17 @@ const afterDel=await call("/api/data",{cookie:rep2.cookie});
 ok("deleted session no longer valid",!afterDel.data.session);
 for(const route of ["/","/missions","/commerciaux","/entreprises","/comment-ca-marche","/faq","/contact","/conditions","/confidentialite","/connexion","/inscription","/dashboard","/messages","/parametres","/a-propos","/tarifs","/aide"]){
  const r=await fetch(BASE+route); ok("route "+route+" 200",r.status===200); }
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail?1:0);
+// Registration 2.0
+const regCo=await call("/api/auth/register",{method:"POST",body:{role:"company",name:"Reg2 Entreprise "+stamp,email:`reg2co${stamp}@test.ma`,password:"motdepasse-test-1",city:"Agadir",sector:"Tourisme",phone:"+212661234567",contactName:"Sara Test",position:"DG",products:"Circuits",targetCities:"Agadir, Marrakech",marketingConsent:false}});
+ok("reg2 company full profile",regCo.status===200&&regCo.data.users?.some(u=>u.contactName==="Sara Test"&&u.emailVerified===false));
+const regRep=await call("/api/auth/register",{method:"POST",body:{role:"rep",name:"Reg2 Commercial",email:`reg2rep${stamp}@test.ma`,password:"motdepasse-test-1",city:"Tanger",sector:"Automobile",title:"Commercial terrain",skills:"Prospection, Closing",languages:"Darija, Français, Espagnol",experience:"3–5 ans",preferences:"Terrain · Flexible"}});
+ok("reg2 rep full profile",regRep.status===200&&regRep.data.users?.some(u=>u.title==="Commercial terrain"));
+const weak=await call("/api/auth/register",{method:"POST",body:{role:"rep",name:"Weak",email:`weak${stamp}@test.ma`,password:"court",city:"Rabat",sector:"X"}});
+ok("weak password rejected",weak.status===400);
+const badEmail=await call("/api/auth/register",{method:"POST",body:{role:"rep",name:"Bad Email",email:"pas-un-email",password:"motdepasse-test-1",city:"Rabat",sector:"X"}});
+ok("invalid email rejected",badEmail.status===400);
+const badRole=await call("/api/auth/register",{method:"POST",body:{role:"admin",name:"Bad Role",email:`role${stamp}@test.ma`,password:"motdepasse-test-1",city:"Rabat",sector:"X"}});
+ok("invalid role rejected",badRole.status===400);
+const page=await fetch(BASE+"/inscription"); const html=await page.text();
+ok("inscription page 200 + gratuite",page.status===200&&html.includes("Inscription gratuite"));
+console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);
