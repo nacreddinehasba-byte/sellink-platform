@@ -71,3 +71,5 @@ par exemple **Vercel (offre gratuite)**. **GitHub Pages ne peut pas le faire tou
 qui reste inchangé).
 
 Dépôt : https://github.com/nacreddinehasba-byte/sellink-platform — site live : https://sellink-platform.vercel.app/
+
+<!-- audit 2026-12-23: paiements visibles, comptes démo soutenance -->
