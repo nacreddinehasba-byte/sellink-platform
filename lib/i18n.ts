@@ -17,6 +17,9 @@ const fr = {
   "nav.dashboard": "Tableau de bord",
   "nav.messages": "Messages",
   "nav.settings": "Paramètres",
+  "nav.agents": "Agents commerciaux",
+  "nav.pricing": "Tarifs",
+  "nav.about": "À propos",
 
   // Hero
   "hero.badge": "Plateforme commerciale au Maroc",
@@ -173,6 +176,9 @@ const en: Record<TranslationKey, string> = {
   "nav.dashboard": "Dashboard",
   "nav.messages": "Messages",
   "nav.settings": "Settings",
+  "nav.agents": "Sales agents",
+  "nav.pricing": "Pricing",
+  "nav.about": "About",
 
   // Hero
   "hero.badge": "Sales platform in Morocco",
@@ -327,6 +333,9 @@ const ar: Record<TranslationKey, string> = {
   "nav.dashboard": "لوحة التحكم",
   "nav.messages": "الرسائل",
   "nav.settings": "الإعدادات",
+  "nav.agents": "الوكلاء التجاريون",
+  "nav.pricing": "الأسعار",
+  "nav.about": "من نحن",
 
   // Hero
   "hero.badge": "منصة تجارية في المغرب",

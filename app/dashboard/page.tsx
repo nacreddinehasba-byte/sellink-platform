@@ -1,5 +1,6 @@
 "use client"; import { useState } from "react"; import Link from "next/link";
-import { useDB, Empty, MissionCard, UserCard, Skeleton, StatusBadge } from "@/components/ui";
+import { useDB, Empty, MissionCard, UserCard, Skeleton, StatusBadge, ApplicationTracker } from "@/components/ui";
+import { matchScore, MATCH_CRITERIA } from "@/lib/match";
 import { profileCompletion } from "@/lib/store";
 export default function Page(){ const {db,act}=useDB();
  const [f,setF]=useState({title:"",sector:"",city:"Casablanca",description:"",commissionPayer:"entreprise",mode:"Terrain"});
@@ -23,6 +24,8 @@ export default function Page(){ const {db,act}=useDB();
  });
  const maxMonthlySales=Math.max(1,...monthSeries.map(x=>x.total));
  const recentActivity=db.notifications.filter(n=>n.userId===me.id).slice(0,5);
+ const recommended=me.role==="rep"?db.missions.filter(m=>(m.status??"publiée")==="publiée"&&!mine.some(a=>a.missionId===m.id&&a.status!=="retirée"))
+  .map(m=>({m,...matchScore(me,m)})).filter(x=>x.score>0).sort((x,y)=>y.score-x.score).slice(0,3):[];
  return <div className="max-w-7xl mx-auto px-4 py-8 sm:py-10 grid lg:grid-cols-[230px_1fr] gap-6 lg:gap-8 items-start">
  <aside className="card p-4 lg:sticky lg:top-24" aria-label="Sections du tableau de bord">
   <p className="font-extrabold">Sell<span className="text-[#2563EB]">ink</span></p>
@@ -97,7 +100,7 @@ export default function Page(){ const {db,act}=useDB();
   {myMissions.length===0&&<div className="mt-4"><Empty text="Aucune mission publiée. Publiez la première ci-dessus."/></div>}
   <h2 id="candidatures" className="font-extrabold text-xl mt-8">Candidatures reçues</h2><div className="space-y-3 mt-4">
   {received.map(a=>{const m=db.missions.find(x=>x.id===a.missionId); return <div key={a.id} className="card p-5">
-   <p className="font-bold">{a.repName}</p><p className="text-sm text-gray-500">{m?.title}</p><div className="mt-1"><StatusBadge status={a.status}/></div><p className="mt-2 text-sm">{a.message}</p>{a.experience&&<p className="text-sm text-gray-600 mt-1"><b>Expérience :</b> {a.experience}</p>}{a.skills&&<p className="text-sm text-gray-600"><b>Compétences :</b> {a.skills}</p>}
+   <p className="font-bold">{a.repName}</p><p className="text-sm text-gray-500">{m?.title}</p><div className="mt-1"><StatusBadge status={a.status}/></div><ApplicationTracker status={a.status}/><p className="mt-2 text-sm">{a.message}</p>{a.experience&&<p className="text-sm text-gray-600 mt-1"><b>Expérience :</b> {a.experience}</p>}{a.skills&&<p className="text-sm text-gray-600"><b>Compétences :</b> {a.skills}</p>}
    <div className="flex gap-2 mt-3 flex-wrap">
    {a.status==="en attente"&&<><button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("decideApplication",{id:a.id,status:"acceptée"},"Candidature acceptée.")}>Accepter</button>
    <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("decideApplication",{id:a.id,status:"refusée"})}>Refuser</button></>}
@@ -106,9 +109,17 @@ export default function Page(){ const {db,act}=useDB();
 
  {me.role==="rep"&&<><h2 id="candidatures" className="font-extrabold text-xl mt-8">Mes candidatures</h2><div className="space-y-3 mt-4">
   {mine.map(a=>{const m=db.missions.find(x=>x.id===a.missionId); return <div key={a.id} className="card p-5">
-   <p className="font-bold">{m?.title}</p><p className="text-sm text-gray-500">{m?.companyName}</p><div className="mt-1"><StatusBadge status={a.status}/></div>
+   <p className="font-bold">{m?.title}</p><p className="text-sm text-gray-500">{m?.companyName}</p><div className="mt-1"><StatusBadge status={a.status}/></div><ApplicationTracker status={a.status}/>
    {a.status==="en attente"&&<button className="btn btn-o !py-1.5 text-sm mt-3" onClick={()=>run("withdrawApplication",{id:a.id},"Candidature retirée.")}>Retirer ma candidature</button>}</div>;})}
   {mine.length===0&&<Empty text="Aucune candidature. Parcourez les missions et postulez." cta="Voir les missions" href="/missions"/>}</div>
+  <h2 className="font-extrabold text-xl mt-8">Missions recommandées pour vous</h2>
+  <p className="text-sm text-gray-500 mt-1">{MATCH_CRITERIA}</p>
+  {recommended.length>0?<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+   {recommended.map(({m,score,reasons})=><div key={m.id} className="space-y-2"><MissionCard m={m}/>
+    <div className="card p-4"><div className="flex justify-between text-xs font-bold"><span>Correspondance (démo)</span><span>{score}/100</span></div>
+     <div className="h-2 bg-gray-200 rounded-full mt-1.5" role="progressbar" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100}><div className="h-2 bg-emerald-600 rounded-full" style={{width:score+"%"}}/></div>
+     {reasons.length>0&&<ul className="text-xs text-gray-600 mt-2 space-y-0.5">{reasons.map(r=><li key={r}>• {r}</li>)}</ul>}</div></div>)}
+  </div>:<div className="mt-4"><Empty text="Aucune recommandation pour le moment. Complétez votre profil ou parcourez toutes les missions." cta="Voir les missions" href="/missions"/></div>}
   <section id="vente" className="card p-6 mt-8"><h2 className="font-extrabold text-xl">Déclarer une vente</h2>
   <p className="text-sm text-gray-500 mt-1">Après une candidature acceptée. L'entreprise confirme, puis la commission de 10% est calculée : 7% pour vous, 3% pour Sellink.</p>
   {accepted.length===0?<p className="text-sm mt-3">Aucune mission acceptée pour le moment.</p>:

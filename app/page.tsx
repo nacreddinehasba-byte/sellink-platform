@@ -2,7 +2,7 @@
 import Link from "next/link"; import { useState } from "react";
 import { useDB, useLocale, MissionCard, AgentCard, CompanyCard } from "@/components/ui";
 import { SECTORS, MOROCCAN_CITIES } from "@/lib/store";
-import { matchScore } from "@/lib/match";
+import { matchScore, MATCH_CRITERIA } from "@/lib/match";
 import type { LucideIcon } from "lucide-react";
 import { Search, Building2, UserRound, BadgeCheck, ShieldCheck, FileText, Scale, Wallet, ArrowRight, Check,
  Home as HomeIcon, Car, Cpu, Phone, ShoppingCart, Landmark, Umbrella, Shirt, Sparkles, GraduationCap, Sprout, Plane, Briefcase, Zap, HeartPulse } from "lucide-react";
@@ -52,15 +52,15 @@ const FAQ6:[string,string][]=[
 ];
 
 export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useLocale(); const t=T[loc];
- const [amount,setAmount]=useState(10000);
+ const [amount,setAmount]=useState(10000); const [matchMission,setMatchMission]=useState("");
  const a=Math.max(0,Math.round(amount)||0);
  const published=(db?.missions??[]).filter(m=>(m.status??"publiée")==="publiée");
  const featured=[...published].sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)||y.createdAt.localeCompare(x.createdAt)).slice(0,6);
  const realCount=(s:string)=>published.filter(m=>m.sector===s&&!m.demo).length;
  const agents=[...(db?.users??[])].filter(u=>u.role==="rep").sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)).slice(0,3);
  const companies=[...(db?.users??[])].filter(u=>u.role==="company").sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)).slice(0,3);
- const recommendationMission=featured[0];
- const recommendations=recommendationMission?agents.map(u=>({u,...matchScore(u,recommendationMission)})).sort((a,b)=>b.score-a.score).slice(0,2):[];
+ const recommendationMission=published.find(m=>m.id===matchMission)??featured[0];
+ const recommendations=recommendationMission?agents.map(u=>({u,...matchScore(u,recommendationMission)})).sort((a,b)=>b.score-a.score||Number(!!a.u.demo)-Number(!!b.u.demo)).slice(0,3):[];
  const section="max-w-7xl mx-auto px-4";
  return <div>
  {/* HERO + SEARCH */}
@@ -244,7 +244,10 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
   <div className={`${section} py-14`}>
    <div className="grid lg:grid-cols-[.8fr_1.2fr] gap-8 items-center">
     <div><p className="section-eyebrow">Correspondance indicative</p><h2 id="matching-h" className="text-3xl font-extrabold mt-2">Repérez les profils qui collent à votre mission.</h2>
-     <p className="text-gray-600 mt-3 leading-relaxed">Un aperçu de démonstration classe les agents selon le secteur, la ville, les compétences et les langues renseignées. Ce score transparent n’est pas un avis automatisé.</p>
+     <p className="text-gray-600 mt-3 leading-relaxed">{MATCH_CRITERIA}</p>
+     {published.length>0&&<div className="mt-5 max-w-lg"><label htmlFor="match-mission">Mission de référence</label>
+      <select id="match-mission" className="input mt-1" value={recommendationMission?.id??""} onChange={e=>setMatchMission(e.target.value)}>
+       {published.map(m=><option key={m.id} value={m.id}>{m.title} — {m.city} · {m.sector}{m.demo?" (démo)":""}</option>)}</select></div>}
      <Link href="/agents" className="btn btn-p mt-5">Découvrir les agents <ArrowRight size={16}/></Link>
      {recommendationMission&&<p className="text-xs text-gray-500 mt-3">Mission utilisée pour l’exemple : {recommendationMission.title}{recommendationMission.demo?" · démo":""}</p>}
     </div>
