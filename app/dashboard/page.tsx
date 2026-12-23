@@ -16,11 +16,18 @@ export default function Page(){ const {db,act}=useDB();
  const savedUsers=db.users.filter(u=>db.saved.includes(u.id));
  const unread=db.messages.filter(m=>m.toId===me.id&&!m.read).length;
  const confirmed=db.sales.filter(s=>s.status==="confirmée");
- return <div className="max-w-7xl mx-auto px-4 py-10 grid lg:grid-cols-[220px_1fr] gap-8 items-start">
+ const monthSeries=Array.from({length:6},(_,i)=>{
+  const date=new Date(); date.setDate(1); date.setMonth(date.getMonth()-5+i);
+  const total=confirmed.filter(s=>{const saleDate=new Date(s.createdAt);return saleDate.getFullYear()===date.getFullYear()&&saleDate.getMonth()===date.getMonth();}).length;
+  return {label:new Intl.DateTimeFormat("fr-FR",{month:"short"}).format(date),total};
+ });
+ const maxMonthlySales=Math.max(1,...monthSeries.map(x=>x.total));
+ const recentActivity=db.notifications.filter(n=>n.userId===me.id).slice(0,5);
+ return <div className="max-w-7xl mx-auto px-4 py-8 sm:py-10 grid lg:grid-cols-[230px_1fr] gap-6 lg:gap-8 items-start">
  <aside className="card p-4 lg:sticky lg:top-24" aria-label="Sections du tableau de bord">
   <p className="font-extrabold">Sell<span className="text-[#2563EB]">ink</span></p>
   <p className="text-xs text-gray-500 mt-0.5">{me.role==="company"?"Espace entreprise":"Espace agent"}</p>
-  <nav className="flex lg:flex-col gap-1 mt-4 text-sm font-medium overflow-x-auto">
+  <nav className="dashboard-nav flex lg:flex-col gap-1 mt-4 text-sm font-medium overflow-x-auto">
    {[["#apercu","Aperçu"],["#notifications","Notifications"],...(me.role==="company"?[["#publier","Publier une mission"],["#mes-missions","Mes missions"],["#candidatures","Candidatures reçues"],["/agents","Trouver le bon agent"]]:[["#candidatures","Mes candidatures"],["#vente","Déclarer une vente"],["/missions","Découvrir des missions"]]),["#ventes","Ventes et commissions"],["/messages","Messages"],["/parametres","Profil et paramètres"],...(db.admin?[["/admin","Administration"]]:[])].map(([h,label])=>
     <Link key={h+label} href={h} className="px-3 py-2 rounded-lg hover:bg-blue-50 hover:text-[#2563EB] whitespace-nowrap">{label}</Link>)}
   </nav></aside>
@@ -32,11 +39,33 @@ export default function Page(){ const {db,act}=useDB();
  {err&&<p className="text-red-600 font-semibold mt-3" role="alert">{err}</p>}
  {ok&&<p className="text-emerald-600 font-semibold mt-3">{ok}</p>}
  <div className="grid sm:grid-cols-4 gap-4 mt-6">
-  <div className="card p-5"><p className="text-sm text-gray-500">{me.role==="company"?"Missions publiées":"Candidatures"}</p><p className="text-3xl font-extrabold">{me.role==="company"?myMissions.length:mine.length}</p></div>
-  <div className="card p-5"><p className="text-sm text-gray-500">Candidatures {me.role==="company"?"reçues":"acceptées"}</p><p className="text-3xl font-extrabold">{me.role==="company"?received.length:accepted.length}</p></div>
-  <div className="card p-5"><p className="text-sm text-gray-500">Messages non lus</p><p className="text-3xl font-extrabold">{unread}</p></div>
-  <div className="card p-5"><p className="text-sm text-gray-500">{me.role==="company"?"Commissions dues (10%)":"Commissions gagnées (7%)"}</p>
+  <div className="dashboard-metric card p-5"><p className="text-sm text-gray-500">{me.role==="company"?"Missions publiées":"Candidatures"}</p><p className="text-3xl font-extrabold mt-1">{me.role==="company"?myMissions.length:mine.length}</p></div>
+  <div className="dashboard-metric card p-5"><p className="text-sm text-gray-500">Candidatures {me.role==="company"?"reçues":"acceptées"}</p><p className="text-3xl font-extrabold mt-1">{me.role==="company"?received.length:accepted.length}</p></div>
+  <div className="dashboard-metric card p-5"><p className="text-sm text-gray-500">Messages non lus</p><p className="text-3xl font-extrabold mt-1">{unread}</p></div>
+  <div className="dashboard-metric card p-5"><p className="text-sm text-gray-500">{me.role==="company"?"Commissions dues (10%)":"Commissions gagnées (7%)"}</p>
    <p className="text-3xl font-extrabold">{confirmed.reduce((s,x)=>s+(me.role==="company"?x.commissionTotal:x.repShare),0)} DH</p></div></div>
+
+ <section className="grid lg:grid-cols-2 gap-4 mt-6" aria-label="Analyses et activité récente">
+  <div className="card p-5 sm:p-6">
+   <div className="flex items-start justify-between gap-3"><div><p className="section-eyebrow">Activité vérifiée</p><h2 className="font-extrabold text-lg mt-1">Ventes confirmées</h2></div>
+    <span className="text-xs text-gray-500">6 derniers mois</span></div>
+   <div className="grid grid-cols-6 gap-3 items-end h-36 mt-5" role="img" aria-label="Nombre de ventes confirmées par mois, basé sur les données enregistrées">
+    {monthSeries.map(({label,total},index)=><div key={`${index}-${label}`} className="h-full flex flex-col justify-end items-center gap-2">
+     <span className="text-xs font-semibold text-gray-600">{total}</span>
+     <div className="w-full max-w-10 rounded-t-lg bg-emerald-700/85 transition-all" style={{height:`${Math.max(total?8:2,total/maxMonthlySales*100)}%`}}/>
+     <span className="text-[11px] text-gray-500 capitalize">{label.replace(".","")}</span></div>)}
+   </div>
+   <p className="text-xs text-gray-500 mt-3">Données issues des ventes confirmées enregistrées sur votre compte. Aucun paiement n’est simulé.</p>
+  </div>
+  <div className="card p-5 sm:p-6">
+   <div className="flex items-start justify-between gap-3"><div><p className="section-eyebrow">Mises à jour</p><h2 className="font-extrabold text-lg mt-1">Activité récente</h2></div>
+    <Link href="#notifications" className="text-sm font-semibold text-emerald-800">Notifications</Link></div>
+   <div className="divide-y divide-gray-100 mt-3">
+    {recentActivity.map(n=><Link key={n.id} href={n.link} className="block py-3 text-sm hover:text-emerald-800">{n.text}<span className="block text-xs text-gray-400 mt-1">{n.at.slice(0,16).replace("T"," ")}</span></Link>)}
+    {recentActivity.length===0&&<p className="text-sm text-gray-500 py-5">Aucune activité enregistrée pour le moment.</p>}
+   </div>
+  </div>
+ </section>
 
  <section id="notifications" className="card p-6 mt-8"><div className="flex justify-between items-center gap-3 flex-wrap">
   <h2 className="font-extrabold text-xl">Notifications</h2>

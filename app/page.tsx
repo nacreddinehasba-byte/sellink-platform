@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link"; import { useState } from "react";
-import { useDB, useLocale, MissionCard, UserCard, AgentCard } from "@/components/ui";
+import { useDB, useLocale, MissionCard, AgentCard, CompanyCard } from "@/components/ui";
 import { SECTORS, MOROCCAN_CITIES } from "@/lib/store";
+import { matchScore } from "@/lib/match";
 import type { LucideIcon } from "lucide-react";
 import { Search, Building2, UserRound, BadgeCheck, ShieldCheck, FileText, Scale, Wallet, ArrowRight, Check,
  Home as HomeIcon, Car, Cpu, Phone, ShoppingCart, Landmark, Umbrella, Shirt, Sparkles, GraduationCap, Sprout, Plane, Briefcase, Zap, HeartPulse } from "lucide-react";
@@ -56,14 +57,17 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
  const published=(db?.missions??[]).filter(m=>(m.status??"publiée")==="publiée");
  const featured=[...published].sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)||y.createdAt.localeCompare(x.createdAt)).slice(0,6);
  const realCount=(s:string)=>published.filter(m=>m.sector===s&&!m.demo).length;
- const profiles=[...(db?.users??[])].sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)).slice(0,4);
+ const agents=[...(db?.users??[])].filter(u=>u.role==="rep").sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)).slice(0,3);
+ const companies=[...(db?.users??[])].filter(u=>u.role==="company").sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)).slice(0,3);
+ const recommendationMission=featured[0];
+ const recommendations=recommendationMission?agents.map(u=>({u,...matchScore(u,recommendationMission)})).sort((a,b)=>b.score-a.score).slice(0,2):[];
  const section="max-w-7xl mx-auto px-4";
  return <div>
  {/* HERO + SEARCH */}
- <section className="bg-[#101828] text-white"><div className={`${section} py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center`}>
+ <section className="hero-surface text-white"><div className={`${section} py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center`}>
   <div>
-   <p className="inline-block text-xs font-bold uppercase tracking-wider bg-white/10 rounded-full px-3 py-1">{t.badge}</p>
-   <h1 className="text-4xl sm:text-6xl font-extrabold leading-[1.05] mt-5">{t.h1a}<br/><span className="text-[#60A5FA]">{t.h1b}</span></h1>
+   <p className="hero-eyebrow inline-block text-xs font-bold uppercase tracking-wider rounded-full px-3 py-1">{t.badge}</p>
+   <h1 className="text-4xl sm:text-6xl font-extrabold leading-[1.05] tracking-tight mt-5">{t.h1a}<br/><span className="hero-accent">{t.h1b}</span></h1>
    <p className="mt-5 text-gray-300 text-lg">{t.sub}</p>
    <p className="mt-2 text-gray-400">{t.note}</p>
    <div className="flex flex-wrap gap-3 mt-7">
@@ -82,7 +86,7 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
   </div>
   {/* Aperçu marketplace : vraies missions/profils, démo étiquetée */}
   <div className="relative" aria-label="Aperçu de la marketplace Sellink">
-   <div className="bg-white text-gray-900 rounded-3xl p-5 shadow-2xl">
+   <div className="hero-market-card bg-white text-gray-900 rounded-3xl p-5 sm:p-6 shadow-2xl">
     <div className="flex items-center justify-between"><p className="font-extrabold">Marketplace Sellink</p>
      <span className="text-xs font-bold bg-emerald-100 text-emerald-800 rounded-full px-2 py-0.5">Inscription gratuite</span></div>
     <div className="space-y-3 mt-4">
@@ -100,16 +104,30 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
     </div>
    </div>
    {(db?.users??[]).filter(u=>u.role==="rep").slice(0,1).map(u=>
-    <Link key={u.id} href={`/agents/${u.id}`} className="hidden sm:flex items-center gap-3 bg-white text-gray-900 rounded-2xl shadow-xl p-3.5 absolute -bottom-6 -start-4 max-w-xs hover:shadow-2xl transition">
-     <span className="w-10 h-10 rounded-full bg-[#101828] text-white grid place-items-center font-bold shrink-0">{u.name.charAt(0)}</span>
+    <Link key={u.id} href={`/agents/${u.id}`} className="hero-float-card hidden sm:flex items-center gap-3 bg-white text-gray-900 rounded-2xl shadow-xl p-3.5 absolute -bottom-6 -start-4 max-w-xs hover:shadow-2xl transition">
+     <span className="avatar-mark w-10 h-10 rounded-full shrink-0">{u.name.charAt(0)}</span>
      <span className="text-sm min-w-0"><span className="font-bold block truncate">{u.name}</span>
      <span className="text-xs text-gray-500">{u.city} · {u.sector}{u.demo?" · démo":""}</span></span></Link>)}
   </div>
  </div></section>
 
+ {/* PLATFORM BENEFITS */}
+ <section className="soft-section">
+  <div className={`${section} py-9 grid sm:grid-cols-2 lg:grid-cols-4 gap-5`}>
+   {[["01","Un réseau flexible","Accédez à des agents indépendants selon votre ville et votre secteur."],
+     ["02","Des conditions claires","Chaque mission indique sa zone, son mode et sa commission avant de postuler."],
+     ["03","Un modèle au résultat","La commission est due uniquement après une vente confirmée."],
+     ["04","Des profils visibles","Compétences, langues et expérience aident à trouver le bon partenaire."]].map(([n,title,description])=>
+      <article key={n} className="benefit-card flex gap-3 items-start">
+       <span className="avatar-mark w-9 h-9 rounded-xl text-sm">{n}</span>
+       <div><h2 className="font-bold">{title}</h2><p className="text-sm text-gray-600 mt-1 leading-relaxed">{description}</p></div>
+      </article>)}
+  </div>
+ </section>
+
  {/* CALCULATOR */}
  <section className={`${section} py-16`} aria-labelledby="calc-h">
-  <h2 id="calc-h" className="text-3xl font-extrabold">{t.calc}</h2><p className="text-gray-500 mt-2">{t.calcSub}</p>
+  <p className="section-eyebrow">Commission transparente</p><h2 id="calc-h" className="text-3xl font-extrabold mt-2">{t.calc}</h2><p className="text-gray-500 mt-2">{t.calcSub}</p>
   <div className="card p-6 sm:p-8 mt-6 grid lg:grid-cols-2 gap-8">
    <div>
     <label htmlFor="amount">Montant d'une vente confirmée (MAD)</label>
@@ -131,7 +149,7 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
  {/* FEATURED MISSIONS */}
  <section className={`${section} pb-16`} aria-labelledby="missions-h">
   <div className="flex flex-wrap justify-between items-end gap-3">
-   <div><h2 id="missions-h" className="text-3xl font-extrabold">{t.missions}</h2><p className="text-gray-500 mt-2">{t.missionsSub}</p></div>
+   <div><p className="section-eyebrow">Opportunités</p><h2 id="missions-h" className="text-3xl font-extrabold mt-2">{t.missions}</h2><p className="text-gray-500 mt-2">{t.missionsSub}</p></div>
    <Link href="/missions" className="text-[#2563EB] font-semibold">Toutes les missions <ArrowRight size={16} className="inline"/></Link></div>
   {!db&&!error&&<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6" aria-busy="true" aria-label="Chargement des missions">
    {[1,2,3].map(i=><div key={i} className="card p-5 space-y-3"><div className="h-4 w-1/3 bg-gray-200 rounded animate-pulse"/><div className="h-5 w-4/5 bg-gray-200 rounded animate-pulse"/><div className="h-4 w-full bg-gray-100 rounded animate-pulse"/></div>)}</div>}
@@ -148,7 +166,7 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
  </section>
 
  {/* SECTORS */}
- <section id="secteurs" className="bg-white border-y border-gray-200"><div className={`${section} py-16`}>
+ <section id="secteurs" className="soft-section"><div className={`${section} py-16`}>
   <h2 className="text-3xl font-extrabold">{t.sectors}</h2>
   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-6">
    {SECTORS.map(s=>{ const Icon=SECTOR_ICONS[s]??Briefcase; const n=realCount(s);
@@ -170,10 +188,10 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
 
  {/* COMPANIES / REPS */}
  <section className={`${section} pb-16 grid lg:grid-cols-2 gap-6`}>
-  <article className="card p-7 sm:p-9">
+  <article className="green-panel text-white rounded-3xl p-7 sm:p-9">
    <Building2 className="text-[#2563EB]" size={30}/>
    <h2 className="font-extrabold text-2xl mt-3">Développez vos ventes sans recruter une équipe permanente.</h2>
-   <ul className="mt-4 space-y-2 text-gray-700">
+   <ul className="mt-4 space-y-2 text-gray-200">
     {["Accès à des commerciaux indépendants, par ville et secteur","Publiez vos opportunités gratuitement","Choisissez les candidatures qui vous conviennent","Ouvrez de nouvelles villes sans ouvrir de poste","Conditions de commission écrites avant de commencer","Vous payez après la vente confirmée, pas avant"].map(x=>
      <li key={x} className="flex gap-2"><Check className="text-emerald-600 shrink-0" size={18}/>{x}</li>)}
    </ul>
@@ -194,27 +212,50 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
   </article>
  </section>
 
- {/* PROFILES */}
- <section className={`${section} pb-16`} aria-labelledby="profiles-h">
-  <h2 id="profiles-h" className="text-3xl font-extrabold">Commerciaux et entreprises sur Sellink</h2>
-  <p className="text-gray-500 mt-2">Les profils marqués « démo » sont des exemples, pas de vrais utilisateurs. Le badge « vérifié » n'apparaît qu'après une vérification réelle.</p>
-  {profiles.length>0
-   ? <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">{profiles.map(u=><UserCard key={u.id} u={u}/>)}</div>
-   : <div className="card p-10 text-center mt-6"><p className="font-semibold">Les premiers profils arrivent bientôt.</p>
-      <Link href="/inscription" className="btn btn-p mt-4">Créer le vôtre gratuitement</Link></div>}
+ {/* FEATURED COMPANIES */}
+ <section className="soft-section" aria-labelledby="companies-h">
+  <div className={`${section} py-14`}>
+   <div className="flex flex-wrap justify-between items-end gap-3">
+    <div><p className="section-eyebrow">Écosystème</p><h2 id="companies-h" className="text-3xl font-extrabold mt-2">Entreprises à découvrir</h2>
+     <p className="text-gray-500 mt-2">Parcourez les entreprises et les missions qu’elles publient.</p></div>
+    <Link href="/entreprises" className="text-emerald-800 font-semibold">Toutes les entreprises <ArrowRight size={16} className="inline"/></Link>
+   </div>
+   <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+    {companies.map(u=><CompanyCard key={u.id} u={u} missionCount={published.filter(m=>m.companyId===u.id).length}/>)}
+   </div>
+   {companies.length===0&&<div className="card p-8 text-center mt-6"><p className="font-semibold">Les premières entreprises arrivent bientôt.</p>
+    <Link href="/inscription?role=company" className="btn btn-p mt-4">Inscrire mon entreprise</Link></div>}
+  </div>
  </section>
 
  {/* FEATURED AGENTS */}
  <section className={`${section} pb-16`} aria-labelledby="agents-h">
   <div className="flex flex-wrap justify-between items-end gap-3">
-   <div><h2 id="agents-h" className="text-3xl font-extrabold">Agents commerciaux à découvrir</h2>
-   <p className="text-gray-500 mt-2">Profils réels d'abord ; les exemples sont marqués « démo ».</p></div>
-   <Link href="/agents" className="text-[#2563EB] font-semibold">Tous les agents <ArrowRight size={16} className="inline"/></Link></div>
+   <div><p className="section-eyebrow">Talents commerciaux</p><h2 id="agents-h" className="text-3xl font-extrabold mt-2">Agents commerciaux</h2>
+   <p className="text-gray-500 mt-2">Agents commerciaux à découvrir : profils réels d’abord ; les exemples sont marqués « démo ».</p></div>
+   <Link href="/agents" className="text-emerald-800 font-semibold">Explorer les agents <ArrowRight size={16} className="inline"/></Link></div>
   <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-   {[...(db?.users??[])].filter(u=>u.role==="rep").sort((x,y)=>Number(!!x.demo)-Number(!!y.demo)).slice(0,3).map(u=><AgentCard key={u.id} u={u}/>)}
+   {agents.map(u=><AgentCard key={u.id} u={u}/>)}
   </div>
  </section>
 
+ {/* AGENT MATCHING PREVIEW */}
+ <section className="soft-section" aria-labelledby="matching-h">
+  <div className={`${section} py-14`}>
+   <div className="grid lg:grid-cols-[.8fr_1.2fr] gap-8 items-center">
+    <div><p className="section-eyebrow">Correspondance indicative</p><h2 id="matching-h" className="text-3xl font-extrabold mt-2">Repérez les profils qui collent à votre mission.</h2>
+     <p className="text-gray-600 mt-3 leading-relaxed">Un aperçu de démonstration classe les agents selon le secteur, la ville, les compétences et les langues renseignées. Ce score transparent n’est pas un avis automatisé.</p>
+     <Link href="/agents" className="btn btn-p mt-5">Découvrir les agents <ArrowRight size={16}/></Link>
+     {recommendationMission&&<p className="text-xs text-gray-500 mt-3">Mission utilisée pour l’exemple : {recommendationMission.title}{recommendationMission.demo?" · démo":""}</p>}
+    </div>
+    <div className="grid sm:grid-cols-2 gap-4">
+     {recommendations.map(({u,score,reasons})=><AgentCard key={u.id} u={u} score={score} reasons={reasons}/>)}
+     {recommendations.length===0&&<div className="card p-7 sm:col-span-2"><p className="font-bold">Les recommandations apparaîtront avec les premiers profils et missions.</p>
+      <p className="text-sm text-gray-500 mt-2">Le score de démonstration est basé sur des critères lisibles, pas sur une IA.</p></div>}
+    </div>
+   </div>
+  </div>
+ </section>
  {/* TESTIMONIALS — démonstration étiquetée, pas de vrais avis */}
  <section className={`${section} pb-16`} aria-labelledby="temoignages-h">
   <h2 id="temoignages-h" className="text-3xl font-extrabold">Ce que Sellink change, en exemples</h2>
@@ -229,7 +270,7 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
  </section>
 
  {/* TRUST + BENEFITS (pas de stats ni témoignages inventés) */}
- <section className="bg-[#101828] text-white"><div className={`${section} py-16`}>
+ <section className="green-section"><div className={`${section} py-16`}>
   <h2 className="text-3xl font-extrabold">Confiance et transparence</h2>
   <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
    {[[Wallet,"Inscription et publication gratuites","Aucun frais avant la première vente confirmée. La commission est le seul coût, annoncé dès le départ."],
@@ -254,12 +295,12 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
    {FAQ6.map(([q,ans])=><details key={q} className="card p-5"><summary className="font-bold cursor-pointer">{q}</summary>
     <p className="text-gray-600 mt-2 text-sm">{ans}</p></details>)}
   </div>
-  {loc!=="fr"&&<p className="text-xs text-gray-400 mt-4">Titres et appels à l'action traduits ; le contenu détaillé reste en français pour le moment.</p>}
+  {loc!=="fr"&&<p className="text-xs text-gray-400 mt-4">Certaines informations détaillées de la démonstration sont présentées en français.</p>}
  </section>
 
  {/* FINAL CTA */}
  <section className={`${section} pb-4`}>
-  <div className="bg-[#2563EB] text-white rounded-3xl p-8 sm:p-12">
+  <div className="bg-[#087f5b] text-white rounded-3xl p-8 sm:p-12 shadow-xl shadow-emerald-950/10">
    <h2 className="text-3xl sm:text-4xl font-extrabold">{t.final}</h2>
    <p className="mt-3 text-blue-100">{t.finalSub}</p>
    <div className="grid sm:grid-cols-2 gap-4 mt-8">
