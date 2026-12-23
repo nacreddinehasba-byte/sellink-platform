@@ -1,0 +1,3 @@
+export default function Page(){ return <div className="max-w-3xl mx-auto px-4 py-12"><h1 className="text-3xl font-extrabold">À propos de Sellink</h1>
+<p className="mt-5 leading-relaxed text-gray-700">Sellink relie les entreprises marocaines aux commerciaux indépendants. L'entreprise ne recrute pas : elle publie une mission, un commercial vend, et la commission de 10% n'est payée qu'après une vente confirmée — 7% pour le commercial, 3% pour Sellink.</p>
+<p className="mt-4 leading-relaxed text-gray-700">Le modèle est simple à vérifier : si rien ne se vend, l'entreprise ne paie rien. Le commercial garde son indépendance et choisit ses missions.</p></div>; }

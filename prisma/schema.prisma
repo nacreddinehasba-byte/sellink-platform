@@ -1,0 +1,331 @@
+// Sellink — schéma de base de données (PostgreSQL, via Supabase ou local)
+// Plateforme qui connecte des entreprises et des commerciaux indépendants.
+// Modèle économique : 0 DH à l'entrée, commission de 10 % uniquement après
+// une vente confirmée (7 % pour le commercial, 3 % pour Sellink).
+// Langue par défaut de l'interface : français.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  COMPANY // entreprise qui publie des opportunités
+  REP // commercial indépendant
+  ADMIN // équipe Sellink
+}
+
+enum Availability {
+  AVAILABLE // disponible pour de nouvelles missions
+  BUSY // déjà engagé, réponse plus lente
+  UNAVAILABLE // ne prend pas de mission pour le moment
+}
+
+enum OpportunityStatus {
+  DRAFT // brouillon, non visible
+  OPEN // ouverte aux candidatures
+  PAUSED // mise en pause par l'entreprise
+  FILLED // commercial recruté
+  CLOSED // fermée / terminée
+}
+
+enum ApplicationStatus {
+  PENDING // en attente de réponse de l'entreprise
+  ACCEPTED // acceptée
+  REJECTED // refusée
+  WITHDRAWN // retirée par le commercial
+}
+
+enum NotificationType {
+  APPLICATION_RECEIVED // une candidature a été reçue
+  APPLICATION_ACCEPTED
+  APPLICATION_REJECTED
+  MESSAGE_RECEIVED
+  OPPORTUNITY_SAVED // quelqu'un a enregistré votre opportunité / profil
+  REVIEW_RECEIVED
+  SALE_CONFIRMED // vente confirmée, commission déclenchée
+  SYSTEM
+}
+
+// ---------------------------------------------------------------------------
+// Utilisateurs et profils
+// ---------------------------------------------------------------------------
+
+model User {
+  id           String  @id @default(cuid())
+  email        String  @unique
+  // Hash du mot de passe si auth locale ; null si auth Supabase uniquement.
+  passwordHash String?
+  // Identifiant Supabase Auth (auth.users.id) si l'auth Supabase est activée.
+  supabaseId   String? @unique
+  name         String
+  avatarUrl    String?
+  phone        String?
+  role         Role
+  locale       String  @default("fr")
+  isVerified   Boolean @default(false)
+  isActive     Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Un utilisateur est soit une entreprise, soit un commercial (selon role).
+  company  Company?
+  salesRep SalesRep?
+
+  messages           Message[]
+  savedProfiles      SavedProfile[]     @relation("ProfileSaver")
+  savedByProfiles    SavedProfile[]     @relation("ProfileSaved")
+  savedOpportunities SavedOpportunity[]
+  notifications      Notification[]
+  reviewsGiven       Review[]           @relation("ReviewAuthor")
+
+  @@index([role])
+  @@map("users")
+}
+
+model Company {
+  id          String  @id @default(cuid())
+  userId      String  @unique
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  sector      String?
+  description String?
+  logoUrl     String?
+  website     String?
+  city        String?
+  country     String  @default("Maroc")
+  // Tranche d'effectif libre, ex. "1-10", "11-50" — pas de chiffre inventé.
+  size        String?
+  isVerified  Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  opportunities Opportunity[]
+  conversations Conversation[]
+  reviews       Review[]       @relation("ReviewTargetCompany")
+
+  @@index([sector])
+  @@index([city])
+  @@map("companies")
+}
+
+model SalesRep {
+  id              String       @id @default(cuid())
+  userId          String       @unique
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headline        String? // ex. "Commercial terrain — grande distribution"
+  bio             String?
+  city            String?
+  country         String       @default("Maroc")
+  experienceYears Int?
+  sectors         String[]     @default([])
+  languages       String[]     @default(["fr"])
+  availability    Availability @default(AVAILABLE)
+  isVerified      Boolean      @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  applications  Application[]
+  conversations Conversation[]
+  reviews       Review[]       @relation("ReviewTargetRep")
+
+  @@index([city])
+  @@index([availability])
+  @@map("sales_reps")
+}
+
+// ---------------------------------------------------------------------------
+// Opportunités et candidatures
+// ---------------------------------------------------------------------------
+
+model Opportunity {
+  id          String            @id @default(cuid())
+  companyId   String
+  company     Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  sector      String?
+  city        String?
+  isRemote    Boolean           @default(false)
+  status      OpportunityStatus @default(DRAFT)
+
+  // Modèle Sellink : 0 DH à l'entrée, commission après vente confirmée.
+  entryFeeMad       Decimal @default(0) @db.Decimal(10, 2)
+  commissionPercent Decimal @default(10) @db.Decimal(5, 2) // total
+  repPercent        Decimal @default(7) @db.Decimal(5, 2) // part commercial
+  platformPercent   Decimal @default(3) @db.Decimal(5, 2) // part Sellink
+  // Prix de vente indicatif du produit/service, si l'entreprise le renseigne.
+  productPriceMad   Decimal? @db.Decimal(12, 2)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+
+  applications  Application[]
+  conversations Conversation[]
+  savedBy       SavedOpportunity[]
+  reviews       Review[]
+
+  @@index([companyId])
+  @@index([status])
+  @@index([sector])
+  @@index([city])
+  @@index([status, createdAt])
+  @@map("opportunities")
+}
+
+model Application {
+  id            String            @id @default(cuid())
+  opportunityId String
+  opportunity   Opportunity       @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  repId         String
+  rep           SalesRep          @relation(fields: [repId], references: [id], onDelete: Cascade)
+  status        ApplicationStatus @default(PENDING)
+  // Message de motivation du commercial.
+  message       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  conversation Conversation?
+
+  // Un commercial ne candidate qu'une fois par opportunité.
+  @@unique([opportunityId, repId])
+  @@index([repId])
+  @@index([status])
+  @@map("applications")
+}
+
+// ---------------------------------------------------------------------------
+// Messagerie
+// ---------------------------------------------------------------------------
+
+model Conversation {
+  id            String       @id @default(cuid())
+  companyId     String
+  company       Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  repId         String
+  rep           SalesRep     @relation(fields: [repId], references: [id], onDelete: Cascade)
+  // Contexte optionnel : l'opportunité et/ou la candidature à l'origine de l'échange.
+  opportunityId String?
+  opportunity   Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  applicationId String?      @unique
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  lastMessageAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  messages Message[]
+
+  @@index([companyId])
+  @@index([repId])
+  @@index([lastMessageAt])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  body           String
+  readAt         DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+  @@map("messages")
+}
+
+// ---------------------------------------------------------------------------
+// Enregistrements (favoris)
+// ---------------------------------------------------------------------------
+
+// Profil enregistré : savedUserId pointe vers l'utilisateur propriétaire du
+// profil (entreprise ou commercial, selon son rôle).
+model SavedProfile {
+  id          String   @id @default(cuid())
+  saverId     String
+  saver       User     @relation("ProfileSaver", fields: [saverId], references: [id], onDelete: Cascade)
+  savedUserId String
+  savedUser   User     @relation("ProfileSaved", fields: [savedUserId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@unique([saverId, savedUserId])
+  @@index([savedUserId])
+  @@map("saved_profiles")
+}
+
+model SavedOpportunity {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  opportunityId String
+  opportunity   Opportunity @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+
+  @@unique([userId, opportunityId])
+  @@index([opportunityId])
+  @@map("saved_opportunities")
+}
+
+// ---------------------------------------------------------------------------
+// Notifications et avis
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      NotificationType @default(SYSTEM)
+  title     String
+  body      String?
+  // Lien interne, ex. "/dashboard/candidatures".
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+// Avis après une collaboration. La cible est soit une entreprise, soit un
+// commercial (exactement un des deux champs doit être renseigné — à vérifier
+// côté application, Prisma ne gère pas cette contrainte).
+model Review {
+  id              String       @id @default(cuid())
+  authorId        String
+  author          User         @relation("ReviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  targetCompanyId String?
+  targetCompany   Company?     @relation("ReviewTargetCompany", fields: [targetCompanyId], references: [id], onDelete: Cascade)
+  targetRepId     String?
+  targetRep       SalesRep?    @relation("ReviewTargetRep", fields: [targetRepId], references: [id], onDelete: Cascade)
+  opportunityId   String?
+  opportunity     Opportunity? @relation(fields: [opportunityId], references: [id], onDelete: SetNull)
+  rating          Int // 1 à 5 — bornes à vérifier côté application
+  comment         String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([targetCompanyId])
+  @@index([targetRepId])
+  @@index([authorId])
+  @@map("reviews")
+}

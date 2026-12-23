@@ -1,0 +1,31 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sellink — Design B</title><style>
+*{box-sizing:border-box;margin:0;font-family:Georgia,'Times New Roman',serif}body{background:#F8FAFC;color:#101828}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 5vw;border-bottom:2px solid #101828;font-family:system-ui}
+.logo{font-weight:800;font-size:22px}.logo span{color:#10B981}nav a{color:#101828;text-decoration:none;margin-left:22px;font-size:14px;font-weight:600}
+main{padding:7vh 5vw;display:grid;grid-template-columns:1.2fr .8fr;gap:5vw;align-items:start}
+h1{font-size:clamp(44px,6.5vw,84px);line-height:.98;font-weight:500;letter-spacing:-.02em}
+h1 em{color:#2563EB;font-style:italic}
+p.lead{font-family:system-ui;font-size:18px;line-height:1.6;color:#374151;margin:28px 0;max-width:34em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;font-family:system-ui}.btn{padding:14px 22px;border-radius:4px;font-weight:700;text-decoration:none}
+.p{background:#101828;color:#fff}.o{border:2px solid #101828;color:#101828}
+.ledger{background:#fff;border:2px solid #101828;padding:28px;font-family:system-ui}
+.ledger h2{font-size:15px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid #E5E7EB;padding-bottom:12px}
+.row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px dashed #D1D5DB;font-size:15px}
+.row b{font-variant-numeric:tabular-nums}.green{color:#059669}.note{font-size:12px;color:#6B7280;margin-top:14px}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid #101828;font-family:system-ui}
+.strip div{padding:22px 5vw;border-right:1px solid #E5E7EB}.strip b{display:block;margin-bottom:6px}.strip span{font-size:13px;color:#4B5563;line-height:1.5}
+@media(max-width:760px){main{grid-template-columns:1fr}.strip{grid-template-columns:1fr 1fr}nav a:not(.keep){display:none}}
+</style></head><body>
+<nav><div class="logo">Sell<span>ink</span></div><div><a href="#">Missions</a><a href="#">Commerciaux</a><a href="#">Entreprises</a><a class="keep" href="#">Connexion</a></div></nav>
+<main><section><h1>Vendez plus.<br><em>Recrutez zéro.</em></h1>
+<p class="lead">L'entreprise publie une mission. Un commercial indépendant vend. La commission de 10% n'existe qu'après une vente confirmée.</p>
+<div class="cta"><a class="btn p" href="#">Trouver un commercial</a><a class="btn o" href="#">Trouver une mission</a></div></section>
+<aside class="ledger"><h2>Exemple — vente de 10 000 DH</h2>
+<div class="row"><span>Commission totale · 10%</span><b>1 000 DH</b></div>
+<div class="row"><span>Commercial · 7%</span><b class="green">700 DH</b></div>
+<div class="row"><span>Sellink · 3%</span><b>300 DH</b></div>
+<div class="row"><span>Avant la première vente</span><b>0 DH</b></div>
+<p class="note">Exemple de calcul, pas une promesse de revenu.</p></aside></main>
+<section class="strip"><div><b>1 · Publiez</b><span>Produit, zone, conditions.</span></div><div><b>2 · Postulez</b><span>Le commercial choisit sa mission.</span></div><div><b>3 · Vendez</b><span>Vente suivie et confirmée, avec contrat.</span></div><div><b>4 · Payez après</b><span>10% après le résultat. Rien avant.</span></div></section>
+</body></html>

@@ -1,0 +1,16 @@
+"use client"; import { use, useState } from "react"; import Link from "next/link"; import { useDB, Demo, Empty } from "@/components/ui"; import { uid } from "@/lib/store";
+export default function Page({params}:{params:Promise<{id:string}>}){ const {id}=use(params); const {db,update}=useDB(); const [msg,setMsg]=useState(""); const [done,setDone]=useState("");
+ if(!db) return <p className="p-10">Chargement…</p>; const m=db.missions.find(x=>x.id===id); if(!m) return <div className="max-w-3xl mx-auto px-4 py-10"><Empty text="Mission introuvable."/></div>;
+ const me=db.users.find(u=>u.id===db.session); const applied=db.applications.some(a=>a.missionId===id&&a.repId===me?.id);
+ return <div className="max-w-3xl mx-auto px-4 py-10"><div className="card p-7">
+ <div className="flex gap-2 text-sm text-gray-500"><span>{m.sector}</span>·<span>{m.city}</span>·<span>{m.contract}</span>{m.demo&&<Demo/>}</div>
+ <h1 className="text-3xl font-extrabold mt-2">{m.title}</h1><p className="text-gray-600 mt-1">{m.companyName}</p>
+ <p className="mt-5 leading-relaxed">{m.description}</p>
+ <p className="font-bold text-[#2563EB] mt-5">{m.commission} — 7% commercial, 3% Sellink, 0 DH d'entrée.</p>
+ <div className="mt-7 border-t pt-6">{!me?<Link href="/connexion" className="btn btn-p">Connectez-vous pour postuler</Link>
+ : me.role!=="rep"?<p className="text-sm text-gray-600">Seuls les comptes commerciaux peuvent postuler.</p>
+ : applied||done?<p className="font-semibold text-emerald-600">Candidature envoyée. L'entreprise la voit dans son tableau de bord.</p>
+ : <form onSubmit={e=>{e.preventDefault(); update(d=>{d.applications.push({id:uid(),missionId:id,repId:me.id,repName:me.name,message:msg,status:"en attente"});}); setDone("ok");}}>
+   <label>Votre message à l'entreprise<textarea required className="input mt-1" rows={4} value={msg} onChange={e=>setMsg(e.target.value)} placeholder="Votre expérience, votre zone, quand vous pouvez commencer…"/></label>
+   <button className="btn btn-p mt-4">Postuler</button></form>}
+ </div></div></div>; }
