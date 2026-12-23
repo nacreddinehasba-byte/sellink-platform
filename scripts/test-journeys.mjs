@@ -187,4 +187,11 @@ ok("home benefits strip",homeHtml.includes("Agents indépendants")&&homeHtml.inc
 ok("home matching criteria transparent, no AI claim",homeHtml.includes("même secteur 40 points")&&homeHtml.includes("pas une évaluation par IA"));
 const missionsPage=await fetch(BASE+"/missions"); const missionsHtml=await missionsPage.text();
 ok("missions sorting incl sector + pagination UI code",missionsHtml.includes("Secteur A")&&missionsHtml.includes("Plus récentes"));
+// Chatbot assistant Sellink (FAQ-based, no fake AI)
+ok("chatbot widget site-wide + honest label",homeHtml.includes("Assistant Sellink"));
+const chatSrc=await (await import("node:fs/promises")).readFile("lib/chatbot.ts","utf8");
+ok("chatbot rules v1 answers",chatSrc.includes("700 MAD")&&chatSrc.includes("sous 7 jours")&&chatSrc.includes("sous 15 jours")&&chatSrc.includes("sous 14 jours")&&chatSrc.includes("10 jours ouvrés"));
+ok("chatbot fallback to contact",chatSrc.includes("CHAT_FALLBACK")&&chatSrc.includes("/contact"));
+ok("chatbot quick links roles/missions/agents",chatSrc.includes("/inscription?role=company")&&chatSrc.includes("/inscription?role=rep")&&chatSrc.includes("/missions")&&chatSrc.includes("/agents"));
+ok("chatbot Darija/AR keywords",chatSrc.includes("khallas")&&chatSrc.includes("العمولة"));
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);

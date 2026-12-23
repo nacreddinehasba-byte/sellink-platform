@@ -1,0 +1,42 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { MessageCircle, X, Send } from "lucide-react";
+import { answerChat, QUICK_ACTIONS, type ChatAnswer } from "@/lib/chatbot";
+interface Msg { from: "user" | "bot"; text: string; links?: ChatAnswer["links"] }
+export function Chatbot() {
+ const [open, setOpen] = useState(false);
+ const [input, setInput] = useState("");
+ const [msgs, setMsgs] = useState<Msg[]>([{ from:"bot", text:"Bonjour ! Assistant Sellink — réponses basées sur la FAQ et les règles de la plateforme, pas une IA générative. Posez une question ou choisissez un sujet.", links:[{label:"FAQ",href:"/faq"},{label:"Contact",href:"/contact"}] }]);
+ const endRef = useRef<HTMLDivElement>(null);
+ useEffect(() => { endRef.current?.scrollIntoView({ behavior:"smooth", block:"nearest" }); }, [msgs, open]);
+ useEffect(() => { const h = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); }; window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, []);
+ const ask = (q: string) => { const query = q.trim(); if (!query) return; const a = answerChat(query); setMsgs(m => [...m, { from:"user", text:query }, { from:"bot", text:a.text, links:a.links }]); setInput(""); };
+ return <>
+  <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={open ? "Fermer l'assistant Sellink" : "Ouvrir l'assistant Sellink"}
+   className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-[#101828] text-white px-4 py-3 shadow-lg hover:bg-[#2563EB] transition motion-reduce:transition-none">
+   {open ? <X size={20}/> : <MessageCircle size={20}/>}<span className="text-sm font-bold hidden sm:inline">Assistant Sellink</span>
+  </button>
+  {open && <section role="dialog" aria-label="Assistant Sellink" className="fixed bottom-20 right-4 sm:right-5 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-gray-200 bg-white shadow-2xl flex flex-col overflow-hidden">
+   <header className="bg-[#101828] text-white px-4 py-3">
+    <p className="font-bold">Assistant Sellink</p>
+    <p className="text-xs text-gray-300">Réponses basées sur la FAQ et les règles Sellink v1.</p>
+   </header>
+   <div className="p-3 flex flex-wrap gap-2 border-b border-gray-100" aria-label="Questions fréquentes">
+    {QUICK_ACTIONS.map(q => <button key={q.label} type="button" onClick={() => ask(q.query)} className="text-xs font-semibold rounded-full border border-gray-200 px-3 py-1.5 hover:border-[#2563EB] hover:text-[#2563EB]">{q.label}</button>)}
+   </div>
+   <div className="p-4 space-y-3 overflow-y-auto max-h-[45vh]" aria-live="polite">
+    {msgs.map((m, i) => <div key={i} className={m.from === "user" ? "text-right" : "text-left"}>
+     <p className={`inline-block rounded-2xl px-3 py-2 text-sm leading-relaxed ${m.from === "user" ? "bg-[#2563EB] text-white" : "bg-[#F8FAFC] text-gray-800 border border-gray-100"}`}>{m.text}</p>
+     {m.links && <span className="flex flex-wrap gap-2 mt-2">{m.links.map(l => <Link key={l.href + l.label} href={l.href} onClick={() => setOpen(false)} className="text-xs font-bold text-[#2563EB] underline">{l.label}</Link>)}</span>}
+    </div>)}
+    <div ref={endRef}/>
+   </div>
+   <form className="flex gap-2 p-3 border-t border-gray-100" onSubmit={e => { e.preventDefault(); ask(input); }}>
+    <label className="sr-only" htmlFor="sellink-chat-input">Votre question</label>
+    <input id="sellink-chat-input" value={input} onChange={e => setInput(e.target.value)} placeholder="Ex. commission, inscription, paiement…" className="flex-1 min-w-0 rounded-xl border border-gray-200 px-3 py-2 text-sm outline-none focus:border-[#2563EB]"/>
+    <button type="submit" aria-label="Envoyer" className="rounded-xl bg-[#10B981] text-white px-3 py-2 hover:opacity-90"><Send size={18}/></button>
+   </form>
+  </section>}
+ </>;
+}
