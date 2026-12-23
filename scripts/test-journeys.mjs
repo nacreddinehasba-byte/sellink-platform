@@ -109,4 +109,13 @@ const badRole=await call("/api/auth/register",{method:"POST",body:{role:"admin",
 ok("invalid role rejected",badRole.status===400);
 const page=await fetch(BASE+"/inscription"); const html=await page.text();
 ok("inscription page 200 + gratuite",page.status===200&&html.includes("Inscription gratuite"));
+// Comment ça marche 2.0
+const how=await fetch(BASE+"/comment-ca-marche"); const howHtml=(await how.text()).replace(/[\u202f\u00a0]/g," ");
+ok("how page 200 + hero",how.status===200&&howHtml.includes("Une nouvelle façon de développer vos ventes"));
+ok("how CTA company role",howHtml.includes("/inscription?role=company"));
+ok("how CTA rep role",howHtml.includes("/inscription?role=rep"));
+ok("how calculator 10000 default 700/300/1000",howHtml.includes("700 MAD")&&howHtml.includes("300 MAD")&&howHtml.includes("1 000 MAD")||howHtml.includes("1000 MAD"));
+ok("how FAQ 15 details",(howHtml.match(/<details/g)||[]).length>=15);
+ok("how business rules v1 payment 15d no escrow claim",howHtml.includes("15 jours")&&howHtml.includes("ne détient pas les fonds"));
+ok("how lifecycle planned payment distinguished",howHtml.includes("Selon accord"));
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);

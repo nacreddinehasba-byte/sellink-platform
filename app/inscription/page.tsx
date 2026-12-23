@@ -27,7 +27,7 @@ export default function Page(){
  const [show,setShow]=useState(false); const [err,setErr]=useState(""); const [busy,setBusy]=useState(false);
  const [done,setDone]=useState(false); const [terms,setTerms]=useState(false); const [touched,setTouched]=useState(false);
  const total=role==="company"?5:6;
- useEffect(()=>{try{const s=localStorage.getItem("sellink-signup");if(s){const d=JSON.parse(s);if(d.f)setF({...init,...d.f});if(d.role)setRole(d.role);if(typeof d.step==="number")setStep(d.step);}}catch{}},[]);
+ useEffect(()=>{try{const s=localStorage.getItem("sellink-signup");if(s){const d=JSON.parse(s);if(d.f)setF({...init,...d.f});if(d.role)setRole(d.role);if(typeof d.step==="number")setStep(d.step);}const r=new URLSearchParams(location.search).get("role");if(r==="company"||r==="rep"){setRole(r);setStep(0);}}catch{}},[]);
  useEffect(()=>{try{localStorage.setItem("sellink-signup",JSON.stringify({role,step,f}));}catch{}},[role,step,f]);
  const set=(k:string,v:string|string[]|boolean)=>setF(p=>({...p,[k]:v}));
  const s=(k:string)=>String(f[k]??""); const arr=(k:string)=>(f[k] as string[])??[];

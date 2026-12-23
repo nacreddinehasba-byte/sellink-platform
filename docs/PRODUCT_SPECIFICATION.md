@@ -35,3 +35,12 @@ téléphone +212 validé, ICE 15 chiffres, RC.
 Payeur final de la commission, monétisation au-delà des 3%, politique de
 vérification (ICE/RC réels), prestataire de paiement, modèle de contrat,
 périmètre du lancement public.
+
+## Règles commerciales Sellink v1 (configurables, le propriétaire peut les changer)
+- L'entreprise paie 10 % du montant de la vente confirmée, hors livraison et taxes sauf mention dans la mission : 7 % au commercial, 3 % à Sellink. Le prix client ne change pas, sauf si la mission le précise.
+- Vente confirmée : le client a payé l'entreprise (ou, en B2B, signé la commande et versé le premier paiement prévu par la mission) et l'entreprise confirme sur la plateforme sous 7 jours. Sans réponse après preuve + 7 jours : revue de litige par Sellink, pas de confirmation automatique.
+- Le commercial déclare la vente avec preuve (facture, bon de commande, preuve de paiement) ; l'entreprise confirme ou refuse avec motif.
+- Paiement : l'entreprise paie par virement sous 15 jours après confirmation. Sellink ne détient pas les fonds (pas de séquestre) tant qu'un prestataire de paiement n'est pas validé.
+- Annulation/retour sous 14 jours après confirmation : commission annulée ou déduite du paiement suivant. Au-delà : litige au cas par cas.
+- Litiges : preuves des deux parties, médiation Sellink sous 10 jours ouvrés, décision enregistrée. Fraude = suspension.
+- Ces règles ne constituent pas une garantie juridique ; relecture par un conseil au Maroc requise avant usage contractuel.
