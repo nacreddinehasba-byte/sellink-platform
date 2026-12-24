@@ -24,7 +24,7 @@ export function useLocale(){ const [loc,setLoc]=useState<Locale>("fr");
  return {loc,set}; }
 export function Nav(){ const {db,auth}=useDB(); const {loc,set}=useLocale(); const me=db?.users.find(u=>u.id===db.session);
  const path=usePathname(); const [open,setOpen]=useState(false);
- const links:[string,string][]=[["/","nav.home"],["/missions","nav.missions"],["/agents","nav.agents"],["/entreprises","nav.companies"],["/comment-ca-marche","nav.howItWorks"],["/tarifs","nav.pricing"],["/a-propos","nav.about"]];
+ const links:[string,string][]=[["/","nav.home"],["/missions","nav.missions"],["/agents","nav.agents"],["/entreprises","nav.companies"],["/comment-ca-marche","nav.howItWorks"],["/tarifs","nav.pricing"],["/paiement","Paiement"]];
  const active=(h:string)=>h==="/"?path==="/":path.startsWith(h);
  return <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-gray-200"><div className="max-w-7xl mx-auto px-4 h-16 flex items-center gap-4">
   <Link href="/" className="font-extrabold text-xl text-[#101828]" aria-label="Sellink — Accueil">Sell<span className="text-[#2563EB]">ink</span></Link>
@@ -40,9 +40,9 @@ export function Nav(){ const {db,auth}=useDB(); const {loc,set}=useLocale(); con
 export function Footer(){ const col="flex flex-col gap-2"; const h="font-bold text-white mb-1";
  return <footer className="bg-[#101828] text-gray-300 mt-20"><div className="max-w-7xl mx-auto px-4 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
  <div><p className="font-extrabold text-white text-lg">Sell<span className="text-[#2563EB]">ink</span></p><p className="mt-2 font-semibold text-white">Vendez plus. Recrutez zéro.</p><p className="mt-2">La marketplace commerciale du Maroc : inscription gratuite, publication gratuite, commission de 10% seulement après une vente confirmée (7% commercial, 3% Sellink).</p></div>
- <nav className={col} aria-label="Plateforme"><p className={h}>Plateforme</p><Link href="/">Accueil</Link><Link href="/missions">Missions</Link><Link href="/agents">Agents commerciaux</Link><Link href="/entreprises">Entreprises</Link><Link href="/comment-ca-marche">Comment ça marche</Link><Link href="/tarifs">Tarifs</Link></nav>
+ <nav className={col} aria-label="Plateforme"><p className={h}>Plateforme</p><Link href="/">Accueil</Link><Link href="/missions">Missions</Link><Link href="/agents">Agents commerciaux</Link><Link href="/entreprises">Entreprises</Link><Link href="/comment-ca-marche">Comment ça marche</Link><Link href="/tarifs">Tarifs</Link><Link href="/paiement">Paiement</Link></nav>
  <nav className={col} aria-label="Sellink"><p className={h}>Sellink</p><Link href="/a-propos">À propos</Link><Link href="/faq">FAQ</Link><Link href="/aide">Centre d'aide</Link><Link href="/contact">Contact</Link><a href="mailto:nacreddinehasba@gmail.com">nacreddinehasba@gmail.com</a><a href="https://wa.me/212600324491" target="_blank" rel="noopener noreferrer" className="font-bold text-[#10B981]">WhatsApp : 0600 324491</a></nav>
- <nav className={col} aria-label="Légal"><p className={h}>Légal</p><Link href="/conditions">Conditions d'utilisation</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/parametres">Paramètres</Link></nav>
+ <nav className={col} aria-label="Légal"><p className={h}>Légal</p><Link href="/conditions">Conditions d'utilisation</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/mentions-legales">Mentions légales</Link><Link href="/remboursement">Annulation et remboursement</Link><Link href="/paiement">Paiement</Link><p className="text-gray-400">Maroc · MAD · Casablanca GMT+1</p></nav>
  </div></footer>; }
 export function Demo(){ return <span className="text-xs font-bold bg-amber-100 text-amber-800 rounded-full px-2 py-0.5">démo</span>; }
 export function MissionCard({m}:{m:Mission}){ return <article className="card p-5 flex flex-col hover:border-[#2563EB] transition">

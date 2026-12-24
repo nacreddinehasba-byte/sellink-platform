@@ -71,8 +71,9 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
    <p className="mt-5 text-gray-300 text-lg">{t.sub}</p>
    <p className="mt-2 text-gray-400">{t.note}</p>
    <div className="flex flex-wrap gap-3 mt-7">
-    <Link href="/commerciaux" className="btn btn-p">{t.ctaCo} <ArrowRight size={16}/></Link>
-    <Link href="/missions" className="btn bg-white text-[#101828]">{t.ctaRep}</Link></div>
+    <Link href="/inscription?role=company" className="btn btn-p">Publier une mission — gratuit <ArrowRight size={16}/></Link>
+    <Link href="/inscription?role=rep" className="btn bg-white text-[#101828]">Créer mon profil commercial</Link></div>
+   <p className="mt-3 text-sm text-gray-400">Ou explorez d'abord : <Link href="/commerciaux" className="underline font-semibold text-gray-200">{t.ctaCo}</Link> · <Link href="/missions" className="underline font-semibold text-gray-200">{t.ctaRep}</Link> · <Link href="/paiement" className="underline font-semibold text-gray-200">Paiement</Link></p>
    <form action="/missions" method="get" className="mt-8 bg-white rounded-2xl p-2 grid gap-2 sm:grid-cols-[1fr_auto]" role="search">
     <label className="flex items-center gap-2 px-2"><Search className="text-gray-400 shrink-0" size={20}/>
      <input name="q" placeholder={t.ph} aria-label={t.ph} className="w-full min-w-0 text-gray-900 outline-none py-2"/></label>
@@ -115,6 +116,34 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
  <section className="bg-white border-b border-gray-200"><div className={`${section} py-5 grid grid-cols-2 lg:grid-cols-4 gap-3`}>
   {t.benefits.map(b=><p key={b} className="flex items-center gap-2 font-semibold text-sm"><Check className="text-emerald-600 shrink-0" size={18}/>{b}</p>)}
  </div></section>
+
+ {/* FICHE SERVICE — anatomie TP : accroche, problème, caractéristiques, bénéfices, réassurance, CTA */}
+ <section className={`${section} pt-16`} aria-labelledby="service-h">
+  <p className="eyebrow">Le service en vedette</p>
+  <h2 id="service-h" className="text-3xl font-extrabold mt-1">Sellink — inscription gratuite, 0 MAD</h2>
+  <p className="text-gray-500 mt-2 max-w-3xl">Recruter un commercial coûte avant la première vente. Publier une mission sur Sellink ne coûte rien : vous ne payez qu'après une vente confirmée, avec preuve.</p>
+  <div className="grid sm:grid-cols-2 gap-4 mt-6">
+   <article className="card p-7"><p className="text-sm font-bold text-gray-500">VARIANTE 1 — ENTREPRISE</p>
+    <p className="text-3xl font-extrabold mt-1">0 MAD <span className="text-base font-semibold text-gray-500">à l'inscription</span></p>
+    <ul className="mt-4 space-y-2 text-gray-700 text-sm">
+     {["Mission publiée gratuitement, conditions écrites","Commerciaux par ville et secteur, candidatures à choisir","Commission 10 % seulement après vente confirmée","Virement sous 15 jours, annulation 14 jours encadrée"].map(x=>
+      <li key={x} className="flex gap-2"><Check className="text-emerald-600 shrink-0" size={18}/>{x}</li>)}
+    </ul>
+    <Link href="/inscription?role=company" className="btn btn-p mt-5">Commencer comme entreprise</Link></article>
+   <article className="card p-7"><p className="text-sm font-bold text-gray-500">VARIANTE 2 — COMMERCIAL</p>
+    <p className="text-3xl font-extrabold mt-1">0 MAD <span className="text-base font-semibold text-gray-500">à l'inscription</span></p>
+    <ul className="mt-4 space-y-2 text-gray-700 text-sm">
+     {["Profil gratuit, missions terrain, à distance ou hybride","Conditions et commission connues avant de postuler","7 % sur chaque vente confirmée éligible","Vente déclarée avec preuve, paiement suivi sur la plateforme"].map(x=>
+      <li key={x} className="flex gap-2"><Check className="text-emerald-600 shrink-0" size={18}/>{x}</li>)}
+    </ul>
+    <Link href="/inscription?role=rep" className="btn btn-p mt-5">Commencer comme commercial</Link></article>
+  </div>
+  <p className="text-sm text-gray-500 mt-4">Réassurance : pas de carte demandée pour commencer, pas de séquestre promis, Sellink ne détient pas les fonds. <Link href="/paiement" className="text-[#2563EB] font-semibold">Voir comment le paiement fonctionne</Link> · <Link href="/tarifs" className="text-[#2563EB] font-semibold">Tarifs</Link></p>
+  <div className="flex flex-wrap gap-2 mt-4 text-xs font-semibold text-gray-600">
+   {["Maroc · MAD","Casablanca GMT+1","Français + arabe (RTL)","Pensé mobile d'abord"].map(x=>
+    <span key={x} className="bg-white border border-gray-200 rounded-full px-3 py-1">{x}</span>)}
+  </div>
+ </section>
 
  {/* CALCULATOR */}
  <section className={`${section} py-16`} aria-labelledby="calc-h">
@@ -241,16 +270,17 @@ export default function Home(){ const {db,error,retry}=useDB(); const {loc}=useL
   <Link href="/agents" className="text-[#2563EB] font-semibold mt-6 inline-block">Explorer tous les agents <ArrowRight size={16} className="inline"/></Link>
  </div></section>
 
- {/* TESTIMONIALS — démonstration étiquetée, pas de vrais avis */}
- <section className={`${section} pb-16`} aria-labelledby="temoignages-h">
-  <h2 id="temoignages-h" className="text-3xl font-extrabold">Ce que Sellink change, en exemples</h2>
-  <p className="text-gray-500 mt-2">Témoignages de démonstration, fictifs et étiquetés comme tels : ils illustrent le modèle, ce ne sont pas de vrais avis clients.</p>
+ {/* TRANSPARENCE — pas d'avis inventés : des preuves à la place */}
+ <section className={`${section} pb-16`} aria-labelledby="transparence-h">
+  <h2 id="transparence-h" className="text-3xl font-extrabold">Pas d'avis inventés. Des règles vérifiables.</h2>
+  <p className="text-gray-500 mt-2 max-w-3xl">Sellink démarre : nous ne publions aucun témoignage fictif. À la place, voici ce que vous pouvez vérifier avant de vous inscrire.</p>
   <div className="grid sm:grid-cols-3 gap-4 mt-6">
-   {[["« Je publie une mission, je choisis les agents, je ne paie qu'après la vente confirmée. »","Entreprise fictive — démonstration"],
-     ["« Je choisis mes missions par ville et secteur, et je sais exactement combien je touche : 7 %. »","Agent fictif — démonstration"],
-     ["« Les conditions sont écrites avant de commencer, la vente est confirmée avec preuve. »","Collaboration fictive — démonstration"]].map(([q,who])=>
-    <figure key={who} className="card p-6"><span className="text-xs font-bold bg-amber-100 text-amber-800 rounded-full px-2 py-0.5">démo fictive</span>
-     <blockquote className="mt-3 leading-relaxed">{q}</blockquote><figcaption className="text-sm text-gray-500 mt-3">{who}</figcaption></figure>)}
+   {[["Le prix, noir sur blanc","0 MAD à l'inscription, 10 % après vente confirmée : 7 % commercial, 3 % Sellink.","/tarifs","Voir les tarifs"],
+     ["Le paiement, étape par étape","Déclaration avec preuve, confirmation sous 7 jours, virement sous 15 jours, annulation sous 14 jours.","/paiement","Voir le paiement"],
+     ["Les règles, en public","Conditions, confidentialité, mentions légales et annulation sont lisibles sans compte.","/conditions","Lire les conditions"]].map(([title,d,href,label])=>
+    <article key={title} className="card p-6"><h3 className="font-bold">{title}</h3>
+     <p className="text-sm text-gray-600 mt-2">{d}</p>
+     <Link href={href} className="text-[#2563EB] font-semibold text-sm mt-3 inline-block">{label} →</Link></article>)}
   </div>
  </section>
 
