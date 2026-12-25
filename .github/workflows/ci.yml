@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "arena/**"]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SESSION_SECRET: ci-secret-not-a-production-value
+      SELLINK_DEMO_PASSWORD: demo-sellink-2026
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typage strict
+        run: npx tsc --noEmit
+
+      - name: Typage + code mort
+        run: npx tsc --noEmit --noUnusedLocals --noUnusedParameters
+
+      - name: Build de production
+        run: npm run build
+
+      - name: Sauvegarde de la base (script)
+        run: node scripts/backup.mjs --keep=2
+
+      - name: Démarrer le serveur
+        run: |
+          npm start &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/api/health > /dev/null; then echo "serveur prêt"; exit 0; fi
+            sleep 1
+          done
+          echo "serveur indisponible" >&2
+          exit 1
+
+      - name: Suite de parcours (parcours complets)
+        run: node scripts/test-journeys.mjs
+
+      - name: Journal du serveur en cas d'échec
+        if: failure()
+        run: cat /tmp/srv.log 2>/dev/null || true
