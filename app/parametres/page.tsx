@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useDB, Empty, Avatar, Toast, Skeleton, fmtDate } from "@/components/ui";
+import { useDB, useLocale, Empty, Avatar, Toast, Skeleton, fmtDate, LOCAL_STORAGE_KEYS } from "@/components/ui";
 import { profileCompletion, MOROCCAN_CITIES, SECTORS } from "@/lib/store";
 import { User, Lock, Database, AlertTriangle, Download, Eraser, Save, CheckCircle2, Circle, ShieldCheck, Mail, MapPin, Building2 } from "lucide-react";
 
 type Tab = "profil" | "securite" | "donnees";
 
-const LOCAL_KEYS = ["sellink:lang", "sellink-signup", "sellink:chat:v2"];
+const LOCAL_KEYS = LOCAL_STORAGE_KEYS;
 
 export default function Page() {
   const [localCleared, setLocalCleared] = useState(false);

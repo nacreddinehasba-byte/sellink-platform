@@ -34,10 +34,43 @@ export function useDB() {
   return { db, act, auth, setDb, error, retry: load };
 }
 
+// Langue partagée par toute la page : un seul état global, sinon le sélecteur de la
+// navigation ne changeait que la navigation (constat d'audit) et chaque composant
+// gardait sa propre copie.
+const LOCALE_KEY = "sellink-loc";
+let globalLocale: Locale = "fr";
+const localeListeners = new Set<(l: Locale) => void>();
+
+/** Clés de stockage local que l'utilisateur peut effacer depuis ses paramètres. */
+export const LOCAL_STORAGE_KEYS = [LOCALE_KEY, "sellink-signup", "sellink:chat:v2"] as const;
+
+function readStoredLocale(): Locale {
+  try {
+    const l = localStorage.getItem(LOCALE_KEY);
+    if (l === "fr" || l === "en" || l === "ar") return l;
+  } catch { /* stockage refusé (navigation privée) : on reste en français */ }
+  return "fr";
+}
+
 export function useLocale() {
-  const [loc, setLoc] = useState<Locale>("fr");
-  useEffect(() => { const l = localStorage.getItem("sellink-loc") as Locale | null; if (l) setLoc(l); }, []);
-  const set = (l: Locale) => { setLoc(l); localStorage.setItem("sellink-loc", l); document.documentElement.lang = l; document.documentElement.dir = dir(l); };
+  const [loc, setLoc] = useState<Locale>(globalLocale);
+
+  useEffect(() => {
+    const stored = readStoredLocale();
+    if (stored !== globalLocale) { globalLocale = stored; setLoc(stored); }
+    const listener = (l: Locale) => setLoc(l);
+    localeListeners.add(listener);
+    return () => { localeListeners.delete(listener); };
+  }, []);
+
+  const set = (l: Locale) => {
+    globalLocale = l;
+    try { localStorage.setItem(LOCALE_KEY, l); } catch { /* quota / mode privé */ }
+    document.documentElement.lang = l;
+    document.documentElement.dir = dir(l);
+    localeListeners.forEach((f) => f(l));
+  };
+
   useEffect(() => { document.documentElement.lang = loc; document.documentElement.dir = dir(loc); }, [loc]);
   return { loc, set };
 }

@@ -42,7 +42,7 @@ export default function Page() {
             <>
               <p>Trois clés sont enregistrées dans votre navigateur, jamais transmises au serveur :</p>
               <ul className="list-disc ps-5 space-y-1">
-                <li><code>sellink:lang</code> — la langue choisie (FR, EN, AR) pour vous la servir à la prochaine visite.</li>
+                <li><code>sellink-loc</code> — la langue choisie (FR, EN, AR) pour vous la servir à la prochaine visite.</li>
                 <li><code>sellink-signup</code> — le brouillon du formulaire d'inscription, pour ne pas tout perdre si vous fermez l'onglet.</li>
                 <li><code>sellink:chat:v2</code> — l'historique de vos échanges avec l'assistant, conservé chez vous uniquement.</li>
               </ul>
