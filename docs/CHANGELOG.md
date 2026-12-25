@@ -1,5 +1,43 @@
 # Sellink — Journal des changements
 
+## 2026-12-25 — Refonte premium & pilotage entreprise
+- **Design system premium** (`app/globals.css`) : palette navy/bleu/émeraude,
+  cartes arrondies, boutons (`btn-p`, `btn-o`, `btn-ghost`, `btn-white`,
+  `btn-dark`, `btn-danger`), formulaires, badges, tableaux, squelettes de
+  chargement, animations douces, styles d'accessibilité (focus visible,
+  `prefers-reduced-motion`, skip link).
+- **Accueil reconstruite** : hero avec recherche à onglets (missions / agents),
+  statistiques réelles avec états de chargement, double CTA, aperçu marketplace,
+  calculateur de commission, missions à la une, secteurs, parcours en 4 étapes,
+  blocs entreprise/commercial, démonstration du matching, transparence, FAQ, CTA.
+- **Pilotage entreprise** : entonnoir de conversion, performance par mission
+  (vues, candidatures, acceptées, ventes, CA), taux de réponse, top KPI,
+  commissions dues, export CSV candidatures/ventes, modèles de mission,
+  aperçu en direct, simulateur de commission, duplication de mission.
+- **Analytics** : champ `Mission.views`, action `trackView` (jamais pour le
+  propriétaire), action `duplicateMission` (copie en publiée, 0 vue).
+- **Pipeline candidatures** : filtres par statut, recherche, score de
+  correspondance, dates lisibles, messagerie directe.
+- **Pages refondues** : `/missions` (barre de recherche + filtres collants +
+  états vides), `/missions/[id]` (deux colonnes, simulateur, entreprise,
+  missions similaires, candidature guidée), `/agents` (filtres, comparaison à
+  une mission, shortlist), `/agents/[id]` (profil, correspondance, invitation),
+  `/entreprises` et `/entreprises/[id]`, `/connexion` (panneau valeur + accès
+  démo), `/tarifs` (simulateur), `/parametres` (sections + mot de passe +
+  export/suppression), `/messages` (messagerie deux volets), `/contact`,
+  `/aide`, `/faq`, `/admin`.
+- **Pages légales** : composant partagé `LegalShell` (sommaire, sections
+  numérotées, encart de validation, liens croisés) pour conditions,
+  confidentialité, mentions légales, annulation/remboursement.
+- **Sécurité / comptes** : action `changePassword` (mot de passe actuel vérifié,
+  nouveau haché avec scrypt, notification), sessions stables en développement
+  via `SESSION_SECRET`, `views:0` à la publication.
+- **Routage** : `/commerciaux` redirige vers `/agents` (suppression du doublon),
+  `/commerciaux/[id]` vers `/agents/[id]`, sitemap nettoyé.
+- Build de production vérifié (toutes les routes), parcours testés en local :
+  connexion démo, publication, duplication, compteur de vues, changement de
+  mot de passe puis reconnexion.
+
 ## 2026-12-23 — Redesign complet (milestones 1-6)
 - Nouvelle section **Agents commerciaux** : /agents (recherche ville/secteur/
   langue/disponibilité/expérience) et /agents/[id] (profil complet, vie privée,

@@ -18,21 +18,44 @@ Pour arrêter : `Ctrl + C` dans le terminal.
 
 ## Comptes démo
 
-Les profils et missions marqués « démo » sont des exemples. Aucun identifiant
-démo n'est publié : crée ton propre compte depuis « Inscription gratuite »
-(entreprise ou commercial) pour tester les parcours.
+Les profils et missions marqués « démo » sont des exemples : aucune vraie
+entreprise, aucun vrai paiement.
+
+Pour activer les boutons « Démo entreprise » / « Démo commercial » de la page
+Connexion, démarre le serveur avec un mot de passe démo connu :
+
+```bash
+SESSION_SECRET=dev-secret-local SELLINK_DEMO_PASSWORD=demo-sellink-2026 npm run dev
+```
+
+`SESSION_SECRET` évite que les sessions soient invalidées à chaque rechargement
+du serveur en développement (sans lui, un secret aléatoire est généré au
+démarrage). Sans `SELLINK_DEMO_PASSWORD`, les comptes démo existent mais leur mot
+de passe est aléatoire : crée simplement ton propre compte depuis
+« Inscription gratuite » pour tester les parcours.
 
 ## Ce qui marche déjà (mode local)
 
-- Page d'accueil, comment ça marche, à propos, FAQ, contact, conditions, confidentialité
+- Page d'accueil, comment ça marche, à propos, FAQ, contact, aide, tarifs,
+  conditions, confidentialité, mentions légales, remboursement, paiement
 - Liste des missions, des commerciaux et des entreprises, avec recherche et filtres
 - Page de chaque mission, chaque commercial, chaque entreprise
 - Inscription et connexion (entreprise ou commercial)
 - Tableau de bord entreprise : publier une mission, voir les candidatures, accepter/refuser
+- **Pilotage entreprise** : entonnoir de conversion, performance par mission
+  (vues, candidatures, ventes, CA), taux de réponse, commissions dues
+- **Pipeline de candidatures** : filtres par statut, recherche, score de
+  correspondance, export CSV, messagerie directe
+- **Modèles de mission** (terrain, B2B, à distance), aperçu en direct et
+  simulateur de commission avant publication
+- **Analytics** : compteur de vues par mission (hors propriétaire),
+  dupliquer une mission en un clic, mise en pause / fermeture / réouverture
 - Tableau de bord commercial : postuler, suivre ses candidatures, déclarer une vente
 - Ventes et commissions : déclaration, confirmation entreprise, 10% = 7% + 3%, paiement en deux étapes, anti-doublon
 - Notifications et messages non lus
-- Messagerie entre utilisateurs, favoris, paramètres du profil
+- Messagerie en deux volets (contacts, non lus, recherche, horodatage), favoris
+- Paramètres du profil en sections : profil public complété (checklist),
+  sécurité (changement de mot de passe), données (export JSON, suppression)
 - Langues : français (défaut), anglais, arabe avec RTL (bouton FR/EN/عربي en haut)
 
 Sans base en ligne, les données vivent sur le serveur (fichier `data/sellink.json` en local, éphémère sur Vercel). Mots de passe hachés côté serveur, session en cookie httpOnly.
@@ -61,7 +84,17 @@ npm start          # lancer la version compilée (après build)
 ## Technique
 
 Next.js (App Router) + TypeScript + Tailwind CSS + Lucide (icônes) + Zod.
-Traductions dans `lib/i18n.ts`. Types dans `lib/store.ts`, serveur et auth dans `lib/server.ts`, API dans `app/api/`. Règles RLS Supabase dans `supabase/rls.sql`.
+Traductions dans `lib/i18n.ts`. Types et helpers de formatage dans `lib/store.ts`,
+serveur et auth dans `lib/server.ts`, API dans `app/api/`. Règles RLS Supabase dans `supabase/rls.sql`.
+
+**Design system** : `app/globals.css` définit les jetons visuels (navy `#0A1128`,
+bleu `#2563EB`, émeraude pour les montants gagnés), les classes `container-x`,
+`card`, `card-hover`, `btn` (`btn-p`, `btn-o`, `btn-ghost`, `btn-white`,
+`btn-dark`, `btn-danger`), `input`, `badge-*`, `chip-toggle`, `table-sellink`,
+`hero-bg`, `prose-sellink` et les animations. Les composants partagés
+(navigation, footer, cartes mission/agent/entreprise, `MatchBar`, `Toast`,
+`LegalShell`) vivent dans `components/`. Toute nouvelle page réutilise ces
+classes pour rester cohérente.
 
 ## Mettre en ligne plus tard
 

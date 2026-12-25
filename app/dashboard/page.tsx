@@ -1,185 +1,505 @@
-"use client"; import { useState } from "react"; import Link from "next/link";
-import { useDB, Empty, MissionCard, UserCard, Skeleton, StatusBadge, ApplicationTracker } from "@/components/ui";
+"use client";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useDB, Empty, MissionCard, UserCard, Skeleton, StatusBadge, ApplicationTracker, Toast, Avatar, MatchBar, downloadCSV, fmtMAD, fmtDate } from "@/components/ui";
 import { matchScore, MATCH_CRITERIA } from "@/lib/match";
-import { profileCompletion } from "@/lib/store";
-export default function Page(){ const {db,act}=useDB();
- const [f,setF]=useState({title:"",sector:"",city:"Casablanca",description:"",commissionPayer:"entreprise",mode:"Terrain"});
- const [sale,setSale]=useState({missionId:"",amount:"",clientRef:"",evidence:""});
- const [err,setErr]=useState(""); const [ok,setOk]=useState("");
- if(!db) return <Skeleton/>; const me=db.users.find(u=>u.id===db.session);
- if(!me) return <div className="max-w-md mx-auto px-4 py-14"><Empty text="Connectez-vous pour voir votre tableau de bord." cta="Connexion" href="/connexion"/></div>;
- const run=async(type:string,payload:Record<string,unknown>={},done="")=>{ const x=await act(type,payload);
-  if(x){setErr(x);setOk("");return false;} setErr(""); setOk(done); return true; };
- const myMissions=db.missions.filter(m=>m.companyId===me.id);
- const received=db.applications.filter(a=>myMissions.some(m=>m.id===a.missionId));
- const mine=db.applications.filter(a=>a.repId===me.id);
- const accepted=mine.filter(a=>a.status==="acceptée");
- const savedUsers=db.users.filter(u=>db.saved.includes(u.id));
- const unread=db.messages.filter(m=>m.toId===me.id&&!m.read).length;
- const confirmed=db.sales.filter(s=>s.status==="confirmée");
- const payDue=confirmed.filter(s=>s.paymentStatus==="à payer");
- const payDeclared=db.sales.filter(s=>s.paymentStatus==="paiement déclaré");
- const payDone=db.sales.filter(s=>s.paymentStatus==="payée");
- const myShare=(s:typeof db.sales[number])=>me.role==="company"?s.commissionTotal:s.repShare;
- const deadline=(s:typeof db.sales[number])=>new Date(new Date(s.confirmedAt??s.createdAt).getTime()+15*864e5).toISOString().slice(0,10);
- const nextActions:{label:string;href:string}[]=[];
- if(profileCompletion(me)<100) nextActions.push({label:"Compléter votre profil ("+profileCompletion(me)+"%)",href:"/parametres"});
- if(me.role==="company"&&myMissions.length===0) nextActions.push({label:"Publier votre première mission (gratuit)",href:"#publier"});
- if(me.role==="company"&&received.some(a=>a.status==="en attente")) nextActions.push({label:"Répondre aux candidatures en attente",href:"#candidatures"});
- if(me.role==="company"&&db.sales.some(x=>x.status==="déclarée")) nextActions.push({label:"Confirmer ou refuser les ventes déclarées (7 jours)",href:"#ventes"});
- if(me.role==="company"&&payDue.length) nextActions.push({label:"Payer les commissions confirmées sous 15 jours",href:"#paiements"});
- if(me.role==="rep"&&mine.length===0) nextActions.push({label:"Postuler à votre première mission",href:"/missions"});
- if(me.role==="rep"&&accepted.length&&db.sales.length===0) nextActions.push({label:"Déclarer votre première vente avec preuve",href:"#vente"});
- if(me.role==="rep"&&payDeclared.length) nextActions.push({label:"Confirmer la réception du paiement déclaré",href:"#paiements"});
- if(unread>0) nextActions.push({label:"Lire vos messages non lus",href:"/messages"});
- const checklist=me.role==="company"
-  ?[["Profil complété",profileCompletion(me)>=80],["Première mission publiée",myMissions.length>0],["Candidature reçue",received.length>0],["Vente confirmée",confirmed.length>0],["Commission payée",payDone.length>0]]
-  :[["Profil complété",profileCompletion(me)>=80],["Première candidature",mine.length>0],["Candidature acceptée",accepted.length>0],["Vente déclarée",db.sales.length>0],["Commission reçue",payDone.length>0]];
- const recommended=me.role==="rep"?db.missions.filter(m=>(m.status??"publiée")==="publiée"&&!mine.some(a=>a.missionId===m.id&&a.status!=="retirée"))
-  .map(m=>({m,...matchScore(me,m)})).filter(x=>x.score>0).sort((x,y)=>y.score-x.score).slice(0,3):[];
- return <div className="max-w-7xl mx-auto px-4 py-10 grid lg:grid-cols-[220px_1fr] gap-8 items-start">
- <aside className="card p-4 lg:sticky lg:top-24" aria-label="Sections du tableau de bord">
-  <p className="font-extrabold">Sell<span className="text-[#2563EB]">ink</span></p>
-  <p className="text-xs text-gray-500 mt-0.5">{me.role==="company"?"Espace entreprise":"Espace agent"}</p>
-  <nav className="flex lg:flex-col gap-1 mt-4 text-sm font-medium overflow-x-auto">
-   {[["#apercu","Aperçu"],["#notifications","Notifications"],...(me.role==="company"?[["#publier","Publier une mission"],["#mes-missions","Mes missions"],["#candidatures","Candidatures reçues"],["/agents","Trouver le bon agent"]]:[["#candidatures","Mes candidatures"],["#vente","Déclarer une vente"],["/missions","Découvrir des missions"]]),["#ventes","Ventes"],["#paiements","Paiements"],["/messages","Messages"],["/parametres","Profil et paramètres"],...(db.admin?[["/admin","Administration"]]:[])].map(([h,label])=>
-    <Link key={h+label} href={h} className="px-3 py-2 rounded-lg hover:bg-blue-50 hover:text-[#2563EB] whitespace-nowrap">{label}</Link>)}
-  </nav></aside>
- <div id="apercu" className="min-w-0"><h1 className="text-3xl font-extrabold">Bonjour, {me.name}</h1>
- <p className="text-gray-500">{me.role==="company"?"Compte entreprise":"Compte commercial"} · {me.city} · {me.sector}</p>
- <div className="card p-4 mt-4 max-w-xl"><div className="flex justify-between text-sm font-semibold"><span>Profil complété</span><span>{profileCompletion(me)}%</span></div>
- <div className="h-2 bg-gray-100 rounded-full mt-2"><div className="h-2 bg-[#10B981] rounded-full" style={{width:profileCompletion(me)+"%"}}/></div>
- {profileCompletion(me)<100&&<Link href="/parametres" className="text-sm text-[#2563EB] font-semibold mt-2 inline-block">Compléter mon profil</Link>}</div>
- {me.demo&&<p className="card p-4 mt-4 bg-amber-50 border-amber-200 text-sm font-semibold">Compte de démonstration — données d'exemple pour la soutenance, pas de vrais utilisateurs ni de vrais paiements.</p>}
- <div className="grid md:grid-cols-2 gap-4 mt-6">
-  <section className="card p-5" aria-label="Prochaines actions"><h2 className="font-extrabold">Prochaines actions</h2>
-   {nextActions.length?nextActions.map(a=><Link key={a.label} href={a.href} className="block mt-2 text-sm font-semibold text-[#2563EB] hover:underline">→ {a.label}</Link>)
-   :<p className="text-sm text-gray-500 mt-2">Tout est à jour. Parcourez {me.role==="company"?"les agents":"les missions"} pour la suite.</p>}</section>
-  <section className="card p-5" aria-label="Parcours de démarrage"><h2 className="font-extrabold">Votre parcours Sellink</h2>
-   <ol className="mt-2 space-y-1.5 text-sm">{checklist.map(([label,done])=><li key={label as string} className={done?"text-emerald-700 font-semibold":"text-gray-500"}>{done?"✓":"○"} {label}</li>)}</ol></section>
- </div>
- {err&&<p className="text-red-600 font-semibold mt-3" role="alert">{err}</p>}
- {ok&&<p className="text-emerald-600 font-semibold mt-3">{ok}</p>}
- <div className="grid sm:grid-cols-4 gap-4 mt-6">
-  <div className="card p-5"><p className="text-sm text-gray-500">{me.role==="company"?"Missions publiées":"Candidatures"}</p><p className="text-3xl font-extrabold">{me.role==="company"?myMissions.length:mine.length}</p></div>
-  <div className="card p-5"><p className="text-sm text-gray-500">Candidatures {me.role==="company"?"reçues":"acceptées"}</p><p className="text-3xl font-extrabold">{me.role==="company"?received.length:accepted.length}</p></div>
-  <div className="card p-5"><p className="text-sm text-gray-500">Messages non lus</p><p className="text-3xl font-extrabold">{unread}</p></div>
-  <div className="card p-5"><p className="text-sm text-gray-500">{me.role==="company"?"Commissions dues (10%)":"Commissions gagnées (7%)"}</p>
-   <p className="text-3xl font-extrabold">{confirmed.reduce((s,x)=>s+(me.role==="company"?x.commissionTotal:x.repShare),0)} DH</p></div></div>
+import { profileCompletion, SECTORS, MOROCCAN_CITIES } from "@/lib/store";
+import { LayoutDashboard, Bell, PlusCircle, Briefcase, Users, Search, TrendingUp, Wallet, MessageSquare, Settings, Download, Copy, Eye, CheckCircle2, Circle, ArrowRight, FileText, ShieldCheck } from "lucide-react";
 
- <section id="notifications" className="card p-6 mt-8"><div className="flex justify-between items-center gap-3 flex-wrap">
-  <h2 className="font-extrabold text-xl">Notifications</h2>
-  {db.notifications.some(n=>!n.read)&&<button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("markNotificationsRead")}>Tout marquer comme lu</button>}</div>
-  <div className="space-y-2 mt-4">{db.notifications.slice(0,10).map(n=>
-   <Link key={n.id} href={n.link} className={`block rounded-xl px-4 py-3 text-sm ${n.read?"bg-gray-50 text-gray-600":"bg-blue-50 font-semibold"}`}>{n.text}</Link>)}
-  {db.notifications.length===0&&<p className="text-gray-500 text-sm">Aucune notification pour le moment.</p>}</div></section>
+const TEMPLATES = [
+  { name: "Vente terrain", mode: "Terrain" as const, title: "Vendre [produit] aux boutiques — [ville]", description: "Mission de prospection terrain : présenter le produit, ouvrir des points de vente et assurer le suivi. Commission 10 % après vente confirmée (7 % commercial, 3 % Sellink).", hint: "Idéal pour distribution et retail." },
+  { name: "Prospection B2B", mode: "Hybride" as const, title: "Développer un portefeuille B2B — [secteur]", description: "Identifier et qualifier des prospects B2B, prendre rendez-vous et accompagner la négociation. Commission 10 % après vente confirmée (7 % commercial, 3 % Sellink).", hint: "Idéal pour services aux entreprises." },
+  { name: "Vente à distance", mode: "À distance" as const, title: "Vendre [produit] à distance — [ville]", description: "Vente par téléphone et digital : prospection, présentation, closing et suivi client. Commission 10 % après vente confirmée (7 % commercial, 3 % Sellink).", hint: "Idéal pour e-commerce et télévente." },
+];
 
- {me.role==="company"&&<><section id="publier" className="card p-6 mt-8"><h2 className="font-extrabold text-xl">Publier une mission</h2>
-  <form className="grid sm:grid-cols-2 gap-4 mt-4" onSubmit={async e=>{e.preventDefault();
-   if(await run("publishMission",f,"Mission publiée.")) setF({title:"",sector:"",city:"Casablanca",description:"",commissionPayer:"entreprise",mode:"Terrain"});}}>
-  <div className="sm:col-span-2"><label>Titre<input required className="input mt-1" value={f.title} onChange={e=>setF({...f,title:e.target.value})}/></label></div>
-  <div><label>Secteur<input required className="input mt-1" value={f.sector} onChange={e=>setF({...f,sector:e.target.value})}/></label></div>
-  <div><label>Ville<input required className="input mt-1" value={f.city} onChange={e=>setF({...f,city:e.target.value})}/></label></div>
-  <div className="sm:col-span-2"><label>Description<textarea required rows={3} className="input mt-1" value={f.description} onChange={e=>setF({...f,description:e.target.value})}/></label></div>
-  <div><label>Qui paie la commission de 10% ?<select className="input mt-1" value={f.commissionPayer} onChange={e=>setF({...f,commissionPayer:e.target.value})}>
-   <option value="entreprise">L'entreprise (10% : 7% commercial + 3% Sellink)</option>
-   <option value="partagée">Partagée selon contrat (détail dans la description)</option></select></label></div>
-  <div><label>Mode de travail<select className="input mt-1" value={f.mode} onChange={e=>setF({...f,mode:e.target.value})}><option>Terrain</option><option>À distance</option><option>Hybride</option></select></label></div><button className="btn btn-p">Publier la mission</button></form></section>
-  <h2 id="mes-missions" className="font-extrabold text-xl mt-8">Mes missions</h2>
-  <div className="space-y-3 mt-4">{myMissions.map(m=><div key={m.id} className="card p-5">
-   <p className="font-bold">{m.title}</p><p className="text-sm text-gray-500">{m.city} · {m.sector} · Statut : {m.status??"publiée"}</p>
-   <div className="flex gap-2 mt-3 flex-wrap"><Link href={`/missions/${m.id}`} className="btn btn-o !py-1.5 text-sm">Voir</Link>
-   {(m.status??"publiée")==="publiée"
-    ?<><button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("missionStatus",{id:m.id,status:"en pause"},"Mission en pause.")}>Mettre en pause</button>
-      <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("missionStatus",{id:m.id,status:"fermée"},"Mission fermée.")}>Fermer</button></>
-    :<button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("missionStatus",{id:m.id,status:"publiée"},"Mission rouverte.")}>Rouvrir</button>}
-   </div></div>)}</div>
-  {myMissions.length===0&&<div className="mt-4"><Empty text="Aucune mission publiée. Publiez la première ci-dessus."/></div>}
-  <h2 id="candidatures" className="font-extrabold text-xl mt-8">Candidatures reçues</h2><div className="space-y-3 mt-4">
-  {received.map(a=>{const m=db.missions.find(x=>x.id===a.missionId); return <div key={a.id} className="card p-5">
-   <p className="font-bold">{a.repName}</p><p className="text-sm text-gray-500">{m?.title}</p><div className="mt-1"><StatusBadge status={a.status}/></div><ApplicationTracker status={a.status}/><p className="mt-2 text-sm">{a.message}</p>{a.experience&&<p className="text-sm text-gray-600 mt-1"><b>Expérience :</b> {a.experience}</p>}{a.skills&&<p className="text-sm text-gray-600"><b>Compétences :</b> {a.skills}</p>}
-   <div className="flex gap-2 mt-3 flex-wrap">
-   {a.status==="en attente"&&<><button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("decideApplication",{id:a.id,status:"acceptée"},"Candidature acceptée.")}>Accepter</button>
-   <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("decideApplication",{id:a.id,status:"refusée"})}>Refuser</button></>}
-   <Link href={`/messages?to=${a.repId}`} className="btn btn-o !py-1.5 text-sm">Message</Link></div></div>;})}
-  {received.length===0&&<Empty text="Aucune candidature reçue pour le moment." cta="Voir les commerciaux" href="/commerciaux"/>}</div></>}
+export default function Page() {
+  const { db, act } = useDB();
+  const [f, setF] = useState({ title: "", sector: "", city: "Casablanca", description: "", commissionPayer: "entreprise", mode: "Terrain" });
+  const [sale, setSale] = useState({ missionId: "", amount: "", clientRef: "", evidence: "" });
+  const [err, setErr] = useState("");
+  const [ok, setOk] = useState("");
+  const [pipeFilter, setPipeFilter] = useState<"toutes" | "en attente" | "acceptée" | "refusée">("toutes");
+  const [pipeQuery, setPipeQuery] = useState("");
+  const [simAmount, setSimAmount] = useState(10000);
+  const [busy, setBusy] = useState(false);
 
- {me.role==="rep"&&<><h2 id="candidatures" className="font-extrabold text-xl mt-8">Mes candidatures</h2><div className="space-y-3 mt-4">
-  {mine.map(a=>{const m=db.missions.find(x=>x.id===a.missionId); return <div key={a.id} className="card p-5">
-   <p className="font-bold">{m?.title}</p><p className="text-sm text-gray-500">{m?.companyName}</p><div className="mt-1"><StatusBadge status={a.status}/></div><ApplicationTracker status={a.status}/>
-   {a.status==="en attente"&&<button className="btn btn-o !py-1.5 text-sm mt-3" onClick={()=>run("withdrawApplication",{id:a.id},"Candidature retirée.")}>Retirer ma candidature</button>}</div>;})}
-  {mine.length===0&&<Empty text="Aucune candidature. Parcourez les missions et postulez." cta="Voir les missions" href="/missions"/>}</div>
-  <h2 className="font-extrabold text-xl mt-8">Missions recommandées pour vous</h2>
-  <p className="text-sm text-gray-500 mt-1">{MATCH_CRITERIA}</p>
-  {recommended.length>0?<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-   {recommended.map(({m,score,reasons})=><div key={m.id} className="space-y-2"><MissionCard m={m}/>
-    <div className="card p-4"><div className="flex justify-between text-xs font-bold"><span>Correspondance (démo)</span><span>{score}/100</span></div>
-    <div className="h-2 bg-gray-200 rounded-full mt-1.5" role="progressbar" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100}><div className="h-2 bg-[#10B981] rounded-full" style={{width:score+"%"}}/></div>
-    {reasons.length>0&&<ul className="text-xs text-gray-600 mt-2 space-y-0.5">{reasons.map(r=><li key={r}>• {r}</li>)}</ul>}</div></div>)}
-  </div>:<div className="mt-4"><Empty text="Aucune recommandation pour le moment. Complétez votre profil (secteur, ville, compétences, langues) ou parcourez toutes les missions." cta="Voir les missions" href="/missions"/></div>}
-  <section id="vente" className="card p-6 mt-8"><h2 className="font-extrabold text-xl">Déclarer une vente</h2>
-  <p className="text-sm text-gray-500 mt-1">Après une candidature acceptée. L'entreprise confirme, puis la commission de 10% est calculée : 7% pour vous, 3% pour Sellink.</p>
-  {accepted.length===0?<p className="text-sm mt-3">Aucune mission acceptée pour le moment.</p>:
-  <form className="grid sm:grid-cols-2 gap-4 mt-4" onSubmit={async e=>{e.preventDefault();
-   if(await run("declareSale",{missionId:sale.missionId||accepted[0].missionId,amount:Number(sale.amount),clientRef:sale.clientRef,evidence:sale.evidence},"Vente déclarée. L'entreprise doit la confirmer."))
-    setSale({missionId:"",amount:"",clientRef:"",evidence:""});}}>
-   <div><label>Mission<select className="input mt-1" value={sale.missionId} onChange={e=>setSale({...sale,missionId:e.target.value})}>
-    {accepted.map(a=><option key={a.id} value={a.missionId}>{db.missions.find(m=>m.id===a.missionId)?.title}</option>)}</select></label></div>
-   <div><label>Montant de la vente (DH)<input required type="number" min="1" step="0.01" className="input mt-1" value={sale.amount} onChange={e=>setSale({...sale,amount:e.target.value})}/></label></div>
-   <div><label>Référence client<input required className="input mt-1" value={sale.clientRef} onChange={e=>setSale({...sale,clientRef:e.target.value})} placeholder="Nom boutique, n° facture…"/></label></div>
-   <div><label>Preuve / détail<input required className="input mt-1" value={sale.evidence} onChange={e=>setSale({...sale,evidence:e.target.value})} placeholder="Facture, bon de livraison…"/></label></div>
-   <button className="btn btn-p">Déclarer la vente</button></form>}</section></>}
+  const me = db?.users.find(u => u.id === db.session);
+  const myMissions = useMemo(() => db && me ? db.missions.filter(m => m.companyId === me.id) : [], [db, me?.id]);
+  const received = useMemo(() => db && me ? db.applications.filter(a => myMissions.some(m => m.id === a.missionId)) : [], [db, me?.id, myMissions]);
+  const mine = useMemo(() => db && me ? db.applications.filter(a => a.repId === me.id) : [], [db, me?.id]);
+  const accepted = useMemo(() => mine.filter(a => a.status === "acceptée"), [mine]);
 
- <h2 id="ventes" className="font-extrabold text-xl mt-8">Ventes et commissions</h2>
-  {db.sales.length>0&&<div className="card p-6 mt-4"><h3 className="font-bold">Montants des ventes déclarées</h3>
-   <div className="flex items-end gap-2 h-32 mt-4" role="img" aria-label="Graphique des montants de ventes">
-    {db.sales.slice(0,12).map(s=><div key={s.id} className="flex-1 min-w-6 flex flex-col items-center gap-1">
-     <span className="text-[11px] font-bold">{s.amount}</span>
-     <div className={`w-full rounded-t-lg ${s.status==="confirmée"?"bg-[#10B981]":s.status==="litige"?"bg-red-400":"bg-[#2563EB]"}`}
-      style={{height:Math.max(8,Math.round(s.amount/Math.max(...db.sales.map(x=>x.amount))*90))+"px"}}/>
-     <span className="text-[10px] text-gray-400">{s.createdAt.slice(5,10)}</span></div>)}
-   </div><p className="text-xs text-gray-500 mt-2">Vert : confirmée · bleu : déclarée · rouge : litige. Commissions estimées tant que la vente n'est pas confirmée ; payées seulement après confirmation de réception.</p></div>}
-  <div className="space-y-3 mt-4">
-  {db.sales.map(s=><div key={s.id} className="card p-5">
-   <p className="font-bold">{s.missionTitle}</p>
-   <p className="text-sm text-gray-500">{s.repName} · Client : {s.clientRef} · {s.createdAt.slice(0,10)}</p>
-   <p className="mt-2 text-sm">Vente : <b>{s.amount} DH</b> · Statut : <b>{s.status}</b> · Paiement : <b>{s.paymentStatus}</b></p>
-   <p className="text-sm">Payeur commission : {s.commissionPayer} · Commission 10% : <b>{s.commissionTotal} DH</b> — commercial 7% : {s.repShare} DH · Sellink 3% : {s.platformShare} DH</p>
-   <p className="text-sm text-gray-500 mt-1">Preuve : {s.evidence}</p>
-   <div className="flex gap-2 mt-3 flex-wrap">
-   {me.role==="company"&&s.status==="déclarée"&&<>
-    <button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("decideSale",{id:s.id,status:"confirmée"},"Vente confirmée.")}>Confirmer la vente</button>
-    <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("decideSale",{id:s.id,status:"litige"})}>Ouvrir un litige</button>
-    <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("decideSale",{id:s.id,status:"refusée"})}>Refuser</button></>}
-   {me.role==="company"&&s.status==="confirmée"&&s.paymentStatus==="à payer"&&
-    <button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("declarePayment",{id:s.id},"Paiement déclaré. Le commercial confirme la réception.")}>Déclarer le paiement</button>}
-   {me.role==="rep"&&(s.status==="refusée"||s.status==="confirmée")&&s.paymentStatus==="à payer"&&
-    <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("disputeSale",{id:s.id},"Litige ouvert. Sellink médie avec les preuves des deux parties.")}>Ouvrir un litige</button>}
-   {me.role==="rep"&&s.paymentStatus==="paiement déclaré"&&
-    <button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("confirmPayment",{id:s.id},"Réception confirmée. Commission payée.")}>Confirmer la réception</button>}
-   </div></div>)}
-  {db.sales.length===0&&<Empty text="Aucune vente pour le moment. Les commissions apparaîtront ici après confirmation." cta={me.role==="company"?"Publier une mission":"Voir les missions"} href={me.role==="company"?"#publier":"/missions"}/>}</div>
+  if (!db) return <Skeleton />;
+  if (!me) return <div className="max-w-md mx-auto px-4 py-14"><Empty text="Connectez-vous pour voir votre tableau de bord." cta="Connexion" href="/connexion" /></div>;
 
- <section id="paiements" className="card p-6 mt-8"><h2 className="font-extrabold text-xl">Paiements et commissions</h2>
-  <p className="text-sm text-gray-500 mt-1">Règle Sellink : après confirmation de la vente, l'entreprise paie par virement sous <b>15 jours</b> — 7% au commercial, 3% à Sellink. Sellink ne détient pas les fonds. « Payée » seulement après confirmation de réception par le commercial.</p>
-  <div className="grid sm:grid-cols-3 gap-4 mt-4">
-   <div className="card p-4"><p className="text-sm text-gray-500">À payer (confirmées)</p><p className="text-2xl font-extrabold">{payDue.reduce((t,x)=>t+myShare(x),0)} DH</p><p className="text-xs text-gray-400">{payDue.length} vente(s)</p></div>
-   <div className="card p-4"><p className="text-sm text-gray-500">Paiement déclaré, en attente de réception</p><p className="text-2xl font-extrabold">{payDeclared.reduce((t,x)=>t+myShare(x),0)} DH</p><p className="text-xs text-gray-400">{payDeclared.length} vente(s)</p></div>
-   <div className="card p-4"><p className="text-sm text-gray-500">Payé et reçu</p><p className="text-2xl font-extrabold text-emerald-600">{payDone.reduce((t,x)=>t+myShare(x),0)} DH</p><p className="text-xs text-gray-400">{payDone.length} vente(s)</p></div></div>
-  <div className="space-y-3 mt-5">
-  {db.sales.filter(x=>x.status==="confirmée"||x.paymentStatus!=="à payer").map(s=><div key={s.id} className="border rounded-xl p-4">
-   <p className="font-bold text-sm">{s.missionTitle} — vente {s.amount} DH</p>
-   <p className="text-sm mt-1">Commercial 7% : <b>{s.repShare} DH</b> · Sellink 3% : <b>{s.platformShare} DH</b> · Total 10% : <b>{s.commissionTotal} DH</b></p>
-   <p className="text-sm text-gray-500">Statut paiement : <b>{s.paymentStatus}</b>{s.paymentStatus==="à payer"&&<> · échéance (confirmation + 15 jours) : <b>{deadline(s)}</b></>}{s.paidAt&&<> · reçu le {s.paidAt.slice(0,10)}</>}</p>
-   <div className="flex gap-2 mt-2 flex-wrap">
-   {me.role==="company"&&s.status==="confirmée"&&s.paymentStatus==="à payer"&&<button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("declarePayment",{id:s.id},"Paiement déclaré. Le commercial confirme la réception.")}>J'ai payé par virement</button>}
-   {me.role==="rep"&&s.paymentStatus==="paiement déclaré"&&<button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("confirmPayment",{id:s.id},"Réception confirmée. Commission payée.")}>J'ai reçu le paiement</button>}
-   </div></div>)}
-  {confirmed.length===0&&<p className="text-sm text-gray-500">Aucune vente confirmée pour le moment — les paiements apparaîtront ici dès la première confirmation. {me.role==="company"?<Link href="#publier" className="text-[#2563EB] font-semibold">Publier une mission</Link>:<Link href="/missions" className="text-[#2563EB] font-semibold">Voir les missions</Link>}</p>}
-  </div></section>
+  const run = async (type: string, payload: Record<string, unknown> = {}, done = "") => {
+    setBusy(true);
+    const x = await act(type, payload);
+    setBusy(false);
+    if (x) { setErr(x); setOk(""); return false; }
+    setErr(""); setOk(done); return true;
+  };
 
- {db.savedMissions.length>0&&<><h2 className="font-extrabold text-xl mt-8">Missions sauvegardées</h2>
-  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{db.missions.filter(m=>db.savedMissions.includes(m.id)).map(m=><MissionCard key={m.id} m={m}/>)}</div></>}
- {savedUsers.length>0&&<><h2 className="font-extrabold text-xl mt-8">Favoris</h2>
-  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{savedUsers.map(u=><UserCard key={u.id} u={u}/>)}</div></>}
- </div></div>; }
+  const savedUsers = db.users.filter(u => db.saved.includes(u.id));
+  const unread = db.messages.filter(m => m.toId === me.id && !m.read).length;
+  const confirmed = db.sales.filter(s => s.status === "confirmée");
+  const payDue = confirmed.filter(s => s.paymentStatus === "à payer");
+  const payDeclared = db.sales.filter(s => s.paymentStatus === "paiement déclaré");
+  const payDone = db.sales.filter(s => s.paymentStatus === "payée");
+  const myShare = (s: typeof db.sales[number]) => me.role === "company" ? s.commissionTotal : s.repShare;
+  const deadline = (s: typeof db.sales[number]) => new Date(new Date(s.confirmedAt ?? s.createdAt).getTime() + 15 * 864e5).toISOString().slice(0, 10);
+  const isCompany = me.role === "company";
+
+  const nextActions: { label: string; href: string }[] = [];
+  if (profileCompletion(me) < 100) nextActions.push({ label: `Compléter votre profil (${profileCompletion(me)}%)`, href: "/parametres" });
+  if (isCompany && myMissions.length === 0) nextActions.push({ label: "Publier votre première mission (gratuit)", href: "#publier" });
+  if (isCompany && received.some(a => a.status === "en attente")) nextActions.push({ label: "Répondre aux candidatures en attente", href: "#candidatures" });
+  if (isCompany && db.sales.some(x => x.status === "déclarée")) nextActions.push({ label: "Confirmer ou refuser les ventes déclarées (7 jours)", href: "#ventes" });
+  if (isCompany && payDue.length) nextActions.push({ label: "Payer les commissions confirmées sous 15 jours", href: "#paiements" });
+  if (!isCompany && mine.length === 0) nextActions.push({ label: "Postuler à votre première mission", href: "/missions" });
+  if (!isCompany && accepted.length && db.sales.length === 0) nextActions.push({ label: "Déclarer votre première vente avec preuve", href: "#vente" });
+  if (!isCompany && payDeclared.length) nextActions.push({ label: "Confirmer la réception du paiement déclaré", href: "#paiements" });
+  if (unread > 0) nextActions.push({ label: "Lire vos messages non lus", href: "/messages" });
+
+  const checklist = isCompany
+    ? [["Profil complété", profileCompletion(me) >= 80], ["Première mission publiée", myMissions.length > 0], ["Candidature reçue", received.length > 0], ["Vente confirmée", confirmed.length > 0], ["Commission payée", payDone.length > 0]] as [string, boolean][]
+    : [["Profil complété", profileCompletion(me) >= 80], ["Première candidature", mine.length > 0], ["Candidature acceptée", accepted.length > 0], ["Vente déclarée", db.sales.length > 0], ["Commission reçue", payDone.length > 0]] as [string, boolean][];
+  const recommended = !isCompany ? db.missions.filter(m => (m.status ?? "publiée") === "publiée" && !mine.some(a => a.missionId === m.id && a.status !== "retirée")).map(m => ({ m, ...matchScore(me, m) })).filter(x => x.score > 0).sort((x, y) => y.score - x.score).slice(0, 3) : [];
+
+  /* --- Analytics entreprise --- */
+  const totalViews = myMissions.reduce((s, m) => s + (m.views ?? 0), 0);
+  const pendingApps = received.filter(a => a.status === "en attente").length;
+  const acceptedApps = received.filter(a => a.status === "acceptée").length;
+  const responseRate = received.length ? Math.round((received.filter(a => a.status !== "en attente").length / received.length) * 100) : 0;
+  const revenue = confirmed.reduce((s, x) => s + x.amount, 0);
+  const commissionsDue = payDue.reduce((s, x) => s + x.commissionTotal, 0);
+  const funnel = [
+    { label: "Missions publiées", value: myMissions.length, color: "bg-[#2563EB]" },
+    { label: "Candidatures reçues", value: received.length, color: "bg-[#0EA5E9]" },
+    { label: "Candidatures acceptées", value: acceptedApps, color: "bg-emerald-500" },
+    { label: "Ventes confirmées", value: confirmed.length, color: "bg-teal-500" },
+    { label: "Commissions payées", value: payDone.length, color: "bg-[#0A1128]" },
+  ];
+  const funnelMax = Math.max(1, ...funnel.map(x => x.value));
+  const perMission = myMissions.map(m => {
+    const apps = received.filter(a => a.missionId === m.id);
+    const acc = apps.filter(a => a.status === "acceptée").length;
+    const sales = db.sales.filter(s => s.missionId === m.id && s.status === "confirmée");
+    return { m, apps: apps.length, pending: apps.filter(a => a.status === "en attente").length, acc, sales: sales.length, revenue: sales.reduce((s, x) => s + x.amount, 0), views: m.views ?? 0 };
+  });
+  const pipeline = received
+    .filter(a => pipeFilter === "toutes" || a.status === pipeFilter)
+    .filter(a => !pipeQuery || (a.repName + " " + (db.missions.find(m => m.id === a.missionId)?.title ?? "")).toLowerCase().includes(pipeQuery.toLowerCase()))
+    .map(a => {
+      const m = db.missions.find(x => x.id === a.missionId);
+      const rep = db.users.find(u => u.id === a.repId);
+      const ms = m && rep ? matchScore(rep, m) : { score: 0, reasons: [] as string[] };
+      return { a, m, rep, ...ms };
+    })
+    .sort((x, y) => (x.a.status === "en attente" ? 0 : 1) - (y.a.status === "en attente" ? 0 : 1) || y.score - x.score);
+
+  const exportApps = () => downloadCSV("sellink-candidatures.csv", [
+    ["Mission", "Commercial", "Statut", "Date", "Expérience", "Compétences", "Message"],
+    ...received.map(a => [db.missions.find(m => m.id === a.missionId)?.title ?? "", a.repName, a.status, a.createdAt.slice(0, 10), a.experience ?? "", a.skills ?? "", a.message]),
+  ]);
+  const exportSales = () => downloadCSV("sellink-ventes.csv", [
+    ["Mission", "Commercial", "Client", "Montant (MAD)", "Statut", "Paiement", "Commission 10%", "Part commercial 7%", "Part Sellink 3%"],
+    ...db.sales.map(s => [s.missionTitle, s.repName, s.clientRef, String(s.amount), s.status, s.paymentStatus, String(s.commissionTotal), String(s.repShare), String(s.platformShare)]),
+  ]);
+
+  const navItems: [string, string][] = [
+    ["#apercu", "Aperçu"], ["#notifications", "Notifications"],
+    ...(isCompany ? [["#publier", "Publier une mission"], ["#mes-missions", "Mes missions"], ["#candidatures", "Candidatures reçues"], ["/agents", "Trouver le bon agent"]] as [string, string][] : [["#candidatures", "Mes candidatures"], ["#vente", "Déclarer une vente"], ["/missions", "Découvrir des missions"]] as [string, string][]),
+    ["#ventes", "Ventes"], ["#paiements", "Paiements"], ["/messages", "Messages"], ["/parametres", "Profil et paramètres"],
+    ...(db.admin ? [["/admin", "Administration"]] as [string, string][] : []),
+  ];
+
+  return (
+    <div className="container-x py-8 lg:py-10 grid lg:grid-cols-[240px_1fr] gap-7 items-start">
+      <Toast msg={ok || err} kind={err ? "err" : "ok"} />
+      {/* Sidebar */}
+      <aside className="card p-4 lg:sticky lg:top-24" aria-label="Sections du tableau de bord">
+        <div className="flex items-center gap-3 px-1">
+          <Avatar name={me.name} size={42} />
+          <div className="min-w-0"><p className="font-extrabold truncate">{me.name.split("—")[0].trim()}</p><p className="text-xs text-slate-500">{isCompany ? "Espace entreprise" : "Espace agent"}</p></div>
+        </div>
+        <nav className="flex lg:flex-col gap-1 mt-4 text-sm font-semibold overflow-x-auto no-scrollbar">
+          {navItems.map(([h, label]) => (
+            <Link key={h + label} href={h} className="px-3.5 py-2.5 rounded-xl hover:bg-blue-50 hover:text-[#2563EB] whitespace-nowrap transition flex items-center gap-2">
+              {label}
+              {label === "Notifications" && unread > 0 && <span className="badge badge-red ms-auto">{unread}</span>}
+              {label === "Candidatures reçues" && pendingApps > 0 && <span className="badge badge-amber ms-auto">{pendingApps}</span>}
+            </Link>
+          ))}
+        </nav>
+        <div className="hidden lg:block border-t border-slate-100 mt-4 pt-4 px-1">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Aide</p>
+          <Link href="/faq" className="block text-sm font-semibold text-slate-600 hover:text-[#2563EB] mt-2">FAQ & règles</Link>
+          <Link href="/contact" className="block text-sm font-semibold text-slate-600 hover:text-[#2563EB] mt-1.5">Contacter Sellink</Link>
+        </div>
+      </aside>
+
+      <div id="apercu" className="min-w-0">
+        {/* En-tête */}
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-extrabold">Bonjour, {me.name.split("—")[0].trim()}</h1>
+            <p className="text-slate-500 mt-1">{isCompany ? "Compte entreprise" : "Compte commercial"} · {me.city} · {me.sector}</p>
+          </div>
+          <div className="ms-auto flex gap-2">
+            {isCompany && <button onClick={exportApps} className="btn btn-o !py-2 text-sm"><Download size={15} /> Candidatures CSV</button>}
+            <button onClick={exportSales} className="btn btn-o !py-2 text-sm"><Download size={15} /> Ventes CSV</button>
+          </div>
+        </div>
+
+        <div className="card p-5 mt-5 max-w-xl">
+          <div className="flex justify-between text-sm font-bold"><span>Profil complété</span><span className="text-[#2563EB]">{profileCompletion(me)}%</span></div>
+          <div className="h-2.5 bg-slate-100 rounded-full mt-2.5 overflow-hidden"><div className="h-2.5 bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style={{ width: profileCompletion(me) + "%" }} /></div>
+          {profileCompletion(me) < 100 && <Link href="/parametres" className="text-sm text-[#2563EB] font-bold mt-2.5 inline-flex items-center gap-1">Compléter mon profil <ArrowRight size={14} /></Link>}
+        </div>
+        {me.demo && <p className="card p-4 mt-4 !bg-amber-50 !border-amber-200 text-sm font-bold text-amber-800 flex gap-2"><ShieldCheck size={18} className="shrink-0" />Compte de démonstration — données d'exemple pour la soutenance, pas de vrais utilisateurs ni de vrais paiements.</p>}
+
+        <div className="grid md:grid-cols-2 gap-4 mt-6">
+          <section className="card p-5" aria-label="Prochaines actions">
+            <h2 className="font-extrabold flex items-center gap-2"><TrendingUp size={18} className="text-[#2563EB]" />Prochaines actions</h2>
+            {nextActions.length ? nextActions.map(a => <Link key={a.label} href={a.href} className="flex items-center gap-2 mt-2.5 text-sm font-bold text-[#2563EB] hover:underline"><ArrowRight size={14} className="shrink-0" />{a.label}</Link>)
+              : <p className="text-sm text-slate-500 mt-2.5">Tout est à jour. Parcourez {isCompany ? "les agents" : "les missions"} pour la suite.</p>}
+          </section>
+          <section className="card p-5" aria-label="Parcours de démarrage">
+            <h2 className="font-extrabold">Votre parcours Sellink</h2>
+            <ol className="mt-3 space-y-2 text-sm">
+              {checklist.map(([label, done]) => (
+                <li key={label} className={`flex items-center gap-2.5 ${done ? "text-emerald-700 font-bold" : "text-slate-500"}`}>
+                  {done ? <CheckCircle2 size={17} className="shrink-0" /> : <Circle size={17} className="shrink-0" />}{label}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        {/* KPIs */}
+        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-6">
+          {[
+            { icon: Briefcase, label: isCompany ? "Missions publiées" : "Candidatures", value: String(isCompany ? myMissions.length : mine.length), sub: isCompany ? `${myMissions.filter(m => (m.status ?? "publiée") === "publiée").length} active(s)` : `${accepted.length} acceptée(s)`, tint: "bg-blue-50 text-[#2563EB]" },
+            { icon: Users, label: isCompany ? "Candidatures reçues" : "Messages non lus", value: String(isCompany ? received.length : unread), sub: isCompany ? `${pendingApps} en attente` : "Ouvrez vos messages", tint: "bg-emerald-50 text-emerald-600" },
+            { icon: Eye, label: "Vues des missions", value: String(isCompany ? totalViews : db.missions.filter(m => db.savedMissions.includes(m.id)).length), sub: isCompany ? "Sur vos missions" : "Missions sauvegardées", tint: "bg-violet-50 text-violet-600" },
+            { icon: Wallet, label: isCompany ? "Commissions dues (10%)" : "Commissions gagnées (7%)", value: fmtMAD(confirmed.reduce((s, x) => s + (isCompany ? x.commissionTotal : x.repShare), 0)), sub: `${confirmed.length} vente(s) confirmée(s)`, tint: "bg-amber-50 text-amber-600" },
+          ].map(({ icon: Icon, label, value, sub, tint }) => (
+            <div key={label} className="card card-hover p-5">
+              <span className={`w-10 h-10 rounded-2xl grid place-items-center ${tint}`}><Icon size={19} /></span>
+              <p className="text-sm text-slate-500 font-semibold mt-3">{label}</p>
+              <p className="text-2xl font-extrabold mt-1 truncate">{value}</p>
+              <p className="text-xs text-slate-400 font-semibold mt-0.5">{sub}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Analytics entreprise */}
+        {isCompany && (
+          <section className="card p-6 mt-8" aria-labelledby="analytics-h">
+            <div className="flex flex-wrap justify-between items-center gap-3">
+              <h2 id="analytics-h" className="font-extrabold text-xl flex items-center gap-2"><TrendingUp size={20} className="text-[#2563EB]" />Pilotage de vos missions</h2>
+              <span className="badge badge-blue">Taux de réponse : {responseRate} %</span>
+            </div>
+            <div className="grid lg:grid-cols-2 gap-8 mt-6">
+              <div>
+                <h3 className="font-bold text-sm uppercase tracking-wide text-slate-400">Entonnoir de conversion</h3>
+                <div className="space-y-3 mt-4">
+                  {funnel.map(x => (
+                    <div key={x.label}>
+                      <div className="flex justify-between text-sm font-semibold"><span>{x.label}</span><span>{x.value}</span></div>
+                      <div className="h-3 bg-slate-100 rounded-full mt-1.5 overflow-hidden"><div className={`h-3 rounded-full ${x.color} transition-all duration-500`} style={{ width: Math.max(4, Math.round((x.value / funnelMax) * 100)) + "%" }} /></div>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-400 mt-4">CA généré (ventes confirmées) : <b className="text-slate-700">{fmtMAD(revenue)}</b> · Commissions à payer : <b className="text-slate-700">{fmtMAD(commissionsDue)}</b></p>
+              </div>
+              <div>
+                <h3 className="font-bold text-sm uppercase tracking-wide text-slate-400">Performance par mission</h3>
+                <div className="overflow-x-auto mt-3 -mx-1 px-1">
+                  <table className="table-sellink min-w-[520px]">
+                    <thead><tr><th>Mission</th><th>Vues</th><th>Candidatures</th><th>Acceptées</th><th>Ventes</th><th>CA</th></tr></thead>
+                    <tbody>
+                      {perMission.map(({ m, apps, acc, sales, revenue: rev, views }) => (
+                        <tr key={m.id}>
+                          <td><Link href={`/missions/${m.id}`} className="font-bold text-[#2563EB] hover:underline line-clamp-1 max-w-44">{m.title}</Link><span className="text-xs text-slate-400">{m.city} · {m.sector}</span></td>
+                          <td>{views}</td><td>{apps}</td><td>{acc}</td><td>{sales}</td><td className="font-bold">{fmtMAD(rev)}</td>
+                        </tr>
+                      ))}
+                      {perMission.length === 0 && <tr><td colSpan={6} className="text-slate-400">Aucune mission pour le moment.</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Notifications */}
+        <section id="notifications" className="card p-6 mt-8">
+          <div className="flex justify-between items-center gap-3 flex-wrap">
+            <h2 className="font-extrabold text-xl flex items-center gap-2"><Bell size={19} className="text-[#2563EB]" />Notifications</h2>
+            {db.notifications.some(n => !n.read) && <button className="btn btn-o !py-2 text-sm" onClick={() => run("markNotificationsRead")}>Tout marquer comme lu</button>}
+          </div>
+          <div className="space-y-2 mt-4">
+            {db.notifications.slice(0, 10).map(n => <Link key={n.id} href={n.link} className={`block rounded-2xl px-4 py-3 text-sm transition hover:shadow-sm ${n.read ? "bg-slate-50 text-slate-600" : "bg-blue-50 font-bold text-slate-800 border border-blue-100"}`}>{n.text}</Link>)}
+            {db.notifications.length === 0 && <p className="text-slate-500 text-sm">Aucune notification pour le moment.</p>}
+          </div>
+        </section>
+
+        {/* Publier (entreprise) */}
+        {isCompany && (
+          <>
+            <section id="publier" className="card p-6 mt-8">
+              <h2 className="font-extrabold text-xl flex items-center gap-2"><PlusCircle size={20} className="text-[#2563EB]" />Publier une mission</h2>
+              <div className="flex flex-wrap gap-2 mt-4" aria-label="Modèles de mission">
+                {TEMPLATES.map(tp => (
+                  <button key={tp.name} type="button" title={tp.hint} onClick={() => setF(p => ({ ...p, title: tp.title, description: tp.description, mode: tp.mode }))} className="chip-toggle">{tp.name}</button>
+                ))}
+              </div>
+              <div className="grid lg:grid-cols-[1fr_320px] gap-6 mt-5">
+                <form className="grid sm:grid-cols-2 gap-4" onSubmit={async e => {
+                  e.preventDefault();
+                  if (await run("publishMission", f, "Mission publiée. Elle est visible par les agents.")) setF({ title: "", sector: "", city: "Casablanca", description: "", commissionPayer: "entreprise", mode: "Terrain" });
+                }}>
+                  <div className="sm:col-span-2"><label>Titre<input required className="input mt-1.5" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} placeholder="Ex. Vendre une crème aux boutiques — Casablanca" /></label></div>
+                  <div><label>Secteur
+                    <select required className="input mt-1.5" value={f.sector} onChange={e => setF({ ...f, sector: e.target.value })}>
+                      <option value="">Choisir…</option>{SECTORS.map(s => <option key={s}>{s}</option>)}
+                    </select></label></div>
+                  <div><label>Ville
+                    <select required className="input mt-1.5" value={f.city} onChange={e => setF({ ...f, city: e.target.value })}>
+                      {MOROCCAN_CITIES.map(c => <option key={c}>{c}</option>)}
+                    </select></label></div>
+                  <div className="sm:col-span-2"><label>Description<textarea required rows={4} className="input mt-1.5" value={f.description} onChange={e => setF({ ...f, description: e.target.value })} placeholder="Produit, client cible, zone, objectifs, conditions…" /></label>
+                    <p className="hint">{f.description.length}/3000 caractères. Soyez précis : les agents postulent mieux avec des conditions claires.</p></div>
+                  <div><label>Qui paie la commission de 10% ?<select className="input mt-1.5" value={f.commissionPayer} onChange={e => setF({ ...f, commissionPayer: e.target.value })}>
+                    <option value="entreprise">L'entreprise (10% : 7% commercial + 3% Sellink)</option>
+                    <option value="partagée">Partagée selon contrat (détail dans la description)</option></select></label></div>
+                  <div><label>Mode de travail<select className="input mt-1.5" value={f.mode} onChange={e => setF({ ...f, mode: e.target.value })}><option>Terrain</option><option>À distance</option><option>Hybride</option></select></label></div>
+                  <div className="sm:col-span-2 flex flex-wrap gap-3 items-center">
+                    <button className="btn btn-p" disabled={busy}>{busy ? "Publication…" : "Publier la mission"}</button>
+                    <span className="text-xs font-bold text-slate-400">Gratuit · visible immédiatement</span>
+                  </div>
+                </form>
+                {/* Aperçu en direct */}
+                <div aria-label="Aperçu de la mission">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Aperçu en direct</p>
+                  <div className="card card-hover p-5 !rounded-3xl">
+                    <div className="flex gap-2 items-center flex-wrap text-xs text-slate-500"><span className="badge badge-blue">{f.sector || "Secteur"}</span><span className="font-semibold">{f.city}</span><span>· {f.mode}</span><span className="badge badge-green ms-auto">publiée</span></div>
+                    <h3 className="font-bold mt-2.5 leading-snug">{f.title || "Votre titre de mission"}</h3>
+                    <p className="text-sm text-slate-600 mt-1.5 line-clamp-3">{f.description || "Votre description apparaîtra ici…"}</p>
+                    <p className="text-sm font-extrabold text-[#2563EB] mt-3">10% après vente confirmée</p>
+                    <p className="text-xs text-slate-500 mt-1">{me.name} · à l'instant</p>
+                  </div>
+                  <div className="card p-4 mt-3">
+                    <label htmlFor="sim" className="text-xs font-extrabold uppercase tracking-wide text-slate-400">Simulateur commission</label>
+                    <div className="flex items-center gap-2 mt-2"><input id="sim" type="number" min="0" step="100" value={simAmount} onChange={e => setSimAmount(Number(e.target.value))} className="input !py-2 text-sm font-bold" /><span className="text-sm font-bold text-slate-500">MAD</span></div>
+                    <p className="text-sm mt-2.5">Agent 7% : <b className="text-emerald-600">{fmtMAD(simAmount * 0.07)}</b> · Sellink 3% : <b>{fmtMAD(simAmount * 0.03)}</b></p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <h2 id="mes-missions" className="font-extrabold text-xl mt-10 flex items-center gap-2"><Briefcase size={20} className="text-[#2563EB]" />Mes missions</h2>
+            <div className="space-y-3 mt-4">
+              {myMissions.map(m => {
+                const stats = perMission.find(x => x.m.id === m.id);
+                return (
+                  <div key={m.id} className="card card-hover p-5">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div className="min-w-0">
+                        <p className="font-bold truncate">{m.title}</p>
+                        <p className="text-sm text-slate-500">{m.city} · {m.sector} · {m.mode}</p>
+                      </div>
+                      <span className="ms-auto"><StatusBadge status={m.status ?? "publiée"} /></span>
+                    </div>
+                    {stats && <div className="flex flex-wrap gap-x-5 gap-y-1 mt-3 text-xs font-bold text-slate-500">
+                      <span className="inline-flex items-center gap-1"><Eye size={13} />{stats.views} vues</span>
+                      <span>{stats.apps} candidature(s)</span><span>{stats.pending} en attente</span><span>{stats.acc} acceptée(s)</span><span>{stats.sales} vente(s) · {fmtMAD(stats.revenue)}</span>
+                    </div>}
+                    <div className="flex gap-2 mt-4 flex-wrap">
+                      <Link href={`/missions/${m.id}`} className="btn btn-o !py-2 text-sm">Voir</Link>
+                      <button className="btn btn-o !py-2 text-sm" onClick={() => run("duplicateMission", { id: m.id }, "Mission dupliquée. Modifiez-la avant de la republier si besoin.")}><Copy size={14} /> Dupliquer</button>
+                      {(m.status ?? "publiée") === "publiée"
+                        ? <><button className="btn btn-o !py-2 text-sm" onClick={() => run("missionStatus", { id: m.id, status: "en pause" }, "Mission en pause.")}>Mettre en pause</button>
+                          <button className="btn btn-o !py-2 text-sm" onClick={() => run("missionStatus", { id: m.id, status: "fermée" }, "Mission fermée.")}>Fermer</button></>
+                        : <button className="btn btn-p !py-2 text-sm" onClick={() => run("missionStatus", { id: m.id, status: "publiée" }, "Mission rouverte.")}>Rouvrir</button>}
+                    </div>
+                  </div>
+                );
+              })}
+              {myMissions.length === 0 && <div className="mt-4"><Empty text="Aucune mission publiée. Publiez la première ci-dessus — c'est gratuit." /></div>}
+            </div>
+
+            <h2 id="candidatures" className="font-extrabold text-xl mt-10 flex items-center gap-2"><Users size={20} className="text-[#2563EB]" />Candidatures reçues</h2>
+            <div className="flex flex-wrap gap-2 mt-4 items-center">
+              {(["toutes", "en attente", "acceptée", "refusée"] as const).map(x => (
+                <button key={x} onClick={() => setPipeFilter(x)} aria-pressed={pipeFilter === x} className={`chip-toggle capitalize ${pipeFilter === x ? "!bg-[#2563EB] !text-white !border-[#2563EB]" : ""}`}>{x === "toutes" ? "Toutes" : x}</button>
+              ))}
+              <span className="relative ms-auto min-w-52 flex-1 sm:flex-none">
+                <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input value={pipeQuery} onChange={e => setPipeQuery(e.target.value)} placeholder="Rechercher un candidat…" aria-label="Rechercher un candidat" className="input !ps-9 !py-2 text-sm" />
+              </span>
+              <button onClick={exportApps} className="btn btn-o !py-2 text-sm"><Download size={14} /> CSV</button>
+            </div>
+            <p className="text-xs text-slate-400 mt-2">{MATCH_CRITERIA}</p>
+            <div className="space-y-3 mt-4">
+              {pipeline.map(({ a, m, rep, score, reasons }) => (
+                <div key={a.id} className="card card-hover p-5">
+                  <div className="flex flex-wrap items-center gap-3">
+                    {rep ? <Avatar name={rep.name} size={42} /> : <Avatar name={a.repName} size={42} />}
+                    <div className="min-w-0">
+                      <p className="font-bold">{a.repName}</p>
+                      <p className="text-sm text-slate-500">{m?.title}{rep ? ` · ${rep.city} · ${rep.sector}` : ""}</p>
+                    </div>
+                    <span className="ms-auto"><StatusBadge status={a.status} /></span>
+                  </div>
+                  <ApplicationTracker status={a.status} />
+                  <p className="mt-3 text-sm leading-relaxed">{a.message}</p>
+                  {a.experience && <p className="text-sm text-slate-600 mt-1.5"><b>Expérience :</b> {a.experience}</p>}
+                  {a.skills && <p className="text-sm text-slate-600"><b>Compétences :</b> {a.skills}</p>}
+                  <p className="text-xs text-slate-400 mt-1.5">Reçue le {fmtDate(a.createdAt)}</p>
+                  {rep && <MatchBar score={score} reasons={reasons} label="Correspondance avec cette mission" />}
+                  <div className="flex gap-2 mt-4 flex-wrap">
+                    {a.status === "en attente" && <>
+                      <button className="btn btn-p !py-2 text-sm" onClick={() => run("decideApplication", { id: a.id, status: "acceptée" }, "Candidature acceptée. Le commercial peut déclarer des ventes.")}>Accepter</button>
+                      <button className="btn btn-o !py-2 text-sm" onClick={() => run("decideApplication", { id: a.id, status: "refusée" }, "Candidature refusée.")}>Refuser</button>
+                    </>}
+                    <Link href={`/messages?to=${a.repId}`} className="btn btn-o !py-2 text-sm"><MessageSquare size={14} /> Message</Link>
+                    {rep && <Link href={`/agents/${rep.id}`} className="btn btn-o !py-2 text-sm">Voir le profil</Link>}
+                  </div>
+                </div>
+              ))}
+              {pipeline.length === 0 && <Empty text="Aucune candidature pour ces critères. Publiez une mission ou invitez des agents directement." cta="Trouver le bon agent" href="/agents" />}
+            </div>
+          </>
+        )}
+
+        {/* Rep */}
+        {!isCompany && (
+          <>
+            <h2 id="candidatures" className="font-extrabold text-xl mt-10">Mes candidatures</h2>
+            <div className="space-y-3 mt-4">
+              {mine.map(a => {
+                const m = db.missions.find(x => x.id === a.missionId);
+                return (
+                  <div key={a.id} className="card card-hover p-5">
+                    <p className="font-bold">{m?.title}</p><p className="text-sm text-slate-500">{m?.companyName}</p>
+                    <div className="mt-2"><StatusBadge status={a.status} /></div><ApplicationTracker status={a.status} />
+                    {a.status === "en attente" && <button className="btn btn-o !py-2 text-sm mt-4" onClick={() => run("withdrawApplication", { id: a.id }, "Candidature retirée.")}>Retirer ma candidature</button>}
+                  </div>
+                );
+              })}
+              {mine.length === 0 && <Empty text="Aucune candidature. Parcourez les missions et postulez." cta="Voir les missions" href="/missions" />}
+            </div>
+            <h2 className="font-extrabold text-xl mt-10">Missions recommandées pour vous</h2>
+            <p className="text-sm text-slate-500 mt-1.5">{MATCH_CRITERIA}</p>
+            {recommended.length > 0 ? <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+              {recommended.map(({ m, score, reasons }) => <div key={m.id} className="space-y-2"><MissionCard m={m} /><div className="card p-4"><MatchBar score={score} reasons={reasons} label="Correspondance (démo)" /></div></div>)}
+            </div> : <div className="mt-4"><Empty text="Aucune recommandation pour le moment. Complétez votre profil (secteur, ville, compétences, langues) ou parcourez toutes les missions." cta="Voir les missions" href="/missions" /></div>}
+            <section id="vente" className="card p-6 mt-8">
+              <h2 className="font-extrabold text-xl">Déclarer une vente</h2>
+              <p className="text-sm text-slate-500 mt-1.5">Après une candidature acceptée. L'entreprise confirme, puis la commission de 10% est calculée : 7% pour vous, 3% pour Sellink.</p>
+              {accepted.length === 0 ? <p className="text-sm mt-3">Aucune mission acceptée pour le moment.</p> :
+                <form className="grid sm:grid-cols-2 gap-4 mt-4" onSubmit={async e => {
+                  e.preventDefault();
+                  if (await run("declareSale", { missionId: sale.missionId || accepted[0].missionId, amount: Number(sale.amount), clientRef: sale.clientRef, evidence: sale.evidence }, "Vente déclarée. L'entreprise doit la confirmer.")) setSale({ missionId: "", amount: "", clientRef: "", evidence: "" });
+                }}>
+                  <div><label>Mission<select className="input mt-1.5" value={sale.missionId} onChange={e => setSale({ ...sale, missionId: e.target.value })}>{accepted.map(a => <option key={a.id} value={a.missionId}>{db.missions.find(m => m.id === a.missionId)?.title}</option>)}</select></label></div>
+                  <div><label>Montant de la vente (MAD)<input required type="number" min="1" step="0.01" className="input mt-1.5" value={sale.amount} onChange={e => setSale({ ...sale, amount: e.target.value })} /></label></div>
+                  <div><label>Référence client<input required className="input mt-1.5" value={sale.clientRef} onChange={e => setSale({ ...sale, clientRef: e.target.value })} placeholder="Nom boutique, n° facture…" /></label></div>
+                  <div><label>Preuve / détail<input required className="input mt-1.5" value={sale.evidence} onChange={e => setSale({ ...sale, evidence: e.target.value })} placeholder="Facture, bon de livraison…" /></label></div>
+                  <button className="btn btn-p" disabled={busy}>{busy ? "Envoi…" : "Déclarer la vente"}</button>
+                </form>}
+            </section>
+          </>
+        )}
+
+        {/* Ventes */}
+        <h2 id="ventes" className="font-extrabold text-xl mt-10">Ventes et commissions</h2>
+        {db.sales.length > 0 && (
+          <div className="card p-6 mt-4">
+            <h3 className="font-bold">Montants des ventes déclarées</h3>
+            <div className="flex items-end gap-2 h-36 mt-5" role="img" aria-label="Graphique des montants de ventes">
+              {db.sales.slice(0, 12).map(s => (
+                <div key={s.id} className="flex-1 min-w-7 flex flex-col items-center gap-1.5">
+                  <span className="text-[11px] font-extrabold">{fmtMAD(s.amount)}</span>
+                  <div className={`w-full max-w-10 rounded-t-xl ${s.status === "confirmée" ? "bg-emerald-500" : s.status === "litige" ? "bg-red-400" : "bg-[#2563EB]"}`} style={{ height: Math.max(10, Math.round(s.amount / Math.max(...db.sales.map(x => x.amount)) * 100)) + "px" }} />
+                  <span className="text-[10px] text-slate-400 font-semibold">{s.createdAt.slice(5, 10)}</span>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-slate-500 mt-3">Vert : confirmée · bleu : déclarée · rouge : litige. Commissions estimées tant que la vente n'est pas confirmée ; payées seulement après confirmation de réception.</p>
+          </div>
+        )}
+        <div className="space-y-3 mt-4">
+          {db.sales.map(s => (
+            <div key={s.id} className="card card-hover p-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-bold">{s.missionTitle}</p>
+                <span className="ms-auto flex gap-1.5"><StatusBadge status={s.status} /><StatusBadge status={s.paymentStatus} /></span>
+              </div>
+              <p className="text-sm text-slate-500 mt-1">{s.repName} · Client : {s.clientRef} · {fmtDate(s.createdAt)}</p>
+              <p className="mt-2.5 text-sm">Vente : <b>{fmtMAD(s.amount)}</b></p>
+              <p className="text-sm">Commission 10% : <b>{fmtMAD(s.commissionTotal)}</b> — commercial 7% : {fmtMAD(s.repShare)} · Sellink 3% : {fmtMAD(s.platformShare)} · Payeur : {s.commissionPayer}</p>
+              <p className="text-sm text-slate-500 mt-1">Preuve : {s.evidence}</p>
+              <div className="flex gap-2 mt-4 flex-wrap">
+                {isCompany && s.status === "déclarée" && <>
+                  <button className="btn btn-p !py-2 text-sm" onClick={() => run("decideSale", { id: s.id, status: "confirmée" }, "Vente confirmée. La commission est due sous 15 jours.")}>Confirmer la vente</button>
+                  <button className="btn btn-o !py-2 text-sm" onClick={() => run("decideSale", { id: s.id, status: "litige" }, "Litige ouvert.")}>Ouvrir un litige</button>
+                  <button className="btn btn-o !py-2 text-sm" onClick={() => run("decideSale", { id: s.id, status: "refusée" }, "Vente refusée.")}>Refuser</button>
+                </>}
+                {isCompany && s.status === "confirmée" && s.paymentStatus === "à payer" && <button className="btn btn-p !py-2 text-sm" onClick={() => run("declarePayment", { id: s.id }, "Paiement déclaré. Le commercial confirme la réception.")}>Déclarer le paiement</button>}
+                {!isCompany && (s.status === "refusée" || s.status === "confirmée") && s.paymentStatus === "à payer" && <button className="btn btn-o !py-2 text-sm" onClick={() => run("disputeSale", { id: s.id }, "Litige ouvert. Sellink médie avec les preuves des deux parties.")}>Ouvrir un litige</button>}
+                {!isCompany && s.paymentStatus === "paiement déclaré" && <button className="btn btn-p !py-2 text-sm" onClick={() => run("confirmPayment", { id: s.id }, "Réception confirmée. Commission payée.")}>Confirmer la réception</button>}
+              </div>
+            </div>
+          ))}
+          {db.sales.length === 0 && <Empty text="Aucune vente pour le moment. Les commissions apparaîtront ici après confirmation." cta={isCompany ? "Publier une mission" : "Voir les missions"} href={isCompany ? "#publier" : "/missions"} />}
+        </div>
+
+        {/* Paiements */}
+        <section id="paiements" className="card p-6 mt-8">
+          <h2 className="font-extrabold text-xl">Paiements et commissions</h2>
+          <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">Règle Sellink : après confirmation de la vente, l'entreprise paie par virement sous <b>15 jours</b> — 7% au commercial, 3% à Sellink. Sellink ne détient pas les fonds. « Payée » seulement après confirmation de réception par le commercial.</p>
+          <div className="grid sm:grid-cols-3 gap-4 mt-5">
+            <div className="card p-5"><p className="text-sm text-slate-500 font-semibold">À payer (confirmées)</p><p className="text-2xl font-extrabold mt-1">{fmtMAD(payDue.reduce((t, x) => t + myShare(x), 0))}</p><p className="text-xs text-slate-400 font-semibold">{payDue.length} vente(s)</p></div>
+            <div className="card p-5"><p className="text-sm text-slate-500 font-semibold">Déclaré, en attente de réception</p><p className="text-2xl font-extrabold mt-1">{fmtMAD(payDeclared.reduce((t, x) => t + myShare(x), 0))}</p><p className="text-xs text-slate-400 font-semibold">{payDeclared.length} vente(s)</p></div>
+            <div className="card p-5"><p className="text-sm text-slate-500 font-semibold">Payé et reçu</p><p className="text-2xl font-extrabold text-emerald-600 mt-1">{fmtMAD(payDone.reduce((t, x) => t + myShare(x), 0))}</p><p className="text-xs text-slate-400 font-semibold">{payDone.length} vente(s)</p></div>
+          </div>
+          <div className="space-y-3 mt-5">
+            {db.sales.filter(x => x.status === "confirmée" || x.paymentStatus !== "à payer").map(s => (
+              <div key={s.id} className="border border-slate-200 rounded-2xl p-5">
+                <p className="font-bold text-sm">{s.missionTitle} — vente {fmtMAD(s.amount)}</p>
+                <p className="text-sm mt-1.5">Commercial 7% : <b>{fmtMAD(s.repShare)}</b> · Sellink 3% : <b>{fmtMAD(s.platformShare)}</b> · Total 10% : <b>{fmtMAD(s.commissionTotal)}</b></p>
+                <p className="text-sm text-slate-500 mt-1">Statut paiement : <b>{s.paymentStatus}</b>{s.paymentStatus === "à payer" && <> · échéance (confirmation + 15 jours) : <b>{deadline(s)}</b></>}{s.paidAt && <> · reçu le {s.paidAt.slice(0, 10)}</>}</p>
+                <div className="flex gap-2 mt-3 flex-wrap">
+                  {isCompany && s.status === "confirmée" && s.paymentStatus === "à payer" && <button className="btn btn-p !py-2 text-sm" onClick={() => run("declarePayment", { id: s.id }, "Paiement déclaré. Le commercial confirme la réception.")}>J'ai payé par virement</button>}
+                  {!isCompany && s.paymentStatus === "paiement déclaré" && <button className="btn btn-p !py-2 text-sm" onClick={() => run("confirmPayment", { id: s.id }, "Réception confirmée. Commission payée.")}>J'ai reçu le paiement</button>}
+                </div>
+              </div>
+            ))}
+            {confirmed.length === 0 && <p className="text-sm text-slate-500">Aucune vente confirmée pour le moment — les paiements apparaîtront ici dès la première confirmation. {isCompany ? <Link href="#publier" className="text-[#2563EB] font-bold">Publier une mission</Link> : <Link href="/missions" className="text-[#2563EB] font-bold">Voir les missions</Link>}</p>}
+          </div>
+        </section>
+
+        {/* Favoris / shortlist */}
+        {savedUsers.length > 0 && (
+          <>
+            <h2 className="font-extrabold text-xl mt-10">Ma shortlist d'agents</h2>
+            <p className="text-sm text-slate-500 mt-1.5">Agents sauvegardés : invitez-les directement à postuler à vos missions.</p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{savedUsers.map(u => <UserCard key={u.id} u={u} />)}</div>
+          </>
+        )}
+        {db.savedMissions.length > 0 && (
+          <>
+            <h2 className="font-extrabold text-xl mt-10">Missions sauvegardées</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{db.missions.filter(m => db.savedMissions.includes(m.id)).map(m => <MissionCard key={m.id} m={m} />)}</div>
+          </>
+        )}
+        <p className="text-xs text-slate-400 mt-8 flex items-center gap-1.5"><FileText size={13} /> Vos données restent exportables à tout moment (boutons CSV en haut). Sellink ne détient pas les fonds des paiements.</p>
+      </div>
+    </div>
+  );
+}
