@@ -48,7 +48,7 @@ const FAQ6: [string, string][] = [
   ["Comment publier une mission ?", "Créez un compte entreprise, puis tableau de bord → Publier une mission : titre, secteur, ville, mode et conditions."],
   ["Comment postuler à une mission ?", "Créez un profil commercial, ouvrez une mission publiée et envoyez votre message. Une candidature par mission."],
   ["Comment une vente est-elle confirmée ?", "Le commercial déclare la vente avec preuve ; l'entreprise confirme ou refuse avec motif, sous 7 jours. Sans réponse, revue de litige, pas de confirmation automatique."],
-  ["Comment sont traités les paiements ?", "Virement par l'entreprise sous 15 jours après confirmation. Sellink ne détient pas les fonds et ne propose pas de séquestre."],
+  ["Comment sont traités les paiements ?", "Le client peut payer en espèces à la livraison (COD), directement à l'entreprise. Ensuite, l'entreprise verse la commission de 10 % par virement sous 15 jours après confirmation. Sellink ne collecte pas l'argent du COD et ne propose pas de séquestre."],
 ];
 
 export default function Home() {
@@ -191,7 +191,7 @@ export default function Home() {
             <Link href="/inscription?role=rep" className="btn btn-p mt-6">Commencer comme commercial <ArrowRight size={16} /></Link>
           </article>
         </div>
-        <p className="text-sm text-slate-500 mt-5">Réassurance : pas de carte demandée pour commencer, pas de séquestre promis, Sellink ne détient pas les fonds. <Link href="/paiement" className="text-[#2563EB] font-bold">Voir comment le paiement fonctionne</Link> · <Link href="/tarifs" className="text-[#2563EB] font-bold">Tarifs</Link></p>
+        <p className="text-sm text-slate-500 mt-5">Réassurance : paiement à la livraison (COD) accepté côté client, pas de carte demandée pour commencer, pas de séquestre promis, Sellink ne détient pas les fonds. <Link href="/paiement" className="text-[#2563EB] font-bold">Voir comment le paiement fonctionne</Link> · <Link href="/tarifs" className="text-[#2563EB] font-bold">Tarifs</Link></p>
         <div className="flex flex-wrap gap-2 mt-4 text-xs font-bold text-slate-600">
           {["Maroc · MAD", "Casablanca GMT+1", "Français + arabe (RTL)", "Pensé mobile d'abord"].map(x => <span key={x} className="bg-white border border-slate-200 rounded-full px-3.5 py-1.5">{x}</span>)}
         </div>
