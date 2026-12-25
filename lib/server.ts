@@ -33,8 +33,21 @@ let cache: ServerDB|null=null;
 export function db(): ServerDB { if(cache) return cache;
   const stored = loadState<ServerDB>();
   if(stored){ if(!stored.documents) stored.documents=[]; if(!stored.emailTokens) stored.emailTokens=[];
-    cache=stored; return cache; }
+    cache=stored; if(prune(cache)) persist(); return cache; }
   cache=seed(); persist(); return cache; }
+
+/** Nettoyage des données qui grossissent sans fin (jetons et notifications). */
+function prune(d: ServerDB): boolean {
+  let changed = false;
+  const nowMs = Date.now();
+  const tokens = d.emailTokens!;
+  const keptTokens = tokens.filter(t => t.exp > nowMs - 3600e3 && !t.usedAt || (t.usedAt && nowMs - Date.parse(t.usedAt) < 3600e3));
+  if (keptTokens.length !== tokens.length) { d.emailTokens = keptTokens; changed = true; }
+  const cutoff = nowMs - 90 * 864e5;
+  const keptNotifs = d.notifications.filter(n => Date.parse(n.at) > cutoff);
+  if (keptNotifs.length !== d.notifications.length) { d.notifications = keptNotifs; changed = true; }
+  return changed;
+}
 export function persist(){ if(!cache) return; saveState(cache); }
 /** Informations de stockage (health, diagnostics). */
 export function storage(){ return storageInfo(); }
@@ -57,6 +70,10 @@ export function consumeEmailToken(raw:string,type:"verify"|"reset"){
 export function notify(userId:string,text:string,link:string){ db().notifications.unshift({id:uid(),userId,text,link,read:false,at:now()}); }
 // Session : cookie httpOnly signé HMAC. SESSION_SECRET en production.
 const secret = process.env.SESSION_SECRET || randomBytes(32).toString("hex"); // sans SESSION_SECRET : secret aléatoire par instance (sessions invalidées au redémarrage), jamais une valeur connue
+export const sessionConfigured = Boolean(process.env.SESSION_SECRET);
+if (!sessionConfigured && process.env.NODE_ENV === "production") {
+  console.error("[sellink] SESSION_SECRET absent : les sessions seront invalidées à chaque redémarrage. Définissez SESSION_SECRET en production.");
+}
 export function makeSession(userId:string){ const exp=Date.now()+7*864e5; const body=`${userId}.${exp}`;
   return body+"."+createHmac("sha256",secret).update(body).digest("hex"); }
 export function readSession(v:string|undefined): string|null { if(!v) return null;
@@ -68,13 +85,24 @@ export function sessionUser(req:Request): ServerUser|null { const c=req.headers.
   const m=c.split(";").map(s=>s.trim()).find(s=>s.startsWith(COOKIE+"="));
   const id=readSession(m?decodeURIComponent(m.slice(COOKIE.length+1)):undefined);
   return id? db().users.find(u=>u.id===id)??null : null; }
+export async function sessionUserFromCookies(): Promise<ServerUser|null> {
+  try {
+    const { cookies } = await import("next/headers");
+    const jar = await cookies();
+    const id = readSession(jar.get(COOKIE)?.value);
+    return id ? db().users.find(u => u.id === id) ?? null : null;
+  } catch { return null; }
+}
 export function cookieHeader(userId:string|null){ const v=userId?makeSession(userId):"";
-  return `${COOKIE}=${encodeURIComponent(v)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${userId?7*86400:0}${process.env.VERCEL?"; Secure":""}`; }
+  // Secure systématique en production (Vercel, VPS, conteneur derrière TLS).
+  return `${COOKIE}=${encodeURIComponent(v)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${userId?7*86400:0}${process.env.NODE_ENV === "production" || process.env.VERCEL ? "; Secure" : ""}`; }
 // Rate limit basique en mémoire (par IP + route)
 const hits=new Map<string,number[]>();
 export function rateLimited(req:Request,key:string,max=20,windowMs=60000){ const ip=(req.headers.get("x-forwarded-for")??"local").split(",")[0].trim(); if(hits.size>5000) hits.clear();
   const k=key+":"+ip, t=Date.now(), arr=(hits.get(k)??[]).filter(x=>t-x<windowMs); arr.push(t); hits.set(k,arr);
   return arr.length>max; }
+/** Profil destiné au navigateur : retire identifiants de connexion ET coordonnées privées. */
+export function publicProfile(u:ServerUser): User { const {passwordHash,resetHash,resetExp,email,phone,ice,rc,...rest}=u; void passwordHash; void resetHash; void resetExp; void email; void phone; void ice; void rc; return rest as User; }
 export function publicUser(u:ServerUser): User { const {passwordHash,resetHash,resetExp,...rest}=u; void passwordHash; void resetHash; void resetExp; return rest; }
 export function view(me:ServerUser|null): DB { const d=db();
   const myMissionIds = me? d.missions.filter(m=>m.companyId===me.id).map(m=>m.id):[];
