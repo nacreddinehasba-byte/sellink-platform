@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useDB, Empty, Pager, Skeleton, AgentCard } from "@/components/ui";
+import { useDB, Empty, Pager, SkeletonCards, AgentCard } from "@/components/ui";
 import { matchScore, MATCH_CRITERIA } from "@/lib/match";
 import { Search, SlidersHorizontal, RotateCcw, Users, Sparkles, ArrowRight } from "lucide-react";
 
@@ -94,10 +94,10 @@ export default function Page() {
           <Search size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-400" />
           <input value={q} onChange={e => { setQ(e.target.value); setPage(1); }} placeholder="Nom, compétence, langue…" aria-label="Rechercher un agent" className="input !border-0 !bg-slate-50 !ps-11 !py-3" />
         </div>
-        <div className="flex gap-2 flex-wrap">
-          <select aria-label="Ville" value={city} onChange={e => { setCity(e.target.value); setPage(1); }} className="input !py-3 text-sm flex-1"><option value="">Toutes les villes</option>{cities.map(c => <option key={c}>{c}</option>)}</select>
-          <select aria-label="Secteur" value={sector} onChange={e => { setSector(e.target.value); setPage(1); }} className="input !py-3 text-sm flex-1"><option value="">Tous les secteurs</option>{sectors.map(s => <option key={s}>{s}</option>)}</select>
-          <button onClick={() => setShowFilters(v => !v)} className="btn btn-o !py-3 text-sm lg:hidden"><SlidersHorizontal size={16} />Filtres{activeFilters > 0 && ` (${activeFilters})`}</button>
+        <div className="grid grid-cols-2 gap-2 sm:flex">
+          <select aria-label="Ville" value={city} onChange={e => { setCity(e.target.value); setPage(1); }} className="input !py-3 text-sm min-w-0 sm:flex-1"><option value="">Ville (toutes)</option>{cities.map(c => <option key={c}>{c}</option>)}</select>
+          <select aria-label="Secteur" value={sector} onChange={e => { setSector(e.target.value); setPage(1); }} className="input !py-3 text-sm min-w-0 sm:flex-1"><option value="">Secteur (tous)</option>{sectors.map(s => <option key={s}>{s}</option>)}</select>
+          <button onClick={() => setShowFilters(v => !v)} aria-expanded={showFilters} aria-controls="filtres-agents" className="btn btn-o !py-3 text-sm lg:hidden col-span-2 sm:col-auto"><SlidersHorizontal size={16} />{showFilters ? "Masquer les filtres" : "Filtres"}{activeFilters > 0 && ` (${activeFilters})`}</button>
         </div>
       </div>
 
@@ -116,17 +116,17 @@ export default function Page() {
         </div>
       )}
 
-      <div className="grid lg:grid-cols-[260px_1fr] gap-7 mt-7 items-start">
-        <aside className={`${showFilters ? "" : "hidden"} lg:block card p-5 lg:sticky lg:top-24`}>{FilterPanel}</aside>
+      <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-7 mt-7 items-start">
+        <aside id="filtres-agents" className={`${showFilters ? "" : "hidden"} lg:block card p-5 lg:sticky lg:top-24 scroll-mt-24`}>{FilterPanel}</aside>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
             <p className="font-extrabold">{scored.length} agent(s)<span className="text-slate-400 font-semibold"> {activeFilters || q ? "correspondant à votre recherche" : "disponibles"}</span></p>
             {activeFilters > 0 && <button onClick={reset} className="chip-toggle">Effacer les filtres</button>}
           </div>
 
-          {!db && <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4"><Skeleton /><Skeleton /><Skeleton /></div>}
+          {!db && <div className="mt-4"><SkeletonCards n={6} /></div>}
 
-          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
             {scored.slice((cur - 1) * PER, cur * PER).map(({ u, score, reasons }) => (
               <AgentCard key={u.id} u={u} score={score && score > 0 ? score : undefined} reasons={reasons}
                 saved={db?.saved.includes(u.id)} onToggleSaved={async () => { await act("toggleSaved", { userId: u.id }); }} />

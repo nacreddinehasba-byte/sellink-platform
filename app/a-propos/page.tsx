@@ -16,7 +16,7 @@ export default function Page(){ const {loc}=useLocale(); const t=H[loc];
   <div className="flex flex-wrap gap-2 mt-10" aria-label="Écosystème Sellink">
    {eco.map((e,i)=><span key={e} className="flex items-center gap-2"><span className="bg-white/10 border border-white/20 rounded-full px-4 py-2 text-sm font-semibold backdrop-blur-sm">{e}</span>{i<eco.length-1&&<span aria-hidden className="text-emerald-300">→</span>}</span>)}
   </div></section>
- <section className="grid md:grid-cols-3 gap-5 mt-10">
+ <section className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-10">
   <article className="card p-7"><h2 className="font-extrabold text-xl">Qui sommes-nous ?</h2>
    <p className="text-slate-600 mt-3 leading-relaxed">Sellink est une plateforme qui connecte les entreprises à des commerciaux indépendants afin de faciliter la création de nouvelles opportunités commerciales.</p>
    <p className="text-slate-600 mt-3 leading-relaxed">Notre objectif : un environnement où les entreprises développent leur réseau de vente et où les professionnels accèdent à des opportunités adaptées à leurs compétences.</p></article>
@@ -29,16 +29,16 @@ export default function Page(){ const {loc}=useLocale(); const t=H[loc];
    <p className="text-slate-600 mt-3 leading-relaxed">Construire un écosystème commercial moderne qui facilite la collaboration entre entreprises et talents indépendants, en commençant par le marché marocain.</p></article>
  </section>
  <section className="mt-12"><h2 className="text-2xl font-extrabold">Nos valeurs</h2>
-  <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-5">{values.map(([v,d])=><article key={v} className="card p-5">
+  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-5">{values.map(([v,d])=><article key={v} className="card p-5">
    <h3 className="font-bold text-[#2563EB]">{v}</h3><p className="text-sm text-slate-600 mt-2">{d}</p></article>)}</div></section>
  <section className="card p-8 mt-12"><h2 className="text-2xl font-extrabold">Un modèle basé sur la vente confirmée</h2>
   <p className="text-slate-600 mt-3">Inscription gratuite, publication gratuite. L'entreprise paie 10% uniquement après une vente confirmée.</p>
-  <div className="grid sm:grid-cols-3 gap-4 mt-6 text-center">
+  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 text-center">
    <div className="bg-[#F8FAFC] rounded-2xl p-6"><p className="text-4xl font-extrabold text-[#2563EB]">7%</p><p className="font-semibold mt-1">Commercial</p><p className="text-sm text-slate-500">700 MAD sur 10 000 MAD</p></div>
    <div className="bg-[#F8FAFC] rounded-2xl p-6"><p className="text-4xl font-extrabold text-emerald-600">3%</p><p className="font-semibold mt-1">Sellink</p><p className="text-sm text-slate-500">300 MAD sur 10 000 MAD</p></div>
    <div className="bg-[#0A1128] text-white rounded-2xl p-6"><p className="text-4xl font-extrabold">10%</p><p className="font-semibold mt-1">Total</p><p className="text-sm text-slate-300">Exemple illustratif, selon les conditions de la mission</p></div>
   </div></section>
- <section className="grid md:grid-cols-2 gap-5 mt-10">
+ <section className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-10">
   <article className="card p-7"><h2 className="font-extrabold text-xl">Pourquoi Sellink ?</h2>
    <ul className="text-slate-600 mt-3 space-y-2 list-disc ps-5">
    <li>Recrutement classique : salaire fixe, coûts et délais avant la première vente.</li>

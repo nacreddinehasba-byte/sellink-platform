@@ -27,7 +27,7 @@ export default function Page() {
         {t.note && <p className="text-amber-600 text-sm mt-2 font-semibold">{t.note}</p>}
       </header>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
         {[
           [HelpCircle, "Questions générales", "Modèle, inscription, fonctionnement", "/faq"],
           [LifeBuoy, "Support technique", "Compte, accès, problème sur la plateforme", "/aide"],
@@ -45,7 +45,7 @@ export default function Page() {
         })}
       </div>
 
-      <div className="grid lg:grid-cols-[1fr_380px] gap-6 mt-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-6 mt-8 items-start">
         <div className="card p-6 sm:p-8">
           {ref ? (
             <div role="status" className="text-center py-10">
@@ -70,7 +70,7 @@ export default function Page() {
               finally { setBusy(false); }
             }}>
               <h2 className="font-extrabold text-xl">Envoyer une demande</h2>
-              <div className="grid sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div><label htmlFor="name">Nom complet</label><input id="name" required name="name" maxLength={120} className="input mt-1.5" /></div>
                 <div><label htmlFor="email">Email</label><input id="email" required type="email" name="email" className="input mt-1.5" /></div>
                 <div><label htmlFor="phone">Téléphone (optionnel)</label><input id="phone" name="phone" placeholder="+212 6XX XXX XXX" className="input mt-1.5" /></div>

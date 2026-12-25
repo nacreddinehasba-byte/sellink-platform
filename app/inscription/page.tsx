@@ -80,14 +80,14 @@ export default function Page(){
    <button key={r} role="radio" aria-checked={false} onClick={()=>{setRole(r);setStep(0);}} className="text-start border border-slate-200 rounded-2xl p-5 hover:border-[#2563EB] hover:shadow-md hover:-translate-y-0.5 transition bg-white">
     <Icon className="text-[#2563EB]" size={26}/><span className="block font-bold text-lg mt-2">{title}</span><span className="block text-sm text-slate-600 mt-1">{desc}</span></button>)}</div>;
   if(role==="company"){
-   if(step===0)return <div className="grid sm:grid-cols-2 gap-4">
+   if(step===0)return <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <Field label="Nom de l'entreprise *">{input("name",{autoComplete:"organization"})}</Field>
     <Field label="Email entreprise *">{input("email",{type:"email",autoComplete:"email"})}</Field>
     <Field label="Téléphone (+212)">{input("phone",{placeholder:"+212612345678",autoComplete:"tel"})}</Field>
     <Field label="Ville">{citySelect("city")}</Field>
     <Field label="Secteur *"><select className="input mt-1" value={s("sector")} onChange={e=>set("sector",e.target.value)}><option value="">Choisir…</option>{SECTORS.map(x=><option key={x}>{x}</option>)}</select></Field>
     <Field label="Site web (optionnel)">{input("website",{placeholder:"https://…"})}</Field></div>;
-   if(step===1)return <div className="grid sm:grid-cols-2 gap-4">
+   if(step===1)return <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <Field label="Prénom du contact *">{input("contactFirst")}</Field><Field label="Nom du contact *">{input("contactLast")}</Field>
     <Field label="Fonction">{input("position",{placeholder:"Directeur commercial…"})}</Field></div>;
    if(step===2)return <div className="grid gap-4">
@@ -96,7 +96,7 @@ export default function Page(){
     <Chips label="Villes / régions cibles" options={MOROCCAN_CITIES.slice(0,12)} value={arr("targetCities")} onChange={v=>set("targetCities",v)}/>
     <Field label="Profils commerciaux recherchés">{input("preferredProfiles")}</Field></div>;
    if(step===3)return passwordStep; return review;}
-  if(step===0)return <div className="grid sm:grid-cols-2 gap-4">
+  if(step===0)return <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
    <Field label="Prénom *">{input("firstName",{autoComplete:"given-name"})}</Field><Field label="Nom *">{input("lastName",{autoComplete:"family-name"})}</Field>
    <Field label="Email *">{input("email",{type:"email",autoComplete:"email"})}</Field>
    <Field label="Téléphone (+212)">{input("phone",{placeholder:"+212612345678",autoComplete:"tel"})}</Field>
@@ -111,7 +111,7 @@ export default function Page(){
    <Chips label="Langues" options={LANGS} value={arr("languages")} onChange={v=>set("languages",v)}/></div>;
   if(step===3)return <div className="grid gap-5">
    <Chips label="Villes préférées" options={MOROCCAN_CITIES.slice(0,12)} value={arr("prefCities")} onChange={v=>set("prefCities",v)}/>
-   <div className="grid sm:grid-cols-2 gap-4">
+   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <Field label="Mode de travail"><select className="input mt-1" value={s("workMode")} onChange={e=>set("workMode",e.target.value)}>{["Terrain","Remote","Hybride"].map(x=><option key={x}>{x}</option>)}</select></Field>
     <Field label="Disponibilité"><select className="input mt-1" value={s("availability")} onChange={e=>set("availability",e.target.value)}>{["Temps plein","Temps partiel","Flexible"].map(x=><option key={x}>{x}</option>)}</select></Field></div></div>;
   if(step===4)return passwordStep; return review;}
@@ -123,7 +123,7 @@ export default function Page(){
   <div className="flex flex-wrap gap-3 justify-center mt-6">
    <Link href={role==="company"?"/dashboard":"/missions"} className="btn btn-p">{role==="company"?t.goCo:t.goRep}</Link>
    <Link href="/parametres" className="btn btn-o">Compléter mon profil</Link></div></div></div>;
- return <div className="container-x py-8 lg:py-12 grid lg:grid-cols-[1fr_1.1fr] gap-8 items-stretch">
+ return <div className="container-x py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_1.minmax(0,1fr)] gap-8 items-stretch">
   <aside className="hidden lg:flex flex-col justify-between rounded-[1.75rem] hero-bg text-white p-10 relative overflow-hidden">
    <div><p className="font-extrabold text-2xl">Sell<span className="text-emerald-300">ink</span></p>
    <h1 className="text-4xl font-extrabold leading-tight mt-10">{t.headline}</h1><p className="text-blue-100 mt-4">{t.sub}</p>

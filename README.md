@@ -57,6 +57,13 @@ de passe est aléatoire : crée simplement ton propre compte depuis
 - Paramètres du profil en sections : profil public complété (checklist),
   sécurité (changement de mot de passe), données (export JSON, suppression)
 - Langues : français (défaut), anglais, arabe avec RTL (bouton FR/EN/عربي en haut)
+- **Page paiement** : simulateur de commission (préréglages, répartition 7 % / 3 %),
+  parcours de la vente au virement en 5 étapes, 6 statuts expliqués, facturation
+  avec exemple de facture, preuves acceptées, moyens et délais, FAQ paiement
+- **Mobile d'abord** : barre d'onglets fixe (Accueil, Missions, Agents, Espace,
+  Assistant), menu en panneau plein écran, filtres repliables, messagerie une
+  colonne, barre « Postuler » collante, tableaux défilants, manifest PWA.
+  Vérifié sans débordement horizontal de 360 px à 1440 px.
 
 Sans base en ligne, les données vivent sur le serveur (fichier `data/sellink.json` en local, éphémère sur Vercel). Mots de passe hachés côté serveur, session en cookie httpOnly.
 

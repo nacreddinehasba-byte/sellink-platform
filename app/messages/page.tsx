@@ -11,6 +11,8 @@ function Inner() {
   const [to, setTo] = useState(sp.get("to") ?? "");
   const [text, setText] = useState("");
   const [q, setQ] = useState("");
+  // Mobile : une seule colonne visible à la fois (liste OU conversation)
+  const [pane, setPane] = useState<"list" | "chat">(sp.get("to") ? "chat" : "list");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
@@ -60,20 +62,20 @@ function Inner() {
         <span className="ms-auto text-xs font-bold text-slate-400 inline-flex items-center gap-1.5"><ShieldCheck size={13} />Messagerie privée entre parties concernées</span>
       </header>
 
-      <div className="card mt-5 overflow-hidden grid lg:grid-cols-[300px_1fr] min-h-[560px]">
+      <div className="card mt-5 overflow-hidden grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] lg:min-h-[560px]">
         {/* Liste des conversations */}
-        <div className="border-e border-slate-100 flex flex-col">
+        <div className={`border-e border-slate-100 flex-col min-w-0 ${pane === "chat" ? "hidden lg:flex" : "flex"}`}>
           <div className="p-3 border-b border-slate-100">
             <div className="relative">
               <Search size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher un contact…" aria-label="Rechercher un contact" className="input !ps-9 !py-2 text-sm" />
             </div>
           </div>
-          <div className="overflow-y-auto flex-1 max-h-[420px] lg:max-h-none">
+          <div className="overflow-y-auto flex-1 max-h-[calc(100dvh-19rem)] min-h-[240px] lg:max-h-none">
             {contacts.map(u => {
               const lm = lastMsg(u.id); const n = unread(u.id);
               return (
-                <button key={u.id} onClick={() => setTo(u.id)} aria-current={target === u.id ? "true" : undefined}
+                <button key={u.id} onClick={() => { setTo(u.id); setPane("chat"); }} aria-current={target === u.id ? "true" : undefined}
                   className={`w-full text-start px-3.5 py-3 flex gap-3 items-center transition border-b border-slate-50 ${target === u.id ? "bg-blue-50" : "hover:bg-slate-50"}`}>
                   <Avatar name={u.name} size={38} />
                   <div className="min-w-0 flex-1">
@@ -89,20 +91,23 @@ function Inner() {
         </div>
 
         {/* Conversation */}
-        <div className="flex flex-col min-h-[420px]">
+        <div className={`flex-col min-w-0 ${pane === "list" ? "hidden lg:flex" : "flex"}`}>
           {targetUser ? (
             <>
               <div className="p-4 border-b border-slate-100 flex items-center gap-3">
-                <Link href="/messages" className="lg:hidden text-slate-500" aria-label="Retour aux contacts"><ArrowLeft size={18} /></Link>
+                <button type="button" onClick={() => setPane("list")} className="lg:hidden -ms-1 w-9 h-9 grid place-items-center rounded-xl text-slate-500 hover:text-[#2563EB] hover:bg-slate-50" aria-label="Retour aux contacts"><ArrowLeft size={20} /></button>
                 <Avatar name={targetUser.name} size={38} />
                 <div className="min-w-0">
-                  <p className="font-bold truncate">{targetUser.name}</p>
+                  <p className="font-bold leading-tight break-words">{targetUser.name}</p>
                   <p className="text-xs text-slate-500">{targetUser.role === "company" ? "Entreprise" : "Agent commercial"} · {targetUser.city}</p>
                 </div>
-                <Link href={targetUser.role === "company" ? `/entreprises/${targetUser.id}` : `/agents/${targetUser.id}`} className="btn btn-o !py-1.5 text-xs ms-auto">Voir le profil</Link>
+                <Link href={targetUser.role === "company" ? `/entreprises/${targetUser.id}` : `/agents/${targetUser.id}`} aria-label="Voir le profil" className="btn btn-o !py-1.5 !px-2.5 sm:!px-3.5 text-xs ms-auto shrink-0">
+                  <span className="hidden sm:inline">Voir le profil</span>
+                  <span className="sm:hidden" aria-hidden="true">→</span>
+                </Link>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-2.5 bg-slate-50/60 max-h-[380px]">
+              <div className="flex-1 overflow-y-auto p-4 space-y-2.5 bg-slate-50/60 max-h-[calc(100dvh-24rem)] min-h-[220px] lg:max-h-[420px]">
                 {thread.map(m => {
                   const mine = m.fromId === me.id;
                   return (
@@ -125,7 +130,7 @@ function Inner() {
 
               {err && <p className="text-sm font-semibold text-red-600 px-4 pt-2" role="alert">{err}</p>}
               <form className="p-3 border-t border-slate-100 flex gap-2 items-end" onSubmit={send}>
-                <textarea value={text} onChange={e => setText(e.target.value)} rows={1} placeholder="Écrire un message…" aria-label="Votre message"
+                <textarea value={text} onChange={e => setText(e.target.value)} rows={1} enterKeyHint="send" placeholder="Écrire un message…" aria-label="Votre message"
                   onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(e as unknown as React.FormEvent); } }}
                   className="input flex-1 resize-none !py-2.5 text-sm" />
                 <button className="btn btn-p !py-2.5" disabled={busy || !text.trim()} aria-label="Envoyer"><Send size={16} /></button>

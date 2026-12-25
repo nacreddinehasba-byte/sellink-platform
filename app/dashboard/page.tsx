@@ -115,15 +115,15 @@ export default function Page() {
   ];
 
   return (
-    <div className="container-x py-8 lg:py-10 grid lg:grid-cols-[240px_1fr] gap-7 items-start">
+    <div className="container-x py-8 lg:py-10 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)] gap-7 items-start">
       <Toast msg={ok || err} kind={err ? "err" : "ok"} />
       {/* Sidebar */}
-      <aside className="card p-4 lg:sticky lg:top-24" aria-label="Sections du tableau de bord">
-        <div className="flex items-center gap-3 px-1">
+      <aside className="card p-3 sm:p-4 lg:sticky lg:top-24 min-w-0 max-w-full" aria-label="Sections du tableau de bord">
+        <div className="hidden lg:flex items-center gap-3 px-1">
           <Avatar name={me.name} size={42} />
           <div className="min-w-0"><p className="font-extrabold truncate">{me.name.split("—")[0].trim()}</p><p className="text-xs text-slate-500">{isCompany ? "Espace entreprise" : "Espace agent"}</p></div>
         </div>
-        <nav className="flex lg:flex-col gap-1 mt-4 text-sm font-semibold overflow-x-auto no-scrollbar">
+        <nav className="flex lg:flex-col gap-1 lg:mt-4 -mx-1 px-1 text-sm font-semibold overflow-x-auto no-scrollbar scroll-row">
           {navItems.map(([h, label]) => (
             <Link key={h + label} href={h} className="px-3.5 py-2.5 rounded-xl hover:bg-blue-50 hover:text-[#2563EB] whitespace-nowrap transition flex items-center gap-2">
               {label}
@@ -146,7 +146,7 @@ export default function Page() {
             <h1 className="text-2xl sm:text-3xl font-extrabold">Bonjour, {me.name.split("—")[0].trim()}</h1>
             <p className="text-slate-500 mt-1">{isCompany ? "Compte entreprise" : "Compte commercial"} · {me.city} · {me.sector}</p>
           </div>
-          <div className="ms-auto flex gap-2">
+          <div className="ms-auto flex flex-wrap gap-2">
             {isCompany && <button onClick={exportApps} className="btn btn-o !py-2 text-sm"><Download size={15} /> Candidatures CSV</button>}
             <button onClick={exportSales} className="btn btn-o !py-2 text-sm"><Download size={15} /> Ventes CSV</button>
           </div>
@@ -159,7 +159,7 @@ export default function Page() {
         </div>
         {me.demo && <p className="card p-4 mt-4 !bg-amber-50 !border-amber-200 text-sm font-bold text-amber-800 flex gap-2"><ShieldCheck size={18} className="shrink-0" />Compte de démonstration — données d'exemple pour la soutenance, pas de vrais utilisateurs ni de vrais paiements.</p>}
 
-        <div className="grid md:grid-cols-2 gap-4 mt-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
           <section className="card p-5" aria-label="Prochaines actions">
             <h2 className="font-extrabold flex items-center gap-2"><TrendingUp size={18} className="text-[#2563EB]" />Prochaines actions</h2>
             {nextActions.length ? nextActions.map(a => <Link key={a.label} href={a.href} className="flex items-center gap-2 mt-2.5 text-sm font-bold text-[#2563EB] hover:underline"><ArrowRight size={14} className="shrink-0" />{a.label}</Link>)
@@ -178,7 +178,7 @@ export default function Page() {
         </div>
 
         {/* KPIs */}
-        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-6">
           {[
             { icon: Briefcase, label: isCompany ? "Missions publiées" : "Candidatures", value: String(isCompany ? myMissions.length : mine.length), sub: isCompany ? `${myMissions.filter(m => (m.status ?? "publiée") === "publiée").length} active(s)` : `${accepted.length} acceptée(s)`, tint: "bg-blue-50 text-[#2563EB]" },
             { icon: Users, label: isCompany ? "Candidatures reçues" : "Messages non lus", value: String(isCompany ? received.length : unread), sub: isCompany ? `${pendingApps} en attente` : "Ouvrez vos messages", tint: "bg-emerald-50 text-emerald-600" },
@@ -201,7 +201,7 @@ export default function Page() {
               <h2 id="analytics-h" className="font-extrabold text-xl flex items-center gap-2"><TrendingUp size={20} className="text-[#2563EB]" />Pilotage de vos missions</h2>
               <span className="badge badge-blue">Taux de réponse : {responseRate} %</span>
             </div>
-            <div className="grid lg:grid-cols-2 gap-8 mt-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-6">
               <div>
                 <h3 className="font-bold text-sm uppercase tracking-wide text-slate-400">Entonnoir de conversion</h3>
                 <div className="space-y-3 mt-4">
@@ -216,7 +216,7 @@ export default function Page() {
               </div>
               <div>
                 <h3 className="font-bold text-sm uppercase tracking-wide text-slate-400">Performance par mission</h3>
-                <div className="overflow-x-auto mt-3 -mx-1 px-1">
+                <div className="table-wrap mt-3">
                   <table className="table-sellink min-w-[520px]">
                     <thead><tr><th>Mission</th><th>Vues</th><th>Candidatures</th><th>Acceptées</th><th>Ventes</th><th>CA</th></tr></thead>
                     <tbody>
@@ -257,8 +257,8 @@ export default function Page() {
                   <button key={tp.name} type="button" title={tp.hint} onClick={() => setF(p => ({ ...p, title: tp.title, description: tp.description, mode: tp.mode }))} className="chip-toggle">{tp.name}</button>
                 ))}
               </div>
-              <div className="grid lg:grid-cols-[1fr_320px] gap-6 mt-5">
-                <form className="grid sm:grid-cols-2 gap-4" onSubmit={async e => {
+              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 mt-5">
+                <form className="grid grid-cols-1 sm:grid-cols-2 gap-4" onSubmit={async e => {
                   e.preventDefault();
                   if (await run("publishMission", f, "Mission publiée. Elle est visible par les agents.")) setF({ title: "", sector: "", city: "Casablanca", description: "", commissionPayer: "entreprise", mode: "Terrain" });
                 }}>
@@ -395,14 +395,14 @@ export default function Page() {
             </div>
             <h2 className="font-extrabold text-xl mt-10">Missions recommandées pour vous</h2>
             <p className="text-sm text-slate-500 mt-1.5">{MATCH_CRITERIA}</p>
-            {recommended.length > 0 ? <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+            {recommended.length > 0 ? <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
               {recommended.map(({ m, score, reasons }) => <div key={m.id} className="space-y-2"><MissionCard m={m} /><div className="card p-4"><MatchBar score={score} reasons={reasons} label="Correspondance (démo)" /></div></div>)}
             </div> : <div className="mt-4"><Empty text="Aucune recommandation pour le moment. Complétez votre profil (secteur, ville, compétences, langues) ou parcourez toutes les missions." cta="Voir les missions" href="/missions" /></div>}
             <section id="vente" className="card p-6 mt-8">
               <h2 className="font-extrabold text-xl">Déclarer une vente</h2>
               <p className="text-sm text-slate-500 mt-1.5">Après une candidature acceptée. L'entreprise confirme, puis la commission de 10% est calculée : 7% pour vous, 3% pour Sellink.</p>
               {accepted.length === 0 ? <p className="text-sm mt-3">Aucune mission acceptée pour le moment.</p> :
-                <form className="grid sm:grid-cols-2 gap-4 mt-4" onSubmit={async e => {
+                <form className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4" onSubmit={async e => {
                   e.preventDefault();
                   if (await run("declareSale", { missionId: sale.missionId || accepted[0].missionId, amount: Number(sale.amount), clientRef: sale.clientRef, evidence: sale.evidence }, "Vente déclarée. L'entreprise doit la confirmer.")) setSale({ missionId: "", amount: "", clientRef: "", evidence: "" });
                 }}>
@@ -417,7 +417,7 @@ export default function Page() {
         )}
 
         {/* Ventes */}
-        <h2 id="ventes" className="font-extrabold text-xl mt-10">Ventes et commissions</h2>
+        <h2 id="ventes" className="font-extrabold text-xl mt-10 scroll-mt-24">Ventes et commissions</h2>
         {db.sales.length > 0 && (
           <div className="card p-6 mt-4">
             <h3 className="font-bold">Montants des ventes déclarées</h3>
@@ -460,10 +460,13 @@ export default function Page() {
         </div>
 
         {/* Paiements */}
-        <section id="paiements" className="card p-6 mt-8">
-          <h2 className="font-extrabold text-xl">Paiements et commissions</h2>
+        <section id="paiements" className="card p-4 sm:p-6 mt-8 scroll-mt-24">
+          <div className="flex flex-wrap items-center gap-3 justify-between">
+            <h2 className="font-extrabold text-xl">Paiements et commissions</h2>
+            <Link href="/paiement" className="btn btn-o !py-2 text-xs sm:text-sm">Comment ça marche <ArrowRight size={14} /></Link>
+          </div>
           <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">Règle Sellink : après confirmation de la vente, l'entreprise paie par virement sous <b>15 jours</b> — 7% au commercial, 3% à Sellink. Sellink ne détient pas les fonds. « Payée » seulement après confirmation de réception par le commercial.</p>
-          <div className="grid sm:grid-cols-3 gap-4 mt-5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
             <div className="card p-5"><p className="text-sm text-slate-500 font-semibold">À payer (confirmées)</p><p className="text-2xl font-extrabold mt-1">{fmtMAD(payDue.reduce((t, x) => t + myShare(x), 0))}</p><p className="text-xs text-slate-400 font-semibold">{payDue.length} vente(s)</p></div>
             <div className="card p-5"><p className="text-sm text-slate-500 font-semibold">Déclaré, en attente de réception</p><p className="text-2xl font-extrabold mt-1">{fmtMAD(payDeclared.reduce((t, x) => t + myShare(x), 0))}</p><p className="text-xs text-slate-400 font-semibold">{payDeclared.length} vente(s)</p></div>
             <div className="card p-5"><p className="text-sm text-slate-500 font-semibold">Payé et reçu</p><p className="text-2xl font-extrabold text-emerald-600 mt-1">{fmtMAD(payDone.reduce((t, x) => t + myShare(x), 0))}</p><p className="text-xs text-slate-400 font-semibold">{payDone.length} vente(s)</p></div>
@@ -489,13 +492,13 @@ export default function Page() {
           <>
             <h2 className="font-extrabold text-xl mt-10">Ma shortlist d'agents</h2>
             <p className="text-sm text-slate-500 mt-1.5">Agents sauvegardés : invitez-les directement à postuler à vos missions.</p>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{savedUsers.map(u => <UserCard key={u.id} u={u} />)}</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{savedUsers.map(u => <UserCard key={u.id} u={u} />)}</div>
           </>
         )}
         {db.savedMissions.length > 0 && (
           <>
             <h2 className="font-extrabold text-xl mt-10">Missions sauvegardées</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{db.missions.filter(m => db.savedMissions.includes(m.id)).map(m => <MissionCard key={m.id} m={m} />)}</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{db.missions.filter(m => db.savedMissions.includes(m.id)).map(m => <MissionCard key={m.id} m={m} />)}</div>
           </>
         )}
         <p className="text-xs text-slate-400 mt-8 flex items-center gap-1.5"><FileText size={13} /> Vos données restent exportables à tout moment (boutons CSV en haut). Sellink ne détient pas les fonds des paiements.</p>

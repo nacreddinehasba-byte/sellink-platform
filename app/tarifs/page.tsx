@@ -19,7 +19,7 @@ export default function Page() {
         <p className="text-slate-600 mt-3 text-[15px] leading-relaxed">Pas d'abonnement, pas de frais fixes, pas de commission sur les candidatures. Sellink ne détient pas les fonds : l'entreprise paie par virement sous 15 jours après confirmation de la vente.</p>
       </header>
 
-      <div className="grid md:grid-cols-2 gap-5 mt-9">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-9">
         <article className="card p-7 sm:p-8 relative overflow-hidden">
           <span className="absolute top-6 end-6 badge badge-blue">Le plus choisi</span>
           <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#2563EB] grid place-items-center"><Building2 size={20} /></span>
@@ -48,7 +48,7 @@ export default function Page() {
           <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#2563EB] grid place-items-center"><Calculator size={20} /></span>
           <div><h2 id="calc-h" className="text-xl font-extrabold">Calculez votre commission</h2><p className="text-sm text-slate-500">Exemple illustratif, pas une garantie de revenu.</p></div>
         </div>
-        <div className="grid lg:grid-cols-[1fr_320px] gap-7 mt-6 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-7 mt-6 items-center">
           <div>
             <label htmlFor="sale" className="text-sm font-bold text-slate-600">Montant d'une vente confirmée</label>
             <div className="flex items-center gap-4 mt-3">
@@ -72,7 +72,7 @@ export default function Page() {
       </section>
 
       {/* Règles */}
-      <section className="grid md:grid-cols-3 gap-4 mt-6">
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
         {[
           { icon: BadgePercent, t: "Aucun frais caché", d: "0 MAD à l'inscription, 0 MAD par candidature. La seule somme due est la commission de 10 % après une vente confirmée, hors livraison et taxes." },
           { icon: ShieldCheck, t: "Paiement vérifié", d: "L'entreprise déclare le virement, le commercial confirme la réception. Une commission n'est « payée » qu'après confirmation des deux parties." },

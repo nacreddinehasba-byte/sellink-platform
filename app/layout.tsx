@@ -8,7 +8,11 @@ export const metadata: Metadata = {
   title: { default: "Sellink — Vendez plus. Recrutez zéro.", template: "%s · Sellink" },
   description: "Sellink connecte les entreprises marocaines aux commerciaux indépendants. Publiez vos missions gratuitement, trouvez le bon agent par ville et secteur, payez 10% seulement après une vente confirmée (7% commercial, 3% Sellink).",
   keywords: ["marketplace commerciale Maroc", "agents commerciaux indépendants", "missions commerciales", "commission après vente", "Casablanca", "Rabat"],
-  icons: { icon: "/icon.svg" },
+  icons: { icon: "/icon.svg", apple: "/icon.svg" },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Sellink", statusBarStyle: "black-translucent" },
+  applicationName: "Sellink",
+  formatDetection: { telephone: false },
   openGraph: {
     title: "Sellink — Vendez plus. Recrutez zéro.",
     description: "La marketplace commerciale du Maroc : inscription gratuite, publication gratuite, commission de 10% seulement après une vente confirmée.",
@@ -19,7 +23,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0A1128" };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#0A1128" }, { media: "(prefers-color-scheme: dark)", color: "#0A1128" }],
+};
 
 const jsonLd = {
   "@context": "https://schema.org",

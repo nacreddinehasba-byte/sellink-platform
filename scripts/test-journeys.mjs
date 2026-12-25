@@ -189,7 +189,18 @@ ok("home featured companies + matching preview",homeHtml.includes("Entreprises �
 ok("home benefits strip",homeHtml.includes("Agents indépendants")&&homeHtml.includes("Commission après vente confirmée"));
 ok("home matching criteria transparent, no AI claim",homeHtml.includes("même secteur 40 points")&&homeHtml.includes("pas une évaluation par IA"));
 const missionsPage=await fetch(BASE+"/missions"); const missionsHtml=await missionsPage.text();
-ok("missions sorting incl sector + pagination UI code",missionsHtml.includes("Secteur A")&&missionsHtml.includes("Plus récentes"));
+ok("missions sorting incl sector + pagination UI code",missionsHtml.includes("Secteur A")&&(missionsHtml.includes("Récentes")||missionsHtml.includes("Plus récentes")));
+// --- Adaptation mobile (viewport, PWA, barre d'onglets, page paiement) ---
+const paiementHtml = text(await (await fetch(BASE + "/paiement")).text());
+ok("viewport mobile + safe areas", homeHtml.includes('width=device-width') && homeHtml.includes("viewport-fit=cover"));
+ok("manifest PWA joignable", (await fetch(BASE + "/manifest.webmanifest")).status === 200);
+const manifest = await (await fetch(BASE + "/manifest.webmanifest")).json();
+ok("manifest Sellink standalone", manifest.short_name === "Sellink" && manifest.display === "standalone" && Array.isArray(manifest.shortcuts));
+ok("barre d'onglets mobile accessible", homeHtml.includes('aria-label="Accès rapides"'));
+ok("page paiement : simulateur + parcours + statuts", paiementHtml.includes("Combien coûte une vente confirmée") && paiementHtml.includes("De la vente au virement") && paiementHtml.includes("Les statuts, sans ambiguïté"));
+ok("page paiement : facture + preuves + délais", paiementHtml.includes("SLK-2026-0042") && paiementHtml.includes("Quelle preuve joindre") && paiementHtml.includes("Moyens de paiement et délais"));
+ok("page paiement : 7 % / 3 % / 10 %", paiementHtml.includes("Commercial — 7 %") && paiementHtml.includes("Sellink — 3 %") && paiementHtml.includes("Commission totale — 10 %"));
+
 // Chatbot assistant Sellink (FAQ-based, no fake AI)
 ok("chatbot widget site-wide + honest label",homeHtml.includes("Assistant Sellink"));
 const chatSrc=await (await import("node:fs/promises")).readFile("lib/chatbot.ts","utf8");

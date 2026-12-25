@@ -1,5 +1,38 @@
 # Sellink — Journal des changements
 
+## 2026-12-25 — Adaptation mobile complète + refonte du paiement
+- **Cause racine du débordement horizontal corrigée** : les classes du design system
+  (`.btn`, `.card`, `.input`, `.badge`…) étaient définies hors `@layer`, elles écrasaient donc
+  les utilitaires Tailwind (`hidden`, `!px-3`, `truncate`, `min-w-0`). Elles sont désormais dans
+  `@layer components` (avec les bases dans `@layer base`), ce qui répare le menu mobile, les
+  boutons et tous les ajustements responsives d'un coup.
+- **En-tête mobile repensé** : logo compact, sélecteur de langue resserré, libellé « S'inscrire »
+  sur petit écran, menu déroulant en panneau plein écran avec tous les liens + langue, fermeture
+  automatique à la navigation et via Échap. Liens secondaires masqués entre 1024 et 1280 px pour
+  ne plus déborder à 1024 px.
+- **Barre d'onglets mobile** (fixe, 5 entrées) : Accueil · Missions · Agents · Espace/Compte ·
+  Assistant (ouvre le chatbot, qui n'est plus une pastille flottante en travers du contenu).
+  Espace réservé `env(safe-area-inset-bottom)` et marge compensatoire dans le pied de page.
+- **Paiement / commissions : page entièrement reconstruite** (`app/paiement/page.tsx`) en 7 blocs
+  avec sommaire collant : simulateur (préréglages, curseur, répartition 7/3, reste entreprise,
+  copie du récapitulatif), parcours en 5 étapes (responsable + délai), 6 statuts expliqués,
+  facturation avec exemple de facture `SLK-2026-0042`, preuves acceptées + zone de dépôt locale,
+  tableau moyens/délais, FAQ et CTA final.
+- **Mobile sur toutes les pages** : tableaux dans des conteneurs défilants (`.table-wrap`),
+  grilles en `minmax(0,1fr)` (fin des colonnes qui poussent la page à 1 500 px), messagerie en
+  une seule colonne (liste ↔ conversation avec retour), filtres repliables avec `aria-expanded`,
+  onglets paramètres sur 3 colonnes, barre d'action « Postuler » collante sur les fiches mission,
+  pied de page réorganisé (contacts pleine largeur, plus de lien de 430 px), champs à 16 px sur
+  mobile pour éviter le zoom iOS, cibles tactiles ≥ 44 px.
+- **PWA / mobile** : `app/manifest.ts` (nom, icônes, raccourcis Missions/Agents/Paiement),
+  `viewport-fit=cover`, `theme-color`, `appleWebApp`, `formatDetection`, `maximumScale`.
+- **Sécurité / DX** : la CSP bloquait `eval` en développement (hydratation cassée, toutes les
+  pages restaient en squelette) — `'unsafe-eval'` ajouté uniquement hors production ;
+  `poweredByHeader: false` (plus de `X-Powered-By`).
+- **Vérifications** : build 35 routes, `tsc` propre, suite de parcours **134/134** (7 assertions
+  ajoutées), et 25 routes mesurées à 360 / 390 / 768 / 1024 / 1440 px — **zéro débordement
+  horizontal** (contre 48 px sur mobile et 113 px à 1024 px avant).
+
 ## 2026-12-25 — Revue complète + correctifs (voir docs/REVIEW-2026-12-25.md)
 - **CSP** : les polices Google étaient bloquées en production (`style-src`/`font-src`) —
   autorisation de `fonts.googleapis.com` et `fonts.gstatic.com`, ajout `object-src 'none'`

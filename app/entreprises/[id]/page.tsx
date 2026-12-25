@@ -27,7 +27,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
         <Link href="/entreprises" className="hover:text-[#2563EB]">Entreprises</Link><span>/</span><span className="text-slate-800">{u.name}</span>
       </nav>
 
-      <div className="grid lg:grid-cols-[1fr_320px] gap-7 mt-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-7 mt-6 items-start">
         <div className="min-w-0">
           <div className="card p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-4">
@@ -45,7 +45,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
               <Link href="/missions" className="btn btn-o !py-2 text-sm">Voir les missions <ArrowRight size={15} /></Link>
             </div>
 
-            <dl className="grid sm:grid-cols-3 gap-3 mt-7">
+            <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-7">
               {facts.map(([k, v, Icon]) => (
                 <div key={k} className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
                   <dt className="text-xs font-extrabold uppercase tracking-wide text-slate-400 inline-flex items-center gap-1.5"><Icon size={13} />{k}</dt>
@@ -60,7 +60,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
               <h2 className="text-xl font-extrabold">Missions de cette entreprise</h2>
               <span className="text-sm font-bold text-slate-500">{open.length} ouverte(s)</span>
             </div>
-            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">{open.map(m => <MissionCard key={m.id} m={m} />)}</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">{open.map(m => <MissionCard key={m.id} m={m} />)}</div>
             {open.length === 0 && <div className="mt-4"><Empty text="Aucune mission publiée pour le moment. Suivez cette entreprise pour être alerté." cta="Voir toutes les missions" href="/missions" /></div>}
           </section>
         </div>
