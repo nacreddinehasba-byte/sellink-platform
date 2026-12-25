@@ -32,7 +32,7 @@ export default function Page() {
 
       <div className="card p-3 mt-7 flex flex-col lg:flex-row gap-2">
         <div className="relative flex-1">
-          <Search size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-500" />
           <input value={q} onChange={e => { setQ(e.target.value); setPage(1); }} placeholder="Nom, ville, secteur…" aria-label="Rechercher une entreprise" className="input !border-0 !bg-slate-50 !ps-11 !py-3" />
         </div>
         <select aria-label="Ville" value={city} onChange={e => { setCity(e.target.value); setPage(1); }} className="input !py-3 text-sm min-w-0 lg:w-52"><option value="">Toutes les villes</option>{cities.map(c => <option key={c}>{c}</option>)}</select>

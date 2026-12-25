@@ -2,8 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useDB, MissionCard, Empty, Pager, SkeletonCards } from "@/components/ui";
-import { SECTORS, MOROCCAN_CITIES } from "@/lib/store";
+import { useDB, MissionCard, Pager, SkeletonCards } from "@/components/ui";
+import { SECTORS } from "@/lib/store";
 import { Search, SlidersHorizontal, X, MapPin, RotateCcw, Sparkles, ArrowRight } from "lucide-react";
 
 const PER = 9;
@@ -52,7 +52,7 @@ export default function Page() {
         {activeFilters > 0 && <button onClick={clear} className="text-xs font-bold text-[#2563EB] inline-flex items-center gap-1"><RotateCcw size={12} />Réinitialiser</button>}
       </div>
       <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Ville</p>
+        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Ville</p>
         <div className="flex flex-wrap gap-1.5">
           <button onClick={() => onCity("")} className={`chip-toggle ${!city ? "!bg-[#2563EB] !text-white !border-[#2563EB]" : ""}`}>Toutes</button>
           {topCities.map(c => <button key={c} onClick={() => onCity(c)} className={`chip-toggle ${city === c ? "!bg-[#2563EB] !text-white !border-[#2563EB]" : ""}`}>{c}</button>)}
@@ -62,13 +62,13 @@ export default function Page() {
         </select>
       </div>
       <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Secteur</p>
+        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Secteur</p>
         <select aria-label="Secteur" value={sector} onChange={e => { setSector(e.target.value); setPage(1); }} className="input !py-2 text-sm">
           <option value="">Tous les secteurs</option>{sectors.map(s => <option key={s}>{s}</option>)}
         </select>
       </div>
       <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Mode de travail</p>
+        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Mode de travail</p>
         <div className="flex flex-wrap gap-1.5">
           {MODES.map(mo => <button key={mo} onClick={() => { setMode(mode === mo ? "" : mo); setPage(1); }} className={`chip-toggle ${mode === mo ? "!bg-[#2563EB] !text-white !border-[#2563EB]" : ""}`}>{mo}</button>)}
         </div>
@@ -94,7 +94,7 @@ export default function Page() {
       {/* Barre de recherche */}
       <div className="card p-3 mt-7 flex flex-col lg:flex-row gap-2 lg:items-center">
         <div className="relative flex-1">
-          <Search size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-500" />
           <input value={q} onChange={e => { setQ(e.target.value); setPage(1); }} placeholder="Poste, secteur, entreprise, ville…" aria-label="Rechercher une mission" className="input !border-0 !bg-slate-50 !ps-11 !py-3" />
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex">
@@ -109,7 +109,7 @@ export default function Page() {
       </div>
 
       <div className="flex flex-wrap gap-2 mt-3" aria-label="Villes populaires">
-        <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400 self-center me-1 inline-flex items-center gap-1"><MapPin size={13} />Populaire</span>
+        <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 self-center me-1 inline-flex items-center gap-1"><MapPin size={13} />Populaire</span>
         {topCities.map(c => <Link key={c} href={`/missions?city=${encodeURIComponent(c)}`} className={`chip-toggle ${city === c ? "!bg-[#2563EB] !text-white !border-[#2563EB]" : ""}`}>{c}</Link>)}
       </div>
 

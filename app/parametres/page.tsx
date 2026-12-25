@@ -95,7 +95,7 @@ export default function Page() {
           <Avatar name={me.name} size={60} />
           <div className="min-w-0">
             <h1 className="text-2xl sm:text-3xl font-extrabold">Profil et paramètres</h1>
-            <p className="text-slate-500 mt-1">{isCompany ? "Entreprise" : "Commercial indépendant"} · {me.email} <span className="text-xs font-bold text-slate-400">(jamais public)</span></p>
+            <p className="text-slate-500 mt-1">{isCompany ? "Entreprise" : "Commercial indépendant"} · {me.email} <span className="text-xs font-bold text-slate-500">(jamais public)</span></p>
           </div>
           <span className="ms-auto badge badge-blue">Profil complété : {completion} %</span>
         </header>
@@ -122,7 +122,7 @@ export default function Page() {
                 <p className="text-sm text-slate-500 mt-1">Ces informations sont visibles par les {isCompany ? "commerciaux" : "entreprises"}. Votre email et votre téléphone ne sont jamais publics.</p>
 
                 <div className="mt-5 rounded-2xl bg-slate-50 border border-slate-100 p-4">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">À compléter</p>
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">À compléter</p>
                   <div className="flex flex-wrap gap-2 mt-2.5">
                     {checks.map(([label, done]) => <span key={label} className={`badge ${done ? "badge-green" : "badge-gray"} inline-flex items-center gap-1`}>{done ? <CheckCircle2 size={12} /> : <Circle size={12} />}{label}</span>)}
                   </div>
@@ -162,7 +162,7 @@ export default function Page() {
                 <h2 className="font-extrabold text-xl flex items-center gap-2"><ShieldCheck size={19} className="text-emerald-600" />Sécurité du compte</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
                   <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
-                    <p className="text-xs font-extrabold uppercase tracking-wide text-slate-400 inline-flex items-center gap-1.5"><Mail size={13} />E-mail</p>
+                    <p className="text-xs font-extrabold uppercase tracking-wide text-slate-500 inline-flex items-center gap-1.5"><Mail size={13} />E-mail</p>
                     <p className="font-bold text-sm mt-1 break-all">{me.email}</p>
                     {me.emailVerified ? (
                       <p className="text-xs font-bold text-emerald-700 mt-1 inline-flex items-center gap-1"><CheckCircle2 size={12} />Adresse confirmée</p>
@@ -176,7 +176,7 @@ export default function Page() {
                     )}
                     {mailMsg && <p className="text-xs font-semibold text-slate-600 mt-1.5" role="status">{mailMsg}</p>}
                   </div>
-                  <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-slate-400 inline-flex items-center gap-1.5"><MapPin size={13} />Session</p><p className="font-bold text-sm mt-1">Cookie httpOnly signé</p><p className="text-xs text-slate-500 mt-0.5">Expire après 7 jours, révoqué à la déconnexion.</p></div>
+                  <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-slate-500 inline-flex items-center gap-1.5"><MapPin size={13} />Session</p><p className="font-bold text-sm mt-1">Cookie httpOnly signé</p><p className="text-xs text-slate-500 mt-0.5">Expire après 7 jours, révoqué à la déconnexion.</p></div>
                 </div>
                 <form className="mt-6 max-w-md space-y-4" onSubmit={changePw}>
                   <h3 className="font-bold">Changer de mot de passe</h3>
@@ -197,7 +197,7 @@ export default function Page() {
                     <button onClick={exportData} className="btn btn-o"><Download size={15} />Exporter mes données (JSON)</button>
                     <Link href="/confidentialite" className="btn btn-o !py-2.5 text-sm">Politique de confidentialité</Link>
                   </div>
-                  <p className="text-xs text-slate-400 mt-3">Compte créé le {fmtDate("2026-12-01")} · {isCompany ? `${db.missions.filter(m => m.companyId === me.id).length} mission(s)` : `${db.applications.filter(a => a.repId === me.id).length} candidature(s)`} enregistrée(s).</p>
+                  <p className="text-xs text-slate-500 mt-3">Compte créé le {fmtDate("2026-12-01")} · {isCompany ? `${db.missions.filter(m => m.companyId === me.id).length} mission(s)` : `${db.applications.filter(a => a.repId === me.id).length} candidature(s)`} enregistrée(s).</p>
                 </section>
 
                 <section className="card p-6 sm:p-8 mt-5 !border-red-200">
@@ -212,7 +212,7 @@ export default function Page() {
               </>
             )}
 
-            <p className="text-xs text-slate-400 mt-6 flex items-center gap-1.5"><Building2 size={13} />Sellink n'affiche jamais votre email ni votre téléphone sur les profils publics.</p>
+            <p className="text-xs text-slate-500 mt-6 flex items-center gap-1.5"><Building2 size={13} />Sellink n'affiche jamais votre email ni votre téléphone sur les profils publics.</p>
           </div>
         </div>
       </div>

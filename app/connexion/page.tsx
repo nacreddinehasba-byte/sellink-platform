@@ -53,7 +53,7 @@ export default function Page() {
               <label htmlFor="pw">Mot de passe</label>
               <div className="relative mt-1.5">
                 <input id="pw" required type={show ? "text" : "password"} autoComplete="current-password" className="input pe-11" value={pw} onChange={e => setPw(e.target.value)} placeholder="••••••••" />
-                <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"} className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">{show ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+                <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"} className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700">{show ? <EyeOff size={17} /> : <Eye size={17} />}</button>
               </div>
             </div>
             {err && <p className="text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2" role="alert">{err}</p>}
@@ -67,7 +67,7 @@ export default function Page() {
           </div>
 
           <div className="mt-6 border-t border-slate-100 pt-5">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Accès de démonstration</p>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Accès de démonstration</p>
             <p className="text-xs text-slate-500 mt-1.5">Données d'exemple étiquetées « démo », aucun email réel. Mot de passe public : <b>demo-sellink-2026</b></p>
             <div className="grid grid-cols-2 gap-2 mt-3">
               <button className="btn btn-o !py-2.5 text-sm" disabled={busy} onClick={() => demo("company")}><Building2 size={15} />Démo entreprise</button>

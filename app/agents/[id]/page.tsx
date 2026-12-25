@@ -47,7 +47,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
                   {u.demo && <Demo />}{u.verificationStatus === "verified" && <Verified />}
                 </div>
                 <p className="text-slate-500 mt-1">{u.title || "Agent commercial indépendant"} · {u.city}</p>
-                <p className="text-xs text-slate-400 font-semibold mt-1">Profil complété à {profileCompletion(u)} % · email et téléphone jamais publics</p>
+                <p className="text-xs text-slate-500 font-semibold mt-1">Profil complété à {profileCompletion(u)} % · email et téléphone jamais publics</p>
               </div>
             </div>
 
@@ -67,7 +67,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
               {rows.map(([k, v, Icon]) => (
                 <div key={k} className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
-                  <dt className="text-xs font-extrabold uppercase tracking-wide text-slate-400 inline-flex items-center gap-1.5"><Icon size={13} />{k}</dt>
+                  <dt className="text-xs font-extrabold uppercase tracking-wide text-slate-500 inline-flex items-center gap-1.5"><Icon size={13} />{k}</dt>
                   <dd className="mt-1 font-bold text-sm">{v}</dd>
                 </div>
               ))}
@@ -96,7 +96,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
                 <button className="btn btn-p" disabled={!missionId} onClick={async () => { const x = await act("inviteRep", { repId: id, missionId }); setInv(x || "Invitation envoyée. L'agent la voit dans ses notifications."); }}>Envoyer l'invitation</button>
               </div>
               {match && <MatchBar score={match.score} reasons={match.reasons} label="Correspondance avec cette mission (démo)" />}
-              {match && <p className="text-xs text-slate-400 mt-2">{MATCH_CRITERIA}</p>}
+              {match && <p className="text-xs text-slate-500 mt-2">{MATCH_CRITERIA}</p>}
               <Toast msg={inv} kind={inv.includes("envoyée") || inv.includes("shortlist") || inv.includes("Sauvegard") ? "ok" : "err"} />
             </section>
           )}
@@ -121,7 +121,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 
         <aside className="lg:sticky lg:top-24 space-y-4">
           <div className="card p-6">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Collaboration</p>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Collaboration</p>
             <p className="text-2xl font-extrabold mt-1">0 MAD <span className="text-base font-bold text-slate-500">à l'avance</span></p>
             <p className="text-sm text-slate-500 mt-1.5">Vous ne payez qu'une commission de 10 % après une vente confirmée : 7 % à l'agent, 3 % à Sellink.</p>
             <ul className="mt-4 space-y-2 text-sm text-slate-600">

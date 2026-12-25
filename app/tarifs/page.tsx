@@ -85,7 +85,7 @@ export default function Page() {
         <Link href="/paiement" className="btn btn-o !py-2 text-sm">Comprendre le paiement</Link>
         <Link href="/contact" className="btn btn-p !py-2 text-sm">Nous contacter</Link>
       </div>
-      <p className="text-xs text-slate-400 mt-4">Montants en dirhams (MAD), fuseau de référence Casablanca (GMT+1). Quand la TVA marocaine de 20 % s'applique à la facturation du service Sellink, elle est indiquée sur la facture.</p>
+      <p className="text-xs text-slate-500 mt-4">Montants en dirhams (MAD), fuseau de référence Casablanca (GMT+1). Quand la TVA marocaine de 20 % s'applique à la facturation du service Sellink, elle est indiquée sur la facture.</p>
     </div>
   );
 }

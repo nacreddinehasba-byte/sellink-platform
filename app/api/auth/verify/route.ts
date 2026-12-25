@@ -1,4 +1,4 @@
-import { db, persist, consumeEmailToken, crossOrigin, rateLimited } from "@/lib/server";
+import { persist, consumeEmailToken, crossOrigin, rateLimited } from "@/lib/server";
 // Confirmation d'adresse e-mail : lien à usage unique envoyé à l'inscription.
 // GET → redirection vers les paramètres (parcours humain) ; JSON si demandé.
 export const dynamic = "force-dynamic";
@@ -26,7 +26,3 @@ export async function POST(req: Request) {
   persist();
   return Response.json({ ok: true, email: user.email, emailVerified: true });
 }
-
-// Utilitaire interne : existence d'un compte (jamais exposé publiquement).
-export function OPTIONS() { return new Response(null, { status: 204, headers: { Allow: "GET, POST" } }); }
-void db;

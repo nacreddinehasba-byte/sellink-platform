@@ -59,7 +59,7 @@ function Inner() {
           <h1 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-2"><MessageSquare size={24} className="text-[#2563EB]" />Messages</h1>
           <p className="text-sm text-slate-500 mt-1">Échangez avec vos {me.role === "company" ? "agents" : "entreprises"} · {totalUnread} non lu(s)</p>
         </div>
-        <span className="ms-auto text-xs font-bold text-slate-400 inline-flex items-center gap-1.5"><ShieldCheck size={13} />Messagerie privée entre parties concernées</span>
+        <span className="ms-auto text-xs font-bold text-slate-500 inline-flex items-center gap-1.5"><ShieldCheck size={13} />Messagerie privée entre parties concernées</span>
       </header>
 
       <div className="card mt-5 overflow-hidden grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] lg:min-h-[560px]">
@@ -67,7 +67,7 @@ function Inner() {
         <div className={`border-e border-slate-100 flex-col min-w-0 ${pane === "chat" ? "hidden lg:flex" : "flex"}`}>
           <div className="p-3 border-b border-slate-100">
             <div className="relative">
-              <Search size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
               <input value={q} onChange={e => setQ(e.target.value)} placeholder="Rechercher un contact…" aria-label="Rechercher un contact" className="input !ps-9 !py-2 text-sm" />
             </div>
           </div>
@@ -114,14 +114,14 @@ function Inner() {
                     <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                       <div className={`max-w-[78%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm ${mine ? "bg-[#2563EB] text-white rounded-br-md" : "bg-white border border-slate-100 rounded-bl-md"}`}>
                         <p className="whitespace-pre-line leading-relaxed">{m.text}</p>
-                        <span className={`block text-[10px] mt-1 ${mine ? "text-blue-100" : "text-slate-400"}`}>{fmtClock(m.at)}</span>
+                        <span className={`block text-[10px] mt-1 ${mine ? "text-blue-100" : "text-slate-500"}`}>{fmtClock(m.at)}</span>
                       </div>
                     </div>
                   );
                 })}
                 {thread.length === 0 && (
                   <div className="text-center py-10">
-                    <span className="w-11 h-11 rounded-2xl bg-white border border-slate-100 grid place-items-center mx-auto text-slate-400"><MessageSquare size={19} /></span>
+                    <span className="w-11 h-11 rounded-2xl bg-white border border-slate-100 grid place-items-center mx-auto text-slate-500"><MessageSquare size={19} /></span>
                     <p className="text-sm text-slate-500 mt-3">Aucun message avec ce contact. Écrivez le premier : présentez votre activité ou posez vos questions.</p>
                   </div>
                 )}
@@ -146,7 +146,7 @@ function Inner() {
           )}
         </div>
       </div>
-      <p className="text-xs text-slate-400 mt-3">Conseil : gardez les échanges importants sur Sellink — ils servent de preuve en cas de litige. Ne partagez jamais vos identifiants bancaires.</p>
+      <p className="text-xs text-slate-500 mt-3">Conseil : gardez les échanges importants sur Sellink — ils servent de preuve en cas de litige. Ne partagez jamais vos identifiants bancaires.</p>
     </div>
   );
 }

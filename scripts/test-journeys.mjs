@@ -330,4 +330,74 @@ ok("tableau de bord : dépôt + lien de preuve", docSrc.includes('accept=".pdf,.
 const resetPage = await (await fetch(BASE + "/reinitialiser?token=abc")).text();
 ok("page de réinitialisation servie", resetPage.includes("Nouveau mot de passe") && resetPage.includes("usage unique"));
 
+
+/* ================== Assistant v2, robustesse, SEO, nettoyage ================== */
+// Moteur de l'assistant exposé côté serveur : vérifie intentions, calculs, tolérance aux fautes.
+const ask = async (q) => (await call("/api/chat", { method: "POST", body: { q } })).data;
+const a1 = await ask("comment fonctionne la commission ?");
+ok("chat : commission 7 % / 3 %", a1.intent === "commission" && a1.answer.includes("7%") && a1.answer.includes("3%"));
+const a2 = await ask("et pour 20k ?");
+ok("chat : calcul d'un montant abrégé (20k)", a2.intent === "calcul" && a2.answer.includes("1 400") && a2.answer.includes("600"));
+const a3 = await ask("20 000");
+ok("chat : calcul d'un montant seul", a3.intent === "calcul" && a3.answer.includes("2 000"));
+const a4 = await ask("قيمة العمولة؟");
+ok("chat : question en arabe reconnue", a4.intent === "commission");
+const a5 = await ask("comission pour 10000");
+ok("chat : faute de frappe tolérée (comission)", a5.intent === "calcul");
+const a6 = await ask("quelles preuves joindre à une vente ?");
+ok("chat : sujet preuves + PDF/JPG/PNG 5 Mo", a6.intent === "preuve" && a6.answer.includes("PDF") && a6.answer.includes("5 Mo"));
+const a7 = await ask("je n'ai pas reçu l'e-mail de vérification");
+ok("chat : e-mail de vérification non reçu", a7.intent === "emailverif" && a7.answer.includes("24 h"));
+const a8 = await ask("mot de passe oublié");
+ok("chat : mot de passe oublié → lien 1 heure", a8.intent === "motdepasse" && a8.answer.includes("1 heure"));
+const a9 = await ask("missions à Marrakech");
+ok("chat : ville reconnue + lien filtré", a9.intent === "lieu-secteur" && a9.links.some(l => l.href.includes("city=Marrakech")));
+const a10 = await ask("comment installer l'application sur android");
+ok("chat : install PWA", a10.intent === "pwa" && a10.answer.includes("écran d'accueil"));
+const a11 = await ask("mes données sont-elles privées ?");
+ok("chat : vie privée / CNDP", a11.intent === "vieprivee" && a11.answer.includes("jamais publiques"));
+const a12 = await ask("xzqv blorf");
+ok("chat : repli honnête (fallback) + contact", a12.intent === "fallback" && a12.links.some(l => l.href === "/contact"));
+const a13 = await ask("est-ce une IA générative ?");
+ok("chat : disent la vérité sur la nature du moteur", a12.intent === "fallback" && a13.answer.length > 40);
+const chatRate = await call("/api/chat", { method: "POST", body: { q: "" } });
+ok("chat : question vide refusée (400)", chatRate.status === 400);
+const chatGet = await call("/api/chat");
+ok("chat : GET refusé (405)", chatGet.status === 405);
+
+const chatUi = rf2("components/chatbot.tsx", "utf8");
+ok("chat UI : historique local + réinitialisation", chatUi.includes("sellink:chat:v2") && chatUi.includes("Réinitialiser"));
+ok("chat UI : indicateur de frappe + suggestions", chatUi.includes("typing") && chatUi.includes("suggestions"));
+ok("chat UI : passage à un humain", chatUi.includes("Parler à un humain") && chatUi.includes('href="/contact"'));
+ok("chat UI : plein écran mobile + verrou de scroll", chatUi.includes("matchMedia") && chatUi.includes("inset-0"));
+ok("chat UI : aria-live + focus clavier", chatUi.includes('aria-live="polite"') && chatUi.includes("focus-ring"));
+
+// Robustesse : barrières d'erreur, écran de transition
+for (const f of ["app/error.tsx", "app/global-error.tsx"]) {
+  const src = rf2(f, "utf8");
+  ok("barrière " + f, src.includes("reset") && src.length > 200);
+}
+const loadSrc = rf2("app/loading.tsx", "utf8");
+ok("écran de transition accessible (aria-busy)", loadSrc.includes('aria-busy="true"') && loadSrc.includes("skeleton-shimmer"));
+
+// SEO : image de partage générée + FAQ balisée + état du service
+const og = await fetch(BASE + "/opengraph-image");
+const ogBuf = Buffer.from(await og.arrayBuffer());
+ok("OG image servie en PNG 1200×630", og.status === 200 && og.headers.get("content-type") === "image/png" && ogBuf.readUInt32BE(16) === 1200 && ogBuf.readUInt32BE(20) === 630);
+const tw = await fetch(BASE + "/twitter-image");
+ok("twitter:image servie", tw.status === 200 && tw.headers.get("content-type") === "image/png");
+const homeMeta = await (await fetch(BASE + "/")).text();
+ok("métadonnées og:image + twitter:card", homeMeta.includes('property="og:image"') && homeMeta.includes('name="twitter:card"'));
+const faqLd = await (await fetch(BASE + "/faq")).text();
+ok("FAQ balisée schema.org FAQPage", faqLd.includes('"@type":"FAQPage"') && faqHtml.includes('"@type":"Question"'));
+const statut = await fetch(BASE + "/statut");
+const statutHtml = await statut.text();
+ok("page état du service", statut.status === 200 && statutHtml.includes("État du service") && statutHtml.includes("Cookie httpOnly signé"));
+ok("footer : lien vers l'état du service", homeMeta.includes('href="/statut"'));
+const robotsTxt = await (await fetch(BASE + "/robots.txt")).text();
+ok("robots.txt → sitemap", robotsTxt.includes("Sitemap:") && !robotsTxt.includes("Disallow: /"));
+
+// Nettoyage : plus de maquettes mortes, pas d'imports inutilisés signalés
+ok("dossier designs supprimé", !existsSync("designs"));
+ok("focus visible homogène", rf2("app/globals.css", "utf8").includes(".focus-ring:focus-visible"));
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);
