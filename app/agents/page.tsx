@@ -1,10 +1,12 @@
 "use client";
+import "@/components/marketplace.css";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useDB, useLocale, Empty, Pager, SkeletonCards, AgentCard } from "@/components/ui";
+import { useDB, useLocale } from "@/components/ui";
+import { MkAgentCard } from "@/components/agent/agent-card";
 import { t } from "@/lib/i18n";
 import { matchScore, MATCH_CRITERIA } from "@/lib/match";
-import { Search, SlidersHorizontal, RotateCcw, Users, Sparkles, ArrowRight } from "lucide-react";
+import { Search, SlidersHorizontal, RotateCcw, Users, Sparkles, ArrowRight, AlertTriangle, ShieldCheck, X } from "lucide-react";
 
 const PER = 9;
 
@@ -18,7 +20,9 @@ export default function Page() {
   const [lang, setLang] = useState("");
   const [exp, setExp] = useState("");
   const [missionId, setMissionId] = useState("");
+  const [sort, setSort] = useState("relevance");
   const [page, setPage] = useState(1);
+  const [showFilters, setShowFilters] = useState(false);
 
   // Filtres partageables : ?q=, ?city=, ?sector=, ?lang=, ?mission= (matching depuis une mission).
   useEffect(() => {
@@ -31,7 +35,6 @@ export default function Page() {
     if (vlang) setLang(vlang);
     if (vmission) setMissionId(vmission);
   }, []);
-  const [showFilters, setShowFilters] = useState(false);
 
   const me = db?.users.find(u => u.id === db.session);
   const all = useMemo(() => (db?.users ?? []).filter(u => u.role === "rep"), [db]);
@@ -47,113 +50,207 @@ export default function Page() {
     && (!exp || years(u) >= Number(exp))
     && (u.name + " " + (u.title ?? "") + " " + u.city + " " + u.sector + " " + u.skills + " " + u.languages).toLowerCase().includes(q.toLowerCase()));
   const scored = filtered.map(u => ({ u, ...(mission ? matchScore(u, mission) : { score: undefined as number | undefined, reasons: [] as string[] }) }))
-    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || a.u.name.localeCompare(b.u.name));
+    .sort((a, b) =>
+      sort === "name" ? a.u.name.localeCompare(b.u.name)
+      : sort === "experience" ? years(b.u) - years(a.u) || a.u.name.localeCompare(b.u.name)
+      : (b.score ?? 0) - (a.score ?? 0) || a.u.name.localeCompare(b.u.name));
   const pages = Math.max(1, Math.ceil(scored.length / PER));
   const cur = Math.min(page, pages);
   const activeFilters = [city, sector, lang, exp].filter(Boolean).length;
   const reset = () => { setQ(""); setCity(""); setSector(""); setLang(""); setExp(""); setPage(1); };
+  const pick = (set: (v: string) => void) => (v: string) => { set(v); setPage(1); };
+  const fieldSm = { paddingBlock: ".55rem", fontSize: ".88rem" } as const;
 
   const FilterPanel = (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <p className="font-extrabold inline-flex items-center gap-2"><SlidersHorizontal size={16} className="text-[#2563EB]" />Filtres</p>
-        {activeFilters > 0 && <button onClick={reset} className="text-xs font-bold text-[#2563EB] inline-flex items-center gap-1"><RotateCcw size={12} />Réinitialiser</button>}
+    <>
+      <div className="mk-filter-head">
+        <p className="mk-filter-title"><SlidersHorizontal size={16} />{tr("list.filters")}</p>
+        {activeFilters > 0 && (
+          <button type="button" onClick={reset} className="mk-reset"><RotateCcw size={12} />{tr("list.resetFilters")}</button>
+        )}
       </div>
-      <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Ville</p>
-        <select aria-label="Ville" value={city} onChange={e => { setCity(e.target.value); setPage(1); }} className="input !py-2 text-sm">
-          <option value="">Toutes les villes</option>{cities.map(c => <option key={c}>{c}</option>)}
+
+      <div className="mk-filter-group">
+        <p className="mk-filter-label">{tr("list.cityAll")}</p>
+        <select aria-label={tr("list.cityAll")} value={city} onChange={e => pick(setCity)(e.target.value)} className="mk-field" style={fieldSm}>
+          <option value="">{tr("list.cityAll")}</option>
+          {cities.map(c => <option key={c}>{c}</option>)}
         </select>
       </div>
-      <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Secteur</p>
-        <select aria-label="Secteur" value={sector} onChange={e => { setSector(e.target.value); setPage(1); }} className="input !py-2 text-sm">
-          <option value="">Tous les secteurs</option>{sectors.map(s => <option key={s}>{s}</option>)}
+
+      <div className="mk-filter-group">
+        <p className="mk-filter-label">{tr("list.sectorAll")}</p>
+        <select aria-label={tr("list.sectorAll")} value={sector} onChange={e => pick(setSector)(e.target.value)} className="mk-field" style={fieldSm}>
+          <option value="">{tr("list.sectorAll")}</option>
+          {sectors.map(s => <option key={s}>{s}</option>)}
         </select>
       </div>
-      <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Langues</p>
-        <div className="flex flex-wrap gap-1.5">
-          {langs.slice(0, 6).map(l => <button key={l} onClick={() => { setLang(lang === l ? "" : l); setPage(1); }} className={`chip-toggle ${lang === l ? "!bg-[#2563EB] !text-white !border-[#2563EB]" : ""}`}>{l}</button>)}
+
+      {langs.length > 0 && (
+        <div className="mk-filter-group">
+          <p className="mk-filter-label">Langues</p>
+          <div className="mk-chip-row">
+            {langs.slice(0, 8).map(l => (
+              <button key={l} type="button" aria-pressed={lang === l} onClick={() => pick(setLang)(lang === l ? "" : l)} className="mk-chip">{l}</button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="mk-filter-group">
+        <p className="mk-filter-label">Expérience minimum</p>
+        <div className="mk-chip-row">
+          {["", "1", "3", "5"].map(v => (
+            <button key={v || "all"} type="button" aria-pressed={exp === v} onClick={() => pick(setExp)(v)} className="mk-chip">{v ? `${v}+ ans` : "Toutes"}</button>
+          ))}
         </div>
       </div>
-      <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Expérience minimum</p>
-        <div className="flex flex-wrap gap-1.5">
-          {["", "1", "3", "5"].map(v => <button key={v || "all"} onClick={() => { setExp(v); setPage(1); }} className={`chip-toggle ${exp === v ? "!bg-[#2563EB] !text-white !border-[#2563EB]" : ""}`}>{v ? `${v}+ ans` : "Toutes"}</button>)}
-        </div>
+
+      <div className="mk-side-cta">
+        <p>Vous êtes agent ?</p>
+        <p>Créez un profil gratuit pour être trouvé par les entreprises de votre secteur. Email et téléphone ne sont jamais publics.</p>
+        <Link href="/inscription?role=rep" className="mk-btn mk-btn-primary mk-btn-sm mk-btn-block" style={{ marginTop: ".8rem" }}>{tr("list.createAgentProfile")}</Link>
       </div>
-      <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-4">
-        <p className="text-sm font-extrabold text-emerald-900">Vous êtes agent ?</p>
-        <p className="text-xs text-emerald-800/80 mt-1">Créez un profil gratuit pour être trouvé par les entreprises de votre secteur.</p>
-        <Link href="/inscription?role=rep" className="btn btn-p !py-2 text-sm mt-3 w-full">Créer mon profil</Link>
+    </>
+  );
+
+  if (error && !db) return (
+    <div className="mk">
+      <div className="mk-inner">
+        <div className="mk-state mk-state-error" role="alert" style={{ maxWidth: "42rem", marginInline: "auto" }}>
+          <span className="mk-state-icon"><AlertTriangle size={24} /></span>
+          <p className="mk-state-title">{tr("agents.error")}</p>
+          <div className="mk-state-actions">
+            <button type="button" onClick={retry} className="mk-btn mk-btn-primary">{tr("list.retry")}</button>
+          </div>
+        </div>
       </div>
     </div>
   );
 
-  if (error) return <div className="max-w-2xl mx-auto px-4 py-16"><div className="card p-10 text-center" role="alert"><p className="font-semibold">{tr("agents.error")}</p><button onClick={retry} className="btn btn-p mt-4">{tr("list.retry")}</button></div></div>;
-
   return (
-    <div className="container-x py-8 lg:py-12">
-      <header className="max-w-3xl">
-        <p className="eyebrow">{tr("agents.eyebrow")}</p>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mt-2">{tr("agents.title")}</h1>
-        <p className="text-slate-600 mt-3 text-[15px] leading-relaxed">
-          {tr("agents.subtitle")} {db ? all.length : "…"} {tr("list.resultsAgents")}
-        </p>
-      </header>
+    <div className="mk">
+      <div className="mk-inner">
+        <header>
+          <p className="mk-eyebrow">{tr("agents.eyebrow")}</p>
+          <h1 className="mk-title">{tr("agents.title")}</h1>
+          <p className="mk-subtitle">{tr("agents.subtitle")}</p>
+          <div className="mk-hero-stats">
+            <span className="mk-stat"><span className="mk-dot" /><b>{db ? all.length : "…"}</b> {tr("list.resultsAgents")}</span>
+            <span className="mk-stat"><ShieldCheck size={14} /> Coordonnées jamais publiques</span>
+            <span className="mk-stat"><b>10 %</b> après vente confirmée · <b>7 %</b> agent · <b>3 %</b> Sellink</span>
+          </div>
+        </header>
 
-      <div className="card p-3 mt-7 flex flex-col lg:flex-row gap-2 lg:items-center">
-        <div className="relative flex-1">
-          <Search size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-500" />
-          <input value={q} onChange={e => { setQ(e.target.value); setPage(1); }} placeholder={tr("list.searchAgent")} aria-label={tr("list.ariaSearchAgent")} className="input !border-0 !bg-slate-50 !ps-11 !py-3" />
+        <div className="mk-toolbar" role="search">
+          <div className="mk-search">
+            <Search size={18} />
+            <input value={q} onChange={e => pick(setQ)(e.target.value)} placeholder={tr("list.searchAgent")} aria-label={tr("list.ariaSearchAgent")} className="mk-field" />
+          </div>
+          <div className="mk-toolbar-selects">
+            <select aria-label={tr("list.cityAll")} value={city} onChange={e => pick(setCity)(e.target.value)} className="mk-field">
+              <option value="">{tr("list.cityAll")}</option>
+              {cities.map(c => <option key={c}>{c}</option>)}
+            </select>
+            <select aria-label={tr("list.sort")} value={sort} onChange={e => { setSort(e.target.value); setPage(1); }} className="mk-field">
+              <option value="relevance">{mission ? tr("agents.ranking") : "Pertinence"}</option>
+              <option value="experience">Expérience</option>
+              <option value="name">Nom A → Z</option>
+            </select>
+            <button type="button" onClick={() => setShowFilters(v => !v)} aria-expanded={showFilters} aria-controls="filtres-agents" className="mk-btn mk-btn-ghost mk-only-mobile" style={{ gridColumn: "1 / -1" }}>
+              <SlidersHorizontal size={16} />{showFilters ? tr("list.hideFilters") : tr("list.filters")}{activeFilters > 0 && ` (${activeFilters})`}
+            </button>
+          </div>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:flex">
-          <select aria-label={tr("list.cityAll")} value={city} onChange={e => { setCity(e.target.value); setPage(1); }} className="input !py-3 text-sm min-w-0 sm:flex-1"><option value="">{tr("list.cityAll")}</option>{cities.map(c => <option key={c}>{c}</option>)}</select>
-          <select aria-label={tr("list.sectorAll")} value={sector} onChange={e => { setSector(e.target.value); setPage(1); }} className="input !py-3 text-sm min-w-0 sm:flex-1"><option value="">{tr("list.sectorAll")}</option>{sectors.map(s => <option key={s}>{s}</option>)}</select>
-          <button onClick={() => setShowFilters(v => !v)} aria-expanded={showFilters} aria-controls="filtres-agents" className="btn btn-o !py-3 text-sm lg:hidden col-span-2 sm:col-auto"><SlidersHorizontal size={16} />{showFilters ? tr("list.hideFilters") : tr("list.filters")}{activeFilters > 0 && ` (${activeFilters})`}</button>
-        </div>
-      </div>
 
-      {me?.role === "company" && myMissions.length > 0 && (
-        <div className="card p-5 mt-4 !bg-blue-50/60 !border-blue-100">
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="grow min-w-56">
-              <label htmlFor="mission-match" className="font-extrabold inline-flex items-center gap-2"><Sparkles size={16} className="text-[#2563EB]" />{tr("agents.compare")}</label>
-              <select id="mission-match" className="input mt-2" value={missionId} onChange={e => { setMissionId(e.target.value); setPage(1); }}>
-                <option value="">{tr("agents.chooseMission")}</option>{myMissions.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}
-              </select>
+        {me?.role === "company" && myMissions.length > 0 && (
+          <div className="mk-panel" style={{ marginTop: "1rem" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: ".9rem" }}>
+              <div style={{ flex: 1, minWidth: "14rem" }}>
+                <label htmlFor="mission-match" className="mk-filter-title" style={{ fontSize: ".92rem" }}>
+                  <Sparkles size={16} />{tr("agents.compare")}
+                </label>
+                <select id="mission-match" className="mk-field" style={{ marginTop: ".55rem" }} value={missionId} onChange={e => { setMissionId(e.target.value); setPage(1); }}>
+                  <option value="">{tr("agents.chooseMission")}</option>
+                  {myMissions.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}
+                </select>
+              </div>
+              {mission && <span className="mk-badge mk-badge-accent">{tr("agents.ranking")}</span>}
             </div>
-            {mission && <span className="badge badge-blue">{tr("agents.ranking")}</span>}
+            <p className="mk-note">{MATCH_CRITERIA}</p>
           </div>
-          <p className="text-xs text-slate-500 mt-2">{MATCH_CRITERIA}</p>
-        </div>
-      )}
+        )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-7 mt-7 items-start">
-        <aside id="filtres-agents" className={`${showFilters ? "" : "hidden"} lg:block card p-5 lg:sticky lg:top-24 scroll-mt-24`}>{FilterPanel}</aside>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="font-extrabold">{scored.length} {tr("list.resultsAgents")}<span className="text-slate-500 font-semibold"> {activeFilters || q ? tr("agents.matching") : tr("agents.available")}</span></p>
-            {activeFilters > 0 && <button onClick={reset} className="chip-toggle">{tr("list.clearFilters")}</button>}
-          </div>
+        <div className="mk-layout">
+          <aside id="filtres-agents" className={`mk-panel mk-panel-sticky${showFilters ? "" : " hidden"} lg:block`} style={{ scrollMarginTop: "6rem" }}>
+            {FilterPanel}
+          </aside>
 
-          {!db && <div className="mt-4"><SkeletonCards n={6} /></div>}
+          <div style={{ minWidth: 0 }}>
+            <div className="mk-results-head">
+              <p className="mk-results-count" aria-live="polite">
+                {scored.length} {tr("list.resultsAgents")}
+                <span> {activeFilters || q ? tr("agents.matching") : tr("agents.available")}</span>
+              </p>
+              {(activeFilters > 0 || q) && (
+                <button type="button" onClick={reset} className="mk-chip"><X size={13} />{tr("list.clearFilters")}</button>
+              )}
+              {error && db && <span className="mk-badge mk-badge-pending">{tr("list.offline")}</span>}
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
-            {scored.slice((cur - 1) * PER, cur * PER).map(({ u, score, reasons }) => (
-              <AgentCard key={u.id} u={u} score={score && score > 0 ? score : undefined} reasons={reasons}
-                saved={db?.saved.includes(u.id)} onToggleSaved={async () => { await act("toggleSaved", { userId: u.id }); }} />
-            ))}
-          </div>
+            {!db && (
+              <div className="mk-grid" aria-busy="true" aria-label="Chargement">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="mk-skeleton-card">
+                    <div className="mk-shimmer" style={{ height: 52, width: 52, borderRadius: 999 }} />
+                    <div className="mk-shimmer" style={{ height: 20, width: "70%", marginTop: 14 }} />
+                    <div className="mk-shimmer" style={{ height: 16, width: "100%", marginTop: 12 }} />
+                    <div className="mk-shimmer" style={{ height: 42, width: "100%", marginTop: 20, borderRadius: 13 }} />
+                  </div>
+                ))}
+              </div>
+            )}
 
-          {db && scored.length === 0 && <div className="mt-4"><Empty text={tr("agents.empty")} cta={tr("list.publishMission")} href="/dashboard#publier" /></div>}
-          {scored.length > PER && <Pager page={cur} pages={pages} setPage={setPage} />}
+            {db && scored.length > 0 && (
+              <div className="mk-grid">
+                {scored.slice((cur - 1) * PER, cur * PER).map(({ u, score, reasons }) => (
+                  <MkAgentCard
+                    key={u.id}
+                    u={u}
+                    score={score && score > 0 ? score : undefined}
+                    reasons={reasons}
+                    saved={db.saved.includes(u.id)}
+                    onToggleSaved={async () => { await act("toggleSaved", { userId: u.id }); }}
+                  />
+                ))}
+              </div>
+            )}
 
-          <div className="card p-6 mt-8 flex flex-wrap items-center gap-4 !bg-[#0A1128] !border-[#0A1128] text-white">
-            <Users size={22} className="text-emerald-300" />
-            <p className="font-bold flex-1 min-w-56">{tr("agents.cta")}</p>
-            <Link href="/dashboard#publier" className="btn btn-white !py-2 text-sm">{tr("list.publishMission")} <ArrowRight size={15} /></Link>
+            {db && scored.length === 0 && (
+              <div className="mk-state">
+                <span className="mk-state-icon"><Users size={24} /></span>
+                <h2>{tr("list.emptyAgents")}</h2>
+                <p>{tr("agents.empty")}</p>
+                <div className="mk-state-actions">
+                  <button type="button" onClick={reset} className="mk-btn mk-btn-ghost">{tr("list.resetFilters")}</button>
+                  <Link href="/dashboard#publier" className="mk-btn mk-btn-primary">{tr("list.publishMission")}</Link>
+                </div>
+              </div>
+            )}
+
+            {scored.length > PER && (
+              <nav className="mk-pager" aria-label="Pagination">
+                <button type="button" className="mk-btn mk-btn-ghost mk-btn-sm" disabled={cur <= 1} onClick={() => setPage(cur - 1)}>← Précédent</button>
+                <span className="mk-pager-info">Page {cur} / {pages}</span>
+                <button type="button" className="mk-btn mk-btn-ghost mk-btn-sm" disabled={cur >= pages} onClick={() => setPage(cur + 1)}>Suivant →</button>
+              </nav>
+            )}
+
+            <div className="mk-cta">
+              <Users size={24} />
+              <p>{tr("agents.cta")}<span>Inscription gratuite · vous ne payez qu&apos;après une vente confirmée.</span></p>
+              <Link href="/dashboard#publier" className="mk-btn mk-btn-primary">{tr("list.publishMission")} <ArrowRight size={15} /></Link>
+            </div>
           </div>
         </div>
       </div>

@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Check, ArrowRight, BadgePercent, Building2, UserRound, Calculator, ShieldCheck } from "lucide-react";
+import "@/components/dashboard.css";
+import { Check, ArrowRight, Building2, UserRound, Calculator } from "lucide-react";
 import { fmtMAD } from "@/lib/store";
 import { useLocale } from "@/components/ui";
 import { t } from "@/lib/i18n";
@@ -16,7 +17,7 @@ export default function Page() {
   const rep7 = amount * 0.07, sell3 = amount * 0.03, total = amount * 0.1;
 
   return (
-    <div className="container-x py-10 lg:py-16">
+    <div className="db-shell"><div className="container-x py-10 lg:py-16">
       <header className="max-w-3xl">
         <p className="eyebrow">{tr("pricingPage.eyebrow")}</p>
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mt-2">{tr("pricingPage.title")}</h1>
@@ -64,25 +65,23 @@ export default function Page() {
             </div>
           </div>
           <div className="rounded-3xl bg-[#0A1128] text-white p-6">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-blue-200">{tr("pricingPage.total")}</p>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-300">{tr("pricingPage.total")}</p>
             <p className="text-3xl font-extrabold mt-1">{fmtMAD(total)}</p>
+            <div className="db-split mt-4" aria-hidden="true"><div className="db-split-rep" style={{ width: "70%" }} /><div className="db-split-platform" style={{ width: "30%" }} /></div>
             <div className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between border-t border-white/10 pt-2"><span className="text-blue-100">{tr("pricingPage.repShare")}</span><b className="text-emerald-300">{fmtMAD(rep7)}</b></div>
-              <div className="flex justify-between"><span className="text-blue-100">{tr("pricingPage.sellinkShare")}</span><b className="text-blue-200">{fmtMAD(sell3)}</b></div>
-              <div className="flex justify-between"><span className="text-blue-100">{tr("pricingPage.paidBy")}</span><b>{tr("pricingPage.paidByCompany")}</b></div>
+              <div className="flex justify-between border-t border-white/10 pt-2"><span className="text-slate-300">{tr("pricingPage.repShare")}</span><b className="text-emerald-300">{fmtMAD(rep7)}</b></div>
+              <div className="flex justify-between"><span className="text-slate-300">{tr("pricingPage.sellinkShare")}</span><b className="text-slate-300">{fmtMAD(sell3)}</b></div>
+              <div className="flex justify-between"><span className="text-slate-300">{tr("pricingPage.paidBy")}</span><b>{tr("pricingPage.paidByCompany")}</b></div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Règles */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-        {[
-          { icon: BadgePercent, t: tr("pricingPage.rule1Title"), d: tr("pricingPage.rule1Text") },
-          { icon: ShieldCheck, t: tr("pricingPage.rule2Title"), d: tr("pricingPage.rule2Text") },
-          { icon: ArrowRight, t: tr("pricingPage.rule3Title"), d: tr("pricingPage.rule3Text") },
-        ].map(({ icon: Icon, t, d }) => <div key={t} className="card p-6"><span className="w-10 h-10 rounded-2xl bg-slate-100 grid place-items-center text-[#2563EB]"><Icon size={18} /></span><h3 className="font-extrabold mt-3">{t}</h3><p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{d}</p></div>)}
-      </section>
+      <p className="text-sm text-slate-500 mt-6 leading-relaxed">
+        {tr("pricingPage.rule1Text")} {tr("pricingPage.rule3Text")}{" "}
+        <Link href="/paiement" className="font-bold underline underline-offset-2">Parcours de paiement détaillé</Link>
+        {" · "}<Link href="/remboursement" className="font-bold underline underline-offset-2">Annulation et remboursement</Link>
+      </p>
 
       <div className="card p-6 mt-6 flex flex-wrap items-center gap-4">
         <p className="font-bold flex-1 min-w-56">{tr("pricingPage.questTitle")}</p>
@@ -90,6 +89,6 @@ export default function Page() {
         <Link href="/contact" className="btn btn-p !py-2 text-sm">{tr("pricingPage.questContact")}</Link>
       </div>
       <p className="text-xs text-slate-500 mt-4">{tr("pricingPage.vatNote")}</p>
-    </div>
+    </div></div>
   );
 }

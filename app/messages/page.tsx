@@ -3,6 +3,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useDB, Empty, Skeleton, Avatar, fmtClock } from "@/components/ui";
+import "@/components/dashboard.css";
 import { Search, Send, ArrowLeft, MessageSquare, ShieldCheck } from "lucide-react";
 
 function Inner() {
@@ -30,8 +31,8 @@ function Inner() {
   const thread = useMemo(() => (db?.messages ?? []).filter(m => (m.fromId === me?.id && m.toId === target) || (m.fromId === target && m.toId === me?.id)).sort((a, b) => a.at.localeCompare(b.at)), [db, me?.id, target]);
   useEffect(() => { endRef.current?.scrollIntoView({ block: "nearest" }); }, [thread.length, target]);
 
-  if (!db) return <div className="container-x py-12"><Skeleton /></div>;
-  if (!me) return <div className="max-w-md mx-auto px-4 py-16"><Empty text="Connectez-vous pour voir vos messages." cta="Connexion" href="/connexion" /></div>;
+  if (!db) return <div className="db-shell"><Skeleton /></div>;
+  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-16"><Empty text="Connectez-vous pour voir vos messages." cta="Connexion" href="/connexion" /></div></div>;
 
   const unread = (id: string) => db.messages.filter(m => m.fromId === id && m.toId === me.id && !m.read).length;
   const lastMsg = (id: string) => {
@@ -53,7 +54,7 @@ function Inner() {
   };
 
   return (
-    <div className="container-x py-8 lg:py-10">
+    <div className="db-shell"><div className="container-x py-8 lg:py-10">
       <header className="flex flex-wrap items-end gap-3">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-2"><MessageSquare size={24} className="text-[#2563EB]" />Messages</h1>
@@ -114,7 +115,7 @@ function Inner() {
                     <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                       <div className={`max-w-[78%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm ${mine ? "bg-[#2563EB] text-white rounded-br-md" : "bg-white border border-slate-100 rounded-bl-md"}`}>
                         <p className="whitespace-pre-line leading-relaxed">{m.text}</p>
-                        <span className={`block text-[10px] mt-1 ${mine ? "text-blue-100" : "text-slate-500"}`}>{fmtClock(m.at)}</span>
+                        <span className={`block text-[10px] mt-1 ${mine ? "text-orange-100" : "text-slate-500"}`}>{fmtClock(m.at)}</span>
                       </div>
                     </div>
                   );
@@ -147,8 +148,8 @@ function Inner() {
         </div>
       </div>
       <p className="text-xs text-slate-500 mt-3">Conseil : gardez les échanges importants sur Sellink — ils servent de preuve en cas de litige. Ne partagez jamais vos identifiants bancaires.</p>
-    </div>
+    </div></div>
   );
 }
 
-export default function Page() { return <Suspense fallback={<div className="container-x py-12"><Skeleton /></div>}><Inner /></Suspense>; }
+export default function Page() { return <Suspense fallback={<div className="db-shell"><Skeleton /></div>}><Inner /></Suspense>; }

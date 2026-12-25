@@ -3,21 +3,40 @@ import { useState } from "react";
 import { fmtMAD } from "@/lib/store";
 
 // Îlot client : simulateur de commission (le reste de la fiche est rendu serveur).
+// Répartition fixe : 10 % au total après vente confirmée = 7 % agent + 3 % Sellink.
 export function CommissionSimulator({ defaultAmount = 10000 }: { defaultAmount?: number }) {
   const [amount, setAmount] = useState(defaultAmount);
   return (
-    <div className="mt-5 rounded-2xl bg-[#0A1128] text-white p-5">
-      <label htmlFor="sim" className="text-xs font-extrabold uppercase tracking-wider text-blue-200">Simulateur — montant de la vente</label>
-      <div className="flex flex-wrap items-center gap-4 mt-3">
-        <input id="sim" type="range" min={1000} max={100000} step={500} value={amount}
-          onChange={e => setAmount(Number(e.target.value))} className="flex-1 min-w-40 accent-emerald-400"
-          aria-valuetext={fmtMAD(amount)} />
-        <output htmlFor="sim" className="text-lg font-extrabold tabular-nums">{fmtMAD(amount)}</output>
+    <div style={{ marginTop: "1.4rem", borderRadius: 18, border: "1px solid var(--mk-line)", background: "var(--mk-panel-3)", padding: "1.25rem" }}>
+      <label htmlFor="sim" style={{ fontSize: ".72rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".11em", color: "var(--mk-faint)" }}>
+        Simulateur — montant de la vente
+      </label>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1rem", marginTop: ".8rem" }}>
+        <input
+          id="sim" type="range" min={1000} max={100000} step={500} value={amount}
+          onChange={e => setAmount(Number(e.target.value))}
+          style={{ flex: 1, minWidth: "10rem" }}
+          aria-valuetext={fmtMAD(amount)}
+        />
+        <output htmlFor="sim" style={{ fontSize: "1.15rem", fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>{fmtMAD(amount)}</output>
       </div>
-      <div className="grid grid-cols-3 gap-3 mt-4 text-center">
-        <div><p className="text-[11px] font-bold uppercase text-blue-200">Agent 7 %</p><p className="font-extrabold text-emerald-300">{fmtMAD(amount * 0.07)}</p></div>
-        <div><p className="text-[11px] font-bold uppercase text-blue-200">Sellink 3 %</p><p className="font-extrabold text-blue-200">{fmtMAD(amount * 0.03)}</p></div>
-        <div><p className="text-[11px] font-bold uppercase text-blue-200">Total 10 %</p><p className="font-extrabold text-white">{fmtMAD(amount * 0.1)}</p></div>
+      <div className="mk-split" aria-hidden="true">
+        <div className="mk-split-agent" />
+        <div className="mk-split-sellink" />
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: ".75rem", marginTop: "1rem", textAlign: "center" }}>
+        <div>
+          <p style={{ fontSize: ".7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--mk-faint)" }}>Agent 7 %</p>
+          <p style={{ fontWeight: 800, color: "var(--mk-accent-2)", marginTop: ".2rem", fontVariantNumeric: "tabular-nums" }}>{fmtMAD(amount * 0.07)}</p>
+        </div>
+        <div>
+          <p style={{ fontSize: ".7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--mk-faint)" }}>Sellink 3 %</p>
+          <p style={{ fontWeight: 800, color: "#93c5fd", marginTop: ".2rem", fontVariantNumeric: "tabular-nums" }}>{fmtMAD(amount * 0.03)}</p>
+        </div>
+        <div>
+          <p style={{ fontSize: ".7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--mk-faint)" }}>Total 10 %</p>
+          <p style={{ fontWeight: 800, marginTop: ".2rem", fontVariantNumeric: "tabular-nums" }}>{fmtMAD(amount * 0.1)}</p>
+        </div>
       </div>
     </div>
   );

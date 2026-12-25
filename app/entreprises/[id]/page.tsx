@@ -1,8 +1,12 @@
+import "@/components/marketplace.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Briefcase, Building2, Globe, MapPin, MessageSquare, Package, ShieldCheck, Target } from "lucide-react";
+import {
+  ArrowRight, Briefcase, Building2, Globe, MapPin, MessageSquare,
+  Package, Search, ShieldCheck, Target,
+} from "lucide-react";
 import { db, dbReady } from "@/lib/server";
-import { Avatar, Demo, Empty, MissionCard, Verified } from "@/components/ui";
+import { MkAvatar, MkDemoBadge, MkMissionCard, MkTrustBadge } from "@/components/mission/mission-card";
 
 // Profil entreprise rendu côté serveur à chaque requête : présentation et missions dans le HTML initial.
 export const dynamic = "force-dynamic";
@@ -17,12 +21,16 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   const missions = d.missions.filter(m => m.companyId === id);
   const open = missions.filter(m => (m.status ?? "publiée") === "publiée");
-  const facts: [string, string, React.ComponentType<{ size?: number }>][] = [
+  const website = company.website && /^https?:\/\//i.test(company.website) ? company.website : null;
+  const facts: [string, React.ReactNode, React.ComponentType<{ size?: number }>][] = [
     ["Secteur", company.sector, Building2],
     ["Ville", company.city, MapPin],
-    ["Site web", company.website || "—", Globe],
-    ["Produits", company.products || "—", Package],
+    ["Site web", website
+      ? <a href={website} target="_blank" rel="noopener noreferrer">{company.website}</a>
+      : (company.website || "—"), Globe],
+    ["Produits / services", company.products || "—", Package],
     ["Clients cibles", company.targetCustomers || "—", Target],
+    ["Missions ouvertes", `${open.length} sur ${missions.length} publiée(s)`, Briefcase],
   ];
   const jsonLd = {
     "@context": "https://schema.org",
@@ -31,7 +39,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     description: company.bio?.slice(0, 300),
     address: { "@type": "PostalAddress", addressLocality: company.city, addressCountry: "MA" },
     ...(company.website ? { url: company.website } : { url: `${SITE}/entreprises/${company.id}` }),
-    ...(open.length ? { numberOfEmployees: undefined } : {}),
   };
 
   const crumbs = {
@@ -44,67 +51,112 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   };
 
   return (
-    <div className="container-x py-8 lg:py-12">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
-      <nav aria-label="Fil d'Ariane" className="text-sm font-semibold text-slate-500 flex items-center gap-2 flex-wrap">
-        <Link href="/entreprises" className="hover:text-[#2563EB]">Entreprises</Link><span aria-hidden>/</span><span className="text-slate-800">{company.name}</span>
-      </nav>
+    <div className="mk">
+      <div className="mk-inner">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-7 mt-6 items-start">
-        <div className="min-w-0">
-          <article className="card p-6 sm:p-8">
-            <div className="flex flex-wrap items-center gap-4">
-              <Avatar name={company.name} size={76} />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2"><h1 className="text-2xl sm:text-3xl font-extrabold">{company.name}</h1>{company.demo && <Demo />}{company.verificationStatus === "verified" && <Verified />}</div>
-                <p className="text-slate-500 mt-1">{company.sector} · {company.city}</p>
-                <p className="text-xs font-bold text-slate-500 mt-1">{open.length} mission(s) ouverte(s) · {missions.length} publiée(s) au total</p>
-              </div>
-            </div>
-            <p className="mt-5 leading-relaxed text-slate-700 whitespace-pre-line">{company.bio || "Cette entreprise n'a pas encore rédigé de présentation."}</p>
+        <nav aria-label="Fil d'Ariane" className="mk-crumbs">
+          <Link href="/entreprises">Entreprises</Link><span aria-hidden>/</span>
+          <span className="mk-crumb-current">{company.name}</span>
+        </nav>
 
-            <div className="flex flex-wrap gap-2 mt-5">
-              <Link href={`/messages?to=${company.id}`} className="btn btn-p !py-2 text-sm"><MessageSquare size={15} />Contacter l&apos;entreprise</Link>
-              <Link href="/missions" className="btn btn-o !py-2 text-sm">Voir les missions <ArrowRight size={15} /></Link>
-            </div>
-
-            <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-7">
-              {facts.map(([k, v, Icon]) => (
-                <div key={k} className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
-                  <dt className="text-xs font-extrabold uppercase tracking-wide text-slate-500 inline-flex items-center gap-1.5"><Icon size={13} />{k}</dt>
-                  <dd className="mt-1 font-bold text-sm break-words">{v}</dd>
+        <div className="mk-detail-layout">
+          <div style={{ minWidth: 0 }}>
+            <article className="mk-article">
+              <div className="mk-profile-head">
+                <MkAvatar name={company.name} size={80} square />
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div className="mk-profile-name">
+                    <h1>{company.name}</h1>
+                    {company.demo ? <MkDemoBadge /> : <MkTrustBadge u={company} feminine />}
+                  </div>
+                  <p className="mk-profile-sub">{company.sector} · {company.city}</p>
+                  <p className="mk-profile-note">
+                    {open.length} mission(s) ouverte(s) · {missions.length} publiée(s) au total
+                    {company.demo && " · profil de démonstration, données d'exemple"}
+                    {!company.demo && company.verificationStatus !== "verified" && " · identité non encore vérifiée par Sellink"}
+                  </p>
                 </div>
-              ))}
-            </dl>
-          </article>
+              </div>
 
-          <section className="mt-10" aria-labelledby="missions-entreprise">
-            <div className="flex items-end justify-between gap-3">
-              <h2 id="missions-entreprise" className="text-xl font-extrabold">Missions de cette entreprise</h2>
-              <span className="text-sm font-bold text-slate-500">{open.length} ouverte(s)</span>
+              <p className="mk-body" style={{ marginTop: "1.4rem" }}>
+                {company.bio || "Cette entreprise n'a pas encore rédigé de présentation."}
+              </p>
+
+              <div className="mk-actions-row">
+                <Link href={`/messages?to=${company.id}`} className="mk-btn mk-btn-primary mk-btn-sm">
+                  <MessageSquare size={15} />Contacter l&apos;entreprise
+                </Link>
+                <Link href="/missions" className="mk-btn mk-btn-ghost mk-btn-sm">
+                  Voir les missions <ArrowRight size={15} />
+                </Link>
+              </div>
+
+              <dl className="mk-facts">
+                {facts.map(([k, v, Icon]) => (
+                  <div key={k} className="mk-fact">
+                    <dt><Icon size={13} />{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
+
+            <section id="missions-entreprise" style={{ marginTop: "2.6rem", scrollMarginTop: "6rem" }} aria-labelledby="missions-entreprise-h">
+              <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: ".8rem" }}>
+                <h2 id="missions-entreprise-h" className="mk-h2">Missions de cette entreprise</h2>
+                <span style={{ fontSize: ".9rem", fontWeight: 700, color: "var(--mk-faint)" }}>{open.length} ouverte(s)</span>
+              </div>
+              {open.length > 0 ? (
+                <div className="mk-grid-2">
+                  {open.map(m => <MkMissionCard key={m.id} m={m} />)}
+                </div>
+              ) : (
+                <div className="mk-state">
+                  <span className="mk-state-icon"><Search size={24} /></span>
+                  <h2>Aucune mission publiée pour le moment</h2>
+                  <p>Parcourez les autres missions ouvertes sur Sellink — inscription gratuite, 7 % pour vous après chaque vente confirmée.</p>
+                  <div className="mk-state-actions">
+                    <Link href="/missions" className="mk-btn mk-btn-primary">Voir toutes les missions</Link>
+                  </div>
+                </div>
+              )}
+            </section>
+          </div>
+
+          <aside className="mk-aside">
+            <div className="mk-aside-card is-accent">
+              <p className="mk-h2" style={{ fontSize: "1.05rem" }}><Briefcase size={18} />Recruter vos commerciaux ?</p>
+              <p className="mk-aside-sub">
+                Publiez gratuitement vos missions et recevez des candidatures d&apos;agents de votre secteur.
+                Vous payez 10 % seulement après une vente confirmée : 7 % à l&apos;agent, 3 % à Sellink.
+              </p>
+              <Link href="/inscription?role=company" className="mk-btn mk-btn-primary mk-btn-block" style={{ marginTop: "1.1rem" }}>
+                Créer un compte entreprise
+              </Link>
+              <Link href="/tarifs" className="mk-btn mk-btn-ghost mk-btn-sm mk-btn-block" style={{ marginTop: ".55rem" }}>
+                Voir les tarifs
+              </Link>
+              <p style={{ fontSize: ".8rem", color: "var(--mk-faint)", marginTop: ".8rem", textAlign: "center", fontWeight: 700 }}>
+                Inscription gratuite · sans engagement
+              </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">{open.map(m => <MissionCard key={m.id} m={m} />)}</div>
-            {open.length === 0 && <div className="mt-4"><Empty text="Aucune mission publiée pour le moment. Suivez cette entreprise pour être alerté." cta="Voir toutes les missions" href="/missions" /></div>}
-          </section>
-        </div>
 
-        <aside className="lg:sticky lg:top-24 space-y-4">
-          <div className="card p-6">
-            <p className="font-extrabold flex items-center gap-2"><Briefcase size={16} className="text-[#2563EB]" />Recruter vos commerciaux ?</p>
-            <p className="text-sm text-slate-600 mt-2">Publiez gratuitement vos missions et recevez des candidatures d&apos;agents de votre secteur. Vous payez 10 % seulement après une vente confirmée.</p>
-            <Link href="/inscription?role=company" className="btn btn-p w-full mt-4">Créer un compte entreprise</Link>
-            <Link href="/tarifs" className="btn btn-o w-full mt-2 !py-2 text-sm">Voir les tarifs</Link>
-          </div>
-          <div className="card p-6">
-            <p className="font-extrabold flex items-center gap-2"><ShieldCheck size={16} className="text-emerald-600" />Confiance</p>
-            <ul className="mt-3 space-y-2 text-sm text-slate-600">
-              <li>Conditions écrites avant toute candidature.</li>
-              <li>Confirmation de vente sous 7 jours.</li>
-              <li>Litiges médiés par Sellink sous 10 jours ouvrés.</li>
-            </ul>
-          </div>
-        </aside>
+            <div className="mk-aside-card">
+              <p className="mk-h2" style={{ fontSize: "1rem" }}><ShieldCheck size={17} />Confiance</p>
+              <ul className="mk-check-list">
+                <li><ShieldCheck size={16} />Conditions écrites avant toute candidature.</li>
+                <li><ShieldCheck size={16} />Confirmation de vente sous 7 jours.</li>
+                <li><ShieldCheck size={16} />Litiges médiés par Sellink sous 10 jours ouvrés.</li>
+              </ul>
+              <p className="mk-note">
+                Le badge « Vérifiée » signifie que l&apos;identité de l&apos;entreprise a été contrôlée par Sellink.
+                Les profils « démo » sont des exemples et ne recrutent pas.
+              </p>
+            </div>
+          </aside>
+        </div>
       </div>
     </div>
   );
