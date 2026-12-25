@@ -131,3 +131,25 @@ Résultat : 2 instances Vercel derrière le même état, JS initial < 450 Ko, 0 
 4. **Ajouter une CI** (typecheck + build + 195 assertions) : c'est 30 minutes et ça protège tout le reste.
 5. **Décider le paiement** (virement documenté ou prestataire) : le statut « payée » déclaratif est le dernier
    maillon non industriel du modèle.
+
+---
+
+## Remédiation — 25 décembre 2026 (soir)
+
+| Constat P0 | État | Vérification |
+|---|---|---|
+| Fiches rendues côté client | ✅ | RSC + îlots clients ; `h1` et JSON-LD dans le HTML initial (`curl` sans JS) |
+| `?city` / `?sector` / `?q` ignorés | ✅ | `useEffect` + `replaceState` synchronisés dans les deux sens |
+| Sitemap statique | ✅ | `app/sitemap.ts` dynamique : 137 `<url>` dont toutes les fiches |
+| Canonicals | ✅ | Canonical par route (fiches, listes, pages statiques) |
+| Aucune sauvegarde | ✅ | `scripts/backup.mjs` (checkpoint WAL, copie, rotation), lancé et testé |
+| Aucune CI ni lint | ✅ | `.github/workflows/ci.yml` (lint, typage, build, sauvegarde, serveur, parcours) ; ESLint 9 + Prettier |
+| Cookie `Secure` conditionnel | ✅ | `Secure` en production, avertissement si secret absent |
+| Secrets silencieux | ✅ | `sessionConfigured` exposé dans `/api/health` et en console au démarrage |
+| Pas de `Cache-Control` | ✅ | `private, no-store, max-age=0` sur `/api/:path*` (vérifié) |
+| Croissance non bornée | ✅ | Purge des jetons/notifications à chaque connexion à la base |
+
+Reste ouvert (P1/P2, décisions produit ou infrastructure) : PostgreSQL managé, budget JS de la page
+d'accueil et chargement différé de l'assistant, polices auto-hébergées, avis `npm audit` hérités de
+`next`, décision de paiement, couverture i18n complète, pages CNDP/CGV/cookies, SPF/DKIM/DMARC,
+analytics respectueux, tests unitaires, back-office d'administration.
