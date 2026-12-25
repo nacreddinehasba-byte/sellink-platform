@@ -230,10 +230,10 @@ ok("demo rep login + application/message/notification",demoRep.status===200&&dem
 const dashSrc=await (await fetch(BASE+"/dashboard")).text();
 ok("dashboard page serves",dashSrc.includes("Sellink"));
 import {readFileSync as rf2} from "fs";
-const dashCode=rf2("app/dashboard/page.tsx","utf8"), navCode=rf2("components/ui.tsx","utf8"), loginCode=rf2("app/connexion/page.tsx","utf8");
+const dashCode=rf2("app/dashboard/page.tsx","utf8"), navCode=rf2("components/ui.tsx","utf8"), loginCode=rf2("app/connexion/LoginClient.tsx","utf8")+rf2("app/connexion/page.tsx","utf8");
 ok("paiements section + 15d deadline + next actions + checklist",dashCode.includes('id="paiements"')&&dashCode.includes("15 jours")&&dashCode.includes("Prochaines actions")&&dashCode.includes("Votre parcours Sellink"));
 ok("nav paiements + mobile logged-in menu",navCode.includes("/dashboard#paiements")&&navCode.includes("Espace entreprise"));
-ok("login demo buttons documented",loginCode.includes("Démo entreprise")&&loginCode.includes("Démo commercial")&&loginCode.includes("demo-sellink-2026"));
+ok("login demo buttons documented (mot de passe via env)",loginCode.includes("Démo entreprise")&&loginCode.includes("Démo commercial")&&loginCode.includes("demoPassword"));
 
 /* ===================== P0 : persistance, e-mails, preuves ===================== */
 import { DatabaseSync } from "node:sqlite";
@@ -400,4 +400,77 @@ ok("robots.txt → sitemap", robotsTxt.includes("Sitemap:") && !robotsTxt.includ
 // Nettoyage : plus de maquettes mortes, pas d'imports inutilisés signalés
 ok("dossier designs supprimé", !existsSync("designs"));
 ok("focus visible homogène", rf2("app/globals.css", "utf8").includes(".focus-ring:focus-visible"));
+
+/* ============ Sprint A : SEO rendu serveur, URL, industrialisation ============ */
+// Fiches en HTML initial (h1 + contenu + données structurées)
+for (const [path, needle, ld] of [
+  ["/missions/demo-m1", "Mission démo : vendre une crème aux boutiques", "JobPosting"],
+  ["/agents/demo-rep1", "Commercial démo — Casablanca", "Person"],
+  ["/entreprises/demo-co1", "Entreprise démo — Cosmétiques", "Organization"],
+]) {
+  const html = await (await fetch(BASE + path)).text();
+  ok(`fiche rendue serveur ${path}`, html.includes("<h1") && html.includes(needle) && html.includes(`"@type":"${ld}"`) && html.includes("BreadcrumbList"));
+}
+const missing = await fetch(BASE + "/missions/inexistante-xyz");
+const missingHtml = await missing.text();
+ok("fiche inconnue : page 404 complète et noindex", missingHtml.includes("Cette page n'existe pas") && missingHtml.includes("noindex") && missingHtml.includes("Retour à l'accueil"));
+
+// Filtres pilotés par l'URL (code + page servie avec paramètres)
+const missionsSrc = rf2("app/missions/page.tsx", "utf8"), agentsSrc = rf2("app/agents/page.tsx", "utf8");
+ok("filtres missions pilotés par l'URL", missionsSrc.includes('window.location.search') && missionsSrc.includes('get("city")') && missionsSrc.includes("replaceState"));
+ok("filtres agents pilotés par l'URL", agentsSrc.includes('window.location.search') && agentsSrc.includes('get("city")') && agentsSrc.includes('get("mission")'));
+const filtered = await fetch(BASE + "/missions?city=Casablanca");
+ok("URL filtrée servie (200)", filtered.status === 200);
+
+// Sitemap dynamique : fiches incluses
+const sm = await (await fetch(BASE + "/sitemap.xml")).text();
+const smCount = (sm.match(/<url>/g) ?? []).length;
+ok("sitemap dynamique ≥ 20 URLs", smCount >= 20);
+ok("sitemap inclut les fiches", sm.includes("/missions/demo-m1") && sm.includes("/agents/demo-rep1") && sm.includes("/entreprises/demo-co1"));
+
+// En-têtes : aucune réponse d'API mémorisable
+const apiHeaders = await fetch(BASE + "/api/data");
+const cc = apiHeaders.headers.get("cache-control") ?? "";
+ok("API privée non mémorisable (no-store)", cc.includes("no-store"));
+const healthHeaders = await fetch(BASE + "/api/health");
+ok("health no-store + driver", (healthHeaders.headers.get("cache-control") ?? "").includes("no-store"));
+
+// /admin fermé côté serveur
+const admin = await fetch(BASE + "/admin", { redirect: "manual" });
+const adminHtml = admin.status >= 300 && admin.status < 400 ? "" : await admin.text();
+ok("/admin fermé au visiteur anonyme", (admin.status >= 300 && admin.status < 400) || (adminHtml.includes("Connexion") && !adminHtml.includes("Administration Sellink")));
+
+// Sauvegardes
+ok("script de sauvegarde présent", rf2("scripts/backup.mjs", "utf8").includes("wal_checkpoint") && rf2("scripts/backup.mjs", "utf8").includes("rotation"));
+ok("sauvegardes ignorées par git", rf2(".gitignore", "utf8").includes("/backups/"));
+
+// CI
+const ci = rf2(".github/workflows/ci.yml", "utf8");
+ok("CI : typage + build + suite", ci.includes("tsc --noEmit") && ci.includes("npm run build") && ci.includes("test-journeys.mjs"));
+ok("CI : base jetable + secret de test", ci.includes("SELLINK_DEMO_PASSWORD") && ci.includes("SESSION_SECRET"));
+
+// Secrets et cookie
+const serverSrc = rf2("lib/server.ts", "utf8");
+ok("cookie Secure en production", serverSrc.includes('process.env.NODE_ENV === "production" || process.env.VERCEL'));
+ok("alerte si SESSION_SECRET absent", serverSrc.includes("sessionConfigured"));
+ok("purge jetons/notifications", serverSrc.includes("function prune("));
+ok("/connexion : démo conditionnée à l'environnement", rf2("app/connexion/page.tsx", "utf8").includes("SELLINK_DEMO_PASSWORD"));
+
+// Dépendances
+const pkg = JSON.parse(rf2("package.json", "utf8"));
+ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(/[^0-9.]/g, "").split(".")[0]) >= 4);
+// ---------- Sprint B : qualité de code ----------
+{
+  const pkg = JSON.parse(rf2("package.json", "utf8"));
+  ok("scripts lint/format déclarés", !!pkg.scripts.lint && !!pkg.scripts["format:check"]);
+  ok("config ESLint flat présente", existsSync("eslint.config.mjs"));
+  ok("config Prettier présente", existsSync(".prettierrc.json"));
+  const ci = rf2(".github/workflows/ci.yml", "utf8");
+  ok("CI exécute le lint", ci.includes("npm run lint"));
+  for (const route of ["/aide", "/conditions", "/contact", "/a-propos", "/remboursement"]) {
+    const html = await (await fetch(BASE + route)).text();
+    ok(`canonical sur ${route}`, html.includes(`rel="canonical" href="https://sellink-platform.vercel.app${route}"`));
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);
