@@ -551,6 +551,45 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
   ok("/conditions rend le sommaire légal", legalHtml.includes("Sommaire") && legalHtml.includes("Pages légales"));
 }
 
+// ---------- Sprint F : PostgreSQL, mesure d'audience, e-mail, paiement ----------
+{
+  // Sonde de santé : état du stockage et de la réplication PostgreSQL
+  const health = await (await fetch(BASE + "/api/health")).json();
+  ok("/api/health expose le stockage", !!health.storage && !!health.storage.driver);
+  ok("PostgreSQL signalé « off » sans DATABASE_URL", health.storage.postgres?.state === "off" && health.storage.postgres?.enabled === false);
+
+  // Compteur de pages : sans cookie, sans IP, chemins techniques ignorés
+  const t1 = await fetch(BASE + "/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: "/missions?q=test" }) });
+  ok("/api/track accepte une page publique", t1.status === 200 && (await t1.json()).ok === true);
+  const t2 = await fetch(BASE + "/api/track", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ path: "/api/actions" }) });
+  ok("/api/track ignore les routes techniques", t2.status === 204);
+  const t3 = await fetch(BASE + "/api/track", { method: "POST", headers: { "Content-Type": "application/json", origin: "https://evil.example" }, body: JSON.stringify({ path: "/missions" }) });
+  ok("/api/track refuse une origine étrangère", t3.status === 403);
+  ok("le compteur ne dépose aucun cookie", (t1.headers.get("set-cookie") ?? "") === "");
+
+  // Tracker branché dans le layout, désactivable (Do Not Track)
+  const trackerSrc = rf2("components/page-tracker.tsx", "utf8");
+  ok("tracker monté dans le layout", rf2("app/layout.tsx", "utf8").includes("PageTracker"));
+  ok("tracker respecte Do Not Track", trackerSrc.includes("doNotTrack"));
+  ok("tracker n'envoie qu'une fois par page", trackerSrc.includes("sendBeacon") && trackerSrc.includes("alreadySeen"));
+
+  // Page cookies mise à jour (transparence de la mesure)
+  const cookiesHtml2 = text(await (await fetch(BASE + "/cookies")).text());
+  ok("/cookies documente la mesure d'audience", cookiesHtml2.includes("Mesure d'audience") && cookiesHtml2.includes("Do Not Track"));
+
+  // Scripts d'exploitation : jamais bloquants, toujours explicites
+  ok("script PostgreSQL présent et sans DATABASE_URL", rf2("scripts/pg-migrate.mjs", "utf8").includes("DATABASE_URL absent"));
+  ok("script e-mail SPF/DKIM/DMARC présent", rf2("scripts/email-dns.mjs", "utf8").includes("_dmarc"));
+  const docs = ["docs/POSTGRES.md", "docs/EMAIL-DNS.md", "docs/PAIEMENT.md"];
+  ok("documentation d'exploitation présente", docs.every((d) => existsSync(d)));
+  ok("décision de paiement documentée", rf2("docs/PAIEMENT.md", "utf8").includes("SLK-AAAA-NNNN"));
+
+  // Référence de virement sur une vente déclarée
+  const sales = (await (await fetch(BASE + "/api/data", { headers: { cookie: co.cookie } })).json()).sales ?? [];
+  const withRef = sales.find((s) => typeof s.ref === "string");
+  ok("vente dotée d'une référence de virement", !!withRef && /^SLK-\d{4}-\d{4}$/.test(withRef.ref));
+}
+
 // ---------- Sprint B : qualité de code ----------
 {
   const pkg = JSON.parse(rf2("package.json", "utf8"));

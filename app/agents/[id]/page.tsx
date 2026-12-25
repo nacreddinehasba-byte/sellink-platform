@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Briefcase, CalendarDays, CheckCircle2, Clock3, Languages, MapPin, MessageSquare, ShieldCheck, Star } from "lucide-react";
-import { db, publicProfile } from "@/lib/server";
+import { db, publicProfile, dbReady } from "@/lib/server";
 import { profileCompletion, fmtMAD } from "@/lib/store";
 import { Avatar, Demo, MissionCard, Verified } from "@/components/ui";
 import { AgentActions } from "@/components/agent/agent-actions";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://sellink-platform.vercel.app";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({ params }: { params: Promise<{ id: string }> }) { await dbReady();
   const { id } = await params;
   const d = db();
   const agent = d.users.find(x => x.id === id && x.role === "rep");

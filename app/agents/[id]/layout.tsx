@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { db } from "@/lib/server";
+import { db, dbReady } from "@/lib/server";
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> { await dbReady();
   const { id } = await params;
   const u = db().users.find(x => x.id === id && x.role === "rep");
   if (!u) return { title: "Profil introuvable", robots: { index: false, follow: false } };

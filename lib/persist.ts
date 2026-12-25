@@ -156,3 +156,61 @@ export function recentEmails(limit = 20): { id: string; payload: unknown; at: st
     return [];
   }
 }
+
+/* ---------- Compteur de pages (analytics maison, sans cookie ni traceur) ---------- */
+
+function openViews() {
+  const db = openSqlite();
+  if (!db) return null;
+  try {
+    db.exec(`CREATE TABLE IF NOT EXISTS pageviews (
+      path TEXT NOT NULL,
+      day TEXT NOT NULL,
+      count INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (path, day)
+    )`);
+    return db;
+  } catch {
+    return null;
+  }
+}
+
+/** Incrémente le compteur d'une page. Aucune adresse IP, aucun identifiant n'est stocké. */
+export function bumpPageView(path: string): boolean {
+  const db = openViews();
+  if (!db) return false;
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    db.prepare(`INSERT INTO pageviews (path, day, count) VALUES (?, ?, 1)
+      ON CONFLICT(path, day) DO UPDATE SET count = pageviews.count + 1`).run(path, day);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Totaux agrégés : par page (7 derniers jours) et par jour (30 derniers jours). */
+export function pageViewSummary(): {
+  available: boolean;
+  total7d: number;
+  total30d: number;
+  top: { path: string; count: number }[];
+  days: { day: string; count: number }[];
+} {
+  const db = openViews();
+  const empty = { available: false, total7d: 0, total30d: 0, top: [], days: [] };
+  if (!db) return empty;
+  try {
+    const since7 = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
+    const since30 = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10);
+    const sum = (since: string) =>
+      Number((db.prepare("SELECT COALESCE(SUM(count), 0) AS n FROM pageviews WHERE day >= ?").get(since) as { n?: number } | undefined)?.n ?? 0);
+    const top = (db.prepare("SELECT path, SUM(count) AS count FROM pageviews WHERE day >= ? GROUP BY path ORDER BY count DESC LIMIT 8").all(since7) as { path: string; count: number }[])
+      .map(r => ({ path: r.path, count: Number(r.count) }));
+    const days = (db.prepare("SELECT day, SUM(count) AS count FROM pageviews WHERE day >= ? GROUP BY day ORDER BY day DESC LIMIT 30").all(since30) as { day: string; count: number }[])
+      .map(r => ({ day: r.day, count: Number(r.count) }));
+    return { available: true, total7d: sum(since7), total30d: sum(since30), top, days };
+  } catch {
+    return empty;
+  }
+}

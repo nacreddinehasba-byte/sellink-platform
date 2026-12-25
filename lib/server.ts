@@ -1,6 +1,7 @@
 import { randomBytes, scryptSync, timingSafeEqual, createHmac, createHash } from "crypto";
 import type { DB, User } from "./store";
-import { loadState, saveState, storageInfo } from "./persist";
+import { loadState, saveState, storageInfo, bumpPageView, pageViewSummary } from "./persist";
+import { pgConfigured, pgHydrate, pgScheduleSave, pgStatus } from "./pg";
 
 // Base serveur. Sans DATABASE_URL (Supabase), stockage JSON sur le serveur :
 // - en local : ./data/sellink.json (ignoré par git)
@@ -30,6 +31,34 @@ function seed(): ServerDB { const pw=hashPw(demoPw()); return {
    {id:"demo-m2",companyId:"demo-co2",companyName:"Entreprise démo — Agroalimentaire",title:"Mission démo : ouvrir des points de vente",sector:"Agroalimentaire",city:"Agadir",description:"Exemple de mission terrain auprès des épiceries et supérettes.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",status:"publiée",mode:"Hybride",demo:true,views:86},
    {id:"demo-m3",companyId:"demo-co1",companyName:"Entreprise démo — Cosmétiques",title:"Mission démo : pharmacies et parapharmacies",sector:"Cosmétiques",city:"Rabat",description:"Exemple de mission : présenter la gamme aux pharmacies de Rabat-Salé.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",status:"publiée",mode:"Terrain",demo:true,views:64}]}; }
 let cache: ServerDB|null=null;
+let hydrated = false;
+let hydration: Promise<void> | null = null;
+
+/**
+ * Charge l'état partagé (PostgreSQL) avant la première lecture.
+ * - Sans `DATABASE_URL` : ne fait rien (stockage local).
+ * - Avec `DATABASE_URL` : si un état existe côté PostgreSQL, il remplace le local.
+ *   L'état local n'est jamais écrasé par les données de démonstration avant cette étape.
+ */
+export function dbReady(): Promise<void> {
+  if (hydration) return hydration;
+  hydration = (async () => {
+    if (!pgConfigured()) { hydrated = true; return; }
+    const remote = await pgHydrate<ServerDB>();
+    if (remote) {
+      if (!remote.documents) remote.documents = [];
+      if (!remote.emailTokens) remote.emailTokens = [];
+      cache = remote;
+      saveState(cache);
+    }
+    hydrated = true;
+  })().catch((err) => {
+    console.warn("[sellink] hydratation PostgreSQL impossible :", err instanceof Error ? err.message : err);
+    hydrated = true;
+  });
+  return hydration;
+}
+
 export function db(): ServerDB { if(cache) return cache;
   const stored = loadState<ServerDB>();
   if(stored){ if(!stored.documents) stored.documents=[]; if(!stored.emailTokens) stored.emailTokens=[];
@@ -48,9 +77,19 @@ function prune(d: ServerDB): boolean {
   if (keptNotifs.length !== d.notifications.length) { d.notifications = keptNotifs; changed = true; }
   return changed;
 }
-export function persist(){ if(!cache) return; saveState(cache); }
+export function persist(){
+  if(!cache) return;
+  // Tant que l'hydratation PostgreSQL n'a pas eu lieu, on n'écrase pas l'état distant
+  // avec un état local vide ou de démonstration.
+  if (pgConfigured() && !hydrated) return;
+  saveState(cache);
+  pgScheduleSave(cache);
+}
 /** Informations de stockage (health, diagnostics). */
-export function storage(){ return storageInfo(); }
+export function storage(){ return { ...storageInfo(), postgres: pgStatus() }; }
+/** Compteur de pages (analytics sans cookie). */
+export function trackView(path: string){ return bumpPageView(path); }
+export function views(){ return pageViewSummary(); }
 /** Liste des documents (initialise le tableau si absent). */
 export function documents(){ return db().documents!; }
 export function emailTokens(){ return db().emailTokens!; }
@@ -118,7 +157,8 @@ export function view(me:ServerUser|null): DB { const d=db();
     notifications: me? d.notifications.filter(n=>n.userId===me.id).slice(0,50) : [],
     admin: (me&&isAdminUser(me))
      ? { users:d.users.map(publicUser), missions:d.missions, applications:d.applications, sales:d.sales,
-         contact:d.contact.map(c=>({id:c.id,name:c.name,email:c.email,phone:c.phone,subject:c.subject,message:c.message,status:c.status,at:c.at})) } : undefined }; }
+         contact:d.contact.map(c=>({id:c.id,name:c.name,email:c.email,phone:c.phone,subject:c.subject,message:c.message,status:c.status,at:c.at})),
+         traffic: pageViewSummary() } : undefined }; }
 export function crossOrigin(req:Request){ const o=req.headers.get("origin"); if(!o) return false;
   try{ return new URL(o).host!==new URL(req.url).host; }catch{ return true; } }
 export const isAdminUser=(u:ServerUser)=>!!(process.env.SELLINK_ADMIN_EMAIL&&u.email===process.env.SELLINK_ADMIN_EMAIL.toLowerCase());

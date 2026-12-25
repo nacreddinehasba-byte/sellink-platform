@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
-import { db } from "@/lib/server";
+import { db, dbReady } from "@/lib/server";
 
 // Sitemap généré à la requête : les fiches publiées (missions, agents, entreprises)
 // y entrent automatiquement, sans intervention manuelle.
 export const dynamic = "force-dynamic";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await dbReady();
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sellink-platform.vercel.app";
   const now = new Date();
   const pages = ["", "/missions", "/agents", "/entreprises", "/comment-ca-marche", "/a-propos", "/faq",

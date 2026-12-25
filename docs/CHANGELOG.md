@@ -1,3 +1,46 @@
+## 2026-12-25 (8) — Sprint F : PostgreSQL, mesure d'audience, e-mail, paiement
+
+### PostgreSQL : réplication réelle, sans casser le rendu serveur
+`db()` est synchrone (26 appelants, dont des composants serveur) : brancher un client asynchrone
+obligeait à tout réécrire. Le choix retenu est une **réplication write-behind** :
+`dbReady()` hydrate l'état depuis PostgreSQL au démarrage, la mémoire reste la source de vérité de
+l'instance, et chaque écriture est répliquée après un regroupement de 300 ms.
+- Nouveau `lib/pg.ts` (pool, création de table, hydratation, flush, statut).
+- **Garde-fou** : tant que l'hydratation n'a pas eu lieu, `persist()` refuse d'écrire — impossible
+  d'écraser la base distante avec des données de démonstration.
+- `await dbReady()` ajouté aux 15 points d'entrée (routes API, fiches, sitemap, `/statut`).
+- `/api/health` expose `storage.postgres` (`off` / `ok` / `error`, révision, dernière écriture).
+- `npm run db:migrate`, `npm run db:import`, `npm run db:status` + `docs/POSTGRES.md`.
+- **Non vérifié** : aucune base PostgreSQL n'est joignable depuis cet environnement, donc le chemin
+  connecté n'a pas été exécuté pour de vrai. Ce qui est testé : le mode sans `DATABASE_URL`, la
+  dégradation propre et les scripts.
+
+### Mesure d'audience maison (aucun cookie, aucun traceur tiers)
+- Compteur SQLite `pageviews(path, day, count)` + `POST /api/track` (origine vérifiée, limite 90/min,
+  chemins techniques ignorés, aucune IP conservée).
+- `PageTracker` : un envoi **par page et par session**, `sendBeacon`, respect de `Do Not Track`.
+- Carte « Trafic » dans l'administration (vues 7/30 jours, pages les plus vues).
+- `/cookies` documente la mesure et la façon de la refuser.
+
+### E-mail : SPF, DKIM, DMARC
+- `scripts/email-dns.mjs` (`npm run email:dns`) : liste les enregistrements à créer et peut interroger
+  le DNS réellement (`--check`).
+- `docs/EMAIL-DNS.md` : enregistrements, sélecteur DKIM, vérification par `Authentication-Results`.
+- Nouvelle documentation des variables (`SELLINK_MAIL_DOMAIN`, `DKIM_SELECTOR`, `DMARC_POLICY`,
+  `PG_NO_SSL`, `PG_POOL_MAX`).
+
+### Paiement : référence de virement + décision écrite
+- Chaque vente reçoit une **référence `SLK-AAAA-NNNN`** affichée aux deux parties, à rappeler dans le
+  libellé du virement (rapprochement bancaire possible sans tableur).
+- `docs/PAIEMENT.md` : ce qui est implémenté, les deux options (virement vérifié / prestataire), ce
+  qu'il resterait à faire pour un encaissement automatique, et pourquoi « ne pas décider » est un choix.
+
+### Vérifications
+- **279 assertions** de parcours, 0 échec · 15 tests unitaires · `tsc --noEmit` propre · lint 0 erreur.
+- Nouveaux contrôles : santé PostgreSQL, `/api/track` (nominal, route technique en 204, origine
+  étrangère en 403, aucun `Set-Cookie`), tracker monté et respectant DNT, page cookies à jour,
+  scripts et documentation d'exploitation présents, format de la référence de vente.
+
 ## 2026-12-25 (7) — Sprint E : tarifs multilingues et honnêteté des pages légales
 
 ### `/tarifs` traduite FR / EN / AR

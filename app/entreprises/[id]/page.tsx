@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Briefcase, Building2, Globe, MapPin, MessageSquare, Package, ShieldCheck, Target } from "lucide-react";
-import { db } from "@/lib/server";
+import { db, dbReady } from "@/lib/server";
 import { Avatar, Demo, Empty, MissionCard, Verified } from "@/components/ui";
 
 // Profil entreprise rendu côté serveur à chaque requête : présentation et missions dans le HTML initial.
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://sellink-platform.vercel.app";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({ params }: { params: Promise<{ id: string }> }) { await dbReady();
   const { id } = await params;
   const d = db();
   const company = d.users.find(x => x.id === id && x.role === "company");

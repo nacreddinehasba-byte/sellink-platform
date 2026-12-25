@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Activity, CheckCircle2, Database, Mail, Server, ShieldCheck } from "lucide-react";
-import { db, storage } from "@/lib/server";
+import { db, storage, dbReady } from "@/lib/server";
 
 // Page publique d'état : lue directement côté serveur, aucun appel client.
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 const now = () => new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
 
-export default async function Page() {
+export default async function Page() { await dbReady();
   const d = db();
   const s = storage();
   const emailProvider = process.env.RESEND_API_KEY ? "Resend" : "Outbox locale (démo)";

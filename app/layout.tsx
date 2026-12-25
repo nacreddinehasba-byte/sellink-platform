@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Nav, Footer } from "@/components/ui";
 import { Chatbot } from "@/components/chatbot-lazy";
+import { PageTracker } from "@/components/page-tracker";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sellink-platform.vercel.app"),
@@ -96,6 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="contenu" className="min-h-[70vh]">{children}</main>
         <Footer />
         <Chatbot />
+        <PageTracker />
       </body>
     </html>
   );
