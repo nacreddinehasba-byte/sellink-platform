@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useDB, Empty, Pager, SkeletonCards, AgentCard } from "@/components/ui";
 import { matchScore, MATCH_CRITERIA } from "@/lib/match";
@@ -16,6 +16,18 @@ export default function Page() {
   const [exp, setExp] = useState("");
   const [missionId, setMissionId] = useState("");
   const [page, setPage] = useState(1);
+
+  // Filtres partageables : ?q=, ?city=, ?sector=, ?lang=, ?mission= (matching depuis une mission).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const get = (k: string) => params.get(k)?.slice(0, 80) ?? "";
+    const vq = get("q"), vcity = get("city"), vsector = get("sector"), vlang = get("lang"), vmission = get("mission");
+    if (vq) setQ(vq);
+    if (vcity) setCity(vcity);
+    if (vsector) setSector(vsector);
+    if (vlang) setLang(vlang);
+    if (vmission) setMissionId(vmission);
+  }, []);
   const [showFilters, setShowFilters] = useState(false);
 
   const me = db?.users.find(u => u.id === db.session);

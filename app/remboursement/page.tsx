@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LegalShell } from "@/components/legal";
 
-export const metadata = { title: "Annulation et remboursement", description: "Annulation ou retour sous 14 jours : la commission Sellink est annulée ou déduite du paiement suivant." };
+export const metadata = { alternates: { canonical: "/remboursement" }, title: "Annulation et remboursement", description: "Annulation ou retour sous 14 jours : la commission Sellink est annulée ou déduite du paiement suivant." };
 
 export default function Page() {
   return (
