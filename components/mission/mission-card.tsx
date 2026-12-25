@@ -8,7 +8,7 @@ const GRADIENTS = [
   "linear-gradient(135deg,#1d4ed8,#0ea5e9)",
   "linear-gradient(135deg,#0f766e,#10b981)",
   "linear-gradient(135deg,#6d28d9,#4f46e5)",
-  "linear-gradient(135deg,#b45309,#f97316)",
+  "linear-gradient(135deg,#92400e,#c2410c)",
   "linear-gradient(135deg,#be123c,#e11d48)",
   "linear-gradient(135deg,#155e75,#0891b2)",
 ];

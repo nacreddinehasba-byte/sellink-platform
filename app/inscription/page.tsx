@@ -62,7 +62,7 @@ export default function Page(){
  const citySelect=(k:string)=><><input className="input mt-1" list="villes-ma" value={s(k)} onChange={e=>set(k,e.target.value)} aria-label="Ville"/><datalist id="villes-ma">{MOROCCAN_CITIES.map(c=><option key={c} value={c}/>)}</datalist></>;
  const passwordStep=<div className="grid gap-4">
   <Field label="Mot de passe *"><span className="relative block"><input className="input mt-1 pe-11" type={show?"text":"password"} value={pw} onChange={e=>setPw(e.target.value)} autoComplete="new-password"/>
-  <button type="button" aria-label={show?"Masquer le mot de passe":"Afficher le mot de passe"} onClick={()=>setShow(!show)} className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-500">{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></span></Field>
+  <button type="button" aria-label={show?"Masquer le mot de passe":"Afficher le mot de passe"} onClick={()=>setShow(!show)} className="absolute end-1 top-1/2 -translate-y-1/2 w-10 h-10 grid place-items-center rounded-xl text-slate-400 hover:text-white">{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></span></Field>
   <div aria-label={`Force du mot de passe ${strength} sur 5`} className="flex gap-1">{[1,2,3,4,5].map(i=><span key={i} className={`h-1.5 flex-1 rounded ${i<=strength?(strength<3?"bg-amber-500":"bg-emerald-500"):"bg-slate-200"}`}/>)}</div>
   <p className="text-xs text-slate-500">8 caractères minimum. Lettres, chiffres et symbole renforcent le mot de passe.</p>
   <Field label="Confirmer le mot de passe *"><input className="input mt-1" type={show?"text":"password"} value={pw2} onChange={e=>setPw2(e.target.value)} autoComplete="new-password"/></Field></div>;

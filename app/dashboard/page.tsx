@@ -60,7 +60,7 @@ export default function Page() {
   const accepted = useMemo(() => mine.filter(a => a.status === "acceptée"), [mine]);
 
   if (!db) return <div className="db-shell"><Skeleton /></div>;
-  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-14"><Empty text="Connectez-vous pour voir votre tableau de bord." cta="Connexion" href="/connexion" /></div></div>;
+  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-14"><h1 className="text-2xl font-extrabold text-center mb-5">Tableau de bord</h1><Empty text="Connectez-vous pour voir votre tableau de bord." cta="Connexion" href="/connexion" /></div></div>;
 
   // Dépôt réel de la preuve (PDF/JPG/PNG ≤ 5 Mo) avant déclaration de vente.
   const uploadProof = async (file: File) => {

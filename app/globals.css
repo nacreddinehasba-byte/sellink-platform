@@ -193,10 +193,10 @@
   .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
   /* Primary action = warm orange accent */
   .btn-p {
-    background: linear-gradient(135deg, #ea580c, #f97316);
+    background: linear-gradient(135deg, #9a3412, #c2410c); /* white on #c2410c = 5.18:1 (AA) */
     color: #fff; box-shadow: var(--shadow-accent);
   }
-  .btn-p:hover { background: linear-gradient(135deg, #c2410c, #ea580c); box-shadow: 0 16px 32px -10px rgba(234, 88, 12, 0.65); transform: translateY(-1px); }
+  .btn-p:hover { background: linear-gradient(135deg, #7c2d12, #9a3412); box-shadow: 0 16px 32px -10px rgba(234, 88, 12, 0.65); transform: translateY(-1px); }
   .btn-o { border: 1px solid var(--color-line-dark); background: rgba(255, 255, 255, 0.04); color: var(--text-on-dark); }
   .btn-o:hover { border-color: rgba(249, 115, 22, 0.6); color: #fff; background: rgba(249, 115, 22, 0.10); }
   .btn-o-dark { border: 1px solid var(--color-line-dark); background: rgba(255, 255, 255, 0.04); color: var(--text-on-dark); }
@@ -225,7 +225,8 @@
   }
   .input::placeholder { color: var(--text-on-dark-3); }
   .input:hover { border-color: rgba(148, 178, 255, 0.4); }
-  .input:focus { border-color: var(--color-accent); box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.18); outline: none; }
+  .input:focus { border-color: var(--color-accent); box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.18); }
+  .input:focus-visible, .input-dark:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   .input[aria-invalid="true"] { border-color: #dc2626; box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.12); }
   .input-dark {
     width: 100%; border: 1px solid var(--color-line-dark); border-radius: 0.9rem;
@@ -234,7 +235,7 @@
     transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
   }
   .input-dark::placeholder { color: var(--text-on-dark-3); }
-  .input-dark:focus { border-color: var(--color-accent); box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.18); outline: none; }
+  .input-dark:focus { border-color: var(--color-accent); box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.18); }
   .label-dark { color: var(--text-on-dark-2); }
   .hint { font-size: 0.8rem; color: var(--text-on-dark-3); margin-top: 0.35rem; }
   .field-error { font-size: 0.8rem; font-weight: 600; color: #f87171; margin-top: 0.35rem; }
@@ -244,14 +245,14 @@
     transition: all var(--dur-fast); cursor: pointer;
   }
   .chip-toggle:hover { border-color: rgba(249, 115, 22, 0.6); color: #fff; }
-  .chip-toggle[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+  .chip-toggle[aria-pressed="true"] { background: var(--color-accent-dark); border-color: var(--color-accent-dark); color: #fff; }
   .chip-toggle-dark {
     border-radius: 999px; border: 1px solid var(--color-line-dark); padding: 0.45rem 0.95rem;
     font-size: 0.85rem; font-weight: 700; background: rgba(255, 255, 255, 0.04);
     color: var(--text-on-dark-2); transition: all var(--dur-fast); cursor: pointer;
   }
   .chip-toggle-dark:hover { border-color: rgba(249, 115, 22, 0.6); color: #fff; }
-  .chip-toggle-dark[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
+  .chip-toggle-dark[aria-pressed="true"] { background: var(--color-accent-dark); border-color: var(--color-accent-dark); color: #fff; }
 
   /* ---------- Badges & avatars ---------- */
   .badge {

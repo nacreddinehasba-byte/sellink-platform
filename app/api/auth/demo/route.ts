@@ -2,7 +2,11 @@ import { z } from "zod";
 import { db, persist, hashPw, cookieHeader, rateLimited, view, crossOrigin, now, notify, dbReady } from "@/lib/server";
 // Comptes de démonstration pour la soutenance : étiquetés démo, aucun email réel,
 // données d'exemple visibles dans les deux tableaux de bord.
-export async function POST(req:Request){ await dbReady();
+// Gate serveur = même flag que l'UI (/connexion) : sans SELLINK_DEMO_PASSWORD,
+// l'endpoint est fermé en production (403), pas seulement masqué dans l'UI.
+export async function POST(req:Request){
+ if(!process.env.SELLINK_DEMO_PASSWORD) return Response.json({error:"Comptes de démonstration désactivés sur cet environnement."},{status:403});
+ await dbReady();
  if(crossOrigin(req)) return Response.json({error:"Origine non autorisée."},{status:403});
  if(rateLimited(req,"demo",20)) return Response.json({error:"Trop de tentatives."},{status:429});
  const p=z.object({role:z.enum(["company","rep"])}).safeParse(await req.json().catch(()=>null));

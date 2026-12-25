@@ -12,7 +12,7 @@
   --db-muted: #b8c4dd;
   --db-faint: #8494b5;
   --db-accent: #f97316;
-  --db-accent-strong: #ea580c;
+  --db-accent-strong: #c2410c; /* white on it = 5.18:1 AA */
   --db-accent-soft: rgba(249, 115, 22, 0.12);
   background:
     radial-gradient(900px 420px at 85% -10%, rgba(249, 115, 22, 0.07), transparent 60%),
@@ -74,7 +74,7 @@
   color: #fff;
   box-shadow: none;
 }
-.db-shell .btn-p:hover { background: var(--db-accent); box-shadow: none; }
+.db-shell .btn-p:hover { background: #9a3412; box-shadow: none; }
 .db-shell .btn-p::after { display: none; }
 .db-shell .btn-o {
   background: transparent;

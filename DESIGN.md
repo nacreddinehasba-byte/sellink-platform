@@ -29,6 +29,8 @@ their local tokens must stay equal to the table above.
    remapped globally in `globals.css`. Print is the only light surface
    (receipts/invoices force white in `@media print`).
 2. **Orange is the single accent.** One primary action per view (`.btn-p`).
+   White text sits only on `#C2410C` or darker (5.18:1, WCAG AA); `#F97316`
+   is for text/borders/focus on navy (8.54:1), never behind white text.
    Blue is identity/secondary only, never a second CTA colour.
 3. **Honest content.** "Inscription gratuite" (never "Entrée 0"). Commission
    is always **10 % = 7 % commercial + 3 % Sellink**, after a confirmed sale,

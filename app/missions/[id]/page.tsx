@@ -125,15 +125,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                   <dl className="mk-facts mk-facts-2">
                     {company.products && (
                       <div className="mk-fact">
-                        <span className="mk-fact-icon"><Package size={15} /></span>
-                        <dt>Produit / service à vendre</dt>
+                        <dt><span className="mk-fact-icon"><Package size={15} /></span> Produit / service à vendre</dt>
                         <dd>{company.products}</dd>
                       </div>
                     )}
                     {company.targetCustomers && (
                       <div className="mk-fact">
-                        <span className="mk-fact-icon"><Target size={15} /></span>
-                        <dt>Clients cibles</dt>
+                        <dt><span className="mk-fact-icon"><Target size={15} /></span> Clients cibles</dt>
                         <dd>{company.targetCustomers}</dd>
                       </div>
                     )}
@@ -146,8 +144,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <dl className="mk-facts">
                 {facts.map(({ icon: Icon, label, value }) => (
                   <div key={label} className="mk-fact">
-                    <span className="mk-fact-icon"><Icon size={15} /></span>
-                    <dt>{label}</dt>
+                    <dt><span className="mk-fact-icon"><Icon size={15} /></span> {label}</dt>
                     <dd>{value}</dd>
                   </div>
                 ))}
@@ -156,15 +153,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <dl className="mk-facts mk-facts-2">
                   {company.preferredProfiles && (
                     <div className="mk-fact">
-                      <span className="mk-fact-icon"><Users size={15} /></span>
-                      <dt>Profil recherché</dt>
+                      <dt><span className="mk-fact-icon"><Users size={15} /></span> Profil recherché</dt>
                       <dd>{company.preferredProfiles}</dd>
                     </div>
                   )}
                   {company.targetCities && (
                     <div className="mk-fact">
-                      <span className="mk-fact-icon"><MapPin size={15} /></span>
-                      <dt>Zones ciblées</dt>
+                      <dt><span className="mk-fact-icon"><MapPin size={15} /></span> Zones ciblées</dt>
                       <dd>{company.targetCities}</dd>
                     </div>
                   )}

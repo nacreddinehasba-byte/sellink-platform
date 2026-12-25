@@ -22,12 +22,15 @@ export function AuroraField() {
 export function WordReveal({ text, className = "", delay = 0 }: { text: string; className?: string; delay?: number }) {
   const words = text.split(" ");
   return (
-    <span aria-label={text}>
-      {words.map((w, i) => (
-        <span key={i} className={`word-reveal ${className}`} style={{ animationDelay: `${delay + i * 0.09}s` }} aria-hidden="true">
-          {w}{i < words.length - 1 ? "\u00A0" : ""}
-        </span>
-      ))}
+    <span>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {words.map((w, i) => (
+          <span key={i} className={`word-reveal ${className}`} style={{ animationDelay: `${delay + i * 0.09}s` }}>
+            {w}{i < words.length - 1 ? "\u00A0" : ""}
+          </span>
+        ))}
+      </span>
     </span>
   );
 }

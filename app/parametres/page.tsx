@@ -45,7 +45,7 @@ export default function Page() {
   }, [me?.id]);
 
   if (!db) return <div className="db-shell"><Skeleton /></div>;
-  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-16"><Empty text="Connectez-vous pour modifier votre profil." cta="Connexion" href="/connexion" /></div></div>;
+  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-16"><h1 className="text-2xl font-extrabold text-center mb-5">Profil et paramètres</h1><Empty text="Connectez-vous pour modifier votre profil." cta="Connexion" href="/connexion" /></div></div>;
 
   const isCompany = me.role === "company";
   const save = async (e: React.FormEvent) => {
