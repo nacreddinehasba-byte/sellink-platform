@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useDB, Empty, MissionCard, UserCard, Skeleton, StatusBadge, ApplicationTracker, Toast, Avatar, MatchBar, downloadCSV, fmtMAD, fmtDate } from "@/components/ui";
 import { matchScore, MATCH_CRITERIA } from "@/lib/match";
 import { profileCompletion, SECTORS, MOROCCAN_CITIES } from "@/lib/store";
+import "@/components/dashboard.css";
 import { Bell, PlusCircle, Briefcase, Users, Search, TrendingUp, Wallet, MessageSquare, Download, Copy, Eye, CheckCircle2, Circle, ArrowRight, FileText, ShieldCheck } from "lucide-react";
 
 const TEMPLATES = [
@@ -11,6 +12,32 @@ const TEMPLATES = [
   { name: "Prospection B2B", mode: "Hybride" as const, title: "Développer un portefeuille B2B — [secteur]", description: "Identifier et qualifier des prospects B2B, prendre rendez-vous et accompagner la négociation. Commission 10 % après vente confirmée (7 % commercial, 3 % Sellink).", hint: "Idéal pour services aux entreprises." },
   { name: "Vente à distance", mode: "À distance" as const, title: "Vendre [produit] à distance — [ville]", description: "Vente par téléphone et digital : prospection, présentation, closing et suivi client. Commission 10 % après vente confirmée (7 % commercial, 3 % Sellink).", hint: "Idéal pour e-commerce et télévente." },
 ];
+
+/* Suivi visuel d'une vente : Déclarée → Confirmée → Paiement déclaré → Payée.
+   État dérivé uniquement des statuts réels de la vente. */
+function SaleTimeline({ status, paymentStatus }: { status: string; paymentStatus: string }) {
+  const paid = paymentStatus === "payée";
+  const payDeclared = paid || paymentStatus === "paiement déclaré";
+  const confirmed = status === "confirmée" || payDeclared;
+  const blocked = status === "litige" || status === "refusée";
+  const steps = [
+    { label: "Déclarée", done: true },
+    { label: "Confirmée", done: confirmed },
+    { label: "Paiement déclaré", done: payDeclared },
+    { label: "Payée", done: paid },
+  ];
+  const current = blocked ? -1 : steps.findIndex(s => !s.done);
+  return (
+    <ol className="db-timeline db-timeline-sm mt-4" aria-label={`Suivi de la vente : ${status}, paiement ${paymentStatus}`}>
+      {steps.map((s, i) => (
+        <li key={s.label} className={`db-step ${s.done ? "is-done" : i === current ? "is-current" : ""}`} aria-current={i === current ? "step" : undefined}>
+          <span className="db-step-dot" aria-hidden="true">{s.done ? "✓" : i + 1}</span>
+          <p className="db-step-title">{s.label}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export default function Page() {
   const { db, act } = useDB();
@@ -31,8 +58,8 @@ export default function Page() {
   const mine = useMemo(() => db && me ? db.applications.filter(a => a.repId === me.id) : [], [db, me?.id]);
   const accepted = useMemo(() => mine.filter(a => a.status === "acceptée"), [mine]);
 
-  if (!db) return <Skeleton />;
-  if (!me) return <div className="max-w-md mx-auto px-4 py-14"><Empty text="Connectez-vous pour voir votre tableau de bord." cta="Connexion" href="/connexion" /></div>;
+  if (!db) return <div className="db-shell"><Skeleton /></div>;
+  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-14"><Empty text="Connectez-vous pour voir votre tableau de bord." cta="Connexion" href="/connexion" /></div></div>;
 
   // Dépôt réel de la preuve (PDF/JPG/PNG ≤ 5 Mo) avant déclaration de vente.
   const uploadProof = async (file: File) => {
@@ -93,7 +120,7 @@ export default function Page() {
     { label: "Candidatures reçues", value: received.length, color: "bg-[#0EA5E9]" },
     { label: "Candidatures acceptées", value: acceptedApps, color: "bg-emerald-500" },
     { label: "Ventes confirmées", value: confirmed.length, color: "bg-teal-500" },
-    { label: "Commissions payées", value: payDone.length, color: "bg-[#0A1128]" },
+    { label: "Commissions payées", value: payDone.length, color: "bg-orange-500" },
   ];
   const funnelMax = Math.max(1, ...funnel.map(x => x.value));
   const perMission = myMissions.map(m => {
@@ -130,7 +157,7 @@ export default function Page() {
   ];
 
   return (
-    <div className="container-x py-8 lg:py-10 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)] gap-7 items-start">
+    <div className="db-shell"><div className="container-x py-8 lg:py-10 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)] gap-7 items-start">
       <Toast msg={ok || err} kind={err ? "err" : "ok"} />
       {/* Sidebar */}
       <aside className="card p-3 sm:p-4 lg:sticky lg:top-24 min-w-0 max-w-full" aria-label="Sections du tableau de bord">
@@ -391,6 +418,17 @@ export default function Page() {
           </>
         )}
 
+        {/* Agents sélectionnés (entreprise) : candidatures acceptées, données réelles */}
+        {isCompany && received.some(a => a.status === "acceptée") && (
+          <>
+            <h2 className="font-extrabold text-xl mt-10 flex items-center gap-2"><Users size={20} className="text-[#2563EB]" />Agents sélectionnés</h2>
+            <p className="text-sm text-slate-500 mt-1.5">Commerciaux dont vous avez accepté la candidature : ils peuvent déclarer des ventes sur vos missions.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+              {db.users.filter(u => received.some(a => a.status === "acceptée" && a.repId === u.id)).map(u => <UserCard key={u.id} u={u} />)}
+            </div>
+          </>
+        )}
+
         {/* Rep */}
         {!isCompany && (
           <>
@@ -458,7 +496,7 @@ export default function Page() {
                 </div>
               ))}
             </div>
-            <p className="text-xs text-slate-500 mt-3">Vert : confirmée · bleu : déclarée · rouge : litige. Commissions estimées tant que la vente n'est pas confirmée ; payées seulement après confirmation de réception.</p>
+            <p className="text-xs text-slate-500 mt-3">Vert : confirmée · orange : déclarée · rouge : litige. Commissions estimées tant que la vente n'est pas confirmée ; payées seulement après confirmation de réception.</p>
           </div>
         )}
         <div className="space-y-3 mt-4">
@@ -475,6 +513,7 @@ export default function Page() {
               </p>
               <p className="mt-2.5 text-sm">Vente : <b>{fmtMAD(s.amount)}</b></p>
               <p className="text-sm">Commission 10% : <b>{fmtMAD(s.commissionTotal)}</b> — commercial 7% : {fmtMAD(s.repShare)} · Sellink 3% : {fmtMAD(s.platformShare)} · Payeur : {s.commissionPayer}</p>
+              <SaleTimeline status={s.status} paymentStatus={s.paymentStatus} />
               <p className="text-sm text-slate-500 mt-1">
                 Preuve : {s.evidence}
                 {s.evidenceDocId && <> · <a href={`/api/documents/${s.evidenceDocId}`} target="_blank" rel="noopener noreferrer" className="text-[#2563EB] font-bold underline underline-offset-2">Voir la pièce jointe{s.evidenceName ? ` (${s.evidenceName})` : ""}</a></>}
@@ -538,6 +577,6 @@ export default function Page() {
         )}
         <p className="text-xs text-slate-500 mt-8 flex items-center gap-1.5"><FileText size={13} /> Vos données restent exportables à tout moment (boutons CSV en haut). Sellink ne détient pas les fonds des paiements.</p>
       </div>
-    </div>
+    </div></div>
   );
 }

@@ -1,7 +1,10 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-/** Always-running aurora orbs + light beams for cinematic hero sections. */
+const reducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Aurora orbs + light beams for dark hero sections (static under reduced-motion, via CSS). */
 export function AuroraField() {
   return (
     <div className="aurora-field" aria-hidden="true">
@@ -35,7 +38,7 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
   const [seen, setSeen] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || reducedMotion()) { setSeen(true); return; }
     const io = new IntersectionObserver(
       (entries) => { if (entries[0].isIntersecting) { setSeen(true); io.disconnect(); } },
       { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
@@ -70,7 +73,8 @@ export function Marquee({ items, label }: { items: string[]; label: string }) {
 export function PulseTicker({ items }: { items: string[] }) {
   const [i, setI] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setI((v) => (v + 1) % items.length), 3200);
+    if (reducedMotion()) return;
+    const id = setInterval(() => setI((v) => (v + 1) % items.length), 3600);
     return () => clearInterval(id);
   }, [items.length]);
   return (
@@ -87,7 +91,7 @@ export function CountUp({ value }: { value: string }) {
   const [shown, setShown] = useState(value);
   useEffect(() => {
     const target = Number(value.replace(/[^\d]/g, ""));
-    if (!Number.isFinite(target) || target <= 0 || value.includes("—")) { setShown(value); return; }
+    if (!Number.isFinite(target) || target <= 0 || value.includes("—") || reducedMotion()) { setShown(value); return; }
     const el = ref.current;
     if (!el) return;
     let raf = 0;
@@ -134,7 +138,7 @@ export function SitePolish() {
     <>
       <div className="scroll-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       {showTop && (
-        <button type="button" aria-label="Retour en haut" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        <button type="button" aria-label="Retour en haut" onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion() ? "auto" : "smooth" })}
           className="back-to-top glass-icon">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
         </button>

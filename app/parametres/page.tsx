@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useDB, useLocale, Empty, Avatar, Toast, Skeleton, fmtDate, LOCAL_STORAGE_KEYS } from "@/components/ui";
 import { profileCompletion, MOROCCAN_CITIES, SECTORS } from "@/lib/store";
+import "@/components/dashboard.css";
 import { User, Lock, Database, AlertTriangle, Download, Eraser, Save, CheckCircle2, Circle, ShieldCheck, Mail, MapPin, Building2 } from "lucide-react";
 
 type Tab = "profil" | "securite" | "donnees";
@@ -43,8 +44,8 @@ export default function Page() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me?.id]);
 
-  if (!db) return <div className="container-x py-12"><Skeleton /></div>;
-  if (!me) return <div className="max-w-md mx-auto px-4 py-16"><Empty text="Connectez-vous pour modifier votre profil." cta="Connexion" href="/connexion" /></div>;
+  if (!db) return <div className="db-shell"><Skeleton /></div>;
+  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-16"><Empty text="Connectez-vous pour modifier votre profil." cta="Connexion" href="/connexion" /></div></div>;
 
   const isCompany = me.role === "company";
   const save = async (e: React.FormEvent) => {
@@ -91,7 +92,7 @@ export default function Page() {
   const tabs: [Tab, string, React.ComponentType<{ size?: number }>][] = [["profil", "Profil public", User], ["securite", "Sécurité", Lock], ["donnees", "Mes données", Database]];
 
   return (
-    <div className="container-x py-8 lg:py-12">
+    <div className="db-shell"><div className="container-x py-8 lg:py-12">
       <Toast msg={ok || err} kind={err ? "err" : "ok"} />
       <div className="max-w-5xl mx-auto">
         <header className="flex flex-wrap items-center gap-4">
@@ -235,6 +236,6 @@ export default function Page() {
           </div>
         </div>
       </div>
-    </div>
+    </div></div>
   );
 }

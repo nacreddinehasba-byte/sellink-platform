@@ -99,22 +99,20 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const [userMenu, setUserMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  // Les liens secondaires n'apparaissent qu'à partir de xl pour éviter tout débordement à 1024 px.
-  const links: [string, string, string?][] = [["/", "nav.home", "hidden xl:inline-flex"], ["/missions", "nav.missions"], ["/agents", "nav.agents"], ["/entreprises", "nav.companies"], ["/comment-ca-marche", "nav.howItWorks", "hidden xl:inline-flex"], ["/tarifs", "nav.pricing"]];
-  const active = (h: string) => h === "/" ? path === "/" : path.startsWith(h);
+  // Simplified nav: one entry per destination, no duplicates.
+  const links: [string, string][] = [["/missions", "nav.missions"], ["/agents", "nav.agents"], ["/entreprises", "nav.companies"], ["/comment-ca-marche", "nav.howItWorks"]];
+  const signupLabel = loc === "fr" ? "S'inscrire" : t(loc, "nav.signup" as never);
+  const active = (h: string) => path === h || path.startsWith(h + "/");
   const unreadNotif = db?.notifications.filter(n => !n.read).length ?? 0;
   const unreadMsg = me ? db?.messages.filter(m => m.toId === me.id && !m.read).length ?? 0 : 0;
 
-  // Ferme les menus à chaque navigation
   useEffect(() => { setOpen(false); setUserMenu(false); }, [path]);
-  // Ombre légère dès que la page défile
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 6);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  // Échap ferme le menu mobile
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); setUserMenu(false); } };
     document.addEventListener("keydown", onKey);
@@ -123,45 +121,44 @@ export function Nav() {
 
   return (
     <>
-    <header className={`sticky top-0 z-40 border-b border-slate-200/80 transition-shadow ${scrolled ? "bg-white/95 shadow-[0_10px_30px_-24px_rgba(10,17,40,.5)]" : "glass"}`}>
+    <header className={`sticky top-0 z-40 border-b transition-shadow ${scrolled ? "glass-dark border-white/10 shadow-[0_18px_40px_-28px_rgba(2,6,23,.9)]" : "bg-[#070D1F] border-white/5"}`}>
       <div className="container-x h-16 sm:h-[68px] flex items-center gap-1.5 sm:gap-3">
-        <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0" aria-label="Sellink — Accueil">
+        <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0" aria-label="Sellink — Accueil" aria-current={path === "/" ? "page" : undefined}>
           <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] grid place-items-center text-white font-extrabold text-base sm:text-lg shadow-lg shadow-blue-500/30">S</span>
-          <span className="font-extrabold text-lg sm:text-[1.35rem] tracking-tight text-[#0A1128]">Sell<span className="text-[#2563EB]">ink</span></span>
+          <span className="font-extrabold text-lg sm:text-[1.35rem] tracking-tight text-white">Sell<span className="text-[#FB923C]">ink</span></span>
         </Link>
-        <nav aria-label="Navigation principale" className="hidden lg:flex items-center gap-0.5 xl:gap-1 ms-2 xl:ms-4 shrink-0 text-[0.9rem] xl:text-[0.92rem] font-semibold text-slate-600">
-          {links.map(([h, k, extra]) => (
-            <Link key={h} href={h} aria-current={active(h) ? "page" : undefined}
-              className={`px-2 xl:px-3 py-2 rounded-xl whitespace-nowrap transition ${extra ?? ""} ${active(h) ? "text-[#2563EB] bg-blue-50" : "hover:text-[#2563EB] hover:bg-slate-50"}`}>
+        <nav aria-label="Navigation principale" className="hidden lg:flex items-center gap-0.5 ms-3 shrink-0 text-[0.92rem] font-semibold text-slate-300">
+          {links.map(([h, k]) => (
+            <Link key={h} href={h} aria-current={active(h) ? "page" : undefined} className="nav-link">
               {t(loc, k as never)}
             </Link>
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-1 sm:gap-2 min-w-0">
-          <select aria-label="Langue" value={loc} onChange={e => set(e.target.value as Locale)} className="border border-slate-200 rounded-xl px-1.5 sm:px-2 py-2 text-xs sm:text-sm font-semibold bg-white hover:border-[#2563EB] cursor-pointer max-w-[4.6rem] sm:max-w-none">
+          <select aria-label="Langue" value={loc} onChange={e => set(e.target.value as Locale)} className="border border-white/15 rounded-xl px-1.5 sm:px-2 py-2 text-xs sm:text-sm font-semibold bg-white/5 text-slate-200 hover:border-[#F97316] cursor-pointer max-w-[4.6rem] sm:max-w-none [&>option]:text-slate-900">
             <option value="fr">FR</option><option value="en">EN</option><option value="ar">عربي</option>
           </select>
           {me ? (
             <>
-              <Link href="/messages" aria-label={`Messages${unreadMsg ? `, ${unreadMsg} non lu(s)` : ""}`} className="relative hidden sm:grid w-10 h-10 place-items-center rounded-xl border border-slate-200 bg-white hover:border-[#2563EB] hover:text-[#2563EB] transition">
+              <Link href="/messages" aria-label={`Messages${unreadMsg ? `, ${unreadMsg} non lu(s)` : ""}`} className="relative hidden sm:grid w-10 h-10 place-items-center rounded-xl border border-white/15 bg-white/5 text-slate-200 hover:border-[#F97316] hover:text-white transition">
                 <MessageSquare size={18} />
                 {unreadMsg > 0 && <span className="absolute -top-1.5 -end-1.5 bg-red-600 text-white text-[11px] font-bold rounded-full min-w-5 h-5 grid place-items-center px-1">{unreadMsg}</span>}
               </Link>
-              <Link href="/dashboard#notifications" aria-label={`Notifications${unreadNotif ? `, ${unreadNotif} non lue(s)` : ""}`} className="relative hidden sm:grid w-10 h-10 place-items-center rounded-xl border border-slate-200 bg-white hover:border-[#2563EB] hover:text-[#2563EB] transition">
+              <Link href="/dashboard#notifications" aria-label={`Notifications${unreadNotif ? `, ${unreadNotif} non lue(s)` : ""}`} className="relative hidden sm:grid w-10 h-10 place-items-center rounded-xl border border-white/15 bg-white/5 text-slate-200 hover:border-[#F97316] hover:text-white transition">
                 <Bell size={18} />
                 {unreadNotif > 0 && <span className="absolute -top-1.5 -end-1.5 bg-red-600 text-white text-[11px] font-bold rounded-full min-w-5 h-5 grid place-items-center px-1">{unreadNotif}</span>}
               </Link>
               <div className="relative">
-                <button onClick={() => setUserMenu(v => !v)} aria-expanded={userMenu} aria-haspopup="menu" aria-label="Menu du compte" className="flex items-center gap-1.5 sm:gap-2 rounded-xl border border-slate-200 bg-white ps-1 pe-1.5 sm:ps-1.5 sm:pe-2.5 py-1.5 hover:border-[#2563EB] transition">
+                <button onClick={() => setUserMenu(v => !v)} aria-expanded={userMenu} aria-haspopup="menu" aria-label="Menu du compte" className="flex items-center gap-1.5 sm:gap-2 rounded-xl border border-white/15 bg-white/5 text-white ps-1 pe-1.5 sm:ps-1.5 sm:pe-2.5 py-1.5 hover:border-[#F97316] transition">
                   <Avatar name={me.name} size={28} />
                   <span className="hidden md:block text-sm font-bold max-w-28 truncate">{me.name.split("—")[0].trim()}</span>
-                  <ChevronDown size={15} className="text-slate-500 hidden sm:block" />
+                  <ChevronDown size={15} className="text-slate-400 hidden sm:block" />
                 </button>
                 {userMenu && (
                   <div role="menu" aria-label="Compte" className="absolute end-0 mt-2 w-[min(15rem,calc(100vw-2rem))] card p-2 shadow-2xl anim-fade-up z-50">
                     <p className="px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-500">{me.role === "company" ? "Espace entreprise" : "Espace agent"}</p>
                     {([["/dashboard", "Tableau de bord", LayoutDashboard], ["/paiement", "Paiements et commissions", BadgeCheck], ["/messages", "Messages", MessageSquare], ["/parametres", "Profil et paramètres", Settings]] as const).map(([h, label, Icon]) => (
-                      <Link key={h + label} href={h} role="menuitem" onClick={() => setUserMenu(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-50 hover:text-[#2563EB]"><Icon size={16} />{label}</Link>
+                      <Link key={h + label} href={h} role="menuitem" onClick={() => setUserMenu(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-orange-50 hover:text-[#C2410C]"><Icon size={16} />{label}</Link>
                     ))}
                     <button role="menuitem" onClick={async () => { await auth("/api/auth/logout", {}); location.href = "/"; }} className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50"><LogOut size={16} />Se déconnecter</button>
                   </div>
@@ -170,48 +167,43 @@ export function Nav() {
             </>
           ) : (
             <>
-              <Link href="/connexion" className="btn btn-ghost !py-2.5 !px-3 text-sm hidden xl:inline-flex">{t(loc, "nav.login" as never)}</Link>
-              <Link href="/inscription" className="btn btn-p !py-2.5 !px-3 sm:!px-4 text-sm">
-                <span className="sm:hidden">S'inscrire</span><span className="hidden sm:inline">{t(loc, "nav.signup" as never)}</span>
-              </Link>
+              <Link href="/connexion" aria-current={active("/connexion") ? "page" : undefined} className="btn btn-ghost-dark !py-2.5 !px-3 text-sm hidden sm:inline-flex">{t(loc, "nav.login" as never)}</Link>
+              <Link href="/inscription" aria-current={active("/inscription") ? "page" : undefined} className="btn btn-p !py-2.5 !px-3 sm:!px-4 text-sm">{signupLabel}</Link>
             </>
           )}
-          <button className="xl:hidden w-9 h-9 sm:w-10 sm:h-10 grid place-items-center rounded-xl border border-slate-200 bg-white shrink-0" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} onClick={() => setOpen(!open)}>{open ? <X size={19} /> : <Menu size={19} />}</button>
+          <button className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 grid place-items-center rounded-xl border border-white/15 bg-white/5 text-white shrink-0" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} onClick={() => setOpen(!open)}>{open ? <X size={19} /> : <Menu size={19} />}</button>
         </div>
       </div>
       {open && (
-        <nav id="mobile-menu" aria-label="Navigation mobile" className="xl:hidden border-t border-slate-100 bg-white px-4 pt-3 pb-5 flex flex-col gap-0.5 text-[0.95rem] font-semibold max-h-[calc(100dvh-4rem)] overflow-y-auto anim-fade-up">
+        <nav id="mobile-menu" aria-label="Navigation mobile" className="lg:hidden border-t border-white/10 bg-[#070D1F] px-4 pt-3 pb-5 flex flex-col gap-0.5 text-[0.95rem] font-semibold text-slate-200 max-h-[calc(100dvh-4rem)] overflow-y-auto anim-fade-up">
           {me && (
             <>
               <p className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mt-1 mb-1">{me.role === "company" ? "Espace entreprise" : "Espace agent"}</p>
-              {([["/dashboard", "Tableau de bord"], ["/paiement", "Paiements et commissions"], ["/dashboard#paiements", "Mes ventes et factures"], ["/messages", "Messages"], ["/parametres", "Profil et paramètres"] ] as const).map(([h, label]) => (
-                <Link key={h + label} href={h} onClick={() => setOpen(false)} className="py-2.5 px-2 rounded-xl text-[#2563EB] hover:bg-blue-50">{label}</Link>
+              {([["/dashboard", "Tableau de bord"], ["/paiement", "Paiements et commissions"], ["/dashboard#paiements", "Mes ventes et factures"], ["/messages", "Messages"], ["/parametres", "Profil et paramètres"]] as const).map(([h, label]) => (
+                <Link key={h + label} href={h} onClick={() => setOpen(false)} className="py-2.5 px-2 rounded-xl text-[#93C5FD] hover:bg-white/5">{label}</Link>
               ))}
-              <button onClick={async () => { await auth("/api/auth/logout", {}); location.href = "/"; }} className="py-2.5 px-2 rounded-xl text-left text-red-600">Se déconnecter</button>
+              <button onClick={async () => { await auth("/api/auth/logout", {}); location.href = "/"; }} className="py-2.5 px-2 rounded-xl text-start text-red-400">Se déconnecter</button>
               <p className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mt-3 mb-1">Plateforme</p>
             </>
           )}
           {links.map(([h, k]) => (
-            <Link key={h} href={h} onClick={() => setOpen(false)} aria-current={active(h) ? "page" : undefined} className={`py-2.5 px-2 rounded-xl ${active(h) ? "text-[#2563EB] bg-blue-50" : ""}`}>{t(loc, k as never)}</Link>
+            <Link key={h} href={h} onClick={() => setOpen(false)} aria-current={active(h) ? "page" : undefined} className={`py-2.5 px-2 rounded-xl ${active(h) ? "text-white bg-orange-500/15" : "hover:bg-white/5"}`}>{t(loc, k as never)}</Link>
           ))}
-          {!me && <Link href="/paiement" onClick={() => setOpen(false)} className="py-2.5 px-2 rounded-xl">Paiement & commissions</Link>}
-          <Link href="/aide" onClick={() => setOpen(false)} className="py-2.5 px-2 rounded-xl">Centre d'aide</Link>
-          {!me && <Link href="/connexion" onClick={() => setOpen(false)} className="btn btn-o mt-3">Se connecter</Link>}
-          {!me && <Link href="/inscription" onClick={() => setOpen(false)} className="btn btn-p mt-2">Créer un compte gratuit</Link>}
+          {!me && <Link href="/connexion" onClick={() => setOpen(false)} aria-current={active("/connexion") ? "page" : undefined} className="btn btn-o-dark mt-3">{t(loc, "nav.login" as never)}</Link>}
         </nav>
       )}
     </header>
-    {/* Barre d'onglets mobile : accès rapide aux pages clés + assistant */}
-    <nav aria-label="Accès rapides" className="mobile-tabbar md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 bg-white/95 backdrop-blur border-t border-slate-200">
+    {/* Barre d'onglets mobile : accès rapide + assistant (seule entrée chat sur mobile) */}
+    <nav aria-label="Accès rapides" className="mobile-tabbar md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 bg-[#070D1F]/95 backdrop-blur border-t border-white/10">
       {([["/", "Accueil", Home], ["/missions", "Missions", Search], ["/agents", "Agents", Users], [me ? "/dashboard" : "/connexion", me ? "Espace" : "Compte", LayoutDashboard]] as const).map(([h, label, Icon]) => {
-        const on = active(h);
+        const on = h === "/" ? path === "/" : active(h);
         return (
-          <Link key={h} href={h} aria-current={on ? "page" : undefined} className={`flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[3.5rem] text-[11px] font-bold ${on ? "text-[#2563EB]" : "text-slate-500"}`}>
+          <Link key={h} href={h} aria-current={on ? "page" : undefined} className={`flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[3.5rem] text-[11px] font-bold ${on ? "text-[#FB923C]" : "text-slate-400"}`}>
             <Icon size={20} aria-hidden="true" />{label}
           </Link>
         );
       })}
-      <button type="button" onClick={() => window.dispatchEvent(new Event("sellink:chat"))} className="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[3.5rem] text-[11px] font-bold text-slate-500 hover:text-[#2563EB] transition" aria-label="Ouvrir l'assistant Sellink">
+      <button type="button" onClick={() => window.dispatchEvent(new Event("sellink:chat"))} className="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[3.5rem] text-[11px] font-bold text-slate-400 hover:text-[#FB923C] transition" aria-label="Ouvrir l'assistant Sellink">
         <MessageCircle size={20} aria-hidden="true" />Assistant
       </button>
     </nav>
@@ -223,40 +215,36 @@ export function Nav() {
 export function Footer() {
   const col = "flex flex-col gap-2.5 min-w-0";
   const h = "font-extrabold text-white mb-1.5 text-[0.95rem]";
-  const linkCls = "hover:text-white transition break-safe w-fit max-w-full";
+  const linkCls = "hover:text-[#FDBA74] transition break-safe w-fit max-w-full";
+  // Four groups, each destination appears exactly once.
+  const groups: [string, [string, string][]][] = [
+    ["Plateforme", [["/missions", "Missions"], ["/agents", "Agents commerciaux"], ["/entreprises", "Entreprises"], ["/comment-ca-marche", "Comment ça marche"], ["/tarifs", "Tarifs"], ["/a-propos", "À propos"]]],
+    ["Entreprises", [["/inscription?role=company", "Publier une mission"], ["/paiement", "Paiement & commissions"], ["/faq", "FAQ"], ["/contact", "Contact"]]],
+    ["Commerciaux", [["/inscription?role=rep", "Créer mon profil commercial"], ["/inscription", "Inscription gratuite"], ["/connexion", "Connexion"], ["/aide", "Centre d'aide"], ["/statut", "État du service"]]],
+    ["Informations légales", [["/conditions", "Conditions d'utilisation"], ["/confidentialite", "Confidentialité"], ["/mentions-legales", "Mentions légales"], ["/cookies", "Cookies"], ["/remboursement", "Annulation et remboursement"]]],
+  ];
   return (
-    <footer className="bg-[#0A1128] text-slate-400 mt-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
-      <div className="container-x pt-12 pb-10 sm:py-14 grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-5 lg:gap-10 text-sm">
-        <div className="col-span-2 lg:col-span-2 min-w-0">
-          <p className="flex items-center gap-2.5"><span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] grid place-items-center text-white font-extrabold text-lg">S</span><span className="font-extrabold text-white text-xl">Sell<span className="text-[#60A5FA]">ink</span></span></p>
-          <p className="mt-3 font-bold text-white text-base">Vendez plus. Recrutez zéro.</p>
-          <p className="mt-2 leading-relaxed max-w-sm">La marketplace commerciale du Maroc : inscription gratuite, publication gratuite, commission de 10% seulement après une vente confirmée (7% commercial, 3% Sellink).</p>
+    <footer className="bg-[#070D1F] text-slate-400 border-t border-white/10 mt-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
+      <div className="container-x pt-12 pb-10 sm:py-14 grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-[1.5fr_repeat(4,minmax(0,1fr))] lg:gap-10 text-sm">
+        <div className="col-span-2 lg:col-span-1 min-w-0">
+          <p className="flex items-center gap-2.5"><span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] grid place-items-center text-white font-extrabold text-lg">S</span><span className="font-extrabold text-white text-xl">Sell<span className="text-[#FB923C]">ink</span></span></p>
+          <p className="mt-3 font-bold text-white text-base">Développez vos ventes. Sans recrutement fixe.</p>
+          <p className="mt-2 leading-relaxed max-w-sm">La marketplace commerciale du Maroc : inscription gratuite, publication gratuite, commission de 10 % seulement après une vente confirmée (7 % commercial, 3 % Sellink).</p>
           <div className="flex flex-wrap gap-2 mt-5 text-xs font-bold">
             <span className="bg-white/10 rounded-full px-3 py-1.5">Maroc · MAD</span>
             <span className="bg-white/10 rounded-full px-3 py-1.5">Casablanca GMT+1</span>
             <span className="bg-white/10 rounded-full px-3 py-1.5">FR · EN · عربي (RTL)</span>
           </div>
-          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-4 mt-5 text-sm font-semibold">
+          <div className="flex flex-col gap-2 mt-5 text-sm font-semibold">
             <a href="mailto:nacreddinehasba@gmail.com" className="break-all hover:text-white transition">nacreddinehasba@gmail.com</a>
             <a href="https://wa.me/212600324491" target="_blank" rel="noopener noreferrer" className="text-[#34D399] hover:text-[#6EE7B7] transition">WhatsApp : 0600 324491</a>
           </div>
         </div>
-        <nav className={col} aria-label="Plateforme"><p className={h}>Plateforme</p>
-          <Link className={linkCls} href="/">Accueil</Link><Link className={linkCls} href="/missions">Missions</Link>
-          <Link className={linkCls} href="/agents">Agents commerciaux</Link><Link className={linkCls} href="/entreprises">Entreprises</Link>
-          <Link className={linkCls} href="/comment-ca-marche">Comment ça marche</Link><Link className={linkCls} href="/tarifs">Tarifs</Link><Link className={linkCls} href="/paiement">Paiement & commissions</Link>
-        </nav>
-        <nav className={col} aria-label="Sellink"><p className={h}>Sellink</p>
-          <Link className={linkCls} href="/a-propos">À propos</Link><Link className={linkCls} href="/faq">FAQ</Link>
-          <Link className={linkCls} href="/aide">Centre d'aide</Link><Link className={linkCls} href="/contact">Contact</Link>
-          <Link className={linkCls} href="/inscription">Créer un compte</Link>
-          <Link className={linkCls} href="/connexion">Se connecter</Link>
-          <Link className={linkCls} href="/statut">État du service</Link>
-        </nav>
-        <nav className={col} aria-label="Légal"><p className={h}>Légal</p>
-          <Link className={linkCls} href="/conditions">Conditions d'utilisation</Link><Link className={linkCls} href="/confidentialite">Confidentialité</Link>
-          <Link className={linkCls} href="/mentions-legales">Mentions légales</Link><Link className={linkCls} href="/cookies">Cookies</Link><Link className={linkCls} href="/remboursement">Annulation et remboursement</Link>
-        </nav>
+        {groups.map(([title, links]) => (
+          <nav key={title} className={col} aria-label={title}><p className={h}>{title}</p>
+            {links.map(([href, label]) => <Link key={href} className={linkCls} href={href}>{label}</Link>)}
+          </nav>
+        ))}
       </div>
       <div className="border-t border-white/10"><div className="container-x py-5 flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-between text-xs text-slate-400">
         <p>© {new Date().getFullYear()} Sellink — Marketplace commerciale du Maroc.</p>
@@ -269,23 +257,26 @@ export function Footer() {
 export function Demo() { return <span className="badge badge-amber">démo</span>; }
 export function Verified() { return <span className="badge badge-green"><BadgeCheck size={13} />vérifié</span>; }
 
-export function MissionCard({ m, showViews = false }: { m: Mission; showViews?: boolean }) {
+export function MissionCard({ m, showViews = false, dark = false }: { m: Mission; showViews?: boolean; dark?: boolean }) {
+  const c = dark
+    ? { card: "card-dark card-dark-hover", meta: "text-slate-400", sector: "badge-accent-dark", title: "group-hover:text-[#FDBA74]", desc: "text-slate-300", commission: "text-[#FB923C]", sub: "text-slate-500", view: "btn-o-dark" }
+    : { card: "card card-hover", meta: "text-slate-500", sector: "badge-blue", title: "group-hover:text-[#2563EB]", desc: "text-slate-600", commission: "text-[#2563EB]", sub: "text-slate-500", view: "btn-o" };
   return (
-    <article className="card card-hover p-5 flex flex-col group">
-      <div className="flex gap-2 items-center flex-wrap text-xs text-slate-500">
-        <span className="badge badge-blue">{m.sector}</span>
+    <article className={`${c.card} p-5 flex flex-col group`}>
+      <div className={`flex gap-2 items-center flex-wrap text-xs ${c.meta}`}>
+        <span className={`badge ${c.sector}`}>{m.sector}</span>
         <span className="inline-flex items-center gap-1 font-semibold"><MapPin size={13} />{m.city}</span>
         {m.mode && <span className="font-semibold">· {m.mode}</span>}
         {m.demo && <Demo />}
-        <span className={`badge ${m.status === "publiée" || !m.status ? "badge-green" : "badge-gray"} ms-auto`}>{m.status ?? "publiée"}</span>
+        <span className={`badge ${m.status === "publiée" || !m.status ? "badge-green" : dark ? "badge-on-dark" : "badge-gray"} ms-auto`}>{m.status ?? "publiée"}</span>
       </div>
-      <h3 className="font-bold text-[1.05rem] mt-2.5 leading-snug group-hover:text-[#2563EB] transition">{m.title}</h3>
-      <p className="text-sm text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">{m.description}</p>
-      <p className="text-sm font-extrabold text-[#2563EB] mt-3">{m.commission}</p>
-      <p className="text-xs text-slate-500 mt-1">{m.companyName} · {timeAgo(m.createdAt)}</p>
-      {showViews && typeof m.views === "number" && <p className="text-xs font-semibold text-slate-500 mt-1.5 inline-flex items-center gap-1"><Eye size={13} />{m.views} vue{m.views > 1 ? "s" : ""}</p>}
+      <h3 className={`font-bold text-[1.05rem] mt-2.5 leading-snug ${c.title} transition`}>{m.title}</h3>
+      <p className={`text-sm ${c.desc} mt-1.5 line-clamp-2 leading-relaxed`}>{m.description}</p>
+      <p className={`text-sm font-extrabold ${c.commission} mt-3`}>{m.commission}</p>
+      <p className={`text-xs ${c.sub} mt-1`}>{m.companyName} · {timeAgo(m.createdAt)}</p>
+      {showViews && typeof m.views === "number" && <p className={`text-xs font-semibold ${c.meta} mt-1.5 inline-flex items-center gap-1`}><Eye size={13} />{m.views} vue{m.views > 1 ? "s" : ""}</p>}
       <div className="flex gap-2 mt-4 pt-1 mt-auto">
-        <Link href={`/missions/${m.id}`} className="btn btn-o !py-2 text-sm flex-1">Voir la mission</Link>
+        <Link href={`/missions/${m.id}`} className={`btn ${c.view} !py-2 text-sm flex-1`}>Voir la mission</Link>
         <Link href={`/missions/${m.id}`} className="btn btn-p !py-2 text-sm flex-1">Postuler</Link>
       </div>
     </article>
@@ -308,11 +299,11 @@ export function UserCard({ u }: { u: User }) {
   );
 }
 
-export function Empty({ text, cta, href }: { text: string; cta?: string; href?: string }) {
+export function Empty({ text, cta, href, dark = false }: { text: string; cta?: string; href?: string; dark?: boolean }) {
   return (
-    <div className="card p-10 text-center">
-      <div className="w-14 h-14 mx-auto rounded-2xl bg-blue-50 grid place-items-center text-[#2563EB]"><Search size={24} /></div>
-      <p className="text-slate-600 mt-4 max-w-md mx-auto leading-relaxed">{text}</p>
+    <div className={dark ? "empty-state-dark" : "empty-state"}>
+      <div className={`w-14 h-14 mx-auto rounded-2xl grid place-items-center ${dark ? "bg-orange-500/15 text-[#FB923C]" : "bg-blue-50 text-[#2563EB]"}`}><Search size={24} /></div>
+      <p className={`${dark ? "text-slate-300" : "text-slate-600"} mt-4 max-w-md mx-auto leading-relaxed`}>{text}</p>
       {cta && href && <Link href={href} className="btn btn-p mt-5">{cta}</Link>}
     </div>
   );
@@ -426,14 +417,14 @@ export function ApplicationTracker({ status }: { status: string }) {
   );
 }
 
-/** En-tête de section standard */
-export function SectionHead({ eyebrow, title, sub, action }: { eyebrow?: string; title: string; sub?: string; action?: React.ReactNode }) {
+/** En-tête de section standard (dark = sur fond navy) */
+export function SectionHead({ eyebrow, title, sub, action, dark = false }: { eyebrow?: string; title: string; sub?: string; action?: React.ReactNode; dark?: boolean }) {
   return (
     <div className="flex flex-wrap justify-between items-end gap-4">
       <div className="max-w-2xl">
-        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h2 className="text-2xl sm:text-[2rem] font-extrabold mt-2 leading-tight">{title}</h2>
-        {sub && <p className="text-slate-500 mt-2 leading-relaxed">{sub}</p>}
+        {eyebrow && <p className={dark ? "eyebrow-light" : "eyebrow"}>{eyebrow}</p>}
+        <h2 className={`text-[length:var(--text-title)] font-extrabold mt-2 leading-tight ${dark ? "text-white" : ""}`}>{title}</h2>
+        {sub && <p className={`${dark ? "text-slate-300" : "text-slate-500"} mt-2 leading-relaxed`}>{sub}</p>}
       </div>
       {action}
     </div>

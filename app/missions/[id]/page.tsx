@@ -1,14 +1,18 @@
+import "@/components/marketplace.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Briefcase, Building2, CheckCircle2, Clock, Eye, Info, MapPin, ShieldCheck, TrendingUp } from "lucide-react";
-import { db, publicUser, dbReady } from "@/lib/server";
+import {
+  Briefcase, Building2, CheckCircle2, Clock, Eye, Info, MapPin, Package,
+  ShieldCheck, Target, TrendingUp, Users,
+} from "lucide-react";
+import { db, dbReady } from "@/lib/server";
 import { fmtMAD, timeAgo } from "@/lib/store";
-import { Avatar, Demo, MissionCard, StatusBadge } from "@/components/ui";
-
-const fmtDate = (iso: string) => new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(new Date(iso));
+import { MkAvatar, MkDemoBadge, MkMissionCard, MkTrustBadge } from "@/components/mission/mission-card";
 import { ApplyForm } from "@/components/mission/apply-form";
 import { CommissionSimulator } from "@/components/mission/commission-simulator";
 import { MissionActions } from "@/components/mission/mission-actions";
+
+const fmtDate = (iso: string) => new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(new Date(iso));
 
 // Fiche mission rendue côté serveur à chaque requête : contenu complet dans le HTML initial
 // (SEO, partage, robots) et page « introuvable » correcte pour un identifiant inconnu.
@@ -53,143 +57,239 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     ],
   };
 
+  const facts = [
+    { icon: Briefcase, label: "Type de contrat", value: m.contract || "Mission ponctuelle" },
+    { icon: MapPin, label: "Zone", value: m.city },
+    { icon: Users, label: "Mode de travail", value: m.mode || "À préciser avec l'entreprise" },
+    { icon: Building2, label: "Secteur", value: m.sector },
+    { icon: TrendingUp, label: "Rémunération", value: "10 % après vente confirmée" },
+    { icon: Clock, label: "Publiée le", value: fmtDate(m.createdAt) },
+  ];
+
   return (
-    <div className="container-x pt-8 pb-24 lg:py-12">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
+    <div className="mk">
+      <div className="mk-inner" style={{ paddingBottom: "7rem" }}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
 
-      <nav aria-label="Fil d'Ariane" className="text-sm font-semibold text-slate-500 flex items-center gap-2 flex-wrap">
-        <Link href="/" className="hover:text-[#2563EB]">Accueil</Link><span aria-hidden>/</span>
-        <Link href="/missions" className="hover:text-[#2563EB]">Missions</Link><span aria-hidden>/</span>
-        <span className="text-slate-800 truncate max-w-72">{m.title}</span>
-      </nav>
+        <nav aria-label="Fil d'Ariane" className="mk-crumbs">
+          <Link href="/">Accueil</Link><span aria-hidden>/</span>
+          <Link href="/missions">Missions</Link><span aria-hidden>/</span>
+          <span className="mk-crumb-current">{m.title}</span>
+        </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-8 mt-6 items-start">
-        <div className="min-w-0">
-          <article className="card p-6 sm:p-9">
-            <div className="flex flex-wrap gap-2 items-center text-xs">
-              <span className="badge badge-blue">{m.sector}</span>
-              <span className="badge badge-gray inline-flex items-center gap-1"><MapPin size={12} />{m.city}</span>
-              {m.mode && <span className="badge badge-gray">{m.mode}</span>}
-              <StatusBadge status={m.status ?? "publiée"} />
-              {m.demo && <Demo />}
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mt-4 leading-tight">{m.title}</h1>
-            <div className="flex flex-wrap items-center gap-3 mt-4">
-              {company && <Avatar name={company.name} size={36} />}
-              <p className="text-sm font-semibold text-slate-600">{m.companyName}</p>
-              <span className="text-slate-300" aria-hidden>•</span>
-              <p className="text-sm text-slate-500 inline-flex items-center gap-1"><Clock size={13} />Publiée {timeAgo(m.createdAt)}</p>
-              {typeof m.views === "number" && <p className="text-sm text-slate-500 inline-flex items-center gap-1"><Eye size={13} />{m.views + 1} vues</p>}
-              {applicants > 0 && <p className="text-sm text-slate-500 inline-flex items-center gap-1"><Briefcase size={13} />{applicants} candidature(s)</p>}
-            </div>
-
-            <MissionActions missionId={m.id} title={m.title} />
-            {company && (
-              <div className="mt-2">
-                <Link href={`/entreprises/${company.id}`} className="btn btn-o !py-2 text-sm"><Building2 size={15} />Voir l&apos;entreprise</Link>
+        <div className="mk-detail-layout">
+          <div style={{ minWidth: 0 }}>
+            <article className="mk-article">
+              <div className="mk-card-top">
+                <span className="mk-badge mk-badge-sector">{m.sector}</span>
+                <span className="mk-badge mk-badge-gray"><MapPin size={12} />{m.city}</span>
+                {m.mode && <span className="mk-badge mk-badge-gray">{m.mode}</span>}
+                <span className={`mk-badge ${open ? "mk-badge-open" : "mk-badge-gray"}`}>{m.status ?? "publiée"}</span>
+                {m.demo && <MkDemoBadge />}
               </div>
-            )}
 
-            <hr className="my-7 border-slate-100" />
-            <h2 className="font-extrabold text-xl">Description de la mission</h2>
-            <div className="mt-3 text-[15px] leading-relaxed text-slate-700 whitespace-pre-line">{m.description}</div>
+              <h1 className="mk-h1">{m.title}</h1>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-7">
-              {[
-                { icon: Briefcase, label: "Type de contrat", value: m.contract || "Mission ponctuelle" },
-                { icon: MapPin, label: "Zone", value: m.city },
-                { icon: TrendingUp, label: "Rémunération", value: "10 % après vente" },
-              ].map(({ icon: Icon, label, value }) => (
-                <div key={label} className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
-                  <span className="w-8 h-8 rounded-xl bg-white grid place-items-center text-[#2563EB] shadow-sm"><Icon size={15} /></span>
-                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500 mt-2.5">{label}</p>
-                  <p className="font-bold text-sm mt-0.5">{value}</p>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: ".7rem 1rem", marginTop: "1.1rem" }}>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: ".6rem", minWidth: 0 }}>
+                  {company && <MkAvatar name={company.name} size={38} square />}
+                  <span style={{ fontWeight: 700, fontSize: ".94rem" }}>{m.companyName}</span>
+                  {company && <MkTrustBadge u={company} feminine />}
+                </span>
+                <span className="mk-meta" style={{ marginTop: 0 }}>
+                  <span><Clock size={14} />Publiée {timeAgo(m.createdAt)}</span>
+                  {typeof m.views === "number" && <span><Eye size={14} />{m.views + 1} vues</span>}
+                  {applicants > 0 && <span><Briefcase size={14} />{applicants} candidature(s)</span>}
+                </span>
+              </div>
+
+              <div className="mk-actions-row">
+                <MissionActions missionId={m.id} title={m.title} />
+                {company && (
+                  <Link href={`/entreprises/${company.id}`} className="mk-btn mk-btn-ghost mk-btn-sm">
+                    <Building2 size={15} />Voir l&apos;entreprise
+                  </Link>
+                )}
+                {open && <a href="#postuler" className="mk-btn mk-btn-primary mk-btn-sm">Postuler</a>}
+              </div>
+
+              <hr className="mk-hr" />
+              <h2 className="mk-h2">Description de la mission</h2>
+              <div className="mk-body">{m.description}</div>
+
+              {(company?.products || company?.targetCustomers) && (
+                <>
+                  <hr className="mk-hr" />
+                  <h2 className="mk-h2">Produit, service et cible</h2>
+                  <dl className="mk-facts mk-facts-2">
+                    {company.products && (
+                      <div className="mk-fact">
+                        <span className="mk-fact-icon"><Package size={15} /></span>
+                        <dt>Produit / service à vendre</dt>
+                        <dd>{company.products}</dd>
+                      </div>
+                    )}
+                    {company.targetCustomers && (
+                      <div className="mk-fact">
+                        <span className="mk-fact-icon"><Target size={15} /></span>
+                        <dt>Clients cibles</dt>
+                        <dd>{company.targetCustomers}</dd>
+                      </div>
+                    )}
+                  </dl>
+                </>
+              )}
+
+              <hr className="mk-hr" />
+              <h2 className="mk-h2">Cadre de la mission</h2>
+              <dl className="mk-facts">
+                {facts.map(({ icon: Icon, label, value }) => (
+                  <div key={label} className="mk-fact">
+                    <span className="mk-fact-icon"><Icon size={15} /></span>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {(company?.preferredProfiles || company?.targetCities) && (
+                <dl className="mk-facts mk-facts-2">
+                  {company.preferredProfiles && (
+                    <div className="mk-fact">
+                      <span className="mk-fact-icon"><Users size={15} /></span>
+                      <dt>Profil recherché</dt>
+                      <dd>{company.preferredProfiles}</dd>
+                    </div>
+                  )}
+                  {company.targetCities && (
+                    <div className="mk-fact">
+                      <span className="mk-fact-icon"><MapPin size={15} /></span>
+                      <dt>Zones ciblées</dt>
+                      <dd>{company.targetCities}</dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+            </article>
+
+            <section className="mk-section" aria-labelledby="commission-h">
+              <h2 id="commission-h" className="mk-h2"><ShieldCheck size={20} />Comment vous êtes payé</h2>
+              <p className="mk-body" style={{ whiteSpace: "normal" }}>{m.commission}</p>
+              <div className="mk-split" aria-hidden="true">
+                <div className="mk-split-agent" />
+                <div className="mk-split-sellink" />
+              </div>
+              <div className="mk-split-legend">
+                <div className="mk-split-cell is-agent">
+                  <p className="mk-aside-label">Part agent</p>
+                  <p className="mk-split-pct">7 %</p>
+                  <p className="mk-aside-sub">du montant confirmé, pour vous</p>
                 </div>
-              ))}
-            </div>
-          </article>
-
-          <section className="card p-6 sm:p-8 mt-6" aria-labelledby="commission-h">
-            <h2 id="commission-h" className="font-extrabold text-xl flex items-center gap-2"><ShieldCheck size={20} className="text-emerald-600" />Comment vous êtes payé</h2>
-            <p className="text-sm text-slate-600 mt-2">{m.commission}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
-              <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-emerald-700">Part agent</p><p className="text-2xl font-extrabold text-emerald-700 mt-1">7 %</p><p className="text-xs text-emerald-700/80 font-semibold">du montant confirmé</p></div>
-              <div className="rounded-2xl bg-blue-50 border border-blue-100 p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-[#2563EB]">Part Sellink</p><p className="text-2xl font-extrabold text-[#2563EB] mt-1">3 %</p><p className="text-xs text-[#2563EB]/80 font-semibold">service et médiation</p></div>
-              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-slate-500">Payé par</p><p className="text-2xl font-extrabold mt-1">Entreprise</p><p className="text-xs text-slate-500 font-semibold">virement sous 15 jours</p></div>
-            </div>
-            <CommissionSimulator />
-            <p className="text-xs text-blue-100 mt-3 leading-relaxed">Confirmation de la vente sous 7 jours par l&apos;entreprise · virement sous 15 jours · annulation ou retour sous 14 jours : commission annulée. Sellink ne détient pas les fonds.</p>
-          </section>
-
-          <section id="postuler" className="card p-6 sm:p-8 mt-6 scroll-mt-24" aria-labelledby="apply-h">
-            <h2 id="apply-h" className="font-extrabold text-xl">Postuler à cette mission</h2>
-            <p className="text-sm text-slate-500 mt-1.5">Gratuit. Une seule candidature par mission — vous pouvez la retirer depuis votre tableau de bord.</p>
-            <ApplyForm missionId={m.id} open={open} />
-          </section>
-
-          {related.length > 0 && (
-            <section className="mt-10" aria-labelledby="similaires">
-              <div className="flex items-end justify-between gap-3">
-                <h2 id="similaires" className="font-extrabold text-xl">Missions similaires</h2>
-                <Link href="/missions" className="text-sm font-bold text-[#2563EB]">Tout voir →</Link>
+                <div className="mk-split-cell is-sellink">
+                  <p className="mk-aside-label">Part Sellink</p>
+                  <p className="mk-split-pct">3 %</p>
+                  <p className="mk-aside-sub">service et médiation</p>
+                </div>
+                <div className="mk-split-cell">
+                  <p className="mk-aside-label">Total payé par l&apos;entreprise</p>
+                  <p className="mk-split-pct">10 %</p>
+                  <p className="mk-aside-sub">virement sous 15 jours</p>
+                </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">{related.map(x => <MissionCard key={x.id} m={x} />)}</div>
+              <CommissionSimulator />
+              <p className="mk-note">
+                Confirmation de la vente sous 7 jours par l&apos;entreprise · virement sous 15 jours ·
+                annulation ou retour sous 14 jours : commission annulée. Sellink ne détient pas les fonds.
+              </p>
             </section>
-          )}
-        </div>
 
-        <aside className="lg:sticky lg:top-24 space-y-4">
-          <div className="card p-6">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Rémunération</p>
-            <p className="text-2xl font-extrabold mt-1">10 % <span className="text-base font-bold text-slate-500">après vente</span></p>
-            <p className="text-sm text-slate-500 mt-1">7 % agent · 3 % Sellink · 0 MAD pour postuler</p>
-            <div className="mt-4 rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-sm font-semibold text-emerald-800">
-              Exemple : {fmtMAD(10000)} de vente → {fmtMAD(700)} pour vous
-            </div>
-            {open ? (
-              <a href="#postuler" className="btn btn-p w-full mt-4">Postuler maintenant</a>
-            ) : (
-              <Link href="/missions" className="btn btn-o w-full mt-4">Voir d&apos;autres missions</Link>
+            <section id="postuler" className="mk-section" aria-labelledby="apply-h">
+              <h2 id="apply-h" className="mk-h2">Postuler à cette mission</h2>
+              <p style={{ fontSize: ".92rem", color: "var(--mk-muted)", marginTop: ".5rem", lineHeight: 1.6 }}>
+                {open
+                  ? "Gratuit. Une seule candidature par mission — vous pouvez la retirer depuis votre tableau de bord."
+                  : "Cette mission n'accepte plus de candidatures."}
+              </p>
+              <ApplyForm missionId={m.id} open={open} />
+            </section>
+
+            {related.length > 0 && (
+              <section style={{ marginTop: "2.6rem" }} aria-labelledby="similaires">
+                <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: ".8rem" }}>
+                  <h2 id="similaires" className="mk-h2">Missions similaires</h2>
+                  <Link href="/missions" style={{ fontSize: ".9rem", fontWeight: 700, color: "var(--mk-accent-2)" }}>Tout voir →</Link>
+                </div>
+                <div className="mk-grid-2">
+                  {related.map(x => <MkMissionCard key={x.id} m={x} />)}
+                </div>
+              </section>
             )}
-            <p className="text-xs text-slate-500 mt-3 text-center font-semibold">Inscription gratuite · sans engagement</p>
           </div>
 
-          {company && (
-            <div className="card p-6">
-              <div className="flex items-center gap-3">
-                <Avatar name={company.name} size={44} />
-                <div className="min-w-0"><p className="font-bold truncate">{company.name}</p><p className="text-xs text-slate-500">{company.city} · {company.sector}</p></div>
+          <aside className="mk-aside">
+            <div className="mk-aside-card is-accent">
+              <p className="mk-aside-label">Rémunération</p>
+              <p className="mk-aside-big">10 % <span>après vente confirmée</span></p>
+              <p className="mk-aside-sub">7 % pour vous · 3 % Sellink · 0 MAD pour postuler</p>
+              <div className="mk-example">
+                Exemple : {fmtMAD(10000)} de vente → {fmtMAD(700)} pour vous
               </div>
-              <p className="text-sm text-slate-600 mt-3 line-clamp-3">{company.bio}</p>
-              <div className="flex flex-wrap gap-2 mt-3 text-xs font-bold text-slate-500">
-                <span>{activeMissions} mission(s) active(s)</span>
-                {company.verificationStatus === "verified" && <span className="badge badge-green">Vérifiée</span>}
-              </div>
-              <Link href={`/entreprises/${company.id}`} className="btn btn-o w-full mt-4 !py-2 text-sm">Profil de l&apos;entreprise</Link>
-              <p className="sr-only">{publicUser(company).name}</p>
+              {open ? (
+                <a href="#postuler" className="mk-btn mk-btn-primary mk-btn-block" style={{ marginTop: "1.1rem" }}>Postuler maintenant</a>
+              ) : (
+                <Link href="/missions" className="mk-btn mk-btn-ghost mk-btn-block" style={{ marginTop: "1.1rem" }}>Voir d&apos;autres missions</Link>
+              )}
+              <p style={{ fontSize: ".8rem", color: "var(--mk-faint)", marginTop: ".8rem", textAlign: "center", fontWeight: 700 }}>
+                Inscription gratuite · sans engagement
+              </p>
             </div>
-          )}
 
-          <div className="card p-6">
-            <p className="font-extrabold flex items-center gap-2"><Info size={16} className="text-[#2563EB]" />Bon à savoir</p>
-            <ul className="mt-3 space-y-2 text-sm text-slate-600">
-              <li className="flex gap-2"><CheckCircle2 size={15} className="text-emerald-500 shrink-0 mt-0.5" />Aucun frais, aucune exclusivité.</li>
-              <li className="flex gap-2"><CheckCircle2 size={15} className="text-emerald-500 shrink-0 mt-0.5" />Les conditions sont écrites avant de postuler.</li>
-              <li className="flex gap-2"><CheckCircle2 size={15} className="text-emerald-500 shrink-0 mt-0.5" />Litiges médiés par Sellink sous 10 jours ouvrés.</li>
-            </ul>
-            <p className="text-xs text-slate-500 mt-3">Publiée le {fmtDate(m.createdAt)}</p>
-          </div>
-        </aside>
+            {company && (
+              <div className="mk-aside-card">
+                <div style={{ display: "flex", alignItems: "center", gap: ".8rem" }}>
+                  <MkAvatar name={company.name} size={46} square />
+                  <div style={{ minWidth: 0 }}>
+                    <p style={{ fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{company.name}</p>
+                    <p style={{ fontSize: ".8rem", color: "var(--mk-faint)", marginTop: ".15rem" }}>{company.city} · {company.sector}</p>
+                  </div>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: ".45rem", marginTop: ".9rem" }}>
+                  <MkTrustBadge u={company} feminine />
+                  <span className="mk-badge mk-badge-gray">{activeMissions} mission(s) active(s)</span>
+                </div>
+                {company.bio && (
+                  <p style={{ fontSize: ".9rem", color: "var(--mk-muted)", lineHeight: 1.65, marginTop: ".9rem", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                    {company.bio}
+                  </p>
+                )}
+                <Link href={`/entreprises/${company.id}`} className="mk-btn mk-btn-ghost mk-btn-sm mk-btn-block" style={{ marginTop: "1.1rem" }}>
+                  Profil de l&apos;entreprise
+                </Link>
+              </div>
+            )}
+
+            <div className="mk-aside-card">
+              <p className="mk-h2" style={{ fontSize: "1rem" }}><Info size={17} />Bon à savoir</p>
+              <ul className="mk-check-list">
+                <li><CheckCircle2 size={16} />Aucun frais, aucune exclusivité.</li>
+                <li><CheckCircle2 size={16} />Les conditions sont écrites avant de postuler.</li>
+                <li><CheckCircle2 size={16} />Litiges médiés par Sellink sous 10 jours ouvrés.</li>
+              </ul>
+              <p className="mk-note">Publiée le {fmtDate(m.createdAt)}</p>
+            </div>
+          </aside>
+        </div>
       </div>
 
       {open && (
-        <div className="lg:hidden fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom))] inset-x-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-2.5 flex items-center gap-3">
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Rémunération</p>
-            <p className="text-sm font-extrabold truncate">10 % · {fmtMAD(700)} pour vous</p>
+        <div className="mk-mobile-apply">
+          <div style={{ minWidth: 0 }}>
+            <p className="mk-aside-label">Rémunération</p>
+            <p style={{ fontSize: ".9rem", fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              10 % · 7 % pour vous
+            </p>
           </div>
-          <a href="#postuler" className="btn btn-p !py-2.5 ms-auto shrink-0">Postuler</a>
+          <a href="#postuler" className="mk-btn mk-btn-primary mk-btn-sm">Postuler</a>
         </div>
       )}
     </div>

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Send } from "lucide-react";
-import { useDB, Toast, MatchBar } from "@/components/ui";
+import { useDB, Toast } from "@/components/ui";
 import { matchScore, MATCH_CRITERIA } from "@/lib/match";
 import type { User, Mission } from "@/lib/store";
 
@@ -16,24 +16,44 @@ export function InviteForm({ agent }: { agent: User }) {
   const mission = missions.find(m => m.id === missionId);
   const match = mission ? matchScore(agent, mission) : null;
   return (
-    <section className="card p-6 sm:p-8 mt-6">
-      <h2 className="font-extrabold text-lg flex items-center gap-2"><Send size={18} className="text-[#2563EB]" />Inviter à postuler</h2>
-      <p className="text-sm text-slate-500 mt-1">L&apos;agent reçoit une notification avec votre mission. Gratuit, sans engagement.</p>
-      <div className="flex flex-wrap gap-3 items-end mt-4">
-        <div className="grow min-w-56">
+    <section className="mk-section" aria-labelledby="inviter-h">
+      <h2 id="inviter-h" className="mk-h2"><Send size={19} />Inviter à postuler</h2>
+      <p style={{ fontSize: ".92rem", color: "var(--mk-muted)", marginTop: ".5rem", lineHeight: 1.6 }}>
+        L&apos;agent reçoit une notification avec votre mission. Gratuit, sans engagement.
+      </p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: ".8rem", alignItems: "flex-end", marginTop: "1.1rem" }}>
+        <div style={{ flex: 1, minWidth: "14rem" }}>
           <label htmlFor="mission">Mission</label>
-          <select id="mission" className="input mt-1.5" value={missionId} onChange={e => setMissionId(e.target.value)}>
+          <select id="mission" className="mk-field" style={{ marginTop: ".4rem" }} value={missionId} onChange={e => setMissionId(e.target.value)}>
             <option value="">— Choisir une mission —</option>
             {missions.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}
           </select>
         </div>
-        <button type="button" className="btn btn-p" disabled={!missionId} onClick={async () => {
-          const x = await act("inviteRep", { repId: agent.id, missionId });
-          setMsg(x || "Invitation envoyée. L'agent la voit dans ses notifications.");
-        }}>Envoyer l&apos;invitation</button>
+        <button
+          type="button"
+          className="mk-btn mk-btn-primary"
+          disabled={!missionId}
+          onClick={async () => {
+            const x = await act("inviteRep", { repId: agent.id, missionId });
+            setMsg(x || "Invitation envoyée. L'agent la voit dans ses notifications.");
+          }}
+        >
+          Envoyer l&apos;invitation
+        </button>
       </div>
-      {match && <MatchBar score={match.score} reasons={match.reasons} label="Correspondance avec cette mission (démo)" />}
-      {match && <p className="text-xs text-slate-500 mt-2">{MATCH_CRITERIA}</p>}
+      {match && (
+        <div className="mk-match">
+          <div className="mk-match-head">
+            <span>Correspondance avec cette mission (démo)</span>
+            <span className="mk-match-score">{match.score}/100</span>
+          </div>
+          <div className="mk-match-track" role="progressbar" aria-valuenow={match.score} aria-valuemin={0} aria-valuemax={100} aria-label={`Correspondance : ${match.score} sur 100`}>
+            <div className="mk-match-fill" style={{ width: `${Math.min(100, Math.max(0, match.score))}%` }} />
+          </div>
+          {match.reasons.length > 0 && <ul>{match.reasons.map(r => <li key={r}>• {r}</li>)}</ul>}
+        </div>
+      )}
+      {match && <p className="mk-note">{MATCH_CRITERIA}</p>}
       <Toast msg={msg} kind={msg.includes("envoyée") ? "ok" : "err"} />
     </section>
   );

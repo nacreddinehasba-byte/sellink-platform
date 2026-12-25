@@ -7,7 +7,7 @@ import { PageTracker } from "@/components/page-tracker";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sellink-platform.vercel.app"),
-  title: { default: "Sellink — Vendez plus. Recrutez zéro.", template: "%s · Sellink" },
+  title: { default: "Sellink — Développez vos ventes. Sans recrutement fixe.", template: "%s · Sellink" },
   description: "Sellink connecte les entreprises marocaines aux commerciaux indépendants. Publiez vos missions gratuitement, trouvez le bon agent par ville et secteur, payez 10% seulement après une vente confirmée (7% commercial, 3% Sellink).",
   keywords: ["marketplace commerciale Maroc", "agents commerciaux indépendants", "missions commerciales", "commission après vente", "Casablanca", "Rabat"],
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
@@ -16,11 +16,11 @@ export const metadata: Metadata = {
   applicationName: "Sellink",
   formatDetection: { telephone: false },
   openGraph: {
-    title: "Sellink — Vendez plus. Recrutez zéro.",
+    title: "Sellink — Développez vos ventes. Sans recrutement fixe.",
     description: "La marketplace commerciale du Maroc : inscription gratuite, publication gratuite, commission de 10% seulement après une vente confirmée.",
     type: "website", locale: "fr_MA", siteName: "Sellink",
   },
-  twitter: { card: "summary_large_image", title: "Sellink — Vendez plus. Recrutez zéro.", description: "Connectez votre entreprise aux commerciaux indépendants. Payez seulement après une vente confirmée." },
+  twitter: { card: "summary_large_image", title: "Sellink — Développez vos ventes. Sans recrutement fixe.", description: "Connectez votre entreprise aux commerciaux indépendants. Payez seulement après une vente confirmée." },
   robots: { index: true, follow: true },
   alternates: { canonical: "/" },
 };
@@ -30,7 +30,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#0A1128" }, { media: "(prefers-color-scheme: dark)", color: "#0A1128" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#070D1F" }, { media: "(prefers-color-scheme: dark)", color: "#070D1F" }],
 };
 
 const jsonLd = {
@@ -38,7 +38,7 @@ const jsonLd = {
   "@type": "Organization",
   name: "Sellink",
   url: "https://sellink-platform.vercel.app",
-  slogan: "Vendez plus. Recrutez zéro.",
+  slogan: "Développez vos ventes. Sans recrutement fixe.",
   description: "Marketplace commerciale marocaine reliant entreprises et commerciaux indépendants.",
   areaServed: "MA",
   knowsAbout: ["missions commerciales", "agents commerciaux indépendants", "commission à la performance"],

@@ -29,15 +29,22 @@ export function MissionActions({ missionId, title }: { missionId: string; title:
   };
 
   return (
-    <div className="mt-6 flex flex-wrap gap-2">
-      <button type="button" onClick={async () => {
-        if (!window.localStorage.getItem("sellink-seen")) { /* premier clic : la session décide côté API */ }
-        const x = await act("toggleSavedMission", { missionId });
-        if (x) { setErr(x); setMsg(""); } else { setErr(""); setMsg(saved ? "Retirée de vos missions sauvegardées." : "Mission sauvegardée."); }
-      }} className="btn btn-o !py-2 text-sm">
+    <div style={{ display: "flex", flexWrap: "wrap", gap: ".55rem" }}>
+      <button
+        type="button"
+        aria-pressed={saved}
+        onClick={async () => {
+          if (!window.localStorage.getItem("sellink-seen")) { /* premier clic : la session décide côté API */ }
+          const x = await act("toggleSavedMission", { missionId });
+          if (x) { setErr(x); setMsg(""); } else { setErr(""); setMsg(saved ? "Retirée de vos missions sauvegardées." : "Mission sauvegardée."); }
+        }}
+        className="mk-btn mk-btn-ghost mk-btn-sm"
+      >
         {saved ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}{saved ? "Sauvegardée" : "Sauvegarder"}
       </button>
-      <button type="button" onClick={share} className="btn btn-o !py-2 text-sm"><Share2 size={15} />{copied ? "Lien copié !" : "Partager"}</button>
+      <button type="button" onClick={share} className="mk-btn mk-btn-ghost mk-btn-sm">
+        <Share2 size={15} />{copied ? "Lien copié !" : "Partager"}
+      </button>
       <Toast msg={msg || err} kind={err ? "err" : "ok"} />
     </div>
   );
