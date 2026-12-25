@@ -592,6 +592,41 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
   ok("vente dotée d'une référence de virement", !!withRef && /^SLK-\d{4}-\d{4}$/.test(withRef.ref));
 }
 
+// ---------- Sprint H : reçu de vente imprimable ----------
+{
+  const anon = await fetch(BASE + "/facture/inexistante-xyz");
+  const anonHtml = text(await anon.text());
+  // Le titre de page peut être rendu avant la redirection : on vérifie qu'aucune donnée de vente ne fuit.
+  ok("reçu fermé aux visiteurs anonymes",
+    !anonHtml.includes("Référence de virement") && !anonHtml.includes("Part du commercial") && /connexion/i.test(anonHtml),
+    `HTTP ${anon.status}`);
+
+  // Vente existante côté entreprise de test (déclarée plus haut par le commercial)
+  const salesList = (await call("/api/data", { cookie: co.cookie })).data.sales ?? [];
+  const target = salesList.find((x) => x.ref);
+  ok("la vente porte une référence et un identifiant", !!target?.id && !!target?.ref);
+
+  const recuRes = await fetch(BASE + `/facture/${target?.id ?? "none"}`, { headers: { cookie: co.cookie } });
+  const recuHtml = text(await recuRes.text());
+  ok("l'entreprise partie à la vente ouvre le reçu", recuRes.status === 200 && recuHtml.includes("Reçu de vente"));
+  ok("le reçu affiche la référence de virement", !!target && recuHtml.includes(target.ref));
+  ok("le reçu détaille la répartition 7 % / 3 %", recuHtml.includes("Part du commercial") && recuHtml.includes("Part Sellink"));
+  ok("le reçu refuse d'être une facture fiscale", recuHtml.includes("ne constitue pas une facture") || recuHtml.includes("ne vaut pas"));
+  ok("le reçu est en noindex", recuHtml.includes("noindex"));
+
+  // Un utilisateur hors de la vente ne doit pas voir le reçu
+  const outsiderReg = await call("/api/auth/register", { method: "POST", body: { role: "company", name: "Tiers " + stamp, email: `tiers${stamp}@test.local`, password: "motdepasse-tiers", city: "Rabat", sector: "Cosmétiques" } });
+  const outsider = await fetch(BASE + `/facture/${target?.id ?? "none"}`, { headers: { cookie: outsiderReg.cookie ?? "" } });
+  const outsiderHtml = text(await outsider.text());
+  ok("un tiers ne peut pas ouvrir le reçu",
+    !outsiderHtml.includes("Référence de virement") && (!target || !outsiderHtml.includes(target.ref)),
+    "le tiers voit des données de la vente");
+
+  // Styles d'impression et lien depuis le tableau de bord
+  ok("feuille de style d'impression présente", rf2("app/globals.css", "utf8").includes("@media print"));
+  ok("lien « Reçu imprimable » dans le tableau de bord", rf2("app/dashboard/page.tsx", "utf8").includes("/facture/"));
+}
+
 // ---------- Sprint B : qualité de code ----------
 {
   const pkg = JSON.parse(rf2("package.json", "utf8"));

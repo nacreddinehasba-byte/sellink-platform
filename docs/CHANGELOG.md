@@ -1,3 +1,37 @@
+## 2026-12-25 (10) — Reçu de vente imprimable (PDF via le navigateur)
+
+### Le besoin réel
+Demander un virement à un commercial sans document, c'est un rapprochement bancaire au téléphone.
+Chaque vente produit désormais un **reçu imprimable** : `Ctrl+P` (ou Partager → Imprimer sur mobile)
+l'enregistre en PDF, sans dépendance ni service tiers.
+
+### Ce que contient le reçu (`/facture/[saleId]`)
+- référence de virement `SLK-AAAA-NNNN`, mission, entreprise, commercial, référence client, dates,
+  statuts de vente et de paiement ;
+- le détail des montants : vente, commission 10 %, part commercial 7 %, part Sellink 3 %, et le
+  net à verser ;
+- la preuve déclarée et le nom de la pièce jointe s'ils existent ;
+- ICE / RC de l'entreprise quand ils sont renseignés (utile en comptabilité marocaine) ;
+- une mention explicite : **ce document n'est pas une facture fiscale** — Sellink n'encaisse pas les
+  fonds, prétendre le contraire serait faux.
+
+### Accès et confidentialité
+- Réservé aux **deux parties de la vente** et à l'administrateur ; un tiers reçoit « Reçu
+  indisponible », un visiteur anonyme est renvoyé vers la connexion.
+- Page en `noindex`, jamais dans le sitemap, aucune donnée envoyée à un tiers.
+- Rendu serveur (les montants ne transitent pas par du JS client).
+
+### Détails d'implémentation
+- Styles `@media print` : navigation, tab bar mobile et pied de page masqués, ombres retirées.
+- Lien « Reçu imprimable » ajouté sur chaque vente du tableau de bord.
+- Le reçu reste lisible même si le commercial a changé de nom depuis : les données sont figées à la
+  déclaration (nom du déclarant, intitulé de mission, montants).
+
+### Vérifications
+- **291 assertions** de parcours (+10) : accès anonyme sans fuite, accès entreprise, présence de la
+  référence, détail 7 %/3 %, mention « pas une facture fiscale », `noindex`, refus à un tiers.
+- 15 tests unitaires · `tsc` propre · lint 0 erreur.
+
 ## 2026-12-25 (9) — PostgreSQL vérifié de bout en bout (PGlite)
 
 ### Le doute levé

@@ -245,3 +245,12 @@
 @media (max-width: 767px) {
   .has-tabbar { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Impression : on garde le contenu, on retire la navigation et les éléments flottants. */
+@media print {
+  header, footer, nav, .mobile-tabbar, .skip-link { display: none !important; }
+  body { background: #fff !important; }
+  main { min-height: 0 !important; }
+  .card { border: 1px solid #e2e8f0 !important; box-shadow: none !important; }
+  a[href]::after { content: ""; }
+}
