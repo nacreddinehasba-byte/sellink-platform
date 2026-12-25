@@ -25,6 +25,11 @@ let lastFlushAt: string | null = null;
 let revision = 0;
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 let pending: unknown | null = null;
+// Reconnexion : une base peut démarrer après l'application (conteneur, base gérée).
+// On ne verrouille donc pas sur un échec définitif, on réessaie avec un délai croissant.
+let retryAt = 0;
+let attempts = 0;
+const BACKOFF_MS = [2_000, 5_000, 15_000, 60_000];
 
 export function pgConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL);
@@ -38,13 +43,15 @@ export function pgStatus() {
     lastFlushAt,
     revision,
     mode: "write-behind" as const,
+    retryInSeconds: pgState === "error" ? Math.max(0, Math.ceil((retryAt - Date.now()) / 1000)) : 0,
   };
 }
 
 async function connect(): Promise<Pg | null> {
   if (!pgConfigured()) return null;
   if (pg) return pg;
-  if (pgState === "error") return null; // pas de reconnexion à chaque requête
+  // En échec, on attend le prochain créneau de reconnexion au lieu de marteler la base.
+  if (pgState === "error" && Date.now() < retryAt) return null;
   pgState = "connecting";
   try {
     const { Pool } = (await import("pg")) as typeof import("pg");
@@ -66,11 +73,16 @@ async function connect(): Promise<Pg | null> {
     pg = { pool };
     pgState = "ok";
     pgError = null;
+    attempts = 0;
+    retryAt = 0;
     return pg;
   } catch (err) {
     pgState = "error";
     pgError = err instanceof Error ? err.message.slice(0, 200) : "connexion impossible";
-    console.warn(`[sellink] PostgreSQL indisponible (${pgError}) — bascule sur le stockage local.`);
+    const delay = BACKOFF_MS[Math.min(attempts, BACKOFF_MS.length - 1)];
+    attempts += 1;
+    retryAt = Date.now() + delay;
+    console.warn(`[sellink] PostgreSQL indisponible (${pgError}) — nouvelle tentative dans ${Math.round(delay / 1000)} s, stockage local en attendant.`);
     return null;
   }
 }

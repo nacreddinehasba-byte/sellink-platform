@@ -185,7 +185,7 @@ analytics respectueux, tests unitaires, back-office d'administration.
 
 | Constat P1/P2 | État | Vérification |
 |---|---|---|
-| PostgreSQL managé | 🟡 **prêt, non activé** | Réplication write-behind + hydratation, scripts `db:*`, `/api/health` expose l'état ; aucune base joignable ici pour exécuter le chemin connecté |
+| PostgreSQL managé | ✅ **vérifié (PGlite), à activer** | Réplication + hydratation prouvées de bout en bout par `npm run test:pg` (instance neuve qui retrouve l'état, mot de passe inclus, 10/10). Reste à fournir un `DATABASE_URL` hébergé : TLS, latence et concurrence multi-instances ne sont pas testés |
 | Analytics | ✅ | Compteur interne sans cookie ni IP, `Do Not Track` respecté, carte Trafic dans l'admin, documenté dans `/cookies` |
 | SPF / DKIM / DMARC | 🟡 **outillé, pas déployé** | `npm run email:dns` + `docs/EMAIL-DNS.md` ; les enregistrements DNS dépendent du domaine et de Resend |
 | Décision de paiement | ✅ **documentée** | `docs/PAIEMENT.md` + référence de virement `SLK-AAAA-NNNN` sur chaque vente |
