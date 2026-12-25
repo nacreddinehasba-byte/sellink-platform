@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight, FileText, Info, ShieldCheck } from "lucide-react";
+import { LegalLangNotice } from "@/components/legal-lang-notice";
 
 export type LegalSection = { id: string; heading: string; body: ReactNode };
 
@@ -29,6 +30,7 @@ export function LegalShell({ eyebrow, title, description, updated = "Dernière m
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mt-2">{title}</h1>
         <p className="text-slate-600 mt-3 leading-relaxed">{description}</p>
         <p className="text-xs font-bold text-slate-500 mt-3 inline-flex items-center gap-1.5"><FileText size={13} />{updated}</p>
+        <LegalLangNotice />
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-9 mt-9 items-start">

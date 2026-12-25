@@ -531,6 +531,26 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
   ok("les paramètres effacent la vraie clé de langue", rf2("app/parametres/page.tsx", "utf8").includes("LOCAL_STORAGE_KEYS"));
 }
 
+// ---------- Sprint E : tarifs et pages légales multilingues ----------
+{
+  const tarifs = await fetch(BASE + "/tarifs");
+  const tarifsHtml = text(await tarifs.text());
+  ok("/tarifs 200", tarifs.status === 200);
+  ok("/tarifs : titre et simulateur traduits (FR par défaut)",
+    tarifsHtml.includes("0 MAD pour commencer") && tarifsHtml.includes("Calculez votre commission"));
+  const tarifsSrc = rf2("app/tarifs/page.tsx", "utf8");
+  ok("/tarifs branché sur les traductions", tarifsSrc.includes("useLocale()") && tarifsSrc.includes("pricingPage."));
+  ok("/tarifs : plus de listes d'avantages figées en français", !tarifsSrc.includes("Inscription gratuite\", \"Publication"));
+
+  const legalSrc = rf2("components/legal-lang-notice.tsx", "utf8");
+  ok("bandeau « version française seule » présent (îlot client)", legalSrc.includes("legal.frOnly"));
+  ok("pages légales toujours rendues côté serveur", !rf2("components/legal.tsx", "utf8").includes("useLocale"));
+  const i18nSrc = rf2("lib/i18n.ts", "utf8");
+  ok("avertissement légal traduit en EN et AR", (i18nSrc.match(/"legal\.frOnly"/g) ?? []).length === 3);
+  const legalHtml = text(await (await fetch(BASE + "/conditions")).text());
+  ok("/conditions rend le sommaire légal", legalHtml.includes("Sommaire") && legalHtml.includes("Pages légales"));
+}
+
 // ---------- Sprint B : qualité de code ----------
 {
   const pkg = JSON.parse(rf2("package.json", "utf8"));

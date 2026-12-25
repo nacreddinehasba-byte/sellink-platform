@@ -1,3 +1,28 @@
+## 2026-12-25 (7) — Sprint E : tarifs multilingues et honnêteté des pages légales
+
+### `/tarifs` traduite FR / EN / AR
+- Page commerciale entièrement branchée sur le dictionnaire : titres, deux cartes d'offre,
+  simulateur de commission, règles (frais, paiement vérifié, annulation), notes TVA et devise —
+  **37 clés** (`pricingPage.*`).
+- Les deux listes d'avantages ne sont plus des tableaux figés en français : elles sont rendues
+  depuis les clés traduites.
+- Renommage `pricing.*` → `pricingPage.*` pour ne pas heurter la section tarifs de l'accueil
+  (clés déjà existantes) : `tsc` détectait la collision.
+
+### Pages légales : pas de fausse traduction
+- Un document juridique traduit à la va-vite est un risque, pas un progrès. Les quatre pages légales
+  restent **en français** (langue de référence), avec un **bandeau explicite** affiché uniquement
+  en EN/AR : « ce document n'est disponible qu'en français ; en cas de litige, la version française
+  fait foi ».
+- Le bandeau est un **îlot client** (`LegalLangNotice`) : les pages légales restent rendues côté
+  serveur (une première tentative avec `useLocale` dans `LegalShell` faisait échouer le prérendu de
+  `/conditions` — corrigé avant livraison).
+
+### Vérifications
+- **264 assertions** de parcours, 0 échec · 15 tests unitaires · `tsc --noEmit` propre · lint 0 erreur.
+- Nouveaux contrôles : `/tarifs` traduite et sans liste figée, bandeau légal présent, avertissement
+  traduit dans les trois langues, pages légales toujours server-rendered.
+
 ## 2026-12-25 (6) — Sprint D : multilingue des pages publiques
 
 ### Bug de fond corrigé : le sélecteur de langue ne traduisait que la navigation
