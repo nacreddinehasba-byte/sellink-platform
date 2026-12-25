@@ -15,7 +15,9 @@ const TEMPLATES = [
 export default function Page() {
   const { db, act } = useDB();
   const [f, setF] = useState({ title: "", sector: "", city: "Casablanca", description: "", commissionPayer: "entreprise", mode: "Terrain" });
-  const [sale, setSale] = useState({ missionId: "", amount: "", clientRef: "", evidence: "" });
+  const [sale, setSale] = useState<{ missionId: string; amount: string; clientRef: string; evidence: string; doc: { id: string; name: string } | null }>({ missionId: "", amount: "", clientRef: "", evidence: "", doc: null });
+  const [docBusy, setDocBusy] = useState(false);
+  const [docErr, setDocErr] = useState("");
   const [err, setErr] = useState("");
   const [ok, setOk] = useState("");
   const [pipeFilter, setPipeFilter] = useState<"toutes" | "en attente" | "acceptée" | "refusée">("toutes");
@@ -31,6 +33,19 @@ export default function Page() {
 
   if (!db) return <Skeleton />;
   if (!me) return <div className="max-w-md mx-auto px-4 py-14"><Empty text="Connectez-vous pour voir votre tableau de bord." cta="Connexion" href="/connexion" /></div>;
+
+  // Dépôt réel de la preuve (PDF/JPG/PNG ≤ 5 Mo) avant déclaration de vente.
+  const uploadProof = async (file: File) => {
+    setDocErr(""); setDocBusy(true);
+    try {
+      const fd = new FormData(); fd.append("file", file);
+      const r = await fetch("/api/documents", { method: "POST", body: fd });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { setDocErr(d.error ?? "Envoi impossible."); return; }
+      setSale(v => ({ ...v, doc: d.document }));
+    } catch { setDocErr("Envoi impossible : vérifiez votre connexion."); }
+    finally { setDocBusy(false); }
+  };
 
   const run = async (type: string, payload: Record<string, unknown> = {}, done = "") => {
     setBusy(true);
@@ -404,12 +419,25 @@ export default function Page() {
               {accepted.length === 0 ? <p className="text-sm mt-3">Aucune mission acceptée pour le moment.</p> :
                 <form className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4" onSubmit={async e => {
                   e.preventDefault();
-                  if (await run("declareSale", { missionId: sale.missionId || accepted[0].missionId, amount: Number(sale.amount), clientRef: sale.clientRef, evidence: sale.evidence }, "Vente déclarée. L'entreprise doit la confirmer.")) setSale({ missionId: "", amount: "", clientRef: "", evidence: "" });
+                  if (await run("declareSale", { missionId: sale.missionId || accepted[0].missionId, amount: Number(sale.amount), clientRef: sale.clientRef, evidence: sale.evidence, ...(sale.doc ? { documentId: sale.doc.id } : {}) }, "Vente déclarée. L'entreprise doit la confirmer.")) { setSale({ missionId: "", amount: "", clientRef: "", evidence: "", doc: null }); setDocErr(""); }
                 }}>
                   <div><label>Mission<select className="input mt-1.5" value={sale.missionId} onChange={e => setSale({ ...sale, missionId: e.target.value })}>{accepted.map(a => <option key={a.id} value={a.missionId}>{db.missions.find(m => m.id === a.missionId)?.title}</option>)}</select></label></div>
                   <div><label>Montant de la vente (MAD)<input required type="number" min="1" step="0.01" className="input mt-1.5" value={sale.amount} onChange={e => setSale({ ...sale, amount: e.target.value })} /></label></div>
                   <div><label>Référence client<input required className="input mt-1.5" value={sale.clientRef} onChange={e => setSale({ ...sale, clientRef: e.target.value })} placeholder="Nom boutique, n° facture…" /></label></div>
                   <div><label>Preuve / détail<input required className="input mt-1.5" value={sale.evidence} onChange={e => setSale({ ...sale, evidence: e.target.value })} placeholder="Facture, bon de livraison…" /></label></div>
+                  <div className="sm:col-span-2">
+                    <label htmlFor="proof-file">Pièce jointe (PDF, JPG ou PNG — 5 Mo max, recommandé)</label>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-3">
+                      <input id="proof-file" type="file" accept=".pdf,.jpg,.jpeg,.png" disabled={docBusy}
+                        onChange={e => { const f = e.target.files?.[0]; if (f) void uploadProof(f); }}
+                        className="block w-full max-w-xs text-sm file:me-3 file:rounded-xl file:border-0 file:bg-[#2563EB] file:px-3.5 file:py-2 file:text-sm file:font-bold file:text-white hover:file:bg-[#1D4ED8] cursor-pointer" />
+                      {docBusy && <span className="text-sm font-semibold text-slate-500">Envoi sécurisé…</span>}
+                      {sale.doc && <span className="badge badge-green max-w-full truncate">✓ {sale.doc.name}</span>}
+                      {sale.doc && <button type="button" onClick={() => setSale(v => ({ ...v, doc: null }))} className="text-xs font-bold text-slate-500 hover:text-red-600">Retirer</button>}
+                    </div>
+                    {docErr && <p className="text-sm font-semibold text-red-600 mt-1" role="alert">{docErr}</p>}
+                    <p className="hint">Le fichier est stocké côté serveur et visible uniquement par vous, l'entreprise concernée et l'administration.</p>
+                  </div>
                   <button className="btn btn-p" disabled={busy}>{busy ? "Envoi…" : "Déclarer la vente"}</button>
                 </form>}
             </section>
@@ -443,7 +471,10 @@ export default function Page() {
               <p className="text-sm text-slate-500 mt-1">{s.repName} · Client : {s.clientRef} · {fmtDate(s.createdAt)}</p>
               <p className="mt-2.5 text-sm">Vente : <b>{fmtMAD(s.amount)}</b></p>
               <p className="text-sm">Commission 10% : <b>{fmtMAD(s.commissionTotal)}</b> — commercial 7% : {fmtMAD(s.repShare)} · Sellink 3% : {fmtMAD(s.platformShare)} · Payeur : {s.commissionPayer}</p>
-              <p className="text-sm text-slate-500 mt-1">Preuve : {s.evidence}</p>
+              <p className="text-sm text-slate-500 mt-1">
+                Preuve : {s.evidence}
+                {s.evidenceDocId && <> · <a href={`/api/documents/${s.evidenceDocId}`} target="_blank" rel="noopener noreferrer" className="text-[#2563EB] font-bold underline underline-offset-2">Voir la pièce jointe{s.evidenceName ? ` (${s.evidenceName})` : ""}</a></>}
+              </p>
               <div className="flex gap-2 mt-4 flex-wrap">
                 {isCompany && s.status === "déclarée" && <>
                   <button className="btn btn-p !py-2 text-sm" onClick={() => run("decideSale", { id: s.id, status: "confirmée" }, "Vente confirmée. La commission est due sous 15 jours.")}>Confirmer la vente</button>

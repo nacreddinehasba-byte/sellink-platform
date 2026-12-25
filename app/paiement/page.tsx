@@ -370,7 +370,7 @@ export default function Page() {
           <div className="flex flex-wrap items-center gap-3 justify-between">
             <div>
               <h3 className="font-extrabold flex items-center gap-2"><Upload size={18} className="text-[#2563EB]" />Préparer une preuve</h3>
-              <p className="text-sm text-slate-600 mt-1">Sélectionnez un fichier pour vérifier son nom et sa taille. L'envoi sécurisé se fait depuis votre tableau de bord, à la déclaration de la vente.</p>
+              <p className="text-sm text-slate-600 mt-1">Sélectionnez un fichier pour vérifier son nom et sa taille. À la déclaration de vente, la pièce jointe est réellement stockée côté serveur (PDF, JPG ou PNG, 5 Mo maximum) et reste consultable par vous, l'entreprise et l'administration.</p>
             </div>
             <Link href="/dashboard#paiements" className="btn btn-o !py-2.5 text-sm">Déclarer une vente</Link>
           </div>

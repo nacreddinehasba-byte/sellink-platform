@@ -65,7 +65,25 @@ de passe est aléatoire : crée simplement ton propre compte depuis
   colonne, barre « Postuler » collante, tableaux défilants, manifest PWA.
   Vérifié sans débordement horizontal de 360 px à 1440 px.
 
-Sans base en ligne, les données vivent sur le serveur (fichier `data/sellink.json` en local, éphémère sur Vercel). Mots de passe hachés côté serveur, session en cookie httpOnly.
+### Stockage et e-mails
+
+Les données vivent dans **SQLite natif** (`node:sqlite`, mode WAL) : `data/sellink.sqlite` en local,
+`/tmp/sellink/` sur Vercel (éphémère — brancher PostgreSQL/Supabase pour un état partagé).
+Un ancien `data/sellink.json` est migré automatiquement au premier démarrage. Un repli fichier existe
+si le runtime n'expose pas `node:sqlite`. `/api/health` publie le driver réellement utilisé :
+
+```bash
+curl -s localhost:3000/api/health | jq .storage
+# { "driver": "sqlite", "ephemeral": false, "durable": true }
+```
+
+Les preuves de vente (PDF/JPG/PNG ≤ 5 Mo) sont stockées côté serveur dans `data/uploads/` et servies
+uniquement au propriétaire, à l'entreprise de la vente et à l'administration.
+
+Les e-mails passent par **Resend** dès que `RESEND_API_KEY` est défini ; sinon ils sont persistés dans
+une *outbox* (`data/outbox.json` ou table `outbox`) et journalisés — rien n'est perdu silencieusement.
+
+Mots de passe hachés côté serveur (scrypt), session en cookie httpOnly signé (HMAC, 7 jours).
 
 ## Ce qui est préparé mais pas encore branché
 

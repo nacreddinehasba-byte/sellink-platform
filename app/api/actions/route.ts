@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { db, persist, newId, now, notify, rateLimited, sessionUser, view, checkPw, hashPw, cookieHeader, publicUser, crossOrigin, isAdminUser } from "@/lib/server";
+import { sendEmail, saleEmail } from "@/lib/email";
 const str=(max:number)=>z.string().trim().min(1).max(max);
+const fmt=(n:number)=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Math.round(n))+" MAD";
+// Notification par e-mail (jamais bloquante : Resend en prod, outbox locale sinon).
+function mailTo(userId:string,kind:"declared"|"confirmed"|"refused"|"disputed"|"payment-declared"|"paid",data:{saleTitle:string;amount:string;commission?:string;repShare?:string;platformShare?:string}){
+  const u=db().users.find(x=>x.id===userId); if(!u?.email||u.demo) return;
+  void sendEmail({...saleEmail(kind,{to:u.email,...data}),to:u.email}).catch(()=>{}); }
 const S=z.discriminatedUnion("type",[
  z.object({type:z.literal("publishMission"),title:str(160),sector:str(80),city:str(80),description:str(3000),commissionPayer:z.enum(["entreprise","partagée"]).default("entreprise"),mode:z.enum(["Terrain","À distance","Hybride"]).default("Terrain")}),
  z.object({type:z.literal("apply"),missionId:str(60),message:str(2000),experience:z.string().max(1000).default(""),skills:z.string().max(500).default("")}),
@@ -14,7 +20,7 @@ const S=z.discriminatedUnion("type",[
  z.object({type:z.literal("updateProfile"),name:str(120),city:str(80),sector:str(80),bio:z.string().max(2000),skills:z.string().max(500),languages:z.string().max(200),experience:z.string().max(80),
   phone:z.string().trim().regex(/^(\+212|0)([5-7]\d{8})$/).optional().or(z.literal("")),
   ice:z.string().trim().regex(/^\d{15}$/).optional().or(z.literal("")),rc:z.string().trim().max(30).optional().or(z.literal(""))}),
- z.object({type:z.literal("declareSale"),missionId:str(60),amount:z.number().positive().max(1e9),clientRef:str(120),evidence:str(2000)}),
+ z.object({type:z.literal("declareSale"),missionId:str(60),amount:z.number().positive().max(1e9),clientRef:str(120),evidence:str(2000),documentId:str(60).optional()}),
  z.object({type:z.literal("decideSale"),id:str(60),status:z.enum(["confirmée","refusée","litige"])}),
  z.object({type:z.literal("disputeSale"),id:str(60)}),
  z.object({type:z.literal("declarePayment"),id:str(60)}),
@@ -91,17 +97,24 @@ export async function POST(req:Request){ if(crossOrigin(req)) return err("Origin
      &&s.amount===a.amount&&s.status!=="refusée");
    if(dup) return err("Cette vente semble déjà déclarée (même client et même montant).",409);
    const total=Math.round(a.amount*0.10*100)/100, rep=Math.round(a.amount*0.07*100)/100;
-   d.sales.unshift({id:newId(),missionId:m.id,missionTitle:m.title,companyId:m.companyId,repId:me.id,repName:me.name,
+   // Preuve jointe (facultative mais recommandée) : le document doit appartenir au déclarant.
+   const doc=a.documentId ? (d.documents??[]).find(x=>x.id===a.documentId&&x.ownerId===me.id) : undefined;
+   const saleId=newId();
+   if(doc) doc.saleId=saleId;
+   d.sales.unshift({id:saleId,missionId:m.id,missionTitle:m.title,companyId:m.companyId,repId:me.id,repName:me.name,
     amount:a.amount,clientRef:a.clientRef,evidence:a.evidence,status:"déclarée",paymentStatus:"à payer",commissionPayer:m.commissionPayer??"entreprise",
-    commissionTotal:total,repShare:rep,platformShare:Math.round((total-rep)*100)/100,createdAt:now()});
-   notify(m.companyId,`Vente déclarée par ${me.name} : ${a.amount} DH (${a.clientRef}). À confirmer.`,"/dashboard"); break; }
+    commissionTotal:total,repShare:rep,platformShare:Math.round((total-rep)*100)/100,createdAt:now(),
+    ...(doc?{evidenceDocId:doc.id,evidenceName:doc.name}:{})});
+   notify(m.companyId,`Vente déclarée par ${me.name} : ${a.amount} DH (${a.clientRef}). À confirmer.`,"/dashboard");
+   mailTo(m.companyId,"declared",{saleTitle:m.title,amount:fmt(a.amount),commission:fmt(total)}); break; }
   case "decideSale":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
    if(s.companyId!==me.id) return err("Seule l'entreprise de la mission confirme la vente.",403);
    if(s.paymentStatus==="payée") return err("Vente déjà payée : statut verrouillé.",409);
    const allowed:Record<string,string[]>={"déclarée":["confirmée","refusée","litige"],"confirmée":["litige"],"refusée":[],"litige":[]};
    if(!allowed[s.status].includes(a.status)) return err(`Transition impossible : vente ${s.status} → ${a.status}.`,409);
    if(a.status==="litige"&&s.paymentStatus!=="à payer") return err("Paiement déjà déclaré : litige impossible, contactez le support.",409);
-   s.status=a.status; if(a.status==="confirmée") s.confirmedAt=now(); notify(s.repId,`Vente ${a.status} : ${s.amount} DH. Commission 10% = ${s.commissionTotal} DH (votre part 7% = ${s.repShare} DH).`,"/dashboard"); break; }
+   s.status=a.status; if(a.status==="confirmée") s.confirmedAt=now(); notify(s.repId,`Vente ${a.status} : ${s.amount} DH. Commission 10% = ${s.commissionTotal} DH (votre part 7% = ${s.repShare} DH).`,"/dashboard");
+   mailTo(s.repId,a.status==="confirmée"?"confirmed":a.status==="refusée"?"refused":"disputed",{saleTitle:s.missionTitle,amount:fmt(s.amount),commission:fmt(s.commissionTotal),repShare:fmt(s.repShare),platformShare:fmt(s.platformShare)}); break; }
   case "disputeSale":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
    if(s.repId!==me.id) return err("Seul le commercial de la vente peut ouvrir un litige.",403);
    if(s.status!=="refusée"&&s.status!=="confirmée") return err("Litige possible seulement sur une vente confirmée ou refusée.",409);
@@ -110,11 +123,13 @@ export async function POST(req:Request){ if(crossOrigin(req)) return err("Origin
   case "declarePayment":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
    if(s.companyId!==me.id) return err("Seule l'entreprise déclare le paiement.",403);
    if(s.status!=="confirmée") return err("La vente doit être confirmée avant le paiement.");
-   if(s.paymentStatus!=="à payer") return err("Paiement déjà déclaré ou payé.",409); s.paymentStatus="paiement déclaré"; s.paymentDeclaredAt=now(); notify(s.repId,`Paiement déclaré pour la vente de ${s.amount} DH. Confirmez la réception.`,"/dashboard"); break; }
+   if(s.paymentStatus!=="à payer") return err("Paiement déjà déclaré ou payé.",409); s.paymentStatus="paiement déclaré"; s.paymentDeclaredAt=now(); notify(s.repId,`Paiement déclaré pour la vente de ${s.amount} DH. Confirmez la réception.`,"/dashboard");
+   mailTo(s.repId,"payment-declared",{saleTitle:s.missionTitle,amount:fmt(s.amount),repShare:fmt(s.repShare),platformShare:fmt(s.platformShare)}); break; }
   case "confirmPayment":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
    if(s.repId!==me.id) return err("Seul le commercial confirme la réception.",403);
    if(s.paymentStatus!=="paiement déclaré") return err("Aucun paiement déclaré pour cette vente.");
-   s.paymentStatus="payée"; s.paidAt=now(); notify(s.companyId,`Réception du paiement confirmée par ${me.name} (${s.amount} DH).`,"/dashboard"); break; }
+   s.paymentStatus="payée"; s.paidAt=now(); notify(s.companyId,`Réception du paiement confirmée par ${me.name} (${s.amount} DH).`,"/dashboard");
+   mailTo(s.companyId,"paid",{saleTitle:s.missionTitle,amount:fmt(s.amount),commission:fmt(s.commissionTotal)}); break; }
   case "inviteRep":{ if(me.role!=="company") return err("Seules les entreprises invitent des commerciaux.",403);
    const m=d.missions.find(x=>x.id===a.missionId&&x.companyId===me.id); if(!m) return err("Mission introuvable ou pas à vous.",404);
    const rep=d.users.find(u=>u.id===a.repId&&u.role==="rep"); if(!rep) return err("Commercial introuvable.",404);

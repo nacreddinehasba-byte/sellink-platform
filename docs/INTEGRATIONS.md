@@ -101,3 +101,38 @@ e-mails), Stripe en dernier (quand il y a de vraies ventes à encaisser).
 
 Sécurité : ne jamais committer le fichier `.env.local`, ne jamais partager
 `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY` ni `RESEND_API_KEY`.
+
+---
+
+## Stockage : local SQLite, production PostgreSQL
+
+Le runtime reste **synchrone et sans dépendance** : `lib/persist.ts` écrit la base entière dans un
+fichier SQLite (une ligne JSON dans la table `state`, écrite de façon atomique). Cela suffit pour un
+serveur unique (VPS, conteneur, poste local) et supprime la perte de données au redémarrage.
+
+| Situation | Driver | Durable | Action |
+|---|---|---|---|
+| Local / VPS / conteneur unique | `sqlite` | oui (fichier `data/sellink.sqlite`) | rien à faire |
+| Vercel / Lambda (multi-instances) | `sqlite` dans `/tmp` | non (`storage.ephemeral: true`) | brancher PostgreSQL |
+| Node < 22.3 (pas de `node:sqlite`) | `file` | oui (`data/sellink.json`) | mettre à jour Node |
+
+**Passage à PostgreSQL/Supabase** (déjà modélisé dans `prisma/schema.prisma`, y compris `Document`
+et `EmailToken`) : ajouter `prisma` + `@prisma/client`, `DATABASE_URL`/`DIRECT_URL`, `prisma migrate deploy`,
+puis remplacer `loadState`/`saveState` par des requêtes Prisma dans `lib/persist.ts`. Aucun écran ni route
+API n'a besoin d'être modifié : `lib/server.ts` reste la seule porte d'entrée (`db()` / `persist()`).
+
+**Stockage des preuves** : `data/uploads/<id>.<ext>`. Pour la production multi-instances, remplacer
+les deux accès fichier de `app/api/documents/route.ts` et `app/api/documents/[id]/route.ts` par un
+bucket (Supabase Storage, S3, R2) en conservant `storageKey` (`documents.storageKey`).
+
+## E-mails : Resend ou outbox locale
+
+| Variable | Effet |
+|---|---|
+| *(aucune)* | Outbox locale + log `[email:outbox]` — parfait pour la démo et les tests |
+| `RESEND_API_KEY` | Envoi réel via l'API Resend, échec journalisé dans l'outbox |
+| `SELLINK_FROM_EMAIL` (ou `RESEND_FROM_EMAIL`) | Expéditeur vérifié, ex. `Sellink <contact@sellink.ma>` |
+| `NEXT_PUBLIC_SITE_URL` | Base des liens envoyés (défaut : `https://sellink-platform.vercel.app`) |
+
+E-mails envoyés : bienvenue, vérification d'adresse (24 h, usage unique), réinitialisation de mot de
+passe (1 h), et chaque étape d'une vente (déclarée, confirmée, refusée, litige, paiement déclaré, payé).

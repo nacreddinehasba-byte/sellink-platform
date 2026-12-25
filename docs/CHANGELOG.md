@@ -1,3 +1,49 @@
+## 2026-12-25 — P0 infrastructure : persistance durable, e-mails réels, preuves stockées
+
+**Objectif** : rendre le site lançable pour de vrai, sans changer l'expérience visible.
+Les trois blocages P0 de `docs/REVIEW-2026-12-25.md` sont levés.
+
+### Persistance
+- Nouveau `lib/persist.ts` : **SQLite natif de Node 22** (`node:sqlite`, mode WAL, `busy_timeout`,
+  écriture transactionnelle) — zéro dépendance npm, zéro service externe.
+- Repli automatique sur le fichier JSON si le runtime n'expose pas `node:sqlite` (Node < 22.3).
+- **Migration douce** : un `data/sellink.json` existant est importé une seule fois dans SQLite.
+- `db()` / `persist()` conservent leur signature : les ~10 points d'appel n'ont pas bougé.
+- `/api/health` expose désormais `storage.driver`, `storage.durable`, `email.provider` et la volumétrie.
+- `prisma/schema.prisma` aligné sur le runtime : modèles `Document`, `EmailToken`, `User.emailVerifiedAt`,
+  `Sale.evidenceDocId` — prêt pour PostgreSQL/Supabase en multi-instances.
+
+### E-mails (vérification + réinitialisation)
+- `lib/email.ts` : envoi **Resend** (`RESEND_API_KEY`) avec appel HTTP direct et timeout 8 s ;
+  sans clé, l'e-mail est **persisté dans une outbox** et journalisé — plus aucun envoi silencieux.
+- Gabarits HTML + texte : bienvenue, vérification, réinitialisation, et 6 événements de vente
+  (déclarée, confirmée, refusée, litige, paiement déclaré, payé).
+- Inscription : e-mails de bienvenue et de vérification envoyés **avant** la réponse (pas de promesse
+  non attendue qui serait coupée en serverless).
+- `GET/POST /api/auth/verify` : jeton à usage unique (24 h, SHA-256 stocké, un seul actif par type),
+  redirection vers `/parametres?email=verifie` ou réponse JSON.
+- `POST /api/auth/resend` : renvoi limité à 3 par heure.
+- Réinitialisation : lien réellement envoyé (`/reinitialiser?token=…`), page dédiée en rendu serveur,
+  mot de passe à 8 caractères minimum, jeton invalidé après usage.
+
+### Preuves de vente (fin du « texte seulement »)
+- `POST /api/documents` : session obligatoire, **5 Mo max**, PDF/JPG/PNG **vérifiés par magic bytes**
+  (un `.txt` renommé en `.pdf` est refusé), empreinte SHA-256, id aléatoire, 20 dépôts/heure.
+- `GET /api/documents/[id]` : accès réservé au propriétaire, à l'entreprise de la vente ou à l'admin ;
+  `Content-Disposition` inline, `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`.
+- Déclaration de vente : pièce jointe rattachée (`evidenceDocId`, `evidenceName`), lien « Voir la pièce
+  jointe » côté commercial et entreprise.
+- Tableau de bord : sélecteur de fichier (PDF/JPG/PNG), état d'envoi, badge du fichier joint, retrait.
+- `/paiement` : la section « Preuves » dit la vérité sur le stockage réel et ses limites.
+
+### Vérifications
+- `tsc --noEmit` propre · build production **37 routes**.
+- Suite parcours : **163 assertions, 163 réussies** (+29 sur P0).
+- **Durabilité prouvée** : document déposé → serveur arrêté → serveur relancé → document toujours
+  téléchargeable (200, `application/pdf`), session valide, compteurs `users/sales/documents` inchangés.
+- Jetons : réutilisation refusée (400), ancien mot de passe refusé (401), accès tiers à une preuve (403),
+  dépôt anonyme (401), format invalide (415), fichier trop lourd (413).
+
 # Sellink — Journal des changements
 
 ## 2026-12-25 — Adaptation mobile complète + refonte du paiement

@@ -1,16 +1,15 @@
 import { randomBytes, scryptSync, timingSafeEqual, createHmac, createHash } from "crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from "fs";
-import { join } from "path";
 import type { DB, User } from "./store";
+import { loadState, saveState, storageInfo } from "./persist";
 
 // Base serveur. Sans DATABASE_URL (Supabase), stockage JSON sur le serveur :
 // - en local : ./data/sellink.json (ignoré par git)
 // - sur Vercel : /tmp (éphémère — brancher Supabase pour la production réelle,
 //   voir docs/INTEGRATIONS.md et supabase/rls.sql)
 export interface ServerUser extends User { passwordHash:string; resetHash?:string; resetExp?:number }
-export interface ServerDB extends Omit<DB,"users"|"session"|"saved"|"savedMissions"> { users:ServerUser[]; savedBy:Record<string,string[]>; savedMissionsBy?:Record<string,string[]>; contact:{id?:string;name:string;email:string;phone?:string;accountType?:string;subject?:string;message:string;consent?:boolean;status?:string;userId?:string|null;at:string}[] }
-const dir = process.env.VERCEL ? "/tmp/sellink" : join(process.cwd(),"data");
-const file = join(dir,"sellink.json");
+export interface StoredDocument { id:string; ownerId:string; name:string; mime:string; size:number; sha256:string; at:string; saleId?:string }
+export interface EmailToken { id:string; userId:string; type:"verify"|"reset"; hash:string; exp:number; usedAt?:string }
+export interface ServerDB extends Omit<DB,"users"|"session"|"saved"|"savedMissions"> { users:ServerUser[]; savedBy:Record<string,string[]>; savedMissionsBy?:Record<string,string[]>; contact:{id?:string;name:string;email:string;phone?:string;accountType?:string;subject?:string;message:string;consent?:boolean;status?:string;userId?:string|null;at:string}[]; documents?:StoredDocument[]; emailTokens?:EmailToken[] }
 const uid = () => randomBytes(8).toString("hex");
 export const now = () => new Date().toISOString();
 export function hashPw(pw:string){ const s=randomBytes(16).toString("hex"); return s+":"+scryptSync(pw,s,64).toString("hex"); }
@@ -18,24 +17,43 @@ export function checkPw(pw:string, stored:string){ const [s,h]=stored.split(":")
   const a=scryptSync(pw,s,64), b=Buffer.from(h,"hex"); return a.length===b.length && timingSafeEqual(a,b); }
 const demoPw = () => process.env.SELLINK_DEMO_PASSWORD || randomBytes(12).toString("hex");
 function seed(): ServerDB { const pw=hashPw(demoPw()); return {
-  savedBy:{}, savedMissionsBy:{}, contact:[], applications:[], messages:[], sales:[], notifications:[],
+  savedBy:{}, savedMissionsBy:{}, contact:[], applications:[], messages:[], sales:[], notifications:[], documents:[], emailTokens:[],
   users:[
-   {id:"demo-co1",name:"Entreprise démo — Cosmétiques",email:"demo-entreprise@sellink.local",passwordHash:pw,role:"company",city:"Casablanca",sector:"Cosmétiques",bio:"Profil de démonstration. Remplacez-le par votre vraie entreprise après inscription.",skills:"",languages:"Français, Darija",experience:"",demo:true},
-   {id:"demo-co2",name:"Entreprise démo — Agroalimentaire",email:"demo-agro@sellink.local",passwordHash:pw,role:"company",city:"Agadir",sector:"Agroalimentaire",bio:"Profil de démonstration.",skills:"",languages:"Français, Arabe",experience:"",demo:true},
-   {id:"demo-rep1",name:"Commercial démo — Casablanca",email:"demo-commercial@sellink.local",passwordHash:pw,role:"rep",city:"Casablanca",sector:"Cosmétiques",bio:"Profil de démonstration : prospection terrain et vente en boutique.",skills:"Prospection, négociation, suivi client",languages:"Darija, Français",experience:"3 ans",demo:true,availability:"Disponible",title:"Agent commercial terrain"},
-   {id:"demo-rep2",name:"Commerciale démo — Rabat",email:"demo-commerciale@sellink.local",passwordHash:pw,role:"rep",city:"Rabat",sector:"Services B2B",bio:"Profil de démonstration : vente B2B par téléphone et rendez-vous.",skills:"Télévente, CRM, rendez-vous",languages:"Français, Anglais, Darija",experience:"5 ans",demo:true,availability:"Disponible",title:"Agent commercial B2B"},
-   {id:"demo-rep3",name:"Agent démo — Marrakech",email:"demo-agent3@sellink.local",passwordHash:pw,role:"rep",city:"Marrakech",sector:"Tourisme",bio:"Profil de démonstration : vente aux hôtels et agences.",skills:"Prospection, négociation, fidélisation",languages:"Darija, Français, Anglais",experience:"7 ans",demo:true,availability:"Disponible",title:"Agent commercial tourisme"},
-   {id:"demo-rep4",name:"Agente démo — Agadir",email:"demo-agent4@sellink.local",passwordHash:pw,role:"rep",city:"Agadir",sector:"Agroalimentaire",bio:"Profil de démonstration : distribution et points de vente.",skills:"Distribution, merchandising, suivi client",languages:"Darija, Arabe, Français",experience:"2 ans",demo:true,availability:"À partir du mois prochain",title:"Agente commerciale terrain"}],
+   {id:"demo-co1",name:"Entreprise démo — Cosmétiques",email:"demo-entreprise@sellink.local",passwordHash:pw,role:"company",city:"Casablanca",sector:"Cosmétiques",bio:"Profil de démonstration. Remplacez-le par votre vraie entreprise après inscription.",skills:"",languages:"Français, Darija",experience:"",demo:true,emailVerified:true},
+   {id:"demo-co2",name:"Entreprise démo — Agroalimentaire",email:"demo-agro@sellink.local",passwordHash:pw,role:"company",city:"Agadir",sector:"Agroalimentaire",bio:"Profil de démonstration.",skills:"",languages:"Français, Arabe",experience:"",demo:true,emailVerified:true},
+   {id:"demo-rep1",name:"Commercial démo — Casablanca",email:"demo-commercial@sellink.local",passwordHash:pw,role:"rep",city:"Casablanca",sector:"Cosmétiques",bio:"Profil de démonstration : prospection terrain et vente en boutique.",skills:"Prospection, négociation, suivi client",languages:"Darija, Français",experience:"3 ans",demo:true,emailVerified:true,availability:"Disponible",title:"Agent commercial terrain"},
+   {id:"demo-rep2",name:"Commerciale démo — Rabat",email:"demo-commerciale@sellink.local",passwordHash:pw,role:"rep",city:"Rabat",sector:"Services B2B",bio:"Profil de démonstration : vente B2B par téléphone et rendez-vous.",skills:"Télévente, CRM, rendez-vous",languages:"Français, Anglais, Darija",experience:"5 ans",demo:true,emailVerified:true,availability:"Disponible",title:"Agent commercial B2B"},
+   {id:"demo-rep3",name:"Agent démo — Marrakech",email:"demo-agent3@sellink.local",passwordHash:pw,role:"rep",city:"Marrakech",sector:"Tourisme",bio:"Profil de démonstration : vente aux hôtels et agences.",skills:"Prospection, négociation, fidélisation",languages:"Darija, Français, Anglais",experience:"7 ans",demo:true,emailVerified:true,availability:"Disponible",title:"Agent commercial tourisme"},
+   {id:"demo-rep4",name:"Agente démo — Agadir",email:"demo-agent4@sellink.local",passwordHash:pw,role:"rep",city:"Agadir",sector:"Agroalimentaire",bio:"Profil de démonstration : distribution et points de vente.",skills:"Distribution, merchandising, suivi client",languages:"Darija, Arabe, Français",experience:"2 ans",demo:true,emailVerified:true,availability:"À partir du mois prochain",title:"Agente commerciale terrain"}],
   missions:[
    {id:"demo-m1",companyId:"demo-co1",companyName:"Entreprise démo — Cosmétiques",title:"Mission démo : vendre une crème aux boutiques",sector:"Cosmétiques",city:"Casablanca",description:"Exemple de mission. L'entreprise paie seulement après une vente confirmée : 10% du montant, dont 7% pour le commercial et 3% pour Sellink.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",status:"publiée",mode:"Terrain",demo:true,views:128},
    {id:"demo-m2",companyId:"demo-co2",companyName:"Entreprise démo — Agroalimentaire",title:"Mission démo : ouvrir des points de vente",sector:"Agroalimentaire",city:"Agadir",description:"Exemple de mission terrain auprès des épiceries et supérettes.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",status:"publiée",mode:"Hybride",demo:true,views:86},
    {id:"demo-m3",companyId:"demo-co1",companyName:"Entreprise démo — Cosmétiques",title:"Mission démo : pharmacies et parapharmacies",sector:"Cosmétiques",city:"Rabat",description:"Exemple de mission : présenter la gamme aux pharmacies de Rabat-Salé.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",status:"publiée",mode:"Terrain",demo:true,views:64}]}; }
 let cache: ServerDB|null=null;
 export function db(): ServerDB { if(cache) return cache;
-  try{ if(existsSync(file)){ cache=JSON.parse(readFileSync(file,"utf8")) as ServerDB; return cache; } }catch{}
+  const stored = loadState<ServerDB>();
+  if(stored){ if(!stored.documents) stored.documents=[]; if(!stored.emailTokens) stored.emailTokens=[];
+    cache=stored; return cache; }
   cache=seed(); persist(); return cache; }
-export function persist(){ try{ mkdirSync(dir,{recursive:true}); const tmp=file+".tmp"; writeFileSync(tmp,JSON.stringify(cache)); renameSync(tmp,file); }catch{} }
+export function persist(){ if(!cache) return; saveState(cache); }
+/** Informations de stockage (health, diagnostics). */
+export function storage(){ return storageInfo(); }
+/** Liste des documents (initialise le tableau si absent). */
+export function documents(){ return db().documents!; }
+export function emailTokens(){ return db().emailTokens!; }
 export function newId(){ return uid(); }
+/* ---------- Jetons à usage unique (vérification e-mail, mot de passe) ---------- */
+export function createEmailToken(userId:string,type:"verify"|"reset",ttlMs:number){
+  const raw=randomBytes(24).toString("hex"), list=emailTokens();
+  for(const t of list) if(t.userId===userId&&t.type===type&&!t.usedAt) t.usedAt=now(); // un seul jeton actif
+  list.push({id:uid(),userId,type,hash:sha(raw),exp:Date.now()+ttlMs});
+  return raw; }
+export function consumeEmailToken(raw:string,type:"verify"|"reset"){
+  const t=emailTokens().find(x=>x.type===type&&x.hash===sha(raw)&&!x.usedAt&&x.exp>Date.now());
+  if(!t) return null;
+  t.usedAt=now();
+  return db().users.find(u=>u.id===t.userId) ?? null; }
+
 export function notify(userId:string,text:string,link:string){ db().notifications.unshift({id:uid(),userId,text,link,read:false,at:now()}); }
 // Session : cookie httpOnly signé HMAC. SESSION_SECRET en production.
 const secret = process.env.SESSION_SECRET || randomBytes(32).toString("hex"); // sans SESSION_SECRET : secret aléatoire par instance (sessions invalidées au redémarrage), jamais une valeur connue

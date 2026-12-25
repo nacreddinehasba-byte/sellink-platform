@@ -4,8 +4,8 @@ let pass=0,fail=0;
 const ok=(name,cond)=>{ console.log((cond?"PASS":"FAIL")+" "+name); cond?pass++:fail++; };
 // IP synthétique unique par exécution : le rate limit local (par IP) ne doit pas rendre la suite non rejouable.
 const FAKE_IP=`10.${Math.floor(Math.random()*250)}.${Math.floor(Math.random()*250)}.${Math.floor(Math.random()*250)}`;
-async function call(path,{method="GET",body,cookie}={}){
- const r=await fetch(BASE+path,{method,headers:{"Content-Type":"application/json","x-forwarded-for":FAKE_IP,...(cookie?{cookie}:{})},
+async function call(path,{method="GET",body,cookie,ip=FAKE_IP}={}){
+ const r=await fetch(BASE+path,{method,headers:{"Content-Type":"application/json","x-forwarded-for":ip,...(cookie?{cookie}:{})},
   body:body?JSON.stringify(body):undefined});
  const set=r.headers.get("set-cookie"); const data=await r.json().catch(()=>({}));
  return {status:r.status,data,cookie:set?set.split(";")[0]:cookie}; }
@@ -234,4 +234,100 @@ const dashCode=rf2("app/dashboard/page.tsx","utf8"), navCode=rf2("components/ui.
 ok("paiements section + 15d deadline + next actions + checklist",dashCode.includes('id="paiements"')&&dashCode.includes("15 jours")&&dashCode.includes("Prochaines actions")&&dashCode.includes("Votre parcours Sellink"));
 ok("nav paiements + mobile logged-in menu",navCode.includes("/dashboard#paiements")&&navCode.includes("Espace entreprise"));
 ok("login demo buttons documented",loginCode.includes("Démo entreprise")&&loginCode.includes("Démo commercial")&&loginCode.includes("demo-sellink-2026"));
+
+/* ===================== P0 : persistance, e-mails, preuves ===================== */
+import { DatabaseSync } from "node:sqlite";
+import { existsSync } from "node:fs";
+
+// Outbox : source de vérité des e-mails en local (aucune fuite d'API publique).
+const DBFILE = "data/sellink.sqlite";
+function outboxFor(address) {
+  if (!existsSync(DBFILE)) return [];
+  const db = new DatabaseSync(DBFILE);
+  const rows = db.prepare("SELECT payload FROM outbox ORDER BY created_at DESC").all();
+  db.close();
+  return rows.map(r => { try { return JSON.parse(r.payload); } catch { return null; } })
+    .filter(m => m && String(m.to).toLowerCase() === address.toLowerCase().toLowerCase());
+}
+function tokenFrom(mail, kind) {
+  const text = `${mail?.text ?? ""} ${mail?.html ?? ""}`;
+  const m = kind === "reset" ? text.match(/reinitialiser\?token=([a-f0-9]+)/) : text.match(/verify\?token=([a-f0-9]+)/);
+  return m?.[1] ?? null;
+}
+
+// IP distincte : le bloc P0 crée plusieurs comptes, hors quota des inscriptions déjà consommées.
+const P0_IP = `10.${Math.floor(Math.random()*250)}.${Math.floor(Math.random()*250)}.${Math.floor(Math.random()*250)}`;
+const health = await call("/api/health");
+ok("health : stockage durable SQLite", health.data.storage?.driver === "sqlite" && health.data.storage.durable === true);
+ok("health : fournisseur e-mail explicite", health.data.email?.provider === "outbox" || health.data.email?.provider === "resend");
+ok("health : volumétrie", typeof health.data.data?.users === "number" && typeof health.data.data?.documents === "number");
+
+// --- Inscription : e-mails de bienvenue + vérification réellement produits
+const newEmail = `verif${stamp}@test.ma`;
+const fresh = await call("/api/auth/register", { method: "POST", ip: P0_IP, body: { role: "rep", name: "Test Vérif " + stamp, email: newEmail, password: "motdepasse-test-1", city: "Rabat", sector: "Cosmétiques", phone: "0612345678" } });
+ok("inscription : compte créé non vérifié", fresh.status === 200 && fresh.data.users.find(u => u.email === newEmail)?.emailVerified === false);
+const mails = outboxFor(newEmail);
+ok("e-mails bienvenue + vérification envoyés", mails.length >= 2 && mails.some(m => m.tag === "verification") && mails.some(m => m.tag === "bienvenue"));
+ok("e-mail de vérification : lien sur le domaine public", mails.some(m => String(m.text).includes("sellink-platform.vercel.app/api/auth/verify?token=")));
+const vToken = tokenFrom(mails.find(m => m.tag === "verification"), "verify");
+ok("lien de vérification : jeton exploitable", typeof vToken === "string" && vToken.length >= 32);
+const verified = await call("/api/auth/verify", { method: "POST", body: { token: vToken } });
+ok("vérification e-mail : confirmée", verified.status === 200 && verified.data.emailVerified === true);
+const reuse = await call("/api/auth/verify", { method: "POST", body: { token: vToken } });
+ok("jeton de vérification à usage unique", reuse.status === 400);
+
+// --- Mot de passe oublié : l'e-mail part vraiment et le lien change le mot de passe
+const forgot = await call("/api/auth/reset", { method: "POST", body: { email: newEmail } });
+ok("demande de réinitialisation acceptée", forgot.status === 200);
+const rToken = tokenFrom(outboxFor(newEmail).find(m => m.tag === "reset"), "reset");
+ok("e-mail de réinitialisation : jeton reçu", typeof rToken === "string" && rToken.length >= 32);
+const changed = await call("/api/auth/reset", { method: "PUT", body: { token: rToken, password: "nouveau-mot-de-passe-2" } });
+ok("mot de passe réinitialisé via le lien", changed.status === 200);
+const relogin = await call("/api/auth/login", { method: "POST", body: { email: newEmail, password: "nouveau-mot-de-passe-2" } });
+ok("connexion avec le nouveau mot de passe", relogin.status === 200 && !!relogin.cookie);
+const oldPw = await call("/api/auth/login", { method: "POST", body: { email: newEmail, password: "motdepasse-test-1" } });
+ok("ancien mot de passe refusé", oldPw.status === 401);
+const replay = await call("/api/auth/reset", { method: "PUT", body: { token: rToken, password: "encore-un-autre-mdp-3" } });
+ok("jeton de réinitialisation à usage unique", replay.status === 400);
+
+// --- Preuves de vente : dépôt réel, contrôles de format et de taille, accès restreint
+const pdf = Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<<>>\n%%EOF\n");
+async function upload(cookie, buf, name, type) {
+  const fd = new FormData();
+  fd.append("file", new Blob([buf], { type }), name);
+  const r = await fetch(BASE + "/api/documents", { method: "POST", headers: { "x-forwarded-for": FAKE_IP, ...(cookie ? { cookie } : {}) }, body: fd });
+  return { status: r.status, data: await r.json().catch(() => ({})) };
+}
+const up = await upload(rep.cookie, pdf, "facture-test.pdf", "application/pdf");
+ok("dépôt d'une preuve PDF", up.status === 200 && up.data.document?.id);
+const docId = up.data.document?.id;
+const download = await fetch(BASE + "/api/documents/" + docId, { headers: { cookie: rep.cookie } });
+ok("téléchargement par le propriétaire", download.status === 200 && download.headers.get("content-type") === "application/pdf");
+ok("preuve servie en pièce privée", (download.headers.get("cache-control") ?? "").includes("no-store") && download.headers.get("x-content-type-options") === "nosniff");
+const anonDoc = await fetch(BASE + "/api/documents/" + docId);
+ok("preuve protégée sans session (401)", anonDoc.status === 401);
+const otherDoc = await fetch(BASE + "/api/documents/" + docId, { headers: { cookie: co.cookie } });
+ok("preuve refusée à un tiers (403)", otherDoc.status === 403);
+const txt = await upload(rep.cookie, Buffer.from("bonjour"), "note.txt", "text/plain");
+ok("format non accepté rejeté (415)", txt.status === 415);
+const spoof = await upload(rep.cookie, Buffer.from("MZ pas un pdf"), "faux.pdf", "application/pdf");
+ok("faux PDF refusé par magic bytes (415)", spoof.status === 415);
+const big = await upload(rep.cookie, Buffer.concat([pdf, Buffer.alloc(5 * 1024 * 1024)]), "enorme.pdf", "application/pdf");
+ok("fichier trop lourd rejeté (413)", big.status === 413);
+const anonUp = await upload(null, pdf, "facture.pdf", "application/pdf");
+ok("dépôt sans session refusé (401)", anonUp.status === 401);
+
+// Preuve rattachée à une vente : visible par l'entreprise, liée dans le dossier
+const saleWithDoc = await call("/api/actions", { method: "POST", cookie: rep.cookie, body: { type: "declareSale", missionId: mission.id, amount: 25000, clientRef: "Pharmacie " + stamp, evidence: "Facture F-2", documentId: docId } });
+const saleDoc = saleWithDoc.data.sales?.find(x => x.clientRef === "Pharmacie " + stamp);
+ok("preuve rattachée à la vente déclarée", saleWithDoc.status === 200 && saleDoc?.evidenceDocId === docId && saleDoc?.evidenceName === "facture-test.pdf");
+const coDoc = await fetch(BASE + "/api/documents/" + docId, { headers: { cookie: co.cookie } });
+ok("entreprise : accès à la preuve de sa vente", coDoc.status === 200);
+const repProof = await call("/api/data", { cookie: rep.cookie });
+ok("métadonnées de preuve exposées au commercial", repProof.data.sales.some(x => x.evidenceDocId === docId && x.evidenceName));
+const docSrc = rf2("app/dashboard/page.tsx", "utf8");
+ok("tableau de bord : dépôt + lien de preuve", docSrc.includes('accept=".pdf,.jpg,.jpeg,.png"') && docSrc.includes("/api/documents/"));
+const resetPage = await (await fetch(BASE + "/reinitialiser?token=abc")).text();
+ok("page de réinitialisation servie", resetPage.includes("Nouveau mot de passe") && resetPage.includes("usage unique"));
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);
