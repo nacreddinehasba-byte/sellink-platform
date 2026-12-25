@@ -15,7 +15,25 @@ export default function Page() {
   const [err, setErr] = useState("");
   const [ok, setOk] = useState("");
   const [busy, setBusy] = useState(false);
+  const [mailMsg, setMailMsg] = useState("");
+  const [mailBusy, setMailBusy] = useState(false);
   const me = db?.users.find(u => u.id === db.session);
+
+  // Retour de confirmation d'e-mail (?email=verifie|expire|invalide).
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("email");
+    if (!q) return;
+    setTab("securite");
+    setMailMsg(q === "verifie" ? "Adresse e-mail confirmée. Merci !" : q === "expire" ? "Lien expiré : demandez un nouvel e-mail ci-dessous." : "Lien invalide : demandez un nouvel e-mail ci-dessous.");
+  }, []);
+
+  const resendMail = async () => {
+    setMailBusy(true);
+    const r = await fetch("/api/auth/resend", { method: "POST" });
+    const d = await r.json().catch(() => ({}));
+    setMailBusy(false);
+    setMailMsg(r.ok ? (d.alreadyVerified ? "Votre adresse est déjà confirmée." : "E-mail envoyé : vérifiez votre boîte de réception (et les indésirables).") : (d.error ?? "Envoi impossible pour le moment."));
+  };
 
   useEffect(() => {
     if (me) setF({ name: me.name, city: me.city, sector: me.sector, bio: me.bio, skills: me.skills, languages: me.languages, experience: me.experience, phone: me.phone ?? "", ice: me.ice ?? "", rc: me.rc ?? "" });
@@ -143,7 +161,21 @@ export default function Page() {
               <section className="card p-6 sm:p-8">
                 <h2 className="font-extrabold text-xl flex items-center gap-2"><ShieldCheck size={19} className="text-emerald-600" />Sécurité du compte</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
-                  <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-slate-400 inline-flex items-center gap-1.5"><Mail size={13} />Email</p><p className="font-bold text-sm mt-1 break-all">{me.email}</p><p className="text-xs text-slate-500 mt-0.5">Vérification email non configurée en démonstration.</p></div>
+                  <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                    <p className="text-xs font-extrabold uppercase tracking-wide text-slate-400 inline-flex items-center gap-1.5"><Mail size={13} />E-mail</p>
+                    <p className="font-bold text-sm mt-1 break-all">{me.email}</p>
+                    {me.emailVerified ? (
+                      <p className="text-xs font-bold text-emerald-700 mt-1 inline-flex items-center gap-1"><CheckCircle2 size={12} />Adresse confirmée</p>
+                    ) : (
+                      <div className="mt-1">
+                        <p className="text-xs font-bold text-amber-700 inline-flex items-center gap-1"><Circle size={12} />À confirmer</p>
+                        <button type="button" onClick={resendMail} disabled={mailBusy} className="text-xs font-extrabold text-[#2563EB] underline underline-offset-2 mt-1">
+                          {mailBusy ? "Envoi…" : "Renvoyer l'e-mail de confirmation"}
+                        </button>
+                      </div>
+                    )}
+                    {mailMsg && <p className="text-xs font-semibold text-slate-600 mt-1.5" role="status">{mailMsg}</p>}
+                  </div>
                   <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-slate-400 inline-flex items-center gap-1.5"><MapPin size={13} />Session</p><p className="font-bold text-sm mt-1">Cookie httpOnly signé</p><p className="text-xs text-slate-500 mt-0.5">Expire après 7 jours, révoqué à la déconnexion.</p></div>
                 </div>
                 <form className="mt-6 max-w-md space-y-4" onSubmit={changePw}>

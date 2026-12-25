@@ -74,6 +74,10 @@ model User {
   locale       String  @default("fr")
   isVerified   Boolean @default(false)
   isActive     Boolean @default(true)
+  // Vérification de l'adresse e-mail (jeton à usage unique, 24 h).
+  emailVerifiedAt DateTime?
+  emailTokens EmailToken[]
+  documents  Document[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -351,6 +355,9 @@ model Sale {
   amountMad       Decimal       @db.Decimal(12, 2)
   clientRef       String
   evidence        String
+  // Preuve de vente réellement stockée (facture, bon de commande, reçu).
+  evidenceDocId   String?
+  evidenceDoc     Document?     @relation(fields: [evidenceDocId], references: [id], onDelete: SetNull)
   status          SaleStatus    @default(DECLARED)
   paymentStatus   PaymentStatus @default(DUE)
   commissionTotal Decimal       @db.Decimal(12, 2) // 10 %
@@ -382,3 +389,40 @@ model Invitation {
   id String @id @default(cuid()) companyId String repId String opportunityId String
   status String @default("envoyée") createdAt DateTime @default(now())
   @@unique([companyId, repId, opportunityId]) @@index([repId]) @@map("invitations") }
+
+// ---------------------------------------------------------------------------
+// Preuves de vente et jetons d'e-mail (implémentés dans /api/documents et
+// /api/auth/verify) — miroir du stockage local SQLite.
+// ---------------------------------------------------------------------------
+
+model Document {
+  id         String   @id @default(cuid())
+  ownerId    String
+  owner      User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  // Nom d'origine conservé pour l'affichage ; le fichier est écrit sous son id.
+  name       String
+  mime       String // application/pdf | image/jpeg | image/png
+  size       Int // octets, 5 Mo maximum
+  sha256     String
+  storageKey String // clé objet (S3/Supabase Storage) ou chemin local
+  createdAt  DateTime @default(now())
+
+  sales Sale[]
+
+  @@index([ownerId])
+  @@map("documents")
+}
+
+model EmailToken {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // verify | reset
+  tokenHash String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, type])
+  @@map("email_tokens")
+}
