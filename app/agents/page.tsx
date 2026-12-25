@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useDB, Empty, Pager, SkeletonCards, AgentCard } from "@/components/ui";
+import { useDB, useLocale, Empty, Pager, SkeletonCards, AgentCard } from "@/components/ui";
+import { t } from "@/lib/i18n";
 import { matchScore, MATCH_CRITERIA } from "@/lib/match";
 import { Search, SlidersHorizontal, RotateCcw, Users, Sparkles, ArrowRight } from "lucide-react";
 
@@ -9,6 +10,8 @@ const PER = 9;
 
 export default function Page() {
   const { db, act, error, retry } = useDB();
+  const { loc } = useLocale();
+  const tr = (k: Parameters<typeof t>[1]) => t(loc, k);
   const [q, setQ] = useState("");
   const [city, setCity] = useState("");
   const [sector, setSector] = useState("");
@@ -88,27 +91,27 @@ export default function Page() {
     </div>
   );
 
-  if (error) return <div className="max-w-2xl mx-auto px-4 py-16"><div className="card p-10 text-center" role="alert"><p className="font-semibold">Impossible de charger les agents.</p><button onClick={retry} className="btn btn-p mt-4">Réessayer</button></div></div>;
+  if (error) return <div className="max-w-2xl mx-auto px-4 py-16"><div className="card p-10 text-center" role="alert"><p className="font-semibold">{tr("agents.error")}</p><button onClick={retry} className="btn btn-p mt-4">{tr("list.retry")}</button></div></div>;
 
   return (
     <div className="container-x py-8 lg:py-12">
       <header className="max-w-3xl">
-        <p className="eyebrow">Agents commerciaux indépendants</p>
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mt-2">Trouvez le bon agent, en quelques minutes.</h1>
+        <p className="eyebrow">{tr("agents.eyebrow")}</p>
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mt-2">{tr("agents.title")}</h1>
         <p className="text-slate-600 mt-3 text-[15px] leading-relaxed">
-          Des commerciaux indépendants au Maroc, filtrés par ville, secteur, compétences et langues. {all.length} profil(s) — email et téléphone ne sont jamais publics. Les profils « démo » sont des exemples.
+          {tr("agents.subtitle")} {db ? all.length : "…"} {tr("list.resultsAgents")}
         </p>
       </header>
 
       <div className="card p-3 mt-7 flex flex-col lg:flex-row gap-2 lg:items-center">
         <div className="relative flex-1">
           <Search size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-500" />
-          <input value={q} onChange={e => { setQ(e.target.value); setPage(1); }} placeholder="Nom, compétence, langue…" aria-label="Rechercher un agent" className="input !border-0 !bg-slate-50 !ps-11 !py-3" />
+          <input value={q} onChange={e => { setQ(e.target.value); setPage(1); }} placeholder={tr("list.searchAgent")} aria-label={tr("list.ariaSearchAgent")} className="input !border-0 !bg-slate-50 !ps-11 !py-3" />
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex">
-          <select aria-label="Ville" value={city} onChange={e => { setCity(e.target.value); setPage(1); }} className="input !py-3 text-sm min-w-0 sm:flex-1"><option value="">Ville (toutes)</option>{cities.map(c => <option key={c}>{c}</option>)}</select>
-          <select aria-label="Secteur" value={sector} onChange={e => { setSector(e.target.value); setPage(1); }} className="input !py-3 text-sm min-w-0 sm:flex-1"><option value="">Secteur (tous)</option>{sectors.map(s => <option key={s}>{s}</option>)}</select>
-          <button onClick={() => setShowFilters(v => !v)} aria-expanded={showFilters} aria-controls="filtres-agents" className="btn btn-o !py-3 text-sm lg:hidden col-span-2 sm:col-auto"><SlidersHorizontal size={16} />{showFilters ? "Masquer les filtres" : "Filtres"}{activeFilters > 0 && ` (${activeFilters})`}</button>
+          <select aria-label={tr("list.cityAll")} value={city} onChange={e => { setCity(e.target.value); setPage(1); }} className="input !py-3 text-sm min-w-0 sm:flex-1"><option value="">{tr("list.cityAll")}</option>{cities.map(c => <option key={c}>{c}</option>)}</select>
+          <select aria-label={tr("list.sectorAll")} value={sector} onChange={e => { setSector(e.target.value); setPage(1); }} className="input !py-3 text-sm min-w-0 sm:flex-1"><option value="">{tr("list.sectorAll")}</option>{sectors.map(s => <option key={s}>{s}</option>)}</select>
+          <button onClick={() => setShowFilters(v => !v)} aria-expanded={showFilters} aria-controls="filtres-agents" className="btn btn-o !py-3 text-sm lg:hidden col-span-2 sm:col-auto"><SlidersHorizontal size={16} />{showFilters ? tr("list.hideFilters") : tr("list.filters")}{activeFilters > 0 && ` (${activeFilters})`}</button>
         </div>
       </div>
 
@@ -116,12 +119,12 @@ export default function Page() {
         <div className="card p-5 mt-4 !bg-blue-50/60 !border-blue-100">
           <div className="flex flex-wrap items-end gap-3">
             <div className="grow min-w-56">
-              <label htmlFor="mission-match" className="font-extrabold inline-flex items-center gap-2"><Sparkles size={16} className="text-[#2563EB]" />Comparer les agents à une de vos missions</label>
+              <label htmlFor="mission-match" className="font-extrabold inline-flex items-center gap-2"><Sparkles size={16} className="text-[#2563EB]" />{tr("agents.compare")}</label>
               <select id="mission-match" className="input mt-2" value={missionId} onChange={e => { setMissionId(e.target.value); setPage(1); }}>
-                <option value="">— Choisir une mission —</option>{myMissions.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}
+                <option value="">{tr("agents.chooseMission")}</option>{myMissions.map(m => <option key={m.id} value={m.id}>{m.title}</option>)}
               </select>
             </div>
-            {mission && <span className="badge badge-blue">Classement par correspondance</span>}
+            {mission && <span className="badge badge-blue">{tr("agents.ranking")}</span>}
           </div>
           <p className="text-xs text-slate-500 mt-2">{MATCH_CRITERIA}</p>
         </div>
@@ -131,8 +134,8 @@ export default function Page() {
         <aside id="filtres-agents" className={`${showFilters ? "" : "hidden"} lg:block card p-5 lg:sticky lg:top-24 scroll-mt-24`}>{FilterPanel}</aside>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <p className="font-extrabold">{scored.length} agent(s)<span className="text-slate-500 font-semibold"> {activeFilters || q ? "correspondant à votre recherche" : "disponibles"}</span></p>
-            {activeFilters > 0 && <button onClick={reset} className="chip-toggle">Effacer les filtres</button>}
+            <p className="font-extrabold">{scored.length} {tr("list.resultsAgents")}<span className="text-slate-500 font-semibold"> {activeFilters || q ? tr("agents.matching") : tr("agents.available")}</span></p>
+            {activeFilters > 0 && <button onClick={reset} className="chip-toggle">{tr("list.clearFilters")}</button>}
           </div>
 
           {!db && <div className="mt-4"><SkeletonCards n={6} /></div>}
@@ -144,13 +147,13 @@ export default function Page() {
             ))}
           </div>
 
-          {db && scored.length === 0 && <div className="mt-4"><Empty text="Aucun agent pour ces critères. Élargissez la ville ou le secteur, ou publiez une mission pour attirer des candidatures." cta="Publier une mission" href="/dashboard#publier" /></div>}
+          {db && scored.length === 0 && <div className="mt-4"><Empty text={tr("agents.empty")} cta={tr("list.publishMission")} href="/dashboard#publier" /></div>}
           {scored.length > PER && <Pager page={cur} pages={pages} setPage={setPage} />}
 
           <div className="card p-6 mt-8 flex flex-wrap items-center gap-4 !bg-[#0A1128] !border-[#0A1128] text-white">
             <Users size={22} className="text-emerald-300" />
-            <p className="font-bold flex-1 min-w-56">Besoin d'un profil précis ? Publiez votre mission : les agents postulent, vous choisissez.</p>
-            <Link href="/dashboard#publier" className="btn btn-white !py-2 text-sm">Publier une mission <ArrowRight size={15} /></Link>
+            <p className="font-bold flex-1 min-w-56">{tr("agents.cta")}</p>
+            <Link href="/dashboard#publier" className="btn btn-white !py-2 text-sm">{tr("list.publishMission")} <ArrowRight size={15} /></Link>
           </div>
         </div>
       </div>

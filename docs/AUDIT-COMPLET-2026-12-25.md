@@ -165,6 +165,14 @@ analytics respectueux, tests unitaires, back-office d'administration.
 | Champs sans libellé (13) | ⚠️ **constat infirmé** | Vérification outillée des 19 candidats : tous étiquetés (label englobant, `aria-label` ou `htmlFor`) ; seul le honeypot est `aria-hidden` volontairement |
 | Polyfills 110 Ko | ⚠️ **constat corrigé** | Servis en `noModule` : jamais téléchargés par un navigateur moderne (mesure sur fichier, pas sur réseau) |
 
+### Suivi — sprint D (même journée)
+
+| Constat P1 | État | Vérification |
+|---|---|---|
+| Multilingue incohérent (sélecteur) | ✅ **cause trouvée et corrigée** | `useLocale` avait un état par composant : la langue ne s'appliquait qu'à la barre de navigation. État global partagé + test de non-régression |
+| Pages de découverte en français uniquement | ✅ | `/missions`, `/agents`, `/entreprises` traduites FR/EN/AR (42 clés), parité garantie par le typage |
+| Clé de stockage erronée dans les pages légales | ✅ | `sellink:lang` → `sellink-loc`, constante unique `LOCAL_STORAGE_KEYS` |
+
 Toujours ouverts : PostgreSQL managé, avis `npm audit` hérités de `next`, décision de paiement,
 couverture i18n complète (missions/agents/tableaux de bord), SPF/DKIM/DMARC, analytics,
 back-office, avis clients. Non vérifiable ici : Lighthouse/CWV, lecteur d'écran, test de charge.

@@ -467,7 +467,7 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
   const cookiesHtml = text(cookiesBody);
   ok("page /cookies 200", cookies.status === 200);
   ok("page /cookies explique le cookie de session", cookiesHtml.includes("sellink_session"));
-  ok("page /cookies liste le stockage local", cookiesHtml.includes("sellink:lang") && cookiesHtml.includes("sellink:chat:v2"));
+  ok("page /cookies liste le stockage local", cookiesHtml.includes("sellink-loc") && cookiesHtml.includes("sellink:chat:v2"));
   ok("page /cookies cite la loi 09-08 (CNDP)", cookiesHtml.includes("09-08") && cookiesHtml.includes("CNDP"));
   ok("page /cookies déclare le service tiers", cookiesHtml.includes("Google Fonts"));
 
@@ -491,7 +491,44 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
 
   // Actions locales dans les paramètres
   const paramsSrc = rf2("app/parametres/page.tsx", "utf8");
-  ok("bouton « effacer les données locales »", paramsSrc.includes("Effacer les données locales") && paramsSrc.includes("sellink:chat:v2"));
+  ok("bouton « effacer les données locales »", paramsSrc.includes("Effacer les données locales") && paramsSrc.includes("LOCAL_STORAGE_KEYS"));
+}
+
+// ---------- Sprint D : i18n des listes publiques ----------
+{
+  const i18n = rf2("lib/i18n.ts", "utf8");
+  const [frPart, rest] = i18n.split("const en: Record<TranslationKey, string> = {");
+  const [enPart, arPart] = rest.split("const ar: Record<TranslationKey, string> = {");
+  const keys = (chunk) => (chunk.match(/^\s{2}"[a-zA-Z0-9.]+":/gm) ?? []).length;
+  ok("i18n : clés FR", keys(frPart) > 60);
+  ok("i18n : clés EN = FR", keys(enPart) > 0 && keys(enPart) === keys(frPart));
+  ok("i18n : clés AR = FR", keys(arPart) > 0 && keys(arPart) === keys(frPart));
+  ok("i18n : clés de listes présentes en 3 langues",
+    ["list.missionsTitle", "list.searchAgent", "list.emptyMissions", "agents.title", "companies.title"]
+      .every((k) => enPart.includes(k) && arPart.includes(k)));
+  ok("i18n : aucune valeur vide", !/"[a-zA-Z0-9.]+":\s*"",/.test(i18n));
+
+  for (const [file, focus] of [
+    ["app/missions/page.tsx", "Aucune mission pour cette recherche"],
+    ["app/agents/page.tsx", "Trouvez le bon agent"],
+    ["app/entreprises/page.tsx", "Les entreprises qui recrutent"],
+  ]) {
+    const src = rf2(file, "utf8");
+    ok(`${file} : traductions branchées`, src.includes("useLocale()") && src.includes("@/lib/i18n"));
+    ok(`${file} : plus de texte figé « ${focus.slice(0, 22)}… »`, !src.includes(focus));
+  }
+
+  const missionsHtml = text(await (await fetch(BASE + "/missions")).text());
+  ok("/missions rend le titre traduit (FR par défaut)", missionsHtml.includes("Des missions près de chez vous"));
+  ok("/missions expose la recherche étiquetée", missionsHtml.includes("Rechercher une mission"));
+  const agentsHtml = text(await (await fetch(BASE + "/agents")).text());
+  ok("/agents rend le titre traduit", agentsHtml.includes("Trouvez le bon agent"));
+  const companiesHtml = text(await (await fetch(BASE + "/entreprises")).text());
+  ok("/entreprises rend le titre traduit", companiesHtml.includes("Les entreprises qui recrutent"));
+  const uiSrc = rf2("components/ui.tsx", "utf8");
+  ok("langue partagée par tous les composants", uiSrc.includes("localeListeners") && uiSrc.includes("LOCALE_KEY"));
+  ok("clé de langue unique et réelle (sellink-loc)", uiSrc.includes('"sellink-loc"') && !uiSrc.includes('"sellink:lang"'));
+  ok("les paramètres effacent la vraie clé de langue", rf2("app/parametres/page.tsx", "utf8").includes("LOCAL_STORAGE_KEYS"));
 }
 
 // ---------- Sprint B : qualité de code ----------

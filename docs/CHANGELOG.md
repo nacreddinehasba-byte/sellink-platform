@@ -1,3 +1,32 @@
+## 2026-12-25 (6) — Sprint D : multilingue des pages publiques
+
+### Bug de fond corrigé : le sélecteur de langue ne traduisait que la navigation
+`useLocale` gardait **un état par composant** : cliquer sur « English » dans la barre de navigation
+changeait les libellés du menu, mais la page (`Missions`, `Agents`, `Entreprises`, accueil…)
+restait en français — exactement le constat d'audit « un visiteur arabophone bascule en RTL puis lit
+du français ». La langue est désormais un **état global partagé** (abonnement unique), persisté dans
+`sellink-loc`, appliqué à `<html lang>` et `<html dir>`.
+
+### Pages de découverte traduites (FR / EN / AR)
+- `/missions`, `/agents`, `/entreprises` : titres, sous-titres, placeholders, libellés ARIA, tris,
+  panneaux de filtres, compteurs, états vides, messages d'erreur et appels à l'action — **42 clés
+  ajoutées** dans les trois langues (`list.*`, `agents.*`, `companies.*`).
+- La parité des dictionnaires est garantie par le typage : `Record<TranslationKey, string>` fait
+  échouer `tsc` si une clé manque dans une langue.
+- La langue reste **100 % côté client** (aucune URL `/en/…`, aucune duplication d'index) : choix
+  assumé, documenté dans l'audit.
+
+### Correction de conformité
+- La page `/cookies` et le bouton « Effacer les données locales » citaient une clé inexistante
+  (`sellink:lang`). Les vraies clés sont `sellink-loc`, `sellink-signup`, `sellink:chat:v2`, et elles
+  sont maintenant exposées par une constante unique (`LOCAL_STORAGE_KEYS`) utilisée par la page
+  légale et par les paramètres — plus de divergence possible.
+
+### Vérifications
+- Suite de parcours : **256 assertions, 0 échec** (parité des dictionnaires, absence de texte figé
+  dans les trois listes, rendu des titres traduits, clé de langue unique).
+- 15 tests unitaires verts, `tsc --noEmit` propre, `npm run lint` 0 erreur.
+
 ## 2026-12-25 (5) — Sprint C : performance, conformité, tests unitaires
 
 ### Performance
