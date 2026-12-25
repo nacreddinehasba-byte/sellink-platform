@@ -17,6 +17,30 @@ export default function Page() {
   const [city, setCity] = useState("");
   const [sector, setSector] = useState("");
   const [mode, setMode] = useState("");
+
+  // Filtres partageables : ?q=, ?city=, ?sector=, ?mode= (liens du chatbot, sitemap, partages).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const get = (k: string) => params.get(k)?.slice(0, 80) ?? "";
+    const vq = get("q"), vcity = get("city"), vsector = get("sector"), vmode = get("mode");
+    if (vq) setQ(vq);
+    if (vcity) setCity(vcity);
+    if (vsector) setSector(vsector);
+    if (vmode) setMode(vmode);
+  }, []);
+
+  // Reflète l'état des filtres dans l'URL sans recharger (copier/coller et retour arrière).
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (city) params.set("city", city);
+    if (sector) params.set("sector", sector);
+    if (mode) params.set("mode", mode);
+    const search = params.toString();
+    const url = window.location.pathname + (search ? `?${search}` : "");
+    window.history.replaceState(null, "", url);
+    setPage(1);
+  }, [q, city, sector, mode]);
   const [sort, setSort] = useState("recent");
   const [page, setPage] = useState(1);
   const [showFilters, setShowFilters] = useState(false);

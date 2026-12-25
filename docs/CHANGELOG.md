@@ -1,3 +1,50 @@
+## 2026-12-25 (4) — Remédiation de l'audit (sprints A et B)
+
+### Rendu côté serveur et référencement
+- **Fiches mission, agent et entreprise converties en composants serveur** : `h1`, description,
+  compétences, missions et **JSON-LD** (`JobPosting`, `Person`, `Organization`, `BreadcrumbList`)
+  présents dans le HTML initial, plus de squelettes de chargement pour les robots ni pour les
+  aperçus de partage (WhatsApp, LinkedIn).
+- Les interactions personnelles sont isolées dans cinq **îlots clients** autonomes
+  (`ApplyForm`, `MissionActions`, `CommissionSimulator`, `AgentActions`, `InviteForm`) qui lisent
+  eux-mêmes le store : les pages restent statiques côté serveur.
+- **Sitemap dynamique** généré depuis la base : 137 URLs (contre 15 statiques), fiches incluses,
+  `lastModified` réel par entité.
+- **Filtres d'URL** sur `/missions` (`?q`, `?city`, `?sector`, `?mode`) et `/agents`
+  (`?q`, `?city`, `?sector`, `?lang`, `?mission`) : liens partageables et indexables.
+- Identifiant inconnu : page **404 complète** (« Cette page n'existe pas ») et `noindex`
+  (Next 15 diffuse le document en flux ; le code HTTP reste 200, comportement documenté).
+
+### Sécurité et API
+- Cookie de session **`Secure` en production** + avertissement explicite si `SESSION_SECRET` manque.
+- `/api/:path*` : `Cache-Control: private, no-store, max-age=0` (plus de données personnelles en cache).
+- **Profil public assaini** (`publicProfile`) : e-mail, téléphone, ICE et RC ne sont plus sérialisés
+  vers le navigateur (fuite détectée par les tests sur la fiche agent).
+- `/admin` fermé par un **layout serveur** et sorti de l'index ; page de connexion passée en
+  enveloppe serveur, boutons de démonstration conditionnés par `SELLINK_DEMO_PASSWORD`.
+- Purge des jetons de vérification et notifications à chaque ouverture de la base.
+- `zod` porté en **4.6.7** ; reste 2 avis `npm audit` hérités de `next` (correctif en 15.5+).
+
+### Exploitation et qualité
+- **Sauvegarde** `scripts/backup.mjs` (checkpoint WAL + copie + rotation `--keep`), testée.
+- **CI GitHub Actions** : lint, typage strict, typage + code mort, build, sauvegarde, démarrage du
+  serveur, suite de parcours complète.
+- **ESLint 9 (flat config) + Prettier** ajoutés (`npm run lint`, `npm run format`), zéro erreur.
+- Suite de tests portée de 195 à **220 assertions** (rendu serveur, JSON-LD, 404, filtres d'URL,
+  sitemap, no-store, garde `/admin`, sauvegarde, CI, outillage).
+
+## 2026-12-25 (3) — Revue complète du site
+
+- Nouveau document **`docs/AUDIT-COMPLET-2026-12-25.md`** : notes par axe (design 9, mobile 9, contenu 8,5,
+  parcours 8,5, SEO 5,5, performance 6, accessibilité 7,5, sécurité 8, industrialisation 7, conformité 6),
+  note globale **8,1/10**, 30 constats vérifiés et plan en 3 sprints.
+- Constats principaux vérifiés : fiches mission/agent/entreprise rendues côté client (`h1=0`,
+  10 squelettes dans le HTML initial), filtres `?city=`/`?sector=`/`?q=` ignorés, sitemap statique
+  (15 URLs, 0 fiche), canonical global, aucune sauvegarde ni CI, cookie `Secure` conditionnel,
+  `/api/data` sans `Cache-Control`, jetons e-mails et notifications sans purge, ~595 Ko de JS
+  dont 110 Ko de polyfills, 2 vulnérabilités hautes (`zod`, `postcss`).
+- Note de la revue précédente corrigée : 9,3 → **8,1** (le SEO et l'industrialisation n'étaient pas mesurés).
+
 ## 2026-12-25 (2) — Assistant v2, robustesse, SEO et nettoyage
 
 ### Assistant Sellink v2

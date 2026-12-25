@@ -1,3 +1,12 @@
-import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Espace privé", robots: { index: false, follow: false } };
-export default function Layout({ children }: { children: React.ReactNode }) { return children; }
+import { redirect } from "next/navigation";
+import { sessionUserFromCookies, isAdminUser } from "@/lib/server";
+
+// Garde serveur : /admin n'est plus rendu (même vide) à un visiteur anonyme.
+export const dynamic = "force-dynamic";
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const me = await sessionUserFromCookies();
+  if (!me) redirect("/connexion");
+  if (!isAdminUser(me)) redirect("/dashboard");
+  return children;
+}

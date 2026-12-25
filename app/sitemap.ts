@@ -1,3 +1,34 @@
 import type { MetadataRoute } from "next";
-export default function sitemap(): MetadataRoute.Sitemap { const base=process.env.NEXT_PUBLIC_SITE_URL??"https://sellink-platform.vercel.app";
- return ["","/missions","/agents","/entreprises","/comment-ca-marche","/a-propos","/faq","/contact","/tarifs","/aide","/paiement","/conditions","/confidentialite","/mentions-legales","/remboursement"].map(p=>({url:base+p,lastModified:new Date(),changeFrequency:"weekly" as const,priority:p===""?1:0.7})); }
+import { db } from "@/lib/server";
+
+// Sitemap généré à la requête : les fiches publiées (missions, agents, entreprises)
+// y entrent automatiquement, sans intervention manuelle.
+export const dynamic = "force-dynamic";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sellink-platform.vercel.app";
+  const now = new Date();
+  const pages = ["", "/missions", "/agents", "/entreprises", "/comment-ca-marche", "/a-propos", "/faq",
+    "/contact", "/tarifs", "/aide", "/paiement", "/inscription", "/conditions", "/confidentialite",
+    "/mentions-legales", "/remboursement"];
+  const entries: MetadataRoute.Sitemap = pages.map(p => ({
+    url: base + p,
+    lastModified: now,
+    changeFrequency: (p === "" ? "daily" : "weekly") as "daily" | "weekly",
+    priority: p === "" ? 1 : 0.8,
+  }));
+
+  let d: ReturnType<typeof db> | null = null;
+  try { d = db(); } catch { d = null; }
+  if (d) {
+    for (const m of d.missions) {
+      if ((m.status ?? "publiée") !== "publiée") continue;
+      entries.push({ url: `${base}/missions/${m.id}`, lastModified: new Date(m.createdAt), changeFrequency: "daily", priority: 0.9 });
+    }
+    for (const u of d.users) {
+      if (u.role === "rep") entries.push({ url: `${base}/agents/${u.id}`, lastModified: now, changeFrequency: "weekly", priority: 0.6 });
+      if (u.role === "company") entries.push({ url: `${base}/entreprises/${u.id}`, lastModified: now, changeFrequency: "weekly", priority: 0.6 });
+    }
+  }
+  return entries;
+}

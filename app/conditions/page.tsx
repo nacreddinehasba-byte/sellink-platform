@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LegalShell } from "@/components/legal";
 
-export const metadata = { title: "Conditions d'utilisation", description: "Conditions Sellink : inscription gratuite, commission 10% après vente confirmée, virement sous 15 jours, annulation sous 14 jours." };
+export const metadata = { alternates: { canonical: "/conditions" }, title: "Conditions d'utilisation", description: "Conditions Sellink : inscription gratuite, commission 10% après vente confirmée, virement sous 15 jours, annulation sous 14 jours." };
 
 export default function Page() {
   return (

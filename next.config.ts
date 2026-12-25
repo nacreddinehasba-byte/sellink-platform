@@ -22,6 +22,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
     return [{
+      // Aucune réponse d'API (session, ventes, documents, santé) ne doit être mémorisée
+      // par un proxy ou un CDN, même mal configuré.
+      source: "/api/:path*",
+      headers: [{ key: "Cache-Control", value: "private, no-store, max-age=0" }],
+    }, {
       source: "/(.*)",
       headers: [
         { key: "X-Content-Type-Options", value: "nosniff" },
