@@ -173,6 +173,14 @@ analytics respectueux, tests unitaires, back-office d'administration.
 | Pages de découverte en français uniquement | ✅ | `/missions`, `/agents`, `/entreprises` traduites FR/EN/AR (42 clés), parité garantie par le typage |
 | Clé de stockage erronée dans les pages légales | ✅ | `sellink:lang` → `sellink-loc`, constante unique `LOCAL_STORAGE_KEYS` |
 
+### Suivi — sprint E (même journée)
+
+| Constat P1 | État | Vérification |
+|---|---|---|
+| Tarifs en français uniquement | ✅ | `/tarifs` traduite FR/EN/AR (37 clés), simulateur inclus |
+| Pages légales en français uniquement | ⚠️ **choix assumé** | Traduction juridique non fiable sans juriste : bandeau explicite en EN/AR, version française seule opposable |
+| Tableaux de bord en français uniquement | ⬜ ouvert | Volume important, à arbitrer avec le lancement |
+
 Toujours ouverts : PostgreSQL managé, avis `npm audit` hérités de `next`, décision de paiement,
 couverture i18n complète (missions/agents/tableaux de bord), SPF/DKIM/DMARC, analytics,
 back-office, avis clients. Non vérifiable ici : Lighthouse/CWV, lecteur d'écran, test de charge.
