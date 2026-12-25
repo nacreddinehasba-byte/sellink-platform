@@ -3,11 +3,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useDB, Empty, Avatar, Toast, Skeleton, fmtDate } from "@/components/ui";
 import { profileCompletion, MOROCCAN_CITIES, SECTORS } from "@/lib/store";
-import { User, Lock, Database, AlertTriangle, Download, Save, CheckCircle2, Circle, ShieldCheck, Mail, MapPin, Building2 } from "lucide-react";
+import { User, Lock, Database, AlertTriangle, Download, Eraser, Save, CheckCircle2, Circle, ShieldCheck, Mail, MapPin, Building2 } from "lucide-react";
 
 type Tab = "profil" | "securite" | "donnees";
 
+const LOCAL_KEYS = ["sellink:lang", "sellink-signup", "sellink:chat:v2"];
+
 export default function Page() {
+  const [localCleared, setLocalCleared] = useState(false);
   const { db, act } = useDB();
   const [tab, setTab] = useState<Tab>("profil");
   const [f, setF] = useState({ name: "", city: "", sector: "", bio: "", skills: "", languages: "", experience: "", phone: "", ice: "", rc: "" });
@@ -195,8 +198,24 @@ export default function Page() {
                   <p className="text-sm text-slate-500 mt-1.5">Vous pouvez exporter l'ensemble de vos données à tout moment, ou supprimer définitivement votre compte.</p>
                   <div className="flex flex-wrap gap-2 mt-4">
                     <button onClick={exportData} className="btn btn-o"><Download size={15} />Exporter mes données (JSON)</button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        try { LOCAL_KEYS.forEach((k) => localStorage.removeItem(k)); } catch { /* stockage indisponible */ }
+                        setLocalCleared(true);
+                      }}
+                      className="btn btn-o"
+                      aria-describedby="local-note"
+                    >
+                      <Eraser size={15} />{localCleared ? "Données locales effacées" : "Effacer les données locales"}
+                    </button>
                     <Link href="/confidentialite" className="btn btn-o !py-2.5 text-sm">Politique de confidentialité</Link>
                   </div>
+                  <p id="local-note" className="text-xs text-slate-500 mt-3">
+                    « Effacer les données locales » supprime la langue mémorisée, le brouillon d'inscription et
+                    l'historique de l'assistant présents dans ce navigateur. Votre compte et vos données serveur ne sont
+                    pas touchés. <Link href="/cookies" className="underline">Détail des cookies</Link>.
+                  </p>
                   <p className="text-xs text-slate-500 mt-3">Compte créé le {fmtDate("2026-12-01")} · {isCompany ? `${db.missions.filter(m => m.companyId === me.id).length} mission(s)` : `${db.applications.filter(a => a.repId === me.id).length} candidature(s)`} enregistrée(s).</p>
                 </section>
 

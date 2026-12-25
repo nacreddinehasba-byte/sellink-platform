@@ -38,6 +38,9 @@ jobs:
       - name: Typage + code mort
         run: npx tsc --noEmit --noUnusedLocals --noUnusedParameters
 
+      - name: Tests unitaires (moteur de matching, assistant)
+        run: npm run test:unit
+
       - name: Build de production
         run: npm run build
 
