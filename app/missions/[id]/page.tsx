@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Briefcase, Building2, CheckCircle2, Clock, Eye, Info, MapPin, ShieldCheck, TrendingUp } from "lucide-react";
-import { db, publicUser } from "@/lib/server";
+import { db, publicUser, dbReady } from "@/lib/server";
 import { fmtMAD, timeAgo } from "@/lib/store";
 import { Avatar, Demo, MissionCard, StatusBadge } from "@/components/ui";
 
@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://sellink-platform.vercel.app";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({ params }: { params: Promise<{ id: string }> }) { await dbReady();
   const { id } = await params;
   const d = db();
   const m = d.missions.find(x => x.id === id);

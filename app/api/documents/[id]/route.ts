@@ -1,12 +1,12 @@
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
-import { db, sessionUser } from "@/lib/server";
+import { db, sessionUser, dbReady } from "@/lib/server";
 import { uploadsDir } from "@/lib/persist";
 
 // Téléchargement contrôlé d'une preuve : propriétaire, contrepartie de la vente, ou admin.
 const EXT: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" };
 
-export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) { await dbReady();
   const me = sessionUser(req);
   if (!me) return Response.json({ error: "Connexion requise." }, { status: 401 });
   const { id } = await ctx.params;

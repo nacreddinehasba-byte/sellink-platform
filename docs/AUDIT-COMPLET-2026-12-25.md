@@ -181,6 +181,16 @@ analytics respectueux, tests unitaires, back-office d'administration.
 | Pages légales en français uniquement | ⚠️ **choix assumé** | Traduction juridique non fiable sans juriste : bandeau explicite en EN/AR, version française seule opposable |
 | Tableaux de bord en français uniquement | ⬜ ouvert | Volume important, à arbitrer avec le lancement |
 
+### Suivi — sprint F (même journée)
+
+| Constat P1/P2 | État | Vérification |
+|---|---|---|
+| PostgreSQL managé | 🟡 **prêt, non activé** | Réplication write-behind + hydratation, scripts `db:*`, `/api/health` expose l'état ; aucune base joignable ici pour exécuter le chemin connecté |
+| Analytics | ✅ | Compteur interne sans cookie ni IP, `Do Not Track` respecté, carte Trafic dans l'admin, documenté dans `/cookies` |
+| SPF / DKIM / DMARC | 🟡 **outillé, pas déployé** | `npm run email:dns` + `docs/EMAIL-DNS.md` ; les enregistrements DNS dépendent du domaine et de Resend |
+| Décision de paiement | ✅ **documentée** | `docs/PAIEMENT.md` + référence de virement `SLK-AAAA-NNNN` sur chaque vente |
+| Tableaux de bord i18n | ⬜ ouvert | Volume important, priorité plus faible que les pages publiques |
+
 Toujours ouverts : PostgreSQL managé, avis `npm audit` hérités de `next`, décision de paiement,
 couverture i18n complète (missions/agents/tableaux de bord), SPF/DKIM/DMARC, analytics,
 back-office, avis clients. Non vérifiable ici : Lighthouse/CWV, lecteur d'écran, test de charge.

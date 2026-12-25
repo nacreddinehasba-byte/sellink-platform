@@ -11,11 +11,16 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:unit": "tsc -p tsconfig.unit.json && node --test tests/unit.test.mjs",
-    "test": "npm run test:unit"
+    "test": "npm run test:unit",
+    "db:migrate": "node scripts/pg-migrate.mjs",
+    "db:import": "node scripts/pg-migrate.mjs --import",
+    "db:status": "node scripts/pg-migrate.mjs --status",
+    "email:dns": "node scripts/email-dns.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.469.0",
     "next": "^15.1.0",
+    "pg": "^8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zod": "^4.6.7"
@@ -24,6 +29,7 @@
     "@eslint/eslintrc": "^3.3.7",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^22.10.2",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.0.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.31",

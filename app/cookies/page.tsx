@@ -54,6 +54,28 @@ export default function Page() {
           ),
         },
         {
+          id: "mesure",
+          heading: "Mesure d'audience",
+          body: (
+            <>
+              <p>
+                Sellink mesure la fréquentation avec un <b>compteur interne</b> : à chaque page visitée, un compteur
+                anonyme est incrémenté (chemin de la page + jour). Aucune adresse IP, aucun identifiant, aucune
+                empreinte de navigateur n'est enregistrée, et aucun cookie n'est déposé.
+              </p>
+              <p>
+                Le navigateur envoie au maximum <b>un signal par page et par session</b> (mémorisé en mémoire d'onglet,
+                effacé à la fermeture). Si votre navigateur transmet <code>Do Not Track</code>, aucune mesure n'est
+                envoyée.
+              </p>
+              <p>
+                Résultat visible uniquement par l'administrateur de la plateforme, sous forme de totaux (pages
+                les plus vues sur 7 et 30 jours).
+              </p>
+            </>
+          ),
+        },
+        {
           id: "tiers",
           heading: "Services tiers",
           body: (

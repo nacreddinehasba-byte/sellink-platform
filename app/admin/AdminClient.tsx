@@ -2,7 +2,7 @@
 // Écran d'administration (accès déjà filtré côté serveur par app/admin/layout.tsx).
 import { useState } from "react"; import Link from "next/link";
 import { useDB, Empty, Skeleton, StatusBadge, Demo, fmtDate } from "@/components/ui";
-import { ShieldCheck, Search, Users, Briefcase, Wallet, LifeBuoy } from "lucide-react";
+import { ShieldCheck, Search, Users, Briefcase, Wallet, LifeBuoy, TrendingUp } from "lucide-react";
 export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(""); const [msg,setMsg]=useState("");
  if(!db) return <Skeleton/>;
  const me=db.users.find(u=>u.id===db.session);
@@ -28,6 +28,35 @@ export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(
   <div className="relative mt-6 max-w-md"><Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
    <input className="input !ps-9" placeholder="Rechercher dans les tableaux…" aria-label="Rechercher" value={q} onChange={e=>setQ(e.target.value)} /></div>
   {msg&&<p className="font-semibold mt-3 text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2 inline-block" role="status">{msg}</p>}
+  {a.traffic && (
+    <section className="card p-5 mt-6" aria-labelledby="trafic-h">
+      <div className="flex flex-wrap items-baseline gap-3">
+        <h2 id="trafic-h" className="font-extrabold text-xl inline-flex items-center gap-2"><TrendingUp size={19} className="text-[#2563EB]" />Trafic</h2>
+        <p className="text-xs text-slate-500">Compteur interne : aucune adresse IP, aucun cookie, aucun identifiant conservé.</p>
+      </div>
+      {a.traffic.available ? (
+        <>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+            <div><p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Vues 7 jours</p><p className="text-2xl font-extrabold tabular-nums">{a.traffic.total7d}</p></div>
+            <div><p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Vues 30 jours</p><p className="text-2xl font-extrabold tabular-nums">{a.traffic.total30d}</p></div>
+            <div><p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Pages suivies</p><p className="text-2xl font-extrabold tabular-nums">{a.traffic.top.length}</p></div>
+            <div><p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Jours mesurés</p><p className="text-2xl font-extrabold tabular-nums">{a.traffic.days.length}</p></div>
+          </div>
+          <div className="mt-4">
+            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Pages les plus vues (7 jours)</p>
+            {a.traffic.top.length === 0
+              ? <p className="text-sm text-slate-500">Aucune vue enregistrée pour l'instant.</p>
+              : <ul className="space-y-1">{a.traffic.top.map((r) => (
+                  <li key={r.path} className="flex items-center justify-between gap-3 text-sm">
+                    <code className="text-slate-700 truncate">{r.path}</code>
+                    <span className="font-extrabold tabular-nums text-slate-900">{r.count}</span>
+                  </li>
+                ))}</ul>}
+          </div>
+        </>
+      ) : <p className="text-sm text-slate-500 mt-2">Compteur indisponible : le stockage SQLite n'est pas actif sur cette instance.</p>}
+    </section>
+  )}
   <h2 className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><Users size={19} className="text-[#2563EB]" />Utilisateurs</h2>
   <div className="card mt-3 overflow-x-auto"><table className="table-sellink">
    <thead><tr><th>Nom</th><th>Rôle</th><th>Ville</th><th>Secteur</th><th>Vérification</th></tr></thead>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { db } from "@/lib/server";
+import { db, dbReady } from "@/lib/server";
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> { await dbReady();
   const { id } = await params;
   const m = db().missions.find(x => x.id === id);
   if (!m) return { title: "Mission introuvable", robots: { index: false, follow: false } };

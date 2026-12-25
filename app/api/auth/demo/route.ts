@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { db, persist, hashPw, cookieHeader, rateLimited, view, crossOrigin, now, notify } from "@/lib/server";
+import { db, persist, hashPw, cookieHeader, rateLimited, view, crossOrigin, now, notify, dbReady } from "@/lib/server";
 // Comptes de démonstration pour la soutenance : étiquetés démo, aucun email réel,
 // données d'exemple visibles dans les deux tableaux de bord.
-export async function POST(req:Request){
+export async function POST(req:Request){ await dbReady();
  if(crossOrigin(req)) return Response.json({error:"Origine non autorisée."},{status:403});
  if(rateLimited(req,"demo",20)) return Response.json({error:"Trop de tentatives."},{status:429});
  const p=z.object({role:z.enum(["company","rep"])}).safeParse(await req.json().catch(()=>null));
