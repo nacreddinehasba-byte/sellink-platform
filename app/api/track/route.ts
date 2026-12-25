@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { trackView, rateLimited, crossOrigin } from "@/lib/server";
+import { trackView, rateLimited, crossOrigin, dbReady } from "@/lib/server";
 
 // Compteur de pages maison : aucune adresse IP, aucun cookie, aucun identifiant.
 // On n'enregistre qu'un couple (chemin normalisé, jour) et son nombre de vues.
@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 const ALLOWED = /^\/[\w\-/]{0,80}$/;
 
 export async function POST(req: Request) {
+  await dbReady();
   if (crossOrigin(req)) return NextResponse.json({ ok: false }, { status: 403 });
   if (rateLimited(req, "track", 90)) return NextResponse.json({ ok: true, throttled: true });
 

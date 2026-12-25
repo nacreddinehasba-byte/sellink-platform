@@ -4,6 +4,7 @@ import Link from "next/link";
 import "@/components/dashboard.css";
 import { Check, ArrowRight, Building2, UserRound, Calculator } from "lucide-react";
 import { fmtMAD } from "@/lib/store";
+import { commission } from "@/lib/commission";
 import { useLocale } from "@/components/ui";
 import { t } from "@/lib/i18n";
 
@@ -14,7 +15,7 @@ export default function Page() {
   const { loc } = useLocale();
   const tr = (k: Parameters<typeof t>[1]) => t(loc, k);
   const [amount, setAmount] = useState(20000);
-  const rep7 = amount * 0.07, sell3 = amount * 0.03, total = amount * 0.1;
+  const { rep: rep7, platform: sell3, total } = commission(amount);
 
   return (
     <div className="db-shell"><div className="container-x py-10 lg:py-16">

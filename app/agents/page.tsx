@@ -88,7 +88,7 @@ export default function Page() {
 
       {langs.length > 0 && (
         <div className="mk-filter-group">
-          <p className="mk-filter-label">Langues</p>
+          <p className="mk-filter-label">{tr("list.languages")}</p>
           <div className="mk-chip-row">
             {langs.slice(0, 8).map(l => (
               <button key={l} type="button" aria-pressed={lang === l} onClick={() => pick(setLang)(lang === l ? "" : l)} className="mk-chip">{l}</button>
@@ -98,17 +98,17 @@ export default function Page() {
       )}
 
       <div className="mk-filter-group">
-        <p className="mk-filter-label">Expérience minimum</p>
+        <p className="mk-filter-label">{tr("list.minExperience")}</p>
         <div className="mk-chip-row">
           {["", "1", "3", "5"].map(v => (
-            <button key={v || "all"} type="button" aria-pressed={exp === v} onClick={() => pick(setExp)(v)} className="mk-chip">{v ? `${v}+ ans` : "Toutes"}</button>
+            <button key={v || "all"} type="button" aria-pressed={exp === v} onClick={() => pick(setExp)(v)} className="mk-chip">{v ? `${v}${tr("list.yearsPlus")}` : tr("list.allF")}</button>
           ))}
         </div>
       </div>
 
       <div className="mk-side-cta">
-        <p>Vous êtes agent ?</p>
-        <p>Créez un profil gratuit pour être trouvé par les entreprises de votre secteur. Email et téléphone ne sont jamais publics.</p>
+        <p>{tr("list.areYouAgent")}</p>
+        <p>{tr("list.agentSideText")}</p>
         <Link href="/inscription?role=rep" className="mk-btn mk-btn-primary mk-btn-sm mk-btn-block" style={{ marginTop: ".8rem" }}>{tr("list.createAgentProfile")}</Link>
       </div>
     </>
@@ -137,8 +137,8 @@ export default function Page() {
           <p className="mk-subtitle">{tr("agents.subtitle")}</p>
           <div className="mk-hero-stats">
             <span className="mk-stat"><span className="mk-dot" /><b>{db ? all.length : "…"}</b> {tr("list.resultsAgents")}</span>
-            <span className="mk-stat"><ShieldCheck size={14} /> Coordonnées jamais publiques</span>
-            <span className="mk-stat"><b>10 %</b> après vente confirmée · <b>7 %</b> agent · <b>3 %</b> Sellink</span>
+            <span className="mk-stat"><ShieldCheck size={14} /> {tr("list.contactsNeverPublic")}</span>
+            <span className="mk-stat"><b>10 %</b> {tr("list.afterConfirmed")} · <b>7 %</b> {tr("list.agentShare")} · <b>3 %</b> Sellink</span>
           </div>
         </header>
 
@@ -153,9 +153,9 @@ export default function Page() {
               {cities.map(c => <option key={c}>{c}</option>)}
             </select>
             <select aria-label={tr("list.sort")} value={sort} onChange={e => { setSort(e.target.value); setPage(1); }} className="mk-field">
-              <option value="relevance">{mission ? tr("agents.ranking") : "Pertinence"}</option>
-              <option value="experience">Expérience</option>
-              <option value="name">Nom A → Z</option>
+              <option value="relevance">{mission ? tr("agents.ranking") : tr("list.relevance")}</option>
+              <option value="experience">{tr("list.experience")}</option>
+              <option value="name">{tr("list.nameAz")}</option>
             </select>
             <button type="button" onClick={() => setShowFilters(v => !v)} aria-expanded={showFilters} aria-controls="filtres-agents" className="mk-btn mk-btn-ghost mk-only-mobile" style={{ gridColumn: "1 / -1" }}>
               <SlidersHorizontal size={16} />{showFilters ? tr("list.hideFilters") : tr("list.filters")}{activeFilters > 0 && ` (${activeFilters})`}
@@ -199,7 +199,7 @@ export default function Page() {
             </div>
 
             {!db && (
-              <div className="mk-grid" aria-busy="true" aria-label="Chargement">
+              <div className="mk-grid" aria-busy="true" aria-label={tr("list.loading")}>
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div key={i} className="mk-skeleton-card">
                     <div className="mk-shimmer" style={{ height: 52, width: 52, borderRadius: 999 }} />
@@ -239,16 +239,16 @@ export default function Page() {
             )}
 
             {scored.length > PER && (
-              <nav className="mk-pager" aria-label="Pagination">
-                <button type="button" className="mk-btn mk-btn-ghost mk-btn-sm" disabled={cur <= 1} onClick={() => setPage(cur - 1)}>← Précédent</button>
-                <span className="mk-pager-info">Page {cur} / {pages}</span>
-                <button type="button" className="mk-btn mk-btn-ghost mk-btn-sm" disabled={cur >= pages} onClick={() => setPage(cur + 1)}>Suivant →</button>
+              <nav className="mk-pager" aria-label={tr("list.pagination")}>
+                <button type="button" className="mk-btn mk-btn-ghost mk-btn-sm" disabled={cur <= 1} onClick={() => setPage(cur - 1)}>{tr("list.prev")}</button>
+                <span className="mk-pager-info">{tr("list.page")} {cur} / {pages}</span>
+                <button type="button" className="mk-btn mk-btn-ghost mk-btn-sm" disabled={cur >= pages} onClick={() => setPage(cur + 1)}>{tr("list.next")}</button>
               </nav>
             )}
 
             <div className="mk-cta">
               <Users size={24} />
-              <p>{tr("agents.cta")}<span>Inscription gratuite · vous ne payez qu&apos;après une vente confirmée.</span></p>
+              <p>{tr("agents.cta")}<span>{tr("list.agentCtaNote")}</span></p>
               <Link href="/dashboard#publier" className="mk-btn mk-btn-primary">{tr("list.publishMission")} <ArrowRight size={15} /></Link>
             </div>
           </div>

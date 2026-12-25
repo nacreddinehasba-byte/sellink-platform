@@ -45,7 +45,7 @@ export default function Page() {
   }, [me?.id]);
 
   if (!db) return <div className="db-shell"><Skeleton /></div>;
-  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-16"><Empty text="Connectez-vous pour modifier votre profil." cta="Connexion" href="/connexion" /></div></div>;
+  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-16"><h1 className="text-2xl font-extrabold text-center mb-5">Profil et paramètres</h1><Empty text="Connectez-vous pour modifier votre profil." cta="Connexion" href="/connexion" /></div></div>;
 
   const isCompany = me.role === "company";
   const save = async (e: React.FormEvent) => {
@@ -217,7 +217,7 @@ export default function Page() {
                     l'historique de l'assistant présents dans ce navigateur. Votre compte et vos données serveur ne sont
                     pas touchés. <Link href="/cookies" className="underline">Détail des cookies</Link>.
                   </p>
-                  <p className="text-xs text-slate-500 mt-3">Compte créé le {fmtDate("2026-12-01")} · {isCompany ? `${db.missions.filter(m => m.companyId === me.id).length} mission(s)` : `${db.applications.filter(a => a.repId === me.id).length} candidature(s)`} enregistrée(s).</p>
+                  <p className="text-xs text-slate-500 mt-3">{me.createdAt ? `Compte créé le ${fmtDate(me.createdAt)} · ` : ""}{isCompany ? `${db.missions.filter(m => m.companyId === me.id).length} mission(s)` : `${db.applications.filter(a => a.repId === me.id).length} candidature(s)`} enregistrée(s).</p>
                 </section>
 
                 <section className="card p-6 sm:p-8 mt-5 !border-red-200">

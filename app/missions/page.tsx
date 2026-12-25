@@ -9,7 +9,7 @@ import { SECTORS } from "@/lib/store";
 import { Search, SlidersHorizontal, X, MapPin, RotateCcw, Sparkles, ArrowRight, AlertTriangle } from "lucide-react";
 
 const PER = 9;
-const MODES = ["Terrain", "À distance", "Hybride"];
+const MODES: [string, "list.modeTerrain" | "list.modeRemote" | "list.modeHybrid"][] = [["Terrain", "list.modeTerrain"], ["À distance", "list.modeRemote"], ["Hybride", "list.modeHybrid"]]; // valeur DB inchangée, libellé traduit
 /** Taux lu dans le texte de commission publié (ex. « 10% après vente » → 10). */
 const rateOf = (commission: string) => {
   const m = commission.replace(",", ".").match(/(\d+(?:\.\d+)?)\s*%/);
@@ -114,19 +114,19 @@ export default function Page() {
       <div className="mk-filter-group">
         <p className="mk-filter-label">{tr("list.workMode")}</p>
         <div className="mk-chip-row">
-          {MODES.map(mo => (
-            <button key={mo} type="button" aria-pressed={mode === mo} onClick={() => pick(setMode)(mode === mo ? "" : mo)} className="mk-chip">{mo}</button>
+          {MODES.map(([mo, labelKey]) => (
+            <button key={mo} type="button" aria-pressed={mode === mo} onClick={() => pick(setMode)(mode === mo ? "" : mo)} className="mk-chip">{tr(labelKey)}</button>
           ))}
         </div>
       </div>
 
       <div className="mk-filter-group">
-        <p className="mk-filter-label">Commission</p>
-        <select aria-label="Commission" value={commission} onChange={e => pick(setCommission)(e.target.value)} className="mk-field" style={fieldSm}>
-          <option value="">Toutes les commissions</option>
+        <p className="mk-filter-label">{tr("list.commission")}</p>
+        <select aria-label={tr("list.commission")} value={commission} onChange={e => pick(setCommission)(e.target.value)} className="mk-field" style={fieldSm}>
+          <option value="">{tr("list.allCommissions")}</option>
           {commissions.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
-        <p className="mk-note" style={{ marginTop: ".55rem" }}>10 % après vente confirmée : 7 % pour l&apos;agent, 3 % pour Sellink.</p>
+        <p className="mk-note" style={{ marginTop: ".55rem" }}>{tr("list.commissionNote")}</p>
       </div>
 
       <div className="mk-side-cta">
@@ -146,8 +146,8 @@ export default function Page() {
           <p className="mk-subtitle">{tr("list.missionsSubtitle")} <b>7 %</b></p>
           <div className="mk-hero-stats">
             <span className="mk-stat"><span className="mk-dot" /><b>{db ? all.length : "…"}</b> {tr("list.resultsMissions")}</span>
-            <span className="mk-stat"><b>10 %</b> après vente confirmée · <b>7 %</b> agent · <b>3 %</b> Sellink</span>
-            <span className="mk-stat">Inscription gratuite</span>
+            <span className="mk-stat"><b>10 %</b> {tr("list.afterConfirmed")} · <b>7 %</b> {tr("list.agentShare")} · <b>3 %</b> Sellink</span>
+            <span className="mk-stat">{tr("list.freeSignup")}</span>
           </div>
         </header>
 
@@ -163,7 +163,7 @@ export default function Page() {
             </select>
             <select aria-label={tr("list.sort")} value={sort} onChange={e => { setSort(e.target.value); setPage(1); }} className="mk-field">
               <option value="recent">{tr("list.sortRecent")}</option>
-              <option value="commission">Commission</option>
+              <option value="commission">{tr("list.commission")}</option>
               <option value="az">{tr("list.sortAz")}</option>
               <option value="city">{tr("list.sortCity")}</option>
               <option value="sector">{tr("list.sortSector")}</option>
@@ -201,7 +201,7 @@ export default function Page() {
             </div>
 
             {!db && !error && (
-              <div className="mk-grid" aria-busy="true" aria-label="Chargement">
+              <div className="mk-grid" aria-busy="true" aria-label={tr("list.loading")}>
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div key={i} className="mk-skeleton-card">
                     <div className="mk-shimmer" style={{ height: 18, width: "38%" }} />
@@ -243,17 +243,17 @@ export default function Page() {
             )}
 
             {list.length > PER && (
-              <nav className="mk-pager" aria-label="Pagination">
-                <button type="button" className="mk-btn mk-btn-ghost mk-btn-sm" disabled={cur <= 1} onClick={() => setPage(cur - 1)}>← Précédent</button>
-                <span className="mk-pager-info">Page {cur} / {pages}</span>
-                <button type="button" className="mk-btn mk-btn-ghost mk-btn-sm" disabled={cur >= pages} onClick={() => setPage(cur + 1)}>Suivant →</button>
+              <nav className="mk-pager" aria-label={tr("list.pagination")}>
+                <button type="button" className="mk-btn mk-btn-ghost mk-btn-sm" disabled={cur <= 1} onClick={() => setPage(cur - 1)}>{tr("list.prev")}</button>
+                <span className="mk-pager-info">{tr("list.page")} {cur} / {pages}</span>
+                <button type="button" className="mk-btn mk-btn-ghost mk-btn-sm" disabled={cur >= pages} onClick={() => setPage(cur + 1)}>{tr("list.next")}</button>
               </nav>
             )}
 
             {list.length > 0 && (
               <div className="mk-cta">
                 <Sparkles size={24} />
-                <p>{tr("list.profileCta")}<span>Inscription gratuite · commission uniquement après une vente confirmée.</span></p>
+                <p>{tr("list.profileCta")}<span>{tr("list.profileCtaNote")}</span></p>
                 <Link href="/inscription?role=rep" className="mk-btn mk-btn-primary">{tr("list.createProfileFree")} <ArrowRight size={15} /></Link>
               </div>
             )}

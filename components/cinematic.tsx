@@ -22,12 +22,15 @@ export function AuroraField() {
 export function WordReveal({ text, className = "", delay = 0 }: { text: string; className?: string; delay?: number }) {
   const words = text.split(" ");
   return (
-    <span aria-label={text}>
-      {words.map((w, i) => (
-        <span key={i} className={`word-reveal ${className}`} style={{ animationDelay: `${delay + i * 0.09}s` }} aria-hidden="true">
-          {w}{i < words.length - 1 ? "\u00A0" : ""}
-        </span>
-      ))}
+    <span>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {words.map((w, i) => (
+          <span key={i} className={`word-reveal ${className}`} style={{ animationDelay: `${delay + i * 0.09}s` }}>
+            {w}{i < words.length - 1 ? "\u00A0" : ""}
+          </span>
+        ))}
+      </span>
     </span>
   );
 }
@@ -51,65 +54,6 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
       {children}
     </div>
   );
-}
-
-/** Infinite marquee strip (cities / sectors). Pauses on hover, static under reduced-motion. */
-export function Marquee({ items, label }: { items: string[]; label: string }) {
-  const row = [...items, ...items];
-  return (
-    <div className="marquee" role="marquee" aria-label={label}>
-      <div className="marquee-track">
-        {row.map((item, i) => (
-          <span key={i} className="marquee-item" aria-hidden={i >= items.length}>
-            <span className="marquee-dot" aria-hidden="true" />{item}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** Live pulse ticker: rotating honest platform facts (no invented figures). */
-export function PulseTicker({ items }: { items: string[] }) {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (reducedMotion()) return;
-    const id = setInterval(() => setI((v) => (v + 1) % items.length), 3600);
-    return () => clearInterval(id);
-  }, [items.length]);
-  return (
-    <p className="pulse-ticker" aria-live="off">
-      <span className="pulse-dot" aria-hidden="true" />
-      <span key={i} className="pulse-text">{items[i]}</span>
-    </p>
-  );
-}
-
-/** Animated count-up for real stats. */
-export function CountUp({ value }: { value: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [shown, setShown] = useState(value);
-  useEffect(() => {
-    const target = Number(value.replace(/[^\d]/g, ""));
-    if (!Number.isFinite(target) || target <= 0 || value.includes("—") || reducedMotion()) { setShown(value); return; }
-    const el = ref.current;
-    if (!el) return;
-    let raf = 0;
-    const io = new IntersectionObserver((entries) => {
-      if (!entries[0].isIntersecting) return;
-      io.disconnect();
-      const start = performance.now();
-      const tick = (now: number) => {
-        const p = Math.min(1, (now - start) / 1100);
-        setShown(String(Math.round(target * (1 - Math.pow(1 - p, 3)))));
-        if (p < 1) raf = requestAnimationFrame(tick);
-      };
-      raf = requestAnimationFrame(tick);
-    }, { threshold: 0.4 });
-    io.observe(el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); };
-  }, [value]);
-  return <span ref={ref}>{shown}</span>;
 }
 
 /** Scroll progress bar + back-to-top + spotlight tracking (site-wide polish). */

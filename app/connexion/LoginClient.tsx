@@ -53,7 +53,7 @@ export default function LoginClient({ demoPassword }: { demoPassword: string }) 
               <label htmlFor="pw">Mot de passe</label>
               <div className="relative mt-1.5">
                 <input id="pw" required type={show ? "text" : "password"} autoComplete="current-password" className="input pe-11" value={pw} onChange={e => setPw(e.target.value)} placeholder="••••••••" />
-                <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"} className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700">{show ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+                <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"} className="absolute end-1 top-1/2 -translate-y-1/2 w-10 h-10 grid place-items-center rounded-xl text-slate-400 hover:text-white">{show ? <EyeOff size={17} /> : <Eye size={17} />}</button>
               </div>
             </div>
             {err && <p className="text-sm font-semibold text-red-600 bg-red-50 border border-red-100 rounded-xl px-3 py-2" role="alert">{err}</p>}

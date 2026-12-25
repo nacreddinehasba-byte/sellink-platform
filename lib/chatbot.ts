@@ -1,3 +1,4 @@
+import { commission } from "./commission";
 import { FAQ } from "./faq";
 import { MOROCCAN_CITIES, SECTORS } from "./store";
 
@@ -144,12 +145,11 @@ function amountAnswer(q: string): ChatAnswer | null {
   const compact = q.trim().replace(/(\d)\s(\d{3})\b/g, "$1$2");
   const bare = /^\d{3,9}( mad| dh| dirhams?)?$/.test(compact);
   if (!bare && !/(commission|mad|dh|dirham|vente|calcul|montant|pour|touche|part|gagne|gain|encaisse|combien|sur|net|brut)/.test(q)) return null;
-  const repShare = Math.round(amount * 7) / 100;
-  const platformShare = Math.round(amount * 3) / 100;
+  const { rep: repShare, platform: platformShare, total: totalShare } = commission(amount);
   return {
     intent: "calcul",
     confidence: 95,
-    text: `Pour une vente confirmée de ${fmt(amount)} : commercial 7% = ${fmt(repShare)}, Sellink 3% = ${fmt(platformShare)}, total 10% = ${fmt(Math.round(amount * 10) / 100)}. C'est l'entreprise qui paie, par virement sous 15 jours après confirmation. Exemple illustratif : les conditions de la mission font foi.`,
+    text: `Pour une vente confirmée de ${fmt(amount)} : commercial 7% = ${fmt(repShare)}, Sellink 3% = ${fmt(platformShare)}, total 10% = ${fmt(totalShare)}. C'est l'entreprise qui paie, par virement sous 15 jours après confirmation. Exemple illustratif : les conditions de la mission font foi.`,
     links: [L.tarifs, L.faq],
     suggestions: ["Quand suis-je payé ?", "Comment une vente est-elle confirmée ?", "Voir la facture d'exemple"],
   };

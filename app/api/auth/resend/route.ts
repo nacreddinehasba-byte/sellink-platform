@@ -1,7 +1,8 @@
-import { sessionUser, rateLimited, crossOrigin, createEmailToken, persist } from "@/lib/server";
+import { sessionUser, rateLimited, crossOrigin, createEmailToken, persist, dbReady } from "@/lib/server";
 import { sendEmail, verifyEmail } from "@/lib/email";
 // Renvoi de l'e-mail de vérification (utilisateur connecté, 3 fois par heure).
 export async function POST(req: Request) {
+  await dbReady();
   if (crossOrigin(req)) return Response.json({ error: "Origine non autorisée." }, { status: 403 });
   const me = sessionUser(req);
   if (!me) return Response.json({ error: "Connexion requise." }, { status: 401 });

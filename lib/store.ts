@@ -1,6 +1,6 @@
 // Types partagés client/serveur. Aucun mot de passe ici : l'auth est côté serveur.
 export type Role = "company" | "rep";
-export interface User { id:string; name:string; email:string; role:Role; city:string; sector:string; bio:string; skills:string; languages:string; experience:string; phone?:string; ice?:string; rc?:string; contactName?:string; position?:string; website?:string; products?:string; targetCustomers?:string; targetCities?:string; preferredProfiles?:string; title?:string; preferences?:string; marketingConsent?:boolean; availability?:string; isAdmin?:boolean; emailVerified?:boolean; demo?:boolean; verificationStatus?:"unverified"|"submitted"|"under_review"|"verified"|"rejected"|"expired" }
+export interface User { id:string; name:string; email:string; role:Role; city:string; sector:string; bio:string; skills:string; languages:string; experience:string; phone?:string; ice?:string; rc?:string; contactName?:string; position?:string; website?:string; products?:string; targetCustomers?:string; targetCities?:string; preferredProfiles?:string; title?:string; preferences?:string; marketingConsent?:boolean; availability?:string; createdAt?:string; isAdmin?:boolean; emailVerified?:boolean; demo?:boolean; verificationStatus?:"unverified"|"submitted"|"under_review"|"verified"|"rejected"|"expired" }
 export interface Mission { id:string; companyId:string; companyName:string; title:string; sector:string; city:string; description:string; commission:string; contract:string; commissionPayer?:string; mode?:"Terrain"|"À distance"|"Hybride"; status?:"publiée"|"en pause"|"fermée"|"archivée"; createdAt:string; demo?:boolean; views?:number }
 export interface Application { id:string; missionId:string; repId:string; repName:string; message:string; status:"en attente"|"acceptée"|"refusée"|"retirée"; experience?:string; skills?:string; createdAt:string }
 export interface Msg { id:string; fromId:string; toId:string; text:string; at:string; read:boolean }
@@ -34,7 +34,7 @@ export function timeAgo(iso:string){
 export function initials(name:string){ return name.replace(/[—–-].*$/,"").trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0)).join("").toUpperCase()||"S"; }
 /** Couleur d'avatar déterministe (dégradés pro) */
 export function avatarGradient(name:string){
-  const palette=["from-blue-600 to-sky-500","from-emerald-600 to-teal-500","from-violet-600 to-indigo-500","from-amber-500 to-orange-500","from-rose-500 to-pink-500","from-cyan-600 to-blue-600"];
+  const palette=["from-blue-700 to-sky-700","from-emerald-700 to-teal-700","from-violet-700 to-indigo-700","from-amber-700 to-orange-700","from-rose-600 to-pink-700","from-cyan-700 to-blue-700"]; // white initials AA
   let h=0; for(let i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0;
   return palette[h%palette.length];
 }

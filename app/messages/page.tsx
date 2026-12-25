@@ -32,7 +32,7 @@ function Inner() {
   useEffect(() => { endRef.current?.scrollIntoView({ block: "nearest" }); }, [thread.length, target]);
 
   if (!db) return <div className="db-shell"><Skeleton /></div>;
-  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-16"><Empty text="Connectez-vous pour voir vos messages." cta="Connexion" href="/connexion" /></div></div>;
+  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-16"><h1 className="text-2xl font-extrabold text-center mb-5">Messages</h1><Empty text="Connectez-vous pour voir vos messages." cta="Connexion" href="/connexion" /></div></div>;
 
   const unread = (id: string) => db.messages.filter(m => m.fromId === id && m.toId === me.id && !m.read).length;
   const lastMsg = (id: string) => {

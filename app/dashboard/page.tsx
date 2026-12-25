@@ -1,4 +1,5 @@
 "use client";
+import { commission } from "@/lib/commission";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useDB, Empty, MissionCard, UserCard, Skeleton, StatusBadge, ApplicationTracker, Toast, Avatar, MatchBar, downloadCSV, fmtMAD, fmtDate } from "@/components/ui";
@@ -59,7 +60,7 @@ export default function Page() {
   const accepted = useMemo(() => mine.filter(a => a.status === "acceptée"), [mine]);
 
   if (!db) return <div className="db-shell"><Skeleton /></div>;
-  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-14"><Empty text="Connectez-vous pour voir votre tableau de bord." cta="Connexion" href="/connexion" /></div></div>;
+  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-14"><h1 className="text-2xl font-extrabold text-center mb-5">Tableau de bord</h1><Empty text="Connectez-vous pour voir votre tableau de bord." cta="Connexion" href="/connexion" /></div></div>;
 
   // Dépôt réel de la preuve (PDF/JPG/PNG ≤ 5 Mo) avant déclaration de vente.
   const uploadProof = async (file: File) => {
@@ -337,7 +338,7 @@ export default function Page() {
                   <div className="card p-4 mt-3">
                     <label htmlFor="sim" className="text-xs font-extrabold uppercase tracking-wide text-slate-500">Simulateur commission</label>
                     <div className="flex items-center gap-2 mt-2"><input id="sim" type="number" min="0" step="100" value={simAmount} onChange={e => setSimAmount(Number(e.target.value))} className="input !py-2 text-sm font-bold" /><span className="text-sm font-bold text-slate-500">MAD</span></div>
-                    <p className="text-sm mt-2.5">Agent 7% : <b className="text-emerald-600">{fmtMAD(simAmount * 0.07)}</b> · Sellink 3% : <b>{fmtMAD(simAmount * 0.03)}</b></p>
+                    <p className="text-sm mt-2.5">Agent 7% : <b className="text-emerald-600">{fmtMAD(commission(simAmount).rep)}</b> · Sellink 3% : <b>{fmtMAD(commission(simAmount).platform)}</b></p>
                   </div>
                 </div>
               </div>

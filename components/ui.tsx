@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Bell, ChevronDown, Home, LayoutDashboard, LogOut, MapPin, Menu, MessageCircle, MessageSquare, Search, Settings, Users, X, BadgeCheck, Eye, Clock, Bookmark, BookmarkCheck, ArrowRight } from "lucide-react";
+import { Bell, ChevronDown, Home, LayoutDashboard, LogOut, MapPin, Menu, MessageCircle, MessageSquare, Search, Settings, Users, X, BadgeCheck, Eye, Bookmark, ArrowRight } from "lucide-react";
 import type { DB, Mission, User } from "@/lib/store";
 import { fmtMAD, timeAgo, initials, avatarGradient } from "@/lib/store";
 import { t, dir, type Locale } from "@/lib/i18n";
@@ -123,11 +123,11 @@ export function Nav() {
     <>
     <header className={`sticky top-0 z-40 border-b transition-shadow ${scrolled ? "glass-dark border-white/10 shadow-[0_18px_40px_-28px_rgba(2,6,23,.9)]" : "bg-[#070D1F] border-white/5"}`}>
       <div className="container-x h-16 sm:h-[68px] flex items-center gap-1.5 sm:gap-3">
-        <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0" aria-label="Sellink — Accueil" aria-current={path === "/" ? "page" : undefined}>
+        <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0" aria-label={t(loc, "nav.homeAria")} aria-current={path === "/" ? "page" : undefined}>
           <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] grid place-items-center text-white font-extrabold text-base sm:text-lg shadow-lg shadow-blue-500/30">S</span>
           <span className="font-extrabold text-lg sm:text-[1.35rem] tracking-tight text-white">Sell<span className="text-[#FB923C]">ink</span></span>
         </Link>
-        <nav aria-label="Navigation principale" className="hidden lg:flex items-center gap-0.5 ms-3 shrink-0 text-[0.92rem] font-semibold text-slate-300">
+        <nav aria-label={t(loc, "nav.mainAria")} className="hidden lg:flex items-center gap-0.5 ms-3 shrink-0 text-[0.92rem] font-semibold text-slate-300">
           {links.map(([h, k]) => (
             <Link key={h} href={h} aria-current={active(h) ? "page" : undefined} className="nav-link">
               {t(loc, k as never)}
@@ -135,7 +135,7 @@ export function Nav() {
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-1 sm:gap-2 min-w-0">
-          <select aria-label="Langue" value={loc} onChange={e => set(e.target.value as Locale)} className="border border-white/15 rounded-xl px-1.5 sm:px-2 py-2 text-xs sm:text-sm font-semibold bg-white/5 text-slate-200 hover:border-[#F97316] cursor-pointer max-w-[4.6rem] sm:max-w-none [&>option]:text-slate-900">
+          <select aria-label={t(loc, "nav.language")} value={loc} onChange={e => set(e.target.value as Locale)} className="border border-white/15 rounded-xl px-1.5 sm:px-2 py-2 text-xs sm:text-sm font-semibold bg-white/5 text-slate-200 hover:border-[#F97316] cursor-pointer max-w-[4.6rem] sm:max-w-none [&>option]:text-slate-900">
             <option value="fr">FR</option><option value="en">EN</option><option value="ar">عربي</option>
           </select>
           {me ? (
@@ -149,18 +149,18 @@ export function Nav() {
                 {unreadNotif > 0 && <span className="absolute -top-1.5 -end-1.5 bg-red-600 text-white text-[11px] font-bold rounded-full min-w-5 h-5 grid place-items-center px-1">{unreadNotif}</span>}
               </Link>
               <div className="relative">
-                <button onClick={() => setUserMenu(v => !v)} aria-expanded={userMenu} aria-haspopup="menu" aria-label="Menu du compte" className="flex items-center gap-1.5 sm:gap-2 rounded-xl border border-white/15 bg-white/5 text-white ps-1 pe-1.5 sm:ps-1.5 sm:pe-2.5 py-1.5 hover:border-[#F97316] transition">
+                <button onClick={() => setUserMenu(v => !v)} aria-expanded={userMenu} aria-haspopup="menu" aria-label={t(loc, "nav.accountMenu")} className="flex items-center gap-1.5 sm:gap-2 rounded-xl border border-white/15 bg-white/5 text-white ps-1 pe-1.5 sm:ps-1.5 sm:pe-2.5 py-1.5 hover:border-[#F97316] transition">
                   <Avatar name={me.name} size={28} />
                   <span className="hidden md:block text-sm font-bold max-w-28 truncate">{me.name.split("—")[0].trim()}</span>
                   <ChevronDown size={15} className="text-slate-400 hidden sm:block" />
                 </button>
                 {userMenu && (
-                  <div role="menu" aria-label="Compte" className="absolute end-0 mt-2 w-[min(15rem,calc(100vw-2rem))] card p-2 shadow-2xl anim-fade-up z-50">
-                    <p className="px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-500">{me.role === "company" ? "Espace entreprise" : "Espace agent"}</p>
-                    {([["/dashboard", "Tableau de bord", LayoutDashboard], ["/paiement", "Paiements et commissions", BadgeCheck], ["/messages", "Messages", MessageSquare], ["/parametres", "Profil et paramètres", Settings]] as const).map(([h, label, Icon]) => (
-                      <Link key={h + label} href={h} role="menuitem" onClick={() => setUserMenu(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-orange-50 hover:text-[#C2410C]"><Icon size={16} />{label}</Link>
+                  <div role="menu" aria-label={t(loc, "nav.accountMenu")} className="absolute end-0 mt-2 w-[min(15rem,calc(100vw-2rem))] card p-2 shadow-2xl anim-fade-up z-50">
+                    <p className="px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-500">{t(loc, me.role === "company" ? "nav.companySpace" : "nav.agentSpace")}</p>
+                    {([["/dashboard", "nav.dashboard", LayoutDashboard], ["/paiement", "nav.payments", BadgeCheck], ["/messages", "nav.messages", MessageSquare], ["/parametres", "nav.profileSettings", Settings]] as const).map(([h, label, Icon]) => (
+                      <Link key={h + label} href={h} role="menuitem" onClick={() => setUserMenu(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-orange-50 hover:text-[#FDBA74]"><Icon size={16} />{t(loc, label)}</Link>
                     ))}
-                    <button role="menuitem" onClick={async () => { await auth("/api/auth/logout", {}); location.href = "/"; }} className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50"><LogOut size={16} />Se déconnecter</button>
+                    <button role="menuitem" onClick={async () => { await auth("/api/auth/logout", {}); location.href = "/"; }} className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50"><LogOut size={16} />{t(loc, "nav.logout")}</button>
                   </div>
                 )}
               </div>
@@ -171,22 +171,22 @@ export function Nav() {
               <Link href="/inscription" aria-current={active("/inscription") ? "page" : undefined} className="btn btn-p !py-2.5 !px-3 sm:!px-4 text-sm">{signupLabel}</Link>
             </>
           )}
-          <button className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 grid place-items-center rounded-xl border border-white/15 bg-white/5 text-white shrink-0" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} onClick={() => setOpen(!open)}>{open ? <X size={19} /> : <Menu size={19} />}</button>
+          <button className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 grid place-items-center rounded-xl border border-white/15 bg-white/5 text-white shrink-0" aria-expanded={open} aria-controls="mobile-menu" aria-label={t(loc, open ? "nav.closeMenu" : "nav.openMenu")} onClick={() => setOpen(!open)}>{open ? <X size={19} /> : <Menu size={19} />}</button>
         </div>
       </div>
       {open && (
-        <nav id="mobile-menu" aria-label="Navigation mobile" className="lg:hidden border-t border-white/10 bg-[#070D1F] px-4 pt-3 pb-5 flex flex-col gap-0.5 text-[0.95rem] font-semibold text-slate-200 max-h-[calc(100dvh-4rem)] overflow-y-auto anim-fade-up">
+        <nav id="mobile-menu" aria-label={t(loc, "nav.mobileAria")} className="lg:hidden border-t border-white/10 bg-[#070D1F] px-4 pt-3 pb-5 flex flex-col gap-0.5 text-[0.95rem] font-semibold text-slate-200 max-h-[calc(100dvh-4rem)] overflow-y-auto anim-fade-up">
           {me && (
             <>
-              <p className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mt-1 mb-1">{me.role === "company" ? "Espace entreprise" : "Espace agent"}</p>
-              {([["/dashboard", "Tableau de bord"], ["/paiement", "Paiements et commissions"], ["/dashboard#paiements", "Mes ventes et factures"], ["/messages", "Messages"], ["/parametres", "Profil et paramètres"]] as const).map(([h, label]) => (
-                <Link key={h + label} href={h} onClick={() => setOpen(false)} className="py-2.5 px-2 rounded-xl text-[#93C5FD] hover:bg-white/5">{label}</Link>
+              <p className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mt-1 mb-1">{t(loc, me.role === "company" ? "nav.companySpace" : "nav.agentSpace")}</p>
+              {([["/dashboard", "nav.dashboard"], ["/paiement", "nav.payments"], ["/dashboard#paiements", "nav.mySales"], ["/messages", "nav.messages"], ["/parametres", "nav.profileSettings"]] as const).map(([h, label]) => (
+                <Link key={h + label} href={h} onClick={() => setOpen(false)} className="py-2.5 px-2 rounded-xl text-[#93C5FD] hover:bg-white/5">{t(loc, label)}</Link>
               ))}
-              <button onClick={async () => { await auth("/api/auth/logout", {}); location.href = "/"; }} className="py-2.5 px-2 rounded-xl text-start text-red-400">Se déconnecter</button>
-              <p className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mt-3 mb-1">Plateforme</p>
+              <button onClick={async () => { await auth("/api/auth/logout", {}); location.href = "/"; }} className="py-2.5 px-2 rounded-xl text-start text-red-400">{t(loc, "nav.logout")}</button>
+              <p className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mt-3 mb-1">{t(loc, "nav.platform")}</p>
             </>
           )}
-          {links.map(([h, k]) => (
+          {links.filter(([h]) => h !== "/missions" && h !== "/agents").map(([h, k]) => (
             <Link key={h} href={h} onClick={() => setOpen(false)} aria-current={active(h) ? "page" : undefined} className={`py-2.5 px-2 rounded-xl ${active(h) ? "text-white bg-orange-500/15" : "hover:bg-white/5"}`}>{t(loc, k as never)}</Link>
           ))}
           {!me && <Link href="/connexion" onClick={() => setOpen(false)} aria-current={active("/connexion") ? "page" : undefined} className="btn btn-o-dark mt-3">{t(loc, "nav.login" as never)}</Link>}
@@ -194,17 +194,17 @@ export function Nav() {
       )}
     </header>
     {/* Barre d'onglets mobile : accès rapide + assistant (seule entrée chat sur mobile) */}
-    <nav aria-label="Accès rapides" className="mobile-tabbar md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 bg-[#070D1F]/95 backdrop-blur border-t border-white/10">
-      {([["/", "Accueil", Home], ["/missions", "Missions", Search], ["/agents", "Agents", Users], [me ? "/dashboard" : "/connexion", me ? "Espace" : "Compte", LayoutDashboard]] as const).map(([h, label, Icon]) => {
+    <nav aria-label={t(loc, "tab.aria")} className="mobile-tabbar md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 bg-[#070D1F]/95 backdrop-blur border-t border-white/10">
+      {([["/", "tab.home", Home], ["/missions", "nav.missions", Search], ["/agents", "nav.agents", Users], [me ? "/dashboard" : "/connexion", me ? "tab.space" : "tab.account", LayoutDashboard]] as const).map(([h, label, Icon]) => {
         const on = h === "/" ? path === "/" : active(h);
         return (
           <Link key={h} href={h} aria-current={on ? "page" : undefined} className={`flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[3.5rem] text-[11px] font-bold ${on ? "text-[#FB923C]" : "text-slate-400"}`}>
-            <Icon size={20} aria-hidden="true" />{label}
+            <Icon size={20} aria-hidden="true" />{t(loc, label)}
           </Link>
         );
       })}
-      <button type="button" onClick={() => window.dispatchEvent(new Event("sellink:chat"))} className="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[3.5rem] text-[11px] font-bold text-slate-400 hover:text-[#FB923C] transition" aria-label="Ouvrir l'assistant Sellink">
-        <MessageCircle size={20} aria-hidden="true" />Assistant
+      <button type="button" onClick={() => window.dispatchEvent(new Event("sellink:chat"))} className="flex flex-col items-center justify-center gap-0.5 py-2.5 min-h-[3.5rem] text-[11px] font-bold text-slate-400 hover:text-[#FB923C] transition" aria-label={t(loc, "tab.openAssistant")}>
+        <MessageCircle size={20} aria-hidden="true" />{t(loc, "tab.assistant")}
       </button>
     </nav>
     </>
@@ -260,7 +260,7 @@ export function Verified() { return <span className="badge badge-green"><BadgeCh
 export function MissionCard({ m, showViews = false, dark = false }: { m: Mission; showViews?: boolean; dark?: boolean }) {
   const c = dark
     ? { card: "card-dark card-dark-hover", meta: "text-slate-400", sector: "badge-accent-dark", title: "group-hover:text-[#FDBA74]", desc: "text-slate-300", commission: "text-[#FB923C]", sub: "text-slate-500", view: "btn-o-dark" }
-    : { card: "card card-hover", meta: "text-slate-500", sector: "badge-blue", title: "group-hover:text-[#2563EB]", desc: "text-slate-600", commission: "text-[#2563EB]", sub: "text-slate-500", view: "btn-o" };
+    : { card: "card card-hover", meta: "text-slate-400", sector: "badge-accent-dark", title: "group-hover:text-[#FDBA74]", desc: "text-slate-300", commission: "text-[#FB923C]", sub: "text-slate-500", view: "btn-o" };
   return (
     <article className={`${c.card} p-5 flex flex-col group`}>
       <div className={`flex gap-2 items-center flex-wrap text-xs ${c.meta}`}>
@@ -289,12 +289,12 @@ export function UserCard({ u }: { u: User }) {
     <Link href={href} className="card card-hover p-5 block group">
       <div className="flex items-center gap-3">
         <Avatar name={u.name} size={46} />
-        <div className="min-w-0"><h3 className="font-bold leading-tight truncate group-hover:text-[#2563EB] transition">{u.name}</h3><p className="text-xs text-slate-500 mt-0.5">{u.sector} · {u.city}</p></div>
+        <div className="min-w-0"><h3 className="font-bold leading-tight truncate group-hover:text-[#FDBA74] transition">{u.name}</h3><p className="text-xs text-slate-500 mt-0.5">{u.sector} · {u.city}</p></div>
         <span className="ms-auto flex gap-1.5 shrink-0">{u.demo && <Demo />}{u.verificationStatus === "verified" && <Verified />}</span>
       </div>
       <p className="text-sm text-slate-600 mt-3 line-clamp-2 leading-relaxed">{u.bio}</p>
       {u.skills && <p className="text-xs mt-2.5 text-slate-500 font-medium line-clamp-1">{u.skills}</p>}
-      <p className="text-sm font-bold text-[#2563EB] mt-3 inline-flex items-center gap-1 group-hover:gap-2 transition-all">Voir le profil <ArrowRight size={14} /></p>
+      <p className="text-sm font-bold text-[#FB923C] mt-3 inline-flex items-center gap-1 group-hover:gap-2 transition-all">Voir le profil <ArrowRight size={14} /></p>
     </Link>
   );
 }
@@ -302,20 +302,9 @@ export function UserCard({ u }: { u: User }) {
 export function Empty({ text, cta, href, dark = false }: { text: string; cta?: string; href?: string; dark?: boolean }) {
   return (
     <div className={dark ? "empty-state-dark" : "empty-state"}>
-      <div className={`w-14 h-14 mx-auto rounded-2xl grid place-items-center ${dark ? "bg-orange-500/15 text-[#FB923C]" : "bg-blue-50 text-[#2563EB]"}`}><Search size={24} /></div>
-      <p className={`${dark ? "text-slate-300" : "text-slate-600"} mt-4 max-w-md mx-auto leading-relaxed`}>{text}</p>
+      <div className="w-14 h-14 mx-auto rounded-2xl grid place-items-center bg-orange-500/15 text-[#FB923C]"><Search size={24} /></div>
+      <p className="text-slate-300 mt-4 max-w-md mx-auto leading-relaxed">{text}</p>
       {cta && href && <Link href={href} className="btn btn-p mt-5">{cta}</Link>}
-    </div>
-  );
-}
-
-export function Pager({ page, pages, setPage }: { page: number; pages: number; setPage: (n: number) => void }) {
-  if (pages <= 1) return null;
-  return (
-    <div className="flex gap-2 items-center justify-center mt-8">
-      <button className="btn btn-o !py-2 text-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>← Précédent</button>
-      <span className="text-sm font-semibold text-slate-500 px-2">Page {page} / {pages}</span>
-      <button className="btn btn-o !py-2 text-sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>Suivant →</button>
     </div>
   );
 }
@@ -352,46 +341,13 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function MatchBar({ score, reasons, label = "Correspondance" }: { score: number; reasons?: string[]; label?: string }) {
   return (
-    <div className="mt-4 bg-slate-50 border border-slate-100 rounded-2xl p-3.5">
+    <div className="mt-4 bg-white/[0.03] border border-white/10 rounded-2xl p-3.5">
       <div className="flex justify-between text-xs font-extrabold"><span>{label}</span><span className={score >= 70 ? "text-emerald-600" : score >= 40 ? "text-amber-600" : "text-slate-500"}>{score}/100</span></div>
-      <div className="h-2 bg-slate-200 rounded-full mt-2 overflow-hidden" role="progressbar" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label={`${label} : ${score} sur 100`}>
+      <div className="h-2 bg-white/10 rounded-full mt-2 overflow-hidden" role="progressbar" aria-valuenow={score} aria-valuemin={0} aria-valuemax={100} aria-label={`${label} : ${score} sur 100`}>
         <div className={`h-2 rounded-full transition-all duration-500 ${score >= 70 ? "bg-emerald-500" : score >= 40 ? "bg-amber-500" : "bg-slate-400"}`} style={{ width: score + "%" }} />
       </div>
       {reasons && reasons.length > 0 && <ul className="text-xs text-slate-600 mt-2 space-y-0.5">{reasons.map(r => <li key={r}>• {r}</li>)}</ul>}
     </div>
-  );
-}
-
-export function AgentCard({ u, score, reasons, saved, onToggleSaved }: { u: User; score?: number; reasons?: string[]; saved?: boolean; onToggleSaved?: () => void }) {
-  return (
-    <article className="card card-hover p-5 flex flex-col group">
-      <div className="flex items-center gap-3">
-        <Avatar name={u.name} size={48} />
-        <div className="min-w-0">
-          <h3 className="font-bold leading-tight truncate group-hover:text-[#2563EB] transition">{u.name}</h3>
-          <p className="text-xs text-slate-500 mt-0.5 truncate">{u.title || "Agent commercial indépendant"}</p>
-        </div>
-        <span className="ms-auto flex gap-1.5 shrink-0">{u.demo && <Demo />}{u.verificationStatus === "verified" && <Verified />}</span>
-      </div>
-      <p className="text-sm text-slate-600 mt-3 line-clamp-2 leading-relaxed">{u.bio}</p>
-      <dl className="text-xs text-slate-600 mt-3 space-y-1.5">
-        <div className="flex flex-wrap gap-x-3"><span><span className="font-bold text-slate-700">Ville :</span> {u.city}</span><span><span className="font-bold text-slate-700">Secteur :</span> {u.sector}</span></div>
-        {u.experience && <p><span className="font-bold text-slate-700">Expérience :</span> {u.experience}</p>}
-        {u.languages && <p><span className="font-bold text-slate-700">Langues :</span> {u.languages}</p>}
-        {u.availability && <p><span className="font-bold text-slate-700">Disponibilité :</span> <span className="text-emerald-700 font-bold">{u.availability}</span></p>}
-      </dl>
-      {u.skills && <div className="flex flex-wrap gap-1.5 mt-3">{u.skills.split(",").map(x => <span key={x} className="text-[11px] font-bold bg-blue-50 text-[#1D4ED8] rounded-full px-2.5 py-1">{x.trim()}</span>)}</div>}
-      {typeof score === "number" && <MatchBar score={score} reasons={reasons} label="Correspondance (démo)" />}
-      <div className="flex gap-2 mt-4 pt-1 mt-auto">
-        <Link href={`/agents/${u.id}`} className="btn btn-p !py-2 text-sm flex-1">Voir le profil</Link>
-        <Link href={`/messages?to=${u.id}`} className="btn btn-o !py-2 text-sm">Message</Link>
-        {onToggleSaved && (
-          <button onClick={onToggleSaved} aria-pressed={saved} aria-label={saved ? "Retirer des favoris" : "Sauvegarder"} className={`w-10 grid place-items-center rounded-xl border transition ${saved ? "bg-blue-600 border-blue-600 text-white" : "border-slate-200 hover:border-[#2563EB] hover:text-[#2563EB]"}`}>
-            {saved ? <BookmarkCheck size={17} /> : <Bookmark size={17} />}
-          </button>
-        )}
-      </div>
-    </article>
   );
 }
 
@@ -406,10 +362,10 @@ export function ApplicationTracker({ status }: { status: string }) {
         return (
           <li key={label} className="flex items-start flex-1 last:flex-none min-w-0">
             <span className="flex flex-col items-center text-center w-16 sm:w-20">
-              <span aria-hidden="true" className={`w-6 h-6 rounded-full grid place-items-center text-xs font-bold shrink-0 ${done ? (bad && last ? "bg-red-500 text-white" : "bg-emerald-500 text-white") : "bg-slate-200 text-slate-500"}`}>{done ? "✓" : i + 1}</span>
-              <span className={`text-[11px] mt-1.5 leading-tight ${done ? "font-bold text-slate-700" : "text-slate-500"}`}>{label}</span>
+              <span aria-hidden="true" className={`w-6 h-6 rounded-full grid place-items-center text-xs font-bold shrink-0 ${done ? (bad && last ? "bg-red-500 text-white" : "bg-emerald-500 text-white") : "bg-white/10 text-slate-400"}`}>{done ? "✓" : i + 1}</span>
+              <span className={`text-[11px] mt-1.5 leading-tight ${done ? "font-bold text-slate-200" : "text-slate-500"}`}>{label}</span>
             </span>
-            {!last && <span aria-hidden="true" className={`h-0.5 flex-1 mt-3 rounded ${i < reached - 1 ? "bg-emerald-500" : "bg-slate-200"}`} />}
+            {!last && <span aria-hidden="true" className={`h-0.5 flex-1 mt-3 rounded ${i < reached - 1 ? "bg-emerald-500" : "bg-white/10"}`} />}
           </li>
         );
       })}
@@ -423,8 +379,8 @@ export function SectionHead({ eyebrow, title, sub, action, dark = false }: { eye
     <div className="flex flex-wrap justify-between items-end gap-4">
       <div className="max-w-2xl">
         {eyebrow && <p className={dark ? "eyebrow-light" : "eyebrow"}>{eyebrow}</p>}
-        <h2 className={`text-[length:var(--text-title)] font-extrabold mt-2 leading-tight ${dark ? "text-white" : ""}`}>{title}</h2>
-        {sub && <p className={`${dark ? "text-slate-300" : "text-slate-500"} mt-2 leading-relaxed`}>{sub}</p>}
+        <h2 className="text-[length:var(--text-title)] font-extrabold mt-2 leading-tight text-white">{title}</h2>
+        {sub && <p className="text-slate-300 mt-2 leading-relaxed">{sub}</p>}
       </div>
       {action}
     </div>
@@ -453,4 +409,3 @@ export function fmtClock(iso: string) {
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 }
-export function ClockIcon() { return <Clock size={13} className="inline -mt-0.5" />; }
