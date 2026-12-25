@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LifeBuoy, Rocket, Briefcase, Wallet, ShieldCheck, MessageSquare, ArrowRight, CheckCircle2 } from "lucide-react";
 
-export const metadata = { title: "Centre d'aide — Sellink", description: "Aide Sellink : compte, missions, candidatures, ventes et commissions." };
+export const metadata = { title: "Centre d'aide", description: "Aide Sellink : compte, missions, candidatures, ventes et commissions." };
 
 const guides: { icon: React.ComponentType<{ size?: number }>; title: string; text: string; steps: string[]; href: string; cta: string }[] = [
   { icon: Rocket, title: "Créer un compte", text: "Inscription gratuite, en tant qu'entreprise ou commercial indépendant.", steps: ["Choisissez votre rôle", "Complétez ville, secteur, langues", "Téléphone +212 · ICE/RC pour les entreprises"], href: "/inscription", cta: "S'inscrire" },

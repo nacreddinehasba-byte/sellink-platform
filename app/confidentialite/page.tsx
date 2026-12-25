@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LegalShell } from "@/components/legal";
 
-export const metadata = { title: "Confidentialité — Sellink", description: "Données Sellink : comptes, profils publics, messagerie privée, droits d'accès et de suppression, conformité loi 09-08 (CNDP)." };
+export const metadata = { title: "Confidentialité", description: "Données Sellink : comptes, profils publics, messagerie privée, droits d'accès et de suppression, conformité loi 09-08 (CNDP)." };
 
 export default function Page() {
   return (

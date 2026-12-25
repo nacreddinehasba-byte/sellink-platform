@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LegalShell } from "@/components/legal";
 
-export const metadata = { title: "Mentions légales — Sellink", description: "Mentions légales de Sellink : service, contact, hébergement et responsabilités." };
+export const metadata = { title: "Mentions légales", description: "Mentions légales de Sellink : service, contact, hébergement et responsabilités." };
 
 export default function Page() {
   return (

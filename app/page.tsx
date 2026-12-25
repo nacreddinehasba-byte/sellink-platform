@@ -104,9 +104,10 @@ export default function Home() {
                   <Search className="text-slate-400 shrink-0" size={20} />
                   <input name="q" placeholder={tab === "missions" ? t.ph : "Nom, compétence, ville…"} aria-label={tab === "missions" ? t.ph : "Rechercher un agent"} className="w-full min-w-0 outline-none py-2.5 text-[0.95rem]" />
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_auto] gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1fr_auto] gap-2">
                   <select name="sector" aria-label="Secteur" className="input !py-2.5 text-sm"><option value="">Secteur</option>{SECTORS.map(s => <option key={s}>{s}</option>)}</select>
                   <select name="city" aria-label="Ville" className="input !py-2.5 text-sm"><option value="">Ville</option>{MOROCCAN_CITIES.map(c => <option key={c}>{c}</option>)}</select>
+                  {tab === "missions" && <select name="type" aria-label="Mode de travail" className="input !py-2.5 text-sm"><option value="">Type</option><option>Terrain</option><option>À distance</option><option>Hybride</option></select>}
                   <button className="btn btn-p justify-center col-span-2 sm:col-span-1">{t.search}</button>
                 </div>
               </form>

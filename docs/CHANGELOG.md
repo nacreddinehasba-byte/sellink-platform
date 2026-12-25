@@ -1,5 +1,23 @@
 # Sellink — Journal des changements
 
+## 2026-12-25 — Revue complète + correctifs (voir docs/REVIEW-2026-12-25.md)
+- **CSP** : les polices Google étaient bloquées en production (`style-src`/`font-src`) —
+  autorisation de `fonts.googleapis.com` et `fonts.gstatic.com`, ajout `object-src 'none'`
+  et `upgrade-insecure-requests`. La typographie premium s'affiche désormais réellement.
+- **SEO** : métadonnées par route (`missions`, `agents`, `entreprises`, `connexion`,
+  `inscription`, `tarifs`) et `generateMetadata` dynamique pour les fiches mission / agent /
+  entreprise (titre, description, canonical, OpenGraph, `noindex` sur les profils démo).
+- **Titres** : suppression du double suffixe (« FAQ — Sellink · Sellink »).
+- **404 brandée** (`app/not-found.tsx`) en français, avec actions et raccourcis.
+- **Pages privées** (`dashboard`, `messages`, `parametres`, `admin`) en `noindex`.
+- **Recherche d'accueil** : le filtre de type de mission (Terrain / À distance / Hybride) est
+  maintenant transmis à `/missions`.
+- **Données structurées** : ajout d'un JSON-LD `WebSite` + `SearchAction`.
+- **Tests** : assertions obsolètes corrigées et harnais rendu rejouable (IP synthétique par
+  exécution, le rate limit par IP bloquait la seconde exécution), suite à **127/127**.
+- Reste à traiter (documenté et priorisé) : PostgreSQL/Prisma, emails Resend, rendu serveur
+  des fiches, uploads de preuves, contrastes AA, image de partage.
+
 ## 2026-12-25 — Refonte premium & pilotage entreprise
 - **Design system premium** (`app/globals.css`) : palette navy/bleu/émeraude,
   cartes arrondies, boutons (`btn-p`, `btn-o`, `btn-ghost`, `btn-white`,
