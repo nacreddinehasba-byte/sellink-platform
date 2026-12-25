@@ -1,25 +1,189 @@
-"use client"; import { useEffect, useState } from "react"; import Link from "next/link"; import { useDB, Empty } from "@/components/ui";
-export default function Page(){ const {db,act}=useDB(); const [f,setF]=useState({name:"",city:"",sector:"",bio:"",skills:"",languages:"",experience:"",phone:"",ice:"",rc:""}); const [err,setErr]=useState(""); const [done,setDone]=useState(false);
- const me=db?.users.find(u=>u.id===db.session);
- useEffect(()=>{ if(me) setF({name:me.name,city:me.city,sector:me.sector,bio:me.bio,skills:me.skills,languages:me.languages,experience:me.experience,phone:me.phone??"",ice:me.ice??"",rc:me.rc??""}); },[me?.id]);
- if(!db) return <p className="p-10">Chargement…</p>;
- if(!me) return <div className="max-w-md mx-auto px-4 py-14"><Empty text="Connectez-vous pour modifier votre profil."/><Link href="/connexion" className="btn btn-p mt-4">Connexion</Link></div>;
- return <div className="max-w-xl mx-auto px-4 py-10"><div className="card p-7"><h1 className="text-2xl font-extrabold">Paramètres du profil</h1>
- <form className="mt-5 space-y-4" onSubmit={async e=>{e.preventDefault(); const x=await act("updateProfile",f); if(x){setErr(x);return;} setErr(""); setDone(true);}}>
- {(["name","city","sector","skills","languages","experience","phone","ice","rc"] as const).map(k=><div key={k}><label>{{name:"Nom",city:"Ville",sector:"Secteur",skills:"Compétences",languages:"Langues",experience:"Expérience",phone:"Téléphone (+212)",ice:"ICE (entreprise)",rc:"RC (entreprise)"}[k]}<input className="input mt-1" value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})}/></label></div>)}
- <div><label>Présentation<textarea rows={3} className="input mt-1" value={f.bio} onChange={e=>setF({...f,bio:e.target.value})}/></label></div>
- {err&&<p className="text-red-600 font-semibold text-sm" role="alert">{err}</p>}{done&&<p className="text-emerald-600 font-semibold text-sm">Profil enregistré.</p>}
- <button className="btn btn-p">Enregistrer</button></form>
- <div className="border-t mt-7 pt-6 space-y-4"><h2 className="font-extrabold">Mes données</h2>
- <button className="btn btn-o" onClick={async()=>{const r=await fetch("/api/actions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"exportData"})});
-  const d=await r.json(); const a=document.createElement("a");
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:"application/json"}));
-  a.download="sellink-mes-donnees.json"; a.click();}}>Exporter mes données (JSON)</button>
- <form className="space-y-2" onSubmit={async e=>{e.preventDefault();
-  if(!confirm("Supprimer définitivement votre compte et vos données ?"))return;
-  const fd=new FormData(e.currentTarget); const x=await act("deleteAccount",{password:String(fd.get("password")??"")});
-  if(x){setErr(x);return;} location.href="/";}}>
- <label>Supprimer mon compte — confirmez avec votre mot de passe
- <input required type="password" name="password" className="input mt-1"/></label>
- <button className="btn !bg-red-600 text-white">Supprimer mon compte</button></form></div>
- </div></div>; }
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useDB, Empty, Avatar, Toast, Skeleton, fmtDate } from "@/components/ui";
+import { profileCompletion, MOROCCAN_CITIES, SECTORS } from "@/lib/store";
+import { User, Lock, Database, AlertTriangle, Download, Save, CheckCircle2, Circle, ShieldCheck, Mail, MapPin, Building2 } from "lucide-react";
+
+type Tab = "profil" | "securite" | "donnees";
+
+export default function Page() {
+  const { db, act } = useDB();
+  const [tab, setTab] = useState<Tab>("profil");
+  const [f, setF] = useState({ name: "", city: "", sector: "", bio: "", skills: "", languages: "", experience: "", phone: "", ice: "", rc: "" });
+  const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
+  const [err, setErr] = useState("");
+  const [ok, setOk] = useState("");
+  const [busy, setBusy] = useState(false);
+  const me = db?.users.find(u => u.id === db.session);
+
+  useEffect(() => {
+    if (me) setF({ name: me.name, city: me.city, sector: me.sector, bio: me.bio, skills: me.skills, languages: me.languages, experience: me.experience, phone: me.phone ?? "", ice: me.ice ?? "", rc: me.rc ?? "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me?.id]);
+
+  if (!db) return <div className="container-x py-12"><Skeleton /></div>;
+  if (!me) return <div className="max-w-md mx-auto px-4 py-16"><Empty text="Connectez-vous pour modifier votre profil." cta="Connexion" href="/connexion" /></div>;
+
+  const isCompany = me.role === "company";
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault(); setBusy(true);
+    const x = await act("updateProfile", f);
+    setBusy(false);
+    if (x) { setErr(x); setOk(""); return; }
+    setErr(""); setOk("Profil enregistré. Vos missions et candidatures affichent le nouveau nom.");
+  };
+  const changePw = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pw.next !== pw.confirm) { setErr("Les deux mots de passe ne correspondent pas."); return; }
+    setBusy(true);
+    const x = await act("changePassword", { current: pw.current, next: pw.next });
+    setBusy(false);
+    if (x) { setErr(x); setOk(""); return; }
+    setPw({ current: "", next: "", confirm: "" });
+    setErr(""); setOk("Mot de passe mis à jour.");
+  };
+  const exportData = async () => {
+    const r = await fetch("/api/actions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "exportData" }) });
+    const d = await r.json();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: "application/json" }));
+    a.download = "sellink-mes-donnees.json"; a.click();
+    setOk("Export JSON téléchargé.");
+  };
+  const del = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!confirm("Supprimer définitivement votre compte et vos données ?")) return;
+    const fd = new FormData(e.currentTarget);
+    const x = await act("deleteAccount", { password: String(fd.get("password") ?? "") });
+    if (x) { setErr(x); return; }
+    location.href = "/";
+  };
+
+  const completion = profileCompletion(me);
+  const checks: [string, boolean][] = [
+    ["Nom", !!f.name], ["Ville", !!f.city], ["Secteur", !!f.sector], ["Présentation", f.bio.length > 40],
+    ["Langues", !!f.languages], ["Téléphone", !!f.phone],
+    ...(isCompany ? [["ICE", !!f.ice], ["RC", !!f.rc]] as [string, boolean][] : [["Compétences", !!f.skills], ["Expérience", !!f.experience]] as [string, boolean][]),
+  ];
+
+  const tabs: [Tab, string, React.ComponentType<{ size?: number }>][] = [["profil", "Profil public", User], ["securite", "Sécurité", Lock], ["donnees", "Mes données", Database]];
+
+  return (
+    <div className="container-x py-8 lg:py-12">
+      <Toast msg={ok || err} kind={err ? "err" : "ok"} />
+      <div className="max-w-5xl mx-auto">
+        <header className="flex flex-wrap items-center gap-4">
+          <Avatar name={me.name} size={60} />
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-extrabold">Profil et paramètres</h1>
+            <p className="text-slate-500 mt-1">{isCompany ? "Entreprise" : "Commercial indépendant"} · {me.email} <span className="text-xs font-bold text-slate-400">(jamais public)</span></p>
+          </div>
+          <span className="ms-auto badge badge-blue">Profil complété : {completion} %</span>
+        </header>
+
+        <div className="grid lg:grid-cols-[220px_1fr] gap-7 mt-7 items-start">
+          <aside className="card p-3 lg:sticky lg:top-24">
+            <nav className="flex lg:flex-col gap-1 overflow-x-auto no-scrollbar" aria-label="Sections des paramètres">
+              {tabs.map(([k, label, Icon]) => (
+                <button key={k} onClick={() => { setTab(k); setErr(""); setOk(""); }} aria-current={tab === k ? "page" : undefined}
+                  className={`px-3.5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap inline-flex items-center gap-2 transition ${tab === k ? "bg-[#2563EB] text-white" : "hover:bg-blue-50 hover:text-[#2563EB]"}`}>
+                  <Icon size={16} />{label}
+                </button>
+              ))}
+            </nav>
+            <div className="hidden lg:block border-t border-slate-100 mt-3 pt-3 px-1">
+              <Link href="/dashboard" className="text-sm font-bold text-[#2563EB]">← Tableau de bord</Link>
+            </div>
+          </aside>
+
+          <div className="min-w-0">
+            {tab === "profil" && (
+              <section className="card p-6 sm:p-8">
+                <h2 className="font-extrabold text-xl">Profil public</h2>
+                <p className="text-sm text-slate-500 mt-1">Ces informations sont visibles par les {isCompany ? "commerciaux" : "entreprises"}. Votre email et votre téléphone ne sont jamais publics.</p>
+
+                <div className="mt-5 rounded-2xl bg-slate-50 border border-slate-100 p-4">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">À compléter</p>
+                  <div className="flex flex-wrap gap-2 mt-2.5">
+                    {checks.map(([label, done]) => <span key={label} className={`badge ${done ? "badge-green" : "badge-gray"} inline-flex items-center gap-1`}>{done ? <CheckCircle2 size={12} /> : <Circle size={12} />}{label}</span>)}
+                  </div>
+                </div>
+
+                <form className="grid sm:grid-cols-2 gap-4 mt-6" onSubmit={save}>
+                  <div className="sm:col-span-2"><label htmlFor="name">{isCompany ? "Nom de l'entreprise" : "Nom complet"}</label><input id="name" className="input mt-1.5" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} required /></div>
+                  <div><label htmlFor="city">Ville</label>
+                    <select id="city" className="input mt-1.5" value={f.city} onChange={e => setF({ ...f, city: e.target.value })}>{MOROCCAN_CITIES.map(c => <option key={c}>{c}</option>)}</select></div>
+                  <div><label htmlFor="sector">Secteur</label>
+                    <select id="sector" className="input mt-1.5" value={f.sector} onChange={e => setF({ ...f, sector: e.target.value })}>{SECTORS.map(s => <option key={s}>{s}</option>)}</select></div>
+                  <div className="sm:col-span-2"><label htmlFor="bio">Présentation</label>
+                    <textarea id="bio" rows={4} className="input mt-1.5" value={f.bio} onChange={e => setF({ ...f, bio: e.target.value })} placeholder={isCompany ? "Votre activité, vos produits, vos marchés cibles…" : "Votre expérience, vos forces, vos zones d'intervention…"} />
+                    <p className="hint">{f.bio.length}/2000 caractères.</p></div>
+                  {isCompany ? <>
+                    <div><label htmlFor="ice">ICE</label><input id="ice" inputMode="numeric" maxLength={15} className="input mt-1.5" value={f.ice} onChange={e => setF({ ...f, ice: e.target.value.replace(/\D/g, "") })} placeholder="15 chiffres" /><p className="hint">Jamais affiché publiquement.</p></div>
+                    <div><label htmlFor="rc">Registre de commerce</label><input id="rc" className="input mt-1.5" value={f.rc} onChange={e => setF({ ...f, rc: e.target.value })} /></div>
+                  </> : <>
+                    <div><label htmlFor="skills">Compétences</label><input id="skills" className="input mt-1.5" value={f.skills} onChange={e => setF({ ...f, skills: e.target.value })} placeholder="Prospection, négociation, closing…" /></div>
+                    <div><label htmlFor="exp">Expérience</label>
+                      <select id="exp" className="input mt-1.5" value={f.experience} onChange={e => setF({ ...f, experience: e.target.value })}>
+                        {["", "Débutant", "Moins d'1 an", "1–3 ans", "3–5 ans", "Plus de 5 ans"].map(x => <option key={x || "none"} value={x}>{x || "— Choisir —"}</option>)}
+                      </select></div>
+                  </>}
+                  <div><label htmlFor="langs">Langues</label><input id="langs" className="input mt-1.5" value={f.languages} onChange={e => setF({ ...f, languages: e.target.value })} placeholder="Darija, Français, Anglais" /></div>
+                  <div><label htmlFor="phone">Téléphone (+212)</label><input id="phone" inputMode="tel" className="input mt-1.5" value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} placeholder="+2126…" /><p className="hint">Privé : partagé seulement après accord.</p></div>
+                  <div className="sm:col-span-2 flex flex-wrap gap-3 items-center">
+                    <button className="btn btn-p" disabled={busy}><Save size={15} />{busy ? "Enregistrement…" : "Enregistrer"}</button>
+                    <Link href={isCompany ? `/entreprises/${me.id}` : `/agents/${me.id}`} className="btn btn-o !py-2.5 text-sm">Voir mon profil public</Link>
+                  </div>
+                </form>
+              </section>
+            )}
+
+            {tab === "securite" && (
+              <section className="card p-6 sm:p-8">
+                <h2 className="font-extrabold text-xl flex items-center gap-2"><ShieldCheck size={19} className="text-emerald-600" />Sécurité du compte</h2>
+                <div className="grid sm:grid-cols-2 gap-3 mt-5">
+                  <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-slate-400 inline-flex items-center gap-1.5"><Mail size={13} />Email</p><p className="font-bold text-sm mt-1 break-all">{me.email}</p><p className="text-xs text-slate-500 mt-0.5">Vérification email non configurée en démonstration.</p></div>
+                  <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-slate-400 inline-flex items-center gap-1.5"><MapPin size={13} />Session</p><p className="font-bold text-sm mt-1">Cookie httpOnly signé</p><p className="text-xs text-slate-500 mt-0.5">Expire après 7 jours, révoqué à la déconnexion.</p></div>
+                </div>
+                <form className="mt-6 max-w-md space-y-4" onSubmit={changePw}>
+                  <h3 className="font-bold">Changer de mot de passe</h3>
+                  <div><label htmlFor="cur">Mot de passe actuel</label><input id="cur" required type="password" autoComplete="current-password" className="input mt-1.5" value={pw.current} onChange={e => setPw({ ...pw, current: e.target.value })} /></div>
+                  <div><label htmlFor="nw">Nouveau mot de passe</label><input id="nw" required minLength={8} type="password" autoComplete="new-password" className="input mt-1.5" value={pw.next} onChange={e => setPw({ ...pw, next: e.target.value })} /><p className="hint">8 caractères minimum. Un gestionnaire de mots de passe est recommandé.</p></div>
+                  <div><label htmlFor="cf">Confirmer</label><input id="cf" required minLength={8} type="password" autoComplete="new-password" className="input mt-1.5" value={pw.confirm} onChange={e => setPw({ ...pw, confirm: e.target.value })} /></div>
+                  <button className="btn btn-p" disabled={busy}><Lock size={15} />{busy ? "Mise à jour…" : "Mettre à jour le mot de passe"}</button>
+                </form>
+              </section>
+            )}
+
+            {tab === "donnees" && (
+              <>
+                <section className="card p-6 sm:p-8">
+                  <h2 className="font-extrabold text-xl flex items-center gap-2"><Database size={19} className="text-[#2563EB]" />Mes données</h2>
+                  <p className="text-sm text-slate-500 mt-1.5">Vous pouvez exporter l'ensemble de vos données à tout moment, ou supprimer définitivement votre compte.</p>
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    <button onClick={exportData} className="btn btn-o"><Download size={15} />Exporter mes données (JSON)</button>
+                    <Link href="/confidentialite" className="btn btn-o !py-2.5 text-sm">Politique de confidentialité</Link>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-3">Compte créé le {fmtDate("2026-12-01")} · {isCompany ? `${db.missions.filter(m => m.companyId === me.id).length} mission(s)` : `${db.applications.filter(a => a.repId === me.id).length} candidature(s)`} enregistrée(s).</p>
+                </section>
+
+                <section className="card p-6 sm:p-8 mt-5 !border-red-200">
+                  <h2 className="font-extrabold text-xl text-red-700 flex items-center gap-2"><AlertTriangle size={19} />Zone sensible</h2>
+                  <p className="text-sm text-slate-600 mt-1.5">La suppression est immédiate et irréversible : profil, missions, candidatures et messages sont effacés. Les ventes déjà confirmées restent comptabilisées pour la comptabilité.</p>
+                  <form className="mt-4 max-w-sm space-y-2" onSubmit={del}>
+                    <label htmlFor="delpw">Confirmez avec votre mot de passe</label>
+                    <input id="delpw" required type="password" name="password" className="input mt-1.5" />
+                    <button className="btn btn-danger mt-2">Supprimer définitivement mon compte</button>
+                  </form>
+                </section>
+              </>
+            )}
+
+            <p className="text-xs text-slate-400 mt-6 flex items-center gap-1.5"><Building2 size={13} />Sellink n'affiche jamais votre email ni votre téléphone sur les profils publics.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

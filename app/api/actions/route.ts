@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { db, persist, newId, now, notify, rateLimited, sessionUser, view, checkPw, cookieHeader, publicUser, crossOrigin, isAdminUser } from "@/lib/server";
+import { db, persist, newId, now, notify, rateLimited, sessionUser, view, checkPw, hashPw, cookieHeader, publicUser, crossOrigin, isAdminUser } from "@/lib/server";
 const str=(max:number)=>z.string().trim().min(1).max(max);
 const S=z.discriminatedUnion("type",[
  z.object({type:z.literal("publishMission"),title:str(160),sector:str(80),city:str(80),description:str(3000),commissionPayer:z.enum(["entreprise","partagée"]).default("entreprise"),mode:z.enum(["Terrain","À distance","Hybride"]).default("Terrain")}),
@@ -23,7 +23,10 @@ const S=z.discriminatedUnion("type",[
  z.object({type:z.literal("inviteRep"),repId:str(60),missionId:str(60)}),
  z.object({type:z.literal("missionStatus"),id:str(60),status:z.enum(["publiée","en pause","fermée","archivée"])}),
  z.object({type:z.literal("editMission"),id:str(60),title:str(160),sector:str(80),city:str(80),description:str(3000)}),
+ z.object({type:z.literal("duplicateMission"),id:str(60)}),
+ z.object({type:z.literal("trackView"),missionId:str(60)}),
  z.object({type:z.literal("toggleSavedMission"),missionId:str(60)}),
+ z.object({type:z.literal("changePassword"),current:str(200),next:z.string().min(8).max(200)}),
  z.object({type:z.literal("deleteAccount"),password:str(200)}),
  z.object({type:z.literal("exportData")}),
  z.object({type:z.literal("contact"),name:str(120),email:z.string().trim().toLowerCase().email(),message:str(3000),
@@ -47,7 +50,7 @@ export async function POST(req:Request){ if(crossOrigin(req)) return err("Origin
  switch(a.type){
   case "publishMission":{ if(me.role!=="company") return err("Seules les entreprises publient des missions.",403);
    d.missions.unshift({id:newId(),companyId:me.id,companyName:me.name,title:a.title,sector:a.sector,city:a.city,description:a.description,
-    commission:"10% après vente confirmée",contract:"Indépendant",commissionPayer:a.commissionPayer,mode:a.mode,status:"publiée",createdAt:now().slice(0,10)}); break; }
+    commission:"10% après vente confirmée",contract:"Indépendant",commissionPayer:a.commissionPayer,mode:a.mode,status:"publiée",createdAt:now().slice(0,10),views:0}); break; }
   case "apply":{ if(me.role!=="rep") return err("Seuls les commerciaux postulent.",403);
    const m=d.missions.find(x=>x.id===a.missionId); if(!m) return err("Mission introuvable.",404);
    if((m.status??"publiée")!=="publiée") return err("Cette mission n'accepte plus de candidatures.",409);
@@ -121,6 +124,10 @@ export async function POST(req:Request){ if(crossOrigin(req)) return err("Origin
   case "editMission":{ const m=d.missions.find(x=>x.id===a.id); if(!m) return err("Mission introuvable.",404);
    if(m.companyId!==me.id) return err("Vous ne modifiez que vos missions.",403);
    Object.assign(m,{title:a.title,sector:a.sector,city:a.city,description:a.description}); break; }
+  case "duplicateMission":{ const m=d.missions.find(x=>x.id===a.id); if(!m) return err("Mission introuvable.",404);
+   if(m.companyId!==me.id) return err("Vous ne dupliquez que vos missions.",403);
+   d.missions.unshift({...m,id:newId(),title:m.title+" (copie)",status:"publiée",createdAt:now().slice(0,10),views:0}); break; }
+  case "trackView":{ const m=d.missions.find(x=>x.id===a.missionId); if(m&&m.companyId!==me.id){ m.views=(m.views??0)+1; } break; }
   case "toggleSavedMission":{ if(!d.missions.some(m=>m.id===a.missionId)) return err("Mission introuvable.",404);
    d.savedMissionsBy??={}; const cur=d.savedMissionsBy[me.id]??[];
    d.savedMissionsBy[me.id]=cur.includes(a.missionId)?cur.filter(s=>s!==a.missionId):[...cur,a.missionId]; break; }
@@ -129,6 +136,8 @@ export async function POST(req:Request){ if(crossOrigin(req)) return err("Origin
    applications:d.applications.filter(x=>x.repId===me.id),
    sales:d.sales.filter(s=>s.companyId===me.id||s.repId===me.id),
    messages:d.messages.filter(m=>m.fromId===me.id||m.toId===me.id)}); }
+  case "changePassword":{ if(!checkPw(a.current,me.passwordHash)) return err("Mot de passe actuel incorrect.");
+   me.passwordHash=hashPw(a.next); notify(me.id,"Mot de passe mis à jour.","/parametres"); break; }
   case "deleteAccount":{ if(!checkPw(a.password,me.passwordHash)) return err("Mot de passe incorrect.",403);
    const myMissionIds=d.missions.filter(m=>m.companyId===me.id).map(m=>m.id);
    d.users=d.users.filter(u=>u.id!==me.id);

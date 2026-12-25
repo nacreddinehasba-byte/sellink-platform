@@ -1,3 +1,67 @@
-import type { Metadata } from "next"; import "./globals.css"; import { Nav, Footer } from "@/components/ui"; import { Chatbot } from "@/components/chatbot";
-export const metadata: Metadata = { metadataBase:new URL("https://sellink-platform.vercel.app"), icons:{icon:"/icon.svg"}, title:"Sellink — Vendez plus. Recrutez zéro.", description:"Connectez votre entreprise aux commerciaux indépendants. Publiez vos missions gratuitement et développez vos ventes avec Sellink.", openGraph:{title:"Sellink — Vendez plus. Recrutez zéro.",description:"Connectez votre entreprise aux commerciaux indépendants. Publiez vos missions gratuitement et développez vos ventes avec Sellink.",type:"website",locale:"fr_MA"} };
-export default function RootLayout({children}:{children:React.ReactNode}){ return <html lang="fr"><body><Nav/><main className="min-h-[70vh]">{children}</main><Footer/><Chatbot/></body></html>; }
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import { Nav, Footer } from "@/components/ui";
+import { Chatbot } from "@/components/chatbot";
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://sellink-platform.vercel.app"),
+  title: { default: "Sellink — Vendez plus. Recrutez zéro.", template: "%s · Sellink" },
+  description: "Sellink connecte les entreprises marocaines aux commerciaux indépendants. Publiez vos missions gratuitement, trouvez le bon agent par ville et secteur, payez 10% seulement après une vente confirmée (7% commercial, 3% Sellink).",
+  keywords: ["marketplace commerciale Maroc", "agents commerciaux indépendants", "missions commerciales", "commission après vente", "Casablanca", "Rabat"],
+  icons: { icon: "/icon.svg" },
+  openGraph: {
+    title: "Sellink — Vendez plus. Recrutez zéro.",
+    description: "La marketplace commerciale du Maroc : inscription gratuite, publication gratuite, commission de 10% seulement après une vente confirmée.",
+    type: "website", locale: "fr_MA", siteName: "Sellink",
+  },
+  twitter: { card: "summary_large_image", title: "Sellink — Vendez plus. Recrutez zéro.", description: "Connectez votre entreprise aux commerciaux indépendants. Payez seulement après une vente confirmée." },
+  robots: { index: true, follow: true },
+  alternates: { canonical: "/" },
+};
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0A1128" };
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Sellink",
+  url: "https://sellink-platform.vercel.app",
+  slogan: "Vendez plus. Recrutez zéro.",
+  description: "Marketplace commerciale marocaine reliant entreprises et commerciaux indépendants.",
+  areaServed: "MA",
+  knowsAbout: ["missions commerciales", "agents commerciaux indépendants", "commission à la performance"],
+};
+
+const websiteLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Sellink",
+  url: "https://sellink-platform.vercel.app",
+  inLanguage: ["fr", "en", "ar"],
+  potentialAction: {
+    "@type": "SearchAction",
+    target: { "@type": "EntryPoint", urlTemplate: "https://sellink-platform.vercel.app/missions?q={search_term_string}" },
+    "query-input": "required name=search_term_string",
+  },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="fr">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }} />
+      </head>
+      <body>
+        <a href="#contenu" className="skip-link">Aller au contenu principal</a>
+        <Nav />
+        <main id="contenu" className="min-h-[70vh]">{children}</main>
+        <Footer />
+        <Chatbot />
+      </body>
+    </html>
+  );
+}
