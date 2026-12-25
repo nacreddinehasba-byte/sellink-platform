@@ -18,7 +18,7 @@ const FLOW = [
   },
   {
     n: "02", title: "Déclaration avec preuve", who: "Commercial", delay: "Sous 7 jours",
-    text: "Il déclare la vente sur Sellink : montant, référence client et preuve (facture, bon de commande signé, preuve du paiement client). Sans preuve, la vente n'est pas recevable.",
+    text: "Il déclare la vente sur Sellink : montant, référence client et preuve (facture, bon de commande signé, preuve du paiement client ou reçu du paiement à la livraison COD). Sans preuve, la vente n'est pas recevable.",
     icon: FileText,
   },
   {
@@ -52,6 +52,7 @@ const STATUSES = [
 const FAQ: [string, string][] = [
   ["Quand exactement la commission est-elle due ?", "Uniquement après confirmation de la vente par l'entreprise. Une candidature, une mission publiée ou un rendez-vous commercial ne déclenchent aucun frais. Le montant est de 10 % du montant confirmé, hors livraison et taxes."],
   ["Qui paie la commission ?", "Par défaut l'entreprise, directement : 7 % au commercial et 3 % à Sellink. Si la mission prévoit un partage, il est écrit noir sur blanc dans la mission avant que le commercial postule."],
+  ["Le client peut-il payer à la livraison (COD) ?", "Oui. Le client peut payer l'entreprise en espèces à la livraison du produit ou du service. Les espèces vont directement du client à l'entreprise ou à son livreur : Sellink ne collecte pas l'argent du COD et ne détient aucun fonds. Le COD ne change pas la commission : après paiement du client et confirmation de la vente, l'entreprise verse 10 % (7 % commercial, 3 % Sellink) par virement sous 15 jours. Si le client refuse ou retourne sous 14 jours, aucune commission n'est due."],
   ["Sellink détient-il l'argent ?", "Non. Sellink ne collecte pas de paiement par carte et ne détient aucun fonds : il n'y a pas de séquestre. L'entreprise paie directement par virement, Sellink suit les déclarations, confirmations et litiges."],
   ["Que se passe-t-il si le client annule ?", "Si la vente est annulée ou le produit retourné dans les 14 jours suivant la confirmation, la commission est annulée. Si elle a déjà été versée, elle est déduite du paiement suivant. Le détail figure dans la politique d'annulation."],
   ["Quelles preuves sont acceptées ?", "Facture, bon de commande signé, bon de livraison, reçu ou preuve de paiement du client, capture d'un message de commande. Un document lisible avec une date et un montant suffit à instruire le dossier."],
@@ -152,6 +153,22 @@ export default function Page() {
           </div>
         </div>
       </nav>
+
+      {/* ============ COD ============ */}
+      <section id="cod" className="container-x pt-10 sm:pt-14 scroll-mt-32">
+        <div className="card p-5 sm:p-8 border-l-4 !border-l-emerald-500">
+          <p className="eyebrow">COD</p>
+          <h2 className="text-2xl sm:text-3xl font-extrabold mt-1.5">Paiement à la livraison (COD)</h2>
+          <p className="text-slate-600 mt-2 max-w-3xl">Le client peut payer l'entreprise <b>en espèces à la livraison</b> du produit ou du service vendu par le commercial. C'est le mode de paiement habituel au Maroc : le client paie quand il reçoit, pas avant.</p>
+          <ul className="mt-4 space-y-2.5 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <li><b>Le COD ne change pas la commission.</b> Une fois le client payé et la vente confirmée par l'entreprise, celle-ci doit <b>10 %</b> : <b>7 %</b> au commercial et <b>3 %</b> à Sellink, par virement sous <b>15 jours</b>.</li>
+            <li><b>Sellink ne collecte pas l'argent du COD.</b> Les espèces vont directement du client à l'entreprise (ou à son livreur). Pas de séquestre, pas de fonds détenus par Sellink.</li>
+            <li><b>Preuve simple :</b> le commercial joint le reçu ou la confirmation du paiement à la livraison à sa déclaration de vente.</li>
+            <li><b>Frais éventuels :</b> si l'entreprise applique un surcoût COD ou des frais de livraison, c'est elle qui les fixe et les annonce au client avant la vente. Sellink n'ajoute aucun montant.</li>
+            <li><b>Refus ou retour à la livraison :</b> si le client refuse ou retourne sous 14 jours, la vente n'est pas confirmée et aucune commission n'est due.</li>
+          </ul>
+        </div>
+      </section>
 
       {/* ============ SIMULATEUR ============ */}
       <section id="simulateur" className="container-x py-10 sm:py-14 scroll-mt-32">

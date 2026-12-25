@@ -72,11 +72,12 @@ export default function Page() {
       </section>
 
       {/* Règles */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
         {[
           { icon: BadgePercent, t: "Aucun frais caché", d: "0 MAD à l'inscription, 0 MAD par candidature. La seule somme due est la commission de 10 % après une vente confirmée, hors livraison et taxes." },
           { icon: ShieldCheck, t: "Paiement vérifié", d: "L'entreprise déclare le virement, le commercial confirme la réception. Une commission n'est « payée » qu'après confirmation des deux parties." },
           { icon: ArrowRight, t: "Annulation simple", d: "Retour client sous 14 jours : commission annulée. Au-delà, médiation Sellink sous 10 jours ouvrés avec les preuves des deux parties." },
+          { icon: ShieldCheck, t: "Paiement à la livraison (COD)", d: "Le client peut payer l'entreprise en espèces à la livraison. Le COD ne change pas la commission : après paiement du client et confirmation, l'entreprise verse 10 % par virement sous 15 jours. Sellink ne collecte pas l'argent du COD." },
         ].map(({ icon: Icon, t, d }) => <div key={t} className="card p-6"><span className="w-10 h-10 rounded-2xl bg-slate-100 grid place-items-center text-[#2563EB]"><Icon size={18} /></span><h3 className="font-extrabold mt-3">{t}</h3><p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{d}</p></div>)}
       </section>
 

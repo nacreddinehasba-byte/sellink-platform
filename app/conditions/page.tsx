@@ -18,6 +18,10 @@ export default function Page() {
           <p>La commission est de <b>10 % du montant d'une vente confirmée</b>, hors livraison et taxes : <b>7 %</b> pour le commercial, <b>3 %</b> pour Sellink. C'est l'entreprise qui paie, par virement sous <b>15 jours</b> après confirmation. Le prix payé par le client final ne change pas.</p>
           <p>Sellink ne détient pas les fonds et ne collecte pas de paiement par carte : il n'y a pas de séquestre. Une commission n'est marquée « payée » qu'après déclaration du paiement par l'entreprise et confirmation de réception par le commercial. Détail : <Link href="/paiement">page Paiement</Link>.</p>
         </> },
+        { id: "cod", heading: "Paiement à la livraison (COD)", body: <>
+          <p>Le client peut payer l'entreprise <b>en espèces à la livraison</b> du produit ou du service vendu par le commercial. Les espèces du COD vont directement du client à l'entreprise ou à son livreur : Sellink ne les collecte pas et ne détient aucun fonds.</p>
+          <p>Le COD ne modifie pas la commission : après paiement du client et confirmation de la vente, l'entreprise verse <b>10 %</b> (7 % commercial, 3 % Sellink) par virement sous <b>15 jours</b>. Tout surcoût COD ou frais de livraison est fixé et annoncé par l'entreprise avant la vente. En cas de refus ou de retour sous <b>14 jours</b>, la vente n'est pas confirmée et aucune commission n'est due.</p>
+        </> },
         { id: "confirmation", heading: "Confirmation, annulation et litiges", body: <>
           <p>Le commercial déclare chaque vente avec une preuve. L'entreprise confirme ou refuse avec un motif sous <b>7 jours</b> ; sans réponse, le dossier passe en revue de litige, sans confirmation automatique.</p>
           <p>En cas d'annulation ou de retour du client sous <b>14 jours</b> après confirmation, la commission est annulée ou déduite du paiement suivant. Les désaccords sont médiés par Sellink sous <b>10 jours ouvrés</b>, preuves des deux parties à l'appui.</p>
