@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { commission } from "@/lib/commission";
 import { db, persist, newId, now, notify, rateLimited, sessionUser, view, checkPw, hashPw, cookieHeader, publicUser, crossOrigin, isAdminUser, dbReady } from "@/lib/server";
 import { sendEmail, saleEmail } from "@/lib/email";
 const str=(max:number)=>z.string().trim().min(1).max(max);
@@ -96,16 +97,16 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    const dup=d.sales.some(s=>s.missionId===m.id&&s.repId===me.id&&s.clientRef.toLowerCase()===a.clientRef.toLowerCase()
      &&s.amount===a.amount&&s.status!=="refusée");
    if(dup) return err("Cette vente semble déjà déclarée (même client et même montant).",409);
-   const total=Math.round(a.amount*0.10*100)/100, rep=Math.round(a.amount*0.07*100)/100;
+   const {total,rep,platform}=commission(a.amount);
    // Preuve jointe (facultative mais recommandée) : le document doit appartenir au déclarant.
    const doc=a.documentId ? (d.documents??[]).find(x=>x.id===a.documentId&&x.ownerId===me.id) : undefined;
    const saleId=newId();
    // Référence de paiement lisible, à rappeler dans le libellé du virement.
-   const ref=`SLK-${new Date().getFullYear()}-${String(d.sales.length+1).padStart(4,"0")}`;
+   const ref=`SLK-${new Date().getFullYear()}-${saleId.slice(0,8).toUpperCase()}`; // unique : dérivé de l'id de vente
    if(doc) doc.saleId=saleId;
    d.sales.unshift({id:saleId,missionId:m.id,missionTitle:m.title,companyId:m.companyId,repId:me.id,repName:me.name,
     amount:a.amount,clientRef:a.clientRef,evidence:a.evidence,status:"déclarée",paymentStatus:"à payer",commissionPayer:m.commissionPayer??"entreprise",
-    commissionTotal:total,repShare:rep,platformShare:Math.round((total-rep)*100)/100,createdAt:now(),ref,
+    commissionTotal:total,repShare:rep,platformShare:platform,createdAt:now(),ref,
     ...(doc?{evidenceDocId:doc.id,evidenceName:doc.name}:{})});
    notify(m.companyId,`Vente déclarée par ${me.name} : ${a.amount} DH (${a.clientRef}). À confirmer.`,"/dashboard");
    mailTo(m.companyId,"declared",{saleTitle:m.title,amount:fmt(a.amount),commission:fmt(total)}); break; }

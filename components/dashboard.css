@@ -4,13 +4,13 @@
    Dark premium SaaS, orange accent used sparingly. RTL-safe: logical props. */
 
 .db-shell {
-  --db-bg: #0b0d12;
-  --db-panel: #12151d;
-  --db-panel-2: #171b25;
-  --db-line: rgba(255, 255, 255, 0.08);
-  --db-text: #eef1f6;
-  --db-muted: #9aa3b2;
-  --db-faint: #6b7484;
+  --db-bg: #070d1f;
+  --db-panel: #0d1526;
+  --db-panel-2: #121e38;
+  --db-line: rgba(148, 178, 255, 0.16);
+  --db-text: #eef2fb;
+  --db-muted: #b8c4dd;
+  --db-faint: #8494b5;
   --db-accent: #f97316;
   --db-accent-strong: #ea580c;
   --db-accent-soft: rgba(249, 115, 22, 0.12);

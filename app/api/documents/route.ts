@@ -1,7 +1,7 @@
 import { createHash } from "crypto";
 import { existsSync, mkdirSync, writeFileSync } from "fs";
 import { join } from "path";
-import { sessionUser, persist, documents, newId, now, rateLimited, crossOrigin } from "@/lib/server";
+import { sessionUser, persist, documents, newId, now, rateLimited, crossOrigin, dbReady } from "@/lib/server";
 import { uploadsDir } from "@/lib/persist";
 
 // Dépôt d'une preuve de vente (facture, bon de commande, reçu).
@@ -18,6 +18,7 @@ function sniff(buf: Buffer): string | null {
 }
 
 export async function POST(req: Request) {
+  await dbReady();
   if (crossOrigin(req)) return Response.json({ error: "Origine non autorisée." }, { status: 403 });
   const me = sessionUser(req);
   if (!me) return Response.json({ error: "Connexion requise." }, { status: 401 });

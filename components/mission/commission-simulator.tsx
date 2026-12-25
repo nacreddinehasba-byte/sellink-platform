@@ -1,11 +1,13 @@
 "use client";
 import { useState } from "react";
 import { fmtMAD } from "@/lib/store";
+import { commission } from "@/lib/commission";
 
 // Îlot client : simulateur de commission (le reste de la fiche est rendu serveur).
 // Répartition fixe : 10 % au total après vente confirmée = 7 % agent + 3 % Sellink.
 export function CommissionSimulator({ defaultAmount = 10000 }: { defaultAmount?: number }) {
   const [amount, setAmount] = useState(defaultAmount);
+  const c = commission(amount);
   return (
     <div style={{ marginTop: "1.4rem", borderRadius: 18, border: "1px solid var(--mk-line)", background: "var(--mk-panel-3)", padding: "1.25rem" }}>
       <label htmlFor="sim" style={{ fontSize: ".72rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".11em", color: "var(--mk-faint)" }}>
@@ -27,15 +29,15 @@ export function CommissionSimulator({ defaultAmount = 10000 }: { defaultAmount?:
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: ".75rem", marginTop: "1rem", textAlign: "center" }}>
         <div>
           <p style={{ fontSize: ".7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--mk-faint)" }}>Agent 7 %</p>
-          <p style={{ fontWeight: 800, color: "var(--mk-accent-2)", marginTop: ".2rem", fontVariantNumeric: "tabular-nums" }}>{fmtMAD(amount * 0.07)}</p>
+          <p style={{ fontWeight: 800, color: "var(--mk-accent-2)", marginTop: ".2rem", fontVariantNumeric: "tabular-nums" }}>{fmtMAD(c.rep)}</p>
         </div>
         <div>
           <p style={{ fontSize: ".7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--mk-faint)" }}>Sellink 3 %</p>
-          <p style={{ fontWeight: 800, color: "#93c5fd", marginTop: ".2rem", fontVariantNumeric: "tabular-nums" }}>{fmtMAD(amount * 0.03)}</p>
+          <p style={{ fontWeight: 800, color: "#93c5fd", marginTop: ".2rem", fontVariantNumeric: "tabular-nums" }}>{fmtMAD(c.platform)}</p>
         </div>
         <div>
           <p style={{ fontSize: ".7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--mk-faint)" }}>Total 10 %</p>
-          <p style={{ fontWeight: 800, marginTop: ".2rem", fontVariantNumeric: "tabular-nums" }}>{fmtMAD(amount * 0.1)}</p>
+          <p style={{ fontWeight: 800, marginTop: ".2rem", fontVariantNumeric: "tabular-nums" }}>{fmtMAD(c.total)}</p>
         </div>
       </div>
     </div>

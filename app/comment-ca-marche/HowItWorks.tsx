@@ -1,4 +1,5 @@
 "use client";
+import { commission as commissionCalc } from "@/lib/commission";
 import Link from "next/link";
 import { useState } from "react";
 import type { LucideIcon } from "lucide-react";
@@ -6,7 +7,7 @@ import { Building2, UserRound, Megaphone, Send, BadgeCheck, Percent, ShieldCheck
 import { useLocale } from "@/components/ui";
 
 const fmt=(n:number)=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(n)+" MAD";
-export function commission(amount:number){ const a=Math.max(0,Math.round(amount)||0); return {amount:a,rep:Math.round(a*0.07),sellink:Math.round(a*0.03),total:Math.round(a*0.10)}; }
+export function commission(amount:number){ const c=commissionCalc(Math.max(0,Math.round(amount)||0)); return {amount:c.amount,rep:c.rep,sellink:c.platform,total:c.total}; }
 
 const steps=[
  {icon:Megaphone,t:"01 — L'entreprise publie une mission",d:"Elle crée un compte gratuit, présente son produit ou service, la ville ou la zone visée, le client cible et les conditions de commission. La publication est gratuite. Plus la mission est précise, plus les candidatures sont pertinentes."},

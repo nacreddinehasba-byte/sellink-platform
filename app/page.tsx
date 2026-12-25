@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useDB, useLocale, MissionCard, SectionHead, Avatar, fmtMAD } from "@/components/ui";
 import { MOROCCAN_CITIES } from "@/lib/store";
+import { commission } from "@/lib/commission";
 import type { LucideIcon } from "lucide-react";
 import { AuroraField, WordReveal, Reveal } from "@/components/cinematic";
 import {
@@ -92,8 +93,7 @@ export default function Home() {
   const [amount, setAmount] = useState(10000);
   const a = Math.max(0, Math.round(amount) || 0);
   // Same commission logic as /paiement: rounded 7% rep + 3% Sellink.
-  const repShare = Math.round(a * 0.07);
-  const platformShare = Math.round(a * 0.03);
+  const { rep: repShare, platform: platformShare } = commission(a);
 
   const published = (db?.missions ?? []).filter(m => (m.status ?? "publiée") === "publiée");
   // Real missions first; demo examples last and always labelled.

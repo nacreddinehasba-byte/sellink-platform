@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Activity, CheckCircle2, Database, Mail, Server, ShieldCheck } from "lucide-react";
-import { db, storage, dbReady } from "@/lib/server";
+import { storage, dbReady } from "@/lib/server";
 
 // Page publique d'état : lue directement côté serveur, aucun appel client.
 export const dynamic = "force-dynamic";
@@ -16,15 +16,19 @@ export const metadata: Metadata = {
 const now = () => new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
 
 export default async function Page() { await dbReady();
-  const d = db();
   const s = storage();
   const emailProvider = process.env.RESEND_API_KEY ? "Resend" : "Outbox locale (démo)";
+  // État réel, pas codé en dur : dégradé si le stockage est éphémère,
+  // si la réplication PostgreSQL est en erreur, ou si les e-mails ne partent pas.
+  const storageOk = !s.ephemeral && s.postgres.state !== "error";
+  const emailOk = Boolean(process.env.RESEND_API_KEY);
   const rows = [
-    { icon: Server, label: "Application", value: "Disponible", ok: true, detail: "Rendu serveur, régions Europe/Afrique du Nord" },
-    { icon: Database, label: "Stockage des données", value: s.driver === "sqlite" ? "SQLite (WAL)" : "Fichier JSON", ok: true, detail: s.ephemeral ? "Éphémère sur cet hébergement — PostgreSQL recommandé" : `Durable · ${d.users.length} comptes` },
-    { icon: Mail, label: "E-mails transactionnels", value: emailProvider, ok: true, detail: process.env.RESEND_API_KEY ? "Distribution via Resend" : "Journalisés localement, prêts pour Resend" },
+    { icon: Server, label: "Application", value: "Disponible", ok: true, detail: "Cette page répond, rendue côté serveur" },
+    { icon: Database, label: "Stockage des données", value: s.postgres.state === "error" ? "Réplication en erreur" : s.ephemeral ? "Éphémère" : "Durable", ok: storageOk, detail: s.postgres.state === "error" ? "La réplication PostgreSQL signale une erreur" : s.ephemeral ? "Stockage éphémère sur cet hébergement — les données peuvent être perdues au redéploiement" : "Stockage durable configuré" },
+    { icon: Mail, label: "E-mails transactionnels", value: emailProvider, ok: emailOk, detail: emailOk ? "Distribution via Resend" : "Aucun fournisseur configuré : les e-mails sont journalisés localement, pas envoyés" },
     { icon: ShieldCheck, label: "Sessions & sécurité", value: "Cookie httpOnly signé", ok: true, detail: "HMAC-SHA256, expiration 7 jours, CSP stricte" },
   ];
+  const allOk = rows.every(r => r.ok);
   return (
     <div className="container-x py-10 sm:py-14 max-w-3xl">
       <p className="eyebrow">Transparence</p>
@@ -34,10 +38,10 @@ export default async function Page() { await dbReady();
       <div className="card p-5 mt-6 flex flex-wrap items-center gap-3">
         <span className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 grid place-items-center shrink-0"><Activity size={19} /></span>
         <div className="min-w-0">
-          <p className="font-extrabold">Tous les composants répondent</p>
-          <p className="text-sm text-slate-600">Aucune interruption en cours.</p>
+          <p className="font-extrabold">{allOk ? "Tous les composants répondent" : "Service dégradé"}</p>
+          <p className="text-sm text-slate-600">{allOk ? "Aucune interruption en cours." : "Un ou plusieurs composants sont dégradés — voir le détail ci-dessous."}</p>
         </div>
-        <span className="badge badge-green ms-auto">Opérationnel</span>
+        <span className={`badge ${allOk ? "badge-green" : "badge-amber"} ms-auto`}>{allOk ? "Opérationnel" : "Dégradé"}</span>
       </div>
 
       <ul className="space-y-3 mt-4">
@@ -50,7 +54,7 @@ export default async function Page() { await dbReady();
                 <p className="font-bold text-sm">{r.label}</p>
                 <p className="text-xs text-slate-500 mt-0.5">{r.detail}</p>
               </div>
-              <span className="text-sm font-bold text-slate-800 shrink-0 inline-flex items-center gap-1.5"><CheckCircle2 size={15} className="text-emerald-600" />{r.value}</span>
+              <span className="text-sm font-bold text-slate-800 shrink-0 inline-flex items-center gap-1.5"><CheckCircle2 size={15} className={r.ok ? "text-emerald-600" : "text-amber-500"} />{r.value}</span>
             </li>
           );
         })}
@@ -64,7 +68,7 @@ export default async function Page() { await dbReady();
           <Link href="/faq" className="btn btn-o !py-2.5 text-sm">Consulter la FAQ</Link>
         </div>
       </div>
-      <p className="text-xs text-slate-500 mt-4">Les volumes affichés portent sur la base de cette instance ; ils ne constituent pas un engagement de disponibilité contractuel (SLA).</p>
+      <p className="text-xs text-slate-500 mt-4">État lu côté serveur à chaque chargement ; ce n&apos;est pas un engagement de disponibilité contractuel (SLA).</p>
     </div>
   );
 }

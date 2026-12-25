@@ -1,8 +1,9 @@
-import { persist, consumeEmailToken, crossOrigin, rateLimited } from "@/lib/server";
+import { persist, consumeEmailToken, crossOrigin, rateLimited, dbReady } from "@/lib/server";
 // Confirmation d'adresse e-mail : lien à usage unique envoyé à l'inscription.
 // GET → redirection vers les paramètres (parcours humain) ; JSON si demandé.
 export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
+  await dbReady();
   if (rateLimited(req, "verify", 30)) return Response.json({ error: "Trop de tentatives." }, { status: 429 });
   const url = new URL(req.url);
   const token = url.searchParams.get("token") ?? "";
@@ -17,6 +18,7 @@ export async function GET(req: Request) {
 
 // POST (JSON) : permet aux tests et aux clients API de vérifier sans redirection.
 export async function POST(req: Request) {
+  await dbReady();
   if (crossOrigin(req)) return Response.json({ error: "Origine non autorisée." }, { status: 403 });
   if (rateLimited(req, "verify-post", 30)) return Response.json({ error: "Trop de tentatives." }, { status: 429 });
   const body = await req.json().catch(() => ({})) as { token?: string };

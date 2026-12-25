@@ -217,7 +217,7 @@ export default function Page() {
                     l'historique de l'assistant présents dans ce navigateur. Votre compte et vos données serveur ne sont
                     pas touchés. <Link href="/cookies" className="underline">Détail des cookies</Link>.
                   </p>
-                  <p className="text-xs text-slate-500 mt-3">Compte créé le {fmtDate("2026-12-01")} · {isCompany ? `${db.missions.filter(m => m.companyId === me.id).length} mission(s)` : `${db.applications.filter(a => a.repId === me.id).length} candidature(s)`} enregistrée(s).</p>
+                  <p className="text-xs text-slate-500 mt-3">{me.createdAt ? `Compte créé le ${fmtDate(me.createdAt)} · ` : ""}{isCompany ? `${db.missions.filter(m => m.companyId === me.id).length} mission(s)` : `${db.applications.filter(a => a.repId === me.id).length} candidature(s)`} enregistrée(s).</p>
                 </section>
 
                 <section className="card p-6 sm:p-8 mt-5 !border-red-200">

@@ -50,8 +50,8 @@ export default function Page() {
           <p className="mk-subtitle">{tr("companies.subtitle")}</p>
           <div className="mk-hero-stats">
             <span className="mk-stat"><span className="mk-dot" /><b>{db ? all.length : "…"}</b> {tr("list.resultsCompanies")}</span>
-            <span className="mk-stat"><BadgeCheck size={14} /> Badge « Vérifiée » = identité contrôlée</span>
-            <span className="mk-stat">Profils « démo » = exemples, étiquetés</span>
+            <span className="mk-stat"><BadgeCheck size={14} /> {tr("list.verifiedBadgeNote")}</span>
+            <span className="mk-stat">{tr("list.demoProfilesNote")}</span>
           </div>
         </header>
 
@@ -69,15 +69,15 @@ export default function Page() {
               <option value="">{tr("list.sectorAll")}</option>
               {sectors.map(s => <option key={s}>{s}</option>)}
             </select>
-            <select aria-label="Statut de vérification" value={trust} onChange={e => pick(setTrust)(e.target.value)} className="mk-field">
-              <option value="">Tous les statuts</option>
-              <option value="verified">Vérifiées</option>
-              <option value="unverified">Non vérifiées</option>
-              <option value="demo">Démo</option>
+            <select aria-label={tr("list.trustStatus")} value={trust} onChange={e => pick(setTrust)(e.target.value)} className="mk-field">
+              <option value="">{tr("list.allStatuses")}</option>
+              <option value="verified">{tr("list.verifiedF")}</option>
+              <option value="unverified">{tr("list.unverifiedF")}</option>
+              <option value="demo">{tr("list.demo")}</option>
             </select>
             <select aria-label={tr("list.sort")} value={sort} onChange={e => { setSort(e.target.value); setPage(1); }} className="mk-field">
-              <option value="name">Nom A → Z</option>
-              <option value="missions">Missions ouvertes</option>
+              <option value="name">{tr("list.nameAz")}</option>
+              <option value="missions">{tr("list.openMissionsSort")}</option>
             </select>
           </div>
         </div>
@@ -91,7 +91,7 @@ export default function Page() {
         </div>
 
         {!db && !error && (
-          <div className="mk-grid" aria-busy="true" aria-label="Chargement">
+          <div className="mk-grid" aria-busy="true" aria-label={tr("list.loading")}>
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="mk-skeleton-card">
                 <div className="mk-shimmer" style={{ height: 52, width: 52, borderRadius: 16 }} />
@@ -143,11 +143,11 @@ export default function Page() {
                       <span className="mk-commission-main" style={{ display: "inline-flex", alignItems: "center", gap: ".45rem" }}>
                         <Briefcase size={16} />{open} {tr("companies.openMissions")}
                       </span>
-                      <span className="mk-commission-sub">10 % après vente<br />confirmée</span>
+                      <span className="mk-commission-sub">{tr("list.afterConfirmedShort")}</span>
                     </div>
                     <div className="mk-card-actions">
-                      <Link href={`/entreprises/${u.id}`} className="mk-btn mk-btn-primary mk-btn-sm">Voir le profil</Link>
-                      <Link href={`/entreprises/${u.id}#missions-entreprise`} className="mk-btn mk-btn-ghost mk-btn-sm">Ses missions</Link>
+                      <Link href={`/entreprises/${u.id}`} className="mk-btn mk-btn-primary mk-btn-sm">{tr("list.viewProfile")}</Link>
+                      <Link href={`/entreprises/${u.id}#missions-entreprise`} className="mk-btn mk-btn-ghost mk-btn-sm">{tr("list.itsMissions")}</Link>
                     </div>
                   </div>
                 </article>
@@ -169,16 +169,16 @@ export default function Page() {
         )}
 
         {list.length > PER && (
-          <nav className="mk-pager" aria-label="Pagination">
-            <button type="button" className="mk-btn mk-btn-ghost mk-btn-sm" disabled={cur <= 1} onClick={() => setPage(cur - 1)}>← Précédent</button>
-            <span className="mk-pager-info">Page {cur} / {pages}</span>
-            <button type="button" className="mk-btn mk-btn-ghost mk-btn-sm" disabled={cur >= pages} onClick={() => setPage(cur + 1)}>Suivant →</button>
+          <nav className="mk-pager" aria-label={tr("list.pagination")}>
+            <button type="button" className="mk-btn mk-btn-ghost mk-btn-sm" disabled={cur <= 1} onClick={() => setPage(cur - 1)}>{tr("list.prev")}</button>
+            <span className="mk-pager-info">{tr("list.page")} {cur} / {pages}</span>
+            <button type="button" className="mk-btn mk-btn-ghost mk-btn-sm" disabled={cur >= pages} onClick={() => setPage(cur + 1)}>{tr("list.next")}</button>
           </nav>
         )}
 
         <div className="mk-cta">
           <Building2 size={24} />
-          <p>{tr("companies.cta")}<span>Inscription gratuite · 10 % seulement après une vente confirmée (7 % agent, 3 % Sellink).</span></p>
+          <p>{tr("companies.cta")}<span>{tr("list.companyCtaNote")}</span></p>
           <Link href="/inscription?role=company" className="mk-btn mk-btn-primary">{tr("companies.ctaButton")} <ArrowRight size={15} /></Link>
         </div>
       </div>
