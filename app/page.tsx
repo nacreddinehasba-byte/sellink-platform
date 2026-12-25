@@ -5,6 +5,7 @@ import { useDB, useLocale, MissionCard, UserCard, AgentCard, SectionHead, Avatar
 import { SECTORS, MOROCCAN_CITIES } from "@/lib/store";
 import { matchScore, MATCH_CRITERIA } from "@/lib/match";
 import type { LucideIcon } from "lucide-react";
+import { AuroraField, WordReveal, Reveal, Marquee, PulseTicker, CountUp } from "@/components/cinematic";
 import { Search, Building2, UserRound, BadgeCheck, ShieldCheck, FileText, Scale, Wallet, ArrowRight, Check, TrendingUp, Users, Briefcase, MapPin,
   Home as HomeIcon, Car, Cpu, Phone, ShoppingCart, Landmark, Umbrella, Shirt, Sparkles, GraduationCap, Sprout, Plane, Zap, HeartPulse, ChevronRight, Calculator } from "lucide-react";
 
@@ -78,10 +79,12 @@ export default function Home() {
       {/* ============ HERO ============ */}
       <section className="hero-bg text-white relative overflow-hidden">
         <div className="absolute inset-0 hero-grid" aria-hidden="true" />
+        <AuroraField />
         <div className="container-x relative py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-[1.05fr_.95fr] gap-12 items-center">
           <div className="anim-fade-up">
             <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest bg-white/10 border border-white/15 rounded-full px-3.5 py-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />{t.badge}</p>
-            <h1 className="text-[2.6rem] sm:text-6xl lg:text-[4.2rem] font-extrabold leading-[1.02] mt-6">{t.h1a}<br /><span className="bg-gradient-to-r from-[#60A5FA] to-[#38BDF8] bg-clip-text text-transparent">{t.h1b}</span></h1>
+            <h1 className="text-[2.6rem] sm:text-6xl lg:text-[4.2rem] font-extrabold leading-[1.02] mt-6"><WordReveal text={t.h1a} /><br /><WordReveal text={t.h1b} delay={0.25} className="bg-gradient-to-r from-[#60A5FA] via-[#38BDF8] to-[#34D399] bg-clip-text text-transparent" /></h1>
+            <div className="mt-4"><PulseTicker items={["Inscription gratuite — entreprises et commerciaux", "Commission 10 % seulement après vente confirmée", "7 % commercial · 3 % Sellink · virement sous 15 jours", "Paiement à la livraison (COD) accepté côté client", "Missions par ville et secteur, partout au Maroc"]} /></div>
             <p className="mt-5 text-slate-300 text-lg leading-relaxed max-w-xl">{t.sub}</p>
             <p className="mt-2 text-slate-300 leading-relaxed max-w-xl">{t.note}</p>
             <div className="flex flex-wrap gap-3 mt-7">
@@ -116,9 +119,9 @@ export default function Home() {
             {/* Stats réelles */}
             <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-8 max-w-xl">
               {stats.map(({ icon: Icon, value, label }) => (
-                <div key={label} className="bg-white/5 border border-white/10 rounded-2xl px-3 py-3">
-                  <Icon size={17} className="text-[#60A5FA]" />
-                  <dd className="text-xl font-extrabold mt-1.5 leading-none">{value}</dd>
+                <div key={label} className="bg-white/5 border border-white/10 rounded-2xl px-3 py-3 backdrop-blur hover:bg-white/10 transition">
+                  <span className="glass-icon glass-icon-dark w-8 h-8 !rounded-xl"><Icon size={16} /></span>
+                  <dd className="text-xl font-extrabold mt-1.5 leading-none"><CountUp value={value} /></dd>
                   <dt className="text-[11px] text-slate-500 mt-1 leading-tight">{label}</dt>
                 </div>
               ))}
@@ -128,7 +131,7 @@ export default function Home() {
           {/* Aperçu marketplace */}
           <div className="relative anim-fade-up" style={{ animationDelay: ".15s" }} aria-label="Aperçu de la marketplace Sellink">
             <div className="absolute -inset-6 bg-gradient-to-tr from-blue-600/25 to-emerald-500/20 blur-3xl rounded-full" aria-hidden="true" />
-            <div className="relative bg-white text-slate-900 rounded-[1.75rem] p-5 sm:p-6 shadow-2xl">
+            <div className="relative gradient-border bg-white text-slate-900 rounded-[1.75rem] p-5 sm:p-6 shadow-2xl">
               <div className="flex items-center justify-between gap-3">
                 <p className="font-extrabold text-lg">Marketplace Sellink</p>
                 <span className="badge badge-green">Inscription gratuite</span>
@@ -151,6 +154,8 @@ export default function Home() {
               </div>
               <div className="flex items-center gap-2 mt-4 bg-blue-50 rounded-2xl p-3 text-xs font-bold text-[#1D4ED8]"><TrendingUp size={15} /> Vous payez seulement après une vente confirmée, avec preuve.</div>
             </div>
+            <div className="hidden lg:flex float-chip items-center gap-2.5 absolute -top-8 start-6 bg-[#0A1128]/85 border border-white/25 backdrop-blur-xl text-white rounded-2xl px-4 py-3 shadow-2xl" aria-hidden="true"><span className="glass-icon glass-icon-dark w-9 h-9"><Wallet size={17} /></span><span className="text-sm font-extrabold">0 MAD<span className="block text-[11px] font-bold text-slate-300">à l'inscription</span></span></div>
+            <div className="hidden lg:flex float-chip-slow items-center gap-2.5 absolute -bottom-8 end-6 bg-[#0A1128]/85 border border-white/25 backdrop-blur-xl text-white rounded-2xl px-4 py-3 shadow-2xl" aria-hidden="true"><span className="glass-icon glass-icon-green w-9 h-9"><BadgeCheck size={17} /></span><span className="text-sm font-extrabold">Vente confirmée<span className="block text-[11px] font-bold text-slate-300">avec preuve, sous 7 jours</span></span></div>
             {agents.slice(0, 1).map(u => (
               <Link key={u.id} href={`/agents/${u.id}`} className="hidden sm:flex items-center gap-3 bg-white text-slate-900 rounded-2xl shadow-2xl p-3.5 absolute -bottom-12 -start-4 max-w-xs hover:shadow-2xl hover:-translate-y-0.5 transition anim-float">
                 <Avatar name={u.name} size={42} />
@@ -166,6 +171,12 @@ export default function Home() {
         <div className="container-x py-5 grid grid-cols-2 lg:grid-cols-4 gap-3">
           {t.benefits.map(b => <p key={b} className="flex items-center gap-2 font-bold text-sm text-slate-700"><span className="w-6 h-6 rounded-full bg-emerald-100 grid place-items-center shrink-0"><Check className="text-emerald-600" size={14} /></span>{b}</p>)}
         </div>
+      </section>
+
+      {/* MARQUEE VILLES + SECTEURS */}
+      <section className="bg-[#F8FAFC] border-b border-slate-200" aria-label="Villes et secteurs couverts">
+        <Marquee label="Villes couvertes" items={MOROCCAN_CITIES.slice(0, 14)} />
+        <Marquee label="Secteurs d'activité" items={SECTORS} />
       </section>
 
       {/* FICHE SERVICE */}
@@ -247,8 +258,8 @@ export default function Home() {
             {SECTORS.map(s => {
               const Icon = SECTOR_ICONS[s] ?? Briefcase; const n = realCount(s);
               return (
-                <Link key={s} href={`/missions?sector=${encodeURIComponent(s)}`} className="card card-hover p-4 sm:p-5 group min-w-0">
-                  <span className="w-11 h-11 rounded-2xl bg-blue-50 grid place-items-center text-[#2563EB] group-hover:bg-[#2563EB] group-hover:text-white transition"><Icon size={21} /></span>
+                <Link key={s} href={`/missions?sector=${encodeURIComponent(s)}`} className="card card-hover spotlight p-4 sm:p-5 group min-w-0">
+                  <span className="glass-icon w-11 h-11"><Icon size={21} /></span>
                   <p className="font-bold text-[0.85rem] sm:text-sm mt-3 leading-snug break-safe hyphens-auto">{s}</p>
                   {n > 0 ? <p className="text-xs text-slate-500 mt-1 font-semibold">{n} mission{n > 1 ? "s" : ""}</p> : <p className="text-xs text-slate-500 mt-1">Explorer</p>}
                 </Link>
@@ -261,7 +272,7 @@ export default function Home() {
       {/* HOW */}
       <section className="container-x section-pad" aria-labelledby="how-h">
         <SectionHead eyebrow="Processus" title={t.how} action={<Link href="/comment-ca-marche" className="btn btn-o">Le détail complet <ArrowRight size={16} /></Link>} />
-        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+        <Reveal><ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
           {STEPS.map(([n, title, d], i) => (
             <li key={n} className="card card-hover p-6 relative">
               <p className="text-4xl font-extrabold bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] bg-clip-text text-transparent">{n}</p>
@@ -270,7 +281,7 @@ export default function Home() {
               {i < 3 && <ChevronRight size={18} className="hidden lg:block absolute top-1/2 -end-3 text-slate-300 z-10" aria-hidden="true" />}
             </li>
           ))}
-        </ol>
+        </ol></Reveal>
       </section>
 
       {/* COMPANIES / REPS */}
@@ -338,8 +349,9 @@ export default function Home() {
       </section>
 
       {/* TRUST */}
-      <section className="hero-bg text-white mt-14">
-        <div className="container-x section-pad">
+      <section className="hero-bg text-white mt-14 relative overflow-hidden">
+        <AuroraField />
+        <div className="container-x section-pad relative">
           <p className="eyebrow-light">{t.trust}</p>
           <h2 className="text-3xl font-extrabold mt-2">Des règles claires, du premier clic au paiement.</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-9">
@@ -351,8 +363,8 @@ export default function Home() {
               [Wallet, "Paiement clair", "Virement sous 15 jours après confirmation. Sellink ne détient pas les fonds : pas de séquestre promis sans prestataire validé."],
               [Check, "Annulation encadrée", "Annulation ou retour sous 14 jours : la commission est annulée ou déduite du paiement suivant."],
               [ShieldCheck, "Responsabilités claires", "L'entreprise confirme et paie ; le commercial déclare avec preuve ; Sellink suit et médie."]] as [LucideIcon, string, string][]).map(([Icon, title, d]) => (
-              <article key={title} className="rounded-3xl bg-white/5 border border-white/10 p-5 hover:bg-white/10 transition">
-                <span className="w-11 h-11 rounded-2xl bg-white/10 grid place-items-center"><Icon className="text-[#60A5FA]" size={22} /></span>
+              <article key={title} className="rounded-3xl bg-white/5 border border-white/10 p-5 backdrop-blur hover:bg-white/10 hover:-translate-y-1 transition">
+                <span className="glass-icon glass-icon-dark w-11 h-11"><Icon size={22} /></span>
                 <h3 className="font-bold mt-3.5">{title}</h3>
                 <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">{d}</p>
               </article>
@@ -374,6 +386,7 @@ export default function Home() {
       <section className="container-x pb-20">
         <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] text-white p-8 sm:p-12">
           <div className="absolute inset-0 hero-grid opacity-60" aria-hidden="true" />
+          <AuroraField />
           <div className="relative">
             <h2 className="text-3xl sm:text-4xl font-extrabold leading-tight">{t.final}</h2>
             <p className="mt-3 text-blue-100 max-w-xl">{t.finalSub}</p>
