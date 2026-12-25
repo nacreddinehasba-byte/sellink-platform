@@ -5,3 +5,4 @@ data
 docs
 package-lock.json
 *.sqlite
+.unit-build

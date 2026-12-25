@@ -153,3 +153,18 @@ Reste ouvert (P1/P2, décisions produit ou infrastructure) : PostgreSQL managé,
 d'accueil et chargement différé de l'assistant, polices auto-hébergées, avis `npm audit` hérités de
 `next`, décision de paiement, couverture i18n complète, pages CNDP/CGV/cookies, SPF/DKIM/DMARC,
 analytics respectueux, tests unitaires, back-office d'administration.
+
+### Suivi — sprint C (même journée)
+
+| Constat P1 | État | Vérification |
+|---|---|---|
+| Budget JS de l'accueil / assistant eager | ✅ | Assistant isolé dans un chunk à la demande (44 Ko, −14,6 Ko gzip par page sur le layout) |
+| Polices Google bloquantes | ✅ | Chargement `media=print` + bascule, repli système, `<noscript>` |
+| Pages CNDP / cookies | ✅ | `/cookies` rédigée, reliée, canonique et dans le sitemap ; bouton d'effacement local |
+| Tests unitaires | ✅ | 15 tests `node:test` (matching, assistant, formats), intégrés à la CI |
+| Champs sans libellé (13) | ⚠️ **constat infirmé** | Vérification outillée des 19 candidats : tous étiquetés (label englobant, `aria-label` ou `htmlFor`) ; seul le honeypot est `aria-hidden` volontairement |
+| Polyfills 110 Ko | ⚠️ **constat corrigé** | Servis en `noModule` : jamais téléchargés par un navigateur moderne (mesure sur fichier, pas sur réseau) |
+
+Toujours ouverts : PostgreSQL managé, avis `npm audit` hérités de `next`, décision de paiement,
+couverture i18n complète (missions/agents/tableaux de bord), SPF/DKIM/DMARC, analytics,
+back-office, avis clients. Non vérifiable ici : Lighthouse/CWV, lecteur d'écran, test de charge.

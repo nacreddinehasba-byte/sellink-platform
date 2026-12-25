@@ -222,7 +222,7 @@ export function Footer() {
         </nav>
         <nav className={col} aria-label="Légal"><p className={h}>Légal</p>
           <Link className={linkCls} href="/conditions">Conditions d'utilisation</Link><Link className={linkCls} href="/confidentialite">Confidentialité</Link>
-          <Link className={linkCls} href="/mentions-legales">Mentions légales</Link><Link className={linkCls} href="/remboursement">Annulation et remboursement</Link>
+          <Link className={linkCls} href="/mentions-legales">Mentions légales</Link><Link className={linkCls} href="/cookies">Cookies</Link><Link className={linkCls} href="/remboursement">Annulation et remboursement</Link>
         </nav>
       </div>
       <div className="border-t border-white/10"><div className="container-x py-5 flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-between text-xs text-slate-400">

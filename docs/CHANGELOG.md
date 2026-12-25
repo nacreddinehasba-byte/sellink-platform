@@ -1,3 +1,42 @@
+## 2026-12-25 (5) — Sprint C : performance, conformité, tests unitaires
+
+### Performance
+- **Assistant chargé à la demande** : le panneau et son moteur (44 Ko) quittent le bundle commun
+  (chargé sur *toutes* les pages) pour un chunk séparé, téléchargé au premier clic, à la première
+  interaction ou après 12 s. Le bouton flottant reste identique avant chargement.
+  Mesure : dépendances du layout **528 484 → 487 342 octets** bruts (−14,6 Ko gzip par page).
+- **Polices non bloquantes** : Google Fonts n'est plus une feuille de style bloquante
+  (`media="print"` + bascule immédiate, préconnexions conservées, repli `<noscript>`). La page
+  s'affiche avec la pile système, la police arrive ensuite.
+- `next/font` (auto-hébergement) testé puis écarté : il exige un accès réseau à Google **au build**,
+  ce qui casserait les builds hors ligne. Repli documenté.
+
+### Conformité (loi 09-08 / CNDP)
+- Nouvelle page **`/cookies`** : cookie de session `sellink_session` (httpOnly, SameSite=Lax, Secure
+  en prod), les trois clés de stockage local (`sellink:lang`, `sellink-signup`, `sellink:chat:v2`),
+  le service tiers (Google Fonts) et la procédure d'effacement. Reliée au pied de page, au sommaire
+  légal et au sitemap, avec canonical.
+- Bouton **« Effacer les données locales »** dans Profil et paramètres → Mes données (avec note
+  explicative et lien vers `/cookies`).
+
+### Moteur de correspondance
+- Comparaison **insensible aux accents** : « cosmetiques » correspond désormais à « Cosmétiques »
+  (normalisation NFD), casse et espaces superflus ignorés.
+
+### Qualité
+- **15 tests unitaires** (`node:test`, sans dépendance) sur le score de correspondance, le moteur de
+  l'assistant (FR/EN/Darija, fautes de frappe, repli honnête, aucune promesse de paiement immédiat)
+  et le formatage monétaire. Script `npm run test:unit`, exécuté par la CI avant le build.
+- Suite de parcours portée à **238 assertions** (page cookies, non-blocage des polices, chunk
+  séparé de l'assistant, action locale).
+
+### Corrections d'audit (vérifications refaites)
+- Les **polyfills Next sont servis en `noModule`** : aucun navigateur moderne ne les télécharge.
+  Le constat « 110 Ko de polyfills » de l'audit était mesuré sur le fichier, pas sur le réseau.
+- Les **champs de formulaire sont tous étiquetés** (label englobant via `Field`, `aria-label`, ou
+  `htmlFor`) après vérification outillée des 19 candidats ; seul le champ anti-robots est
+  volontairement `aria-hidden`.
+
 ## 2026-12-25 (4) — Remédiation de l'audit (sprints A et B)
 
 ### Rendu côté serveur et référencement

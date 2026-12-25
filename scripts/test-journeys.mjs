@@ -229,7 +229,7 @@ const demoRep=await call("/api/auth/demo",{method:"POST",body:{role:"rep"}});
 ok("demo rep login + application/message/notification",demoRep.status===200&&demoRep.data.applications.some(a=>a.id==="demo-app1")&&demoRep.data.messages.length>=1&&demoRep.data.notifications.length>=1);
 const dashSrc=await (await fetch(BASE+"/dashboard")).text();
 ok("dashboard page serves",dashSrc.includes("Sellink"));
-import {readFileSync as rf2} from "fs";
+import {readFileSync as rf2, readdirSync} from "fs";
 const dashCode=rf2("app/dashboard/page.tsx","utf8"), navCode=rf2("components/ui.tsx","utf8"), loginCode=rf2("app/connexion/LoginClient.tsx","utf8")+rf2("app/connexion/page.tsx","utf8");
 ok("paiements section + 15d deadline + next actions + checklist",dashCode.includes('id="paiements"')&&dashCode.includes("15 jours")&&dashCode.includes("Prochaines actions")&&dashCode.includes("Votre parcours Sellink"));
 ok("nav paiements + mobile logged-in menu",navCode.includes("/dashboard#paiements")&&navCode.includes("Espace entreprise"));
@@ -459,6 +459,41 @@ ok("/connexion : démo conditionnée à l'environnement", rf2("app/connexion/pag
 // Dépendances
 const pkg = JSON.parse(rf2("package.json", "utf8"));
 ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(/[^0-9.]/g, "").split(".")[0]) >= 4);
+// ---------- Sprint C : performance, conformité, tests unitaires ----------
+{
+  // Page Cookies (loi 09-08) accessible, reliée et indexable
+  const cookies = await fetch(BASE + "/cookies");
+  const cookiesBody = await cookies.text();
+  const cookiesHtml = text(cookiesBody);
+  ok("page /cookies 200", cookies.status === 200);
+  ok("page /cookies explique le cookie de session", cookiesHtml.includes("sellink_session"));
+  ok("page /cookies liste le stockage local", cookiesHtml.includes("sellink:lang") && cookiesHtml.includes("sellink:chat:v2"));
+  ok("page /cookies cite la loi 09-08 (CNDP)", cookiesHtml.includes("09-08") && cookiesHtml.includes("CNDP"));
+  ok("page /cookies déclare le service tiers", cookiesHtml.includes("Google Fonts"));
+
+  const footerHome = text(await (await fetch(BASE + "/")).text());
+  ok("lien Cookies dans le pied de page", footerHome.includes('href="/cookies"'));
+  const sitemapCookies = await (await fetch(BASE + "/sitemap.xml")).text();
+  ok("/cookies dans le sitemap", sitemapCookies.includes("/cookies"));
+  const cookiesCanonical = cookiesBody.includes('rel="canonical" href="https://sellink-platform.vercel.app/cookies"');
+  ok("canonical sur /cookies", cookiesCanonical);
+
+  // Polices non bloquantes : plus de feuille de style Google Fonts en media=all
+  const fontsHtml = await (await fetch(BASE + "/")).text();
+  ok("polices Google non bloquantes (media=print + bascule)", /data-fonts="async"/.test(fontsHtml) && fontsHtml.includes("media=\"print\""));
+  ok("préconnexion conservée pour les polices", fontsHtml.includes("fonts.gstatic.com"));
+
+  // Assistant chargé à la demande
+  const chatChunks = readdirSync(".next/static/chunks").filter((f) => f.endsWith(".js"));
+  const chatChunk = chatChunks.find((f) => rf2(".next/static/chunks/" + f, "utf8").includes("securite arnaques fraude spam faux profil"));
+  ok("assistant isolé dans un chunk séparé", !!chatChunk);
+  ok("assistant absent du HTML initial", !!chatChunk && !fontsHtml.includes(chatChunk.replace(/\.js$/, "")));
+
+  // Actions locales dans les paramètres
+  const paramsSrc = rf2("app/parametres/page.tsx", "utf8");
+  ok("bouton « effacer les données locales »", paramsSrc.includes("Effacer les données locales") && paramsSrc.includes("sellink:chat:v2"));
+}
+
 // ---------- Sprint B : qualité de code ----------
 {
   const pkg = JSON.parse(rf2("package.json", "utf8"));

@@ -7,6 +7,7 @@ export type LegalSection = { id: string; heading: string; body: ReactNode };
 const ALL_PAGES: [string, string][] = [
   ["/conditions", "Conditions d'utilisation"],
   ["/confidentialite", "Confidentialité"],
+  ["/cookies", "Cookies et stockage local"],
   ["/remboursement", "Annulation et remboursement"],
   ["/mentions-legales", "Mentions légales"],
   ["/paiement", "Paiement"],

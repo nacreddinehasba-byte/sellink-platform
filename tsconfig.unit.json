@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "strict": true,
+    "skipLibCheck": true,
+    "outDir": ".unit-build",
+    "rootDir": ".",
+    "noEmit": false
+  },
+  "include": ["lib/match.ts", "lib/chatbot.ts", "lib/faq.ts", "lib/store.ts"]
+}
