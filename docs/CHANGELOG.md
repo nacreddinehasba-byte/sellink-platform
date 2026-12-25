@@ -1,3 +1,15 @@
+## 2026-12-25 (3) — Revue complète du site
+
+- Nouveau document **`docs/AUDIT-COMPLET-2026-12-25.md`** : notes par axe (design 9, mobile 9, contenu 8,5,
+  parcours 8,5, SEO 5,5, performance 6, accessibilité 7,5, sécurité 8, industrialisation 7, conformité 6),
+  note globale **8,1/10**, 30 constats vérifiés et plan en 3 sprints.
+- Constats principaux vérifiés : fiches mission/agent/entreprise rendues côté client (`h1=0`,
+  10 squelettes dans le HTML initial), filtres `?city=`/`?sector=`/`?q=` ignorés, sitemap statique
+  (15 URLs, 0 fiche), canonical global, aucune sauvegarde ni CI, cookie `Secure` conditionnel,
+  `/api/data` sans `Cache-Control`, jetons e-mails et notifications sans purge, ~595 Ko de JS
+  dont 110 Ko de polyfills, 2 vulnérabilités hautes (`zod`, `postcss`).
+- Note de la revue précédente corrigée : 9,3 → **8,1** (le SEO et l'industrialisation n'étaient pas mesurés).
+
 ## 2026-12-25 (2) — Assistant v2, robustesse, SEO et nettoyage
 
 ### Assistant Sellink v2
