@@ -17,7 +17,7 @@ const fr = {
   "nav.dashboard": "Tableau de bord",
   "nav.messages": "Messages",
   "nav.settings": "Paramètres",
-  "nav.agents": "Agents commerciaux",
+  "nav.agents": "Agents",
   "nav.pricing": "Tarifs",
   "nav.about": "À propos",
 

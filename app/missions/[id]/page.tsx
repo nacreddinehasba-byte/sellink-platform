@@ -55,14 +55,14 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
   };
 
   return (
-    <div className="container-x py-8 lg:py-12">
+    <div className="container-x pt-8 pb-24 lg:py-12">
       <nav aria-label="Fil d'Ariane" className="text-sm font-semibold text-slate-500 flex items-center gap-2 flex-wrap">
         <Link href="/" className="hover:text-[#2563EB]">Accueil</Link><span>/</span>
         <Link href="/missions" className="hover:text-[#2563EB]">Missions</Link><span>/</span>
         <span className="text-slate-800 truncate max-w-72">{m.title}</span>
       </nav>
 
-      <div className="grid lg:grid-cols-[1fr_360px] gap-8 mt-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-8 mt-6 items-start">
         <div className="min-w-0">
           <div className="card p-6 sm:p-9">
             <div className="flex flex-wrap gap-2 items-center text-xs">
@@ -93,7 +93,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
             <h2 className="font-extrabold text-xl">Description de la mission</h2>
             <div className="mt-3 text-[15px] leading-relaxed text-slate-700 whitespace-pre-line">{m.description}</div>
 
-            <div className="grid sm:grid-cols-3 gap-3 mt-7">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-7">
               {[
                 { icon: Briefcase, label: "Type de contrat", value: m.contract || "Mission ponctuelle" },
                 { icon: MapPin, label: "Zone", value: m.city },
@@ -112,7 +112,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
           <section className="card p-6 sm:p-8 mt-6" aria-labelledby="commission-h">
             <h2 id="commission-h" className="font-extrabold text-xl flex items-center gap-2"><ShieldCheck size={20} className="text-emerald-600" />Comment vous êtes payé</h2>
             <p className="text-sm text-slate-600 mt-2">{m.commission}</p>
-            <div className="grid sm:grid-cols-3 gap-3 mt-5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
               <div className="rounded-2xl bg-emerald-50 border border-emerald-100 p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-emerald-700">Part agent</p><p className="text-2xl font-extrabold text-emerald-700 mt-1">7 %</p><p className="text-xs text-emerald-700/80 font-semibold">du montant confirmé</p></div>
               <div className="rounded-2xl bg-blue-50 border border-blue-100 p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-[#2563EB]">Part Sellink</p><p className="text-2xl font-extrabold text-[#2563EB] mt-1">3 %</p><p className="text-xs text-[#2563EB]/80 font-semibold">service et médiation</p></div>
               <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-slate-500">Payé par</p><p className="text-2xl font-extrabold mt-1">Entreprise</p><p className="text-xs text-slate-500 font-semibold">virement sous 15 jours</p></div>
@@ -163,7 +163,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
               </div>
             ) : (
               <form className="mt-5 grid gap-4" onSubmit={submit}>
-                <div className="grid sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div><label htmlFor="exp">Expérience pertinente</label><input id="exp" className="input mt-1.5" value={exp} onChange={e => setExp(e.target.value)} placeholder="Ex. 3 ans de vente terrain à Casablanca" /></div>
                   <div><label htmlFor="sk">Compétences utiles</label><input id="sk" className="input mt-1.5" value={skills} onChange={e => setSkills(e.target.value)} placeholder="Prospection, négociation…" /></div>
                 </div>
@@ -185,7 +185,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
                 <h2 className="font-extrabold text-xl">Missions similaires</h2>
                 <Link href="/missions" className="text-sm font-bold text-[#2563EB]">Tout voir →</Link>
               </div>
-              <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">{related.map(x => <MissionCard key={x.id} m={x} />)}</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">{related.map(x => <MissionCard key={x.id} m={x} />)}</div>
             </section>
           )}
         </div>
@@ -233,6 +233,17 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
           </div>
         </aside>
       </div>
+
+      {/* Barre d'action mobile (au-dessus de la barre d'onglets) */}
+      {open && me?.role !== "company" && (
+        <div className="lg:hidden fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom))] inset-x-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-2.5 flex items-center gap-3">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Rémunération</p>
+            <p className="text-sm font-extrabold truncate">10 % · {fmtMAD(amount * 0.07)} pour vous</p>
+          </div>
+          <a href="#postuler" className="btn btn-p !py-2.5 ms-auto shrink-0">Postuler <ArrowRight size={15} /></a>
+        </div>
+      )}
     </div>
   );
 }

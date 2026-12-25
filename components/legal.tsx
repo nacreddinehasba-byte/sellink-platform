@@ -30,7 +30,7 @@ export function LegalShell({ eyebrow, title, description, updated = "Dernière m
         <p className="text-xs font-bold text-slate-400 mt-3 inline-flex items-center gap-1.5"><FileText size={13} />{updated}</p>
       </header>
 
-      <div className="grid lg:grid-cols-[240px_1fr] gap-9 mt-9 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-9 mt-9 items-start">
         <aside className="card p-5 lg:sticky lg:top-24">
           <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Sommaire</p>
           <nav className="mt-3 space-y-1" aria-label="Sommaire">

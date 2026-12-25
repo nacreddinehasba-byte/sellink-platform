@@ -36,7 +36,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
         <Link href="/agents" className="hover:text-[#2563EB]">Agents</Link><span>/</span><span className="text-slate-800">{u.name}</span>
       </nav>
 
-      <div className="grid lg:grid-cols-[1fr_340px] gap-7 mt-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-7 mt-6 items-start">
         <div className="min-w-0">
           <div className="card p-6 sm:p-8">
             <div className="flex flex-wrap items-center gap-4">
@@ -64,7 +64,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
             <h2 className="font-extrabold text-lg">À propos</h2>
             <p className="mt-2 leading-relaxed text-slate-700 whitespace-pre-line">{u.bio || "Cet agent n'a pas encore rédigé de présentation."}</p>
 
-            <dl className="grid sm:grid-cols-2 gap-3 mt-6">
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
               {rows.map(([k, v, Icon]) => (
                 <div key={k} className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
                   <dt className="text-xs font-extrabold uppercase tracking-wide text-slate-400 inline-flex items-center gap-1.5"><Icon size={13} />{k}</dt>
@@ -112,7 +112,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
           <section className="mt-10">
             <h2 className="font-extrabold text-xl">Missions ouvertes qui pourraient lui convenir</h2>
             <p className="text-sm text-slate-500 mt-1">Sélection par secteur et ville — publiez les vôtres pour recevoir sa candidature.</p>
-            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
               {db.missions.filter(m => (m.status ?? "publiée") === "publiée" && (m.sector === u.sector || m.city === u.city)).slice(0, 3).map(m => <MissionCard key={m.id} m={m} />)}
             </div>
             {myMissions.length === 0 && <p className="text-sm text-slate-500 mt-3">Aucune mission correspondante pour le moment.</p>}

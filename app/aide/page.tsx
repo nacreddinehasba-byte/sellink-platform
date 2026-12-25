@@ -25,7 +25,7 @@ export default function Page() {
         </div>
       </header>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-9">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-9">
         {guides.map(({ icon: Icon, title, text, steps, href, cta }) => (
           <article key={title} className="card card-hover p-6 flex flex-col">
             <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#2563EB] grid place-items-center"><Icon size={20} /></span>

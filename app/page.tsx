@@ -12,7 +12,7 @@ const T = {
   fr: { badge: "Marketplace commerciale — Maroc", h1a: "Vendez plus.", h1b: "Recrutez zéro.",
     sub: "Connectez votre entreprise aux commerciaux indépendants et développez vos ventes grâce à un modèle basé sur la performance.",
     note: "Publiez vos missions gratuitement. Trouvez les bons profils. Payez une commission uniquement après une vente confirmée.",
-    ctaCo: "Trouver un commercial", ctaRep: "Trouver une mission", ph: "Rechercher une mission, un secteur ou une ville…", search: "Rechercher",
+    ctaCo: "Trouver un commercial", ctaRep: "Trouver une mission", ph: "Rechercher une mission…", search: "Rechercher",
     calc: "Un modèle transparent, basé sur les résultats.", calcSub: "Vous ne payez une commission qu'après une vente confirmée.",
     missions: "Découvrez les opportunités commerciales.", missionsSub: "Explorez les missions proposées par les entreprises sur Sellink.",
     sectors: "Explorez les secteurs d'activité.", how: "Comment Sellink fonctionne", faq: "Questions fréquentes",
@@ -20,7 +20,7 @@ const T = {
   en: { badge: "Commercial marketplace — Morocco", h1a: "Sell more.", h1b: "Hire zero.",
     sub: "Connect your company with independent sales representatives and grow sales with a performance-based model.",
     note: "Publish missions for free. Find the right profiles. Pay commission only after a confirmed sale.",
-    ctaCo: "Find a sales rep", ctaRep: "Find a mission", ph: "Search a mission, sector or city…", search: "Search",
+    ctaCo: "Find a sales rep", ctaRep: "Find a mission", ph: "Search a mission…", search: "Search",
     calc: "A transparent, results-based model.", calcSub: "You pay commission only after a confirmed sale.",
     missions: "Discover commercial opportunities.", missionsSub: "Explore missions published by companies on Sellink.",
     sectors: "Explore business sectors.", how: "How Sellink works", faq: "Frequently asked questions",
@@ -78,7 +78,7 @@ export default function Home() {
       {/* ============ HERO ============ */}
       <section className="hero-bg text-white relative overflow-hidden">
         <div className="absolute inset-0 hero-grid" aria-hidden="true" />
-        <div className="container-x relative py-14 lg:py-20 grid lg:grid-cols-[1.05fr_.95fr] gap-12 items-center">
+        <div className="container-x relative py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-[1.05fr_.95fr] gap-12 items-center">
           <div className="anim-fade-up">
             <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest bg-white/10 border border-white/15 rounded-full px-3.5 py-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />{t.badge}</p>
             <h1 className="text-[2.6rem] sm:text-6xl lg:text-[4.2rem] font-extrabold leading-[1.02] mt-6">{t.h1a}<br /><span className="bg-gradient-to-r from-[#60A5FA] to-[#38BDF8] bg-clip-text text-transparent">{t.h1b}</span></h1>
@@ -94,8 +94,8 @@ export default function Home() {
             <div className="mt-8 bg-white rounded-3xl p-2.5 shadow-2xl shadow-black/30 text-slate-900">
               <div className="flex gap-1.5 p-1 bg-slate-100 rounded-2xl" role="tablist" aria-label="Rechercher">
                 {(["missions", "agents"] as const).map(x => (
-                  <button key={x} role="tab" aria-selected={tab === x} onClick={() => setTab(x)} className={`flex-1 py-2.5 rounded-xl text-sm font-extrabold transition ${tab === x ? "bg-white shadow text-[#2563EB]" : "text-slate-500 hover:text-slate-800"}`}>
-                    {x === "missions" ? "Missions" : "Agents commerciaux"}
+                  <button key={x} role="tab" aria-selected={tab === x} onClick={() => setTab(x)} className={`flex-1 min-w-0 py-2.5 px-1 rounded-xl text-[0.82rem] sm:text-sm font-extrabold transition ${tab === x ? "bg-white shadow text-[#2563EB]" : "text-slate-500 hover:text-slate-800"}`}>
+                    {x === "missions" ? "Missions" : <><span className="sm:hidden">Agents</span><span className="hidden sm:inline">Agents commerciaux</span></>}
                   </button>
                 ))}
               </div>
@@ -104,17 +104,17 @@ export default function Home() {
                   <Search className="text-slate-400 shrink-0" size={20} />
                   <input name="q" placeholder={tab === "missions" ? t.ph : "Nom, compétence, ville…"} aria-label={tab === "missions" ? t.ph : "Rechercher un agent"} className="w-full min-w-0 outline-none py-2.5 text-[0.95rem]" />
                 </label>
-                <div className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_1fr_auto] gap-2">
-                  <select name="sector" aria-label="Secteur" className="input !py-2.5 text-sm"><option value="">Secteur</option>{SECTORS.map(s => <option key={s}>{s}</option>)}</select>
-                  <select name="city" aria-label="Ville" className="input !py-2.5 text-sm"><option value="">Ville</option>{MOROCCAN_CITIES.map(c => <option key={c}>{c}</option>)}</select>
-                  {tab === "missions" && <select name="type" aria-label="Mode de travail" className="input !py-2.5 text-sm"><option value="">Type</option><option>Terrain</option><option>À distance</option><option>Hybride</option></select>}
+                <div className="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-2">
+                  <select name="sector" aria-label="Secteur" className="input !py-2.5 text-sm min-w-0"><option value="">Secteur</option>{SECTORS.map(s => <option key={s}>{s}</option>)}</select>
+                  <select name="city" aria-label="Ville" className="input !py-2.5 text-sm min-w-0"><option value="">Ville</option>{MOROCCAN_CITIES.map(c => <option key={c}>{c}</option>)}</select>
+                  {tab === "missions" && <select name="type" aria-label="Mode de travail" className="input !py-2.5 text-sm min-w-0 col-span-2 sm:col-span-1"><option value="">Type</option><option>Terrain</option><option>À distance</option><option>Hybride</option></select>}
                   <button className="btn btn-p justify-center col-span-2 sm:col-span-1">{t.search}</button>
                 </div>
               </form>
             </div>
 
             {/* Stats réelles */}
-            <dl className="grid grid-cols-4 gap-3 mt-8 max-w-xl">
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-8 max-w-xl">
               {stats.map(({ icon: Icon, value, label }) => (
                 <div key={label} className="bg-white/5 border border-white/10 rounded-2xl px-3 py-3">
                   <Icon size={17} className="text-[#60A5FA]" />
@@ -152,7 +152,7 @@ export default function Home() {
               <div className="flex items-center gap-2 mt-4 bg-blue-50 rounded-2xl p-3 text-xs font-bold text-[#1D4ED8]"><TrendingUp size={15} /> Vous payez seulement après une vente confirmée, avec preuve.</div>
             </div>
             {agents.slice(0, 1).map(u => (
-              <Link key={u.id} href={`/agents/${u.id}`} className="hidden sm:flex items-center gap-3 bg-white text-slate-900 rounded-2xl shadow-2xl p-3.5 absolute -bottom-7 -start-5 max-w-xs hover:shadow-2xl hover:-translate-y-0.5 transition anim-float">
+              <Link key={u.id} href={`/agents/${u.id}`} className="hidden sm:flex items-center gap-3 bg-white text-slate-900 rounded-2xl shadow-2xl p-3.5 absolute -bottom-12 -start-4 max-w-xs hover:shadow-2xl hover:-translate-y-0.5 transition anim-float">
                 <Avatar name={u.name} size={42} />
                 <span className="text-sm min-w-0"><span className="font-bold block truncate">{u.name}</span><span className="text-xs text-slate-500">{u.city} · {u.sector}{u.demo ? " · démo" : ""}</span></span>
               </Link>
@@ -171,7 +171,7 @@ export default function Home() {
       {/* FICHE SERVICE */}
       <section className="container-x section-pad" aria-labelledby="service-h">
         <SectionHead eyebrow="Le service en vedette" title="Sellink — inscription gratuite, 0 MAD" sub="Recruter un commercial coûte avant la première vente. Publier une mission sur Sellink ne coûte rien : vous ne payez qu'après une vente confirmée, avec preuve." />
-        <div className="grid sm:grid-cols-2 gap-5 mt-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-8">
           <article className="card card-hover p-7 sm:p-8 relative overflow-hidden">
             <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#2563EB] to-[#0EA5E9]" aria-hidden="true" />
             <p className="text-xs font-extrabold tracking-widest text-slate-400">VARIANTE 1 — ENTREPRISE</p>
@@ -201,7 +201,7 @@ export default function Home() {
       <section className="bg-white border-y border-slate-200" aria-labelledby="calc-h">
         <div className="container-x section-pad">
           <SectionHead eyebrow="Simulateur" title={t.calc} sub={t.calcSub} />
-          <div className="card p-6 sm:p-8 mt-8 grid lg:grid-cols-2 gap-8">
+          <div className="card p-6 sm:p-8 mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div>
               <label htmlFor="amount" className="flex items-center gap-2"><Calculator size={16} className="text-[#2563EB]" />Montant d'une vente confirmée (MAD)</label>
               <input id="amount" type="number" min="0" max="10000000" step="100" value={amount} onChange={e => setAmount(Number(e.target.value))} className="input mt-2.5 text-xl font-extrabold !py-3.5" />
@@ -230,10 +230,10 @@ export default function Home() {
       <section className="container-x section-pad" aria-labelledby="missions-h">
         <SectionHead eyebrow="Missions" title={t.missions} sub={t.missionsSub}
           action={<Link href="/missions" className="btn btn-o">Toutes les missions <ArrowRight size={16} /></Link>} />
-        {!db && !error && <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8" aria-busy="true" aria-label="Chargement des missions">{[1, 2, 3].map(i => <div key={i} className="card p-5 space-y-3"><div className="h-4 w-1/3 rounded skeleton-shimmer" /><div className="h-5 w-4/5 rounded skeleton-shimmer" /><div className="h-4 w-full rounded skeleton-shimmer" /></div>)}</div>}
+        {!db && !error && <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8" aria-busy="true" aria-label="Chargement des missions">{[1, 2, 3].map(i => <div key={i} className="card p-5 space-y-3"><div className="h-4 w-1/3 rounded skeleton-shimmer" /><div className="h-5 w-4/5 rounded skeleton-shimmer" /><div className="h-4 w-full rounded skeleton-shimmer" /></div>)}</div>}
         {error && <div className="card p-10 text-center mt-8" role="alert"><p className="font-bold">Impossible de charger les missions pour le moment.</p><button onClick={retry} className="btn btn-p mt-4">Réessayer</button></div>}
         {db && featured.length > 0 && <>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">{featured.map(m => <MissionCard key={m.id} m={m} />)}</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">{featured.map(m => <MissionCard key={m.id} m={m} />)}</div>
           {featured.some(m => m.demo) && <p className="text-sm text-slate-500 mt-4">Les missions marquées « démo » sont des exemples. Les vraies missions apparaissent dès qu'une entreprise publie.</p>}
         </>}
         {db && featured.length === 0 && <div className="card p-10 text-center mt-8"><h3 className="text-xl font-extrabold">Les prochaines opportunités arrivent bientôt.</h3><p className="text-slate-500 mt-2">Créez votre profil commercial pour être prêt à découvrir les nouvelles missions.</p><div className="flex flex-wrap justify-center gap-3 mt-5"><Link href="/inscription?role=rep" className="btn btn-p">Créer mon profil commercial</Link><a href="#secteurs" className="btn btn-o">Explorer les secteurs</a></div></div>}
@@ -247,9 +247,9 @@ export default function Home() {
             {SECTORS.map(s => {
               const Icon = SECTOR_ICONS[s] ?? Briefcase; const n = realCount(s);
               return (
-                <Link key={s} href={`/missions?sector=${encodeURIComponent(s)}`} className="card card-hover p-4.5 p-5 group">
+                <Link key={s} href={`/missions?sector=${encodeURIComponent(s)}`} className="card card-hover p-4 sm:p-5 group min-w-0">
                   <span className="w-11 h-11 rounded-2xl bg-blue-50 grid place-items-center text-[#2563EB] group-hover:bg-[#2563EB] group-hover:text-white transition"><Icon size={21} /></span>
-                  <p className="font-bold text-sm mt-3">{s}</p>
+                  <p className="font-bold text-[0.85rem] sm:text-sm mt-3 leading-snug break-safe hyphens-auto">{s}</p>
                   {n > 0 ? <p className="text-xs text-slate-500 mt-1 font-semibold">{n} mission{n > 1 ? "s" : ""}</p> : <p className="text-xs text-slate-400 mt-1">Explorer</p>}
                 </Link>
               );
@@ -261,7 +261,7 @@ export default function Home() {
       {/* HOW */}
       <section className="container-x section-pad" aria-labelledby="how-h">
         <SectionHead eyebrow="Processus" title={t.how} action={<Link href="/comment-ca-marche" className="btn btn-o">Le détail complet <ArrowRight size={16} /></Link>} />
-        <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
+        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
           {STEPS.map(([n, title, d], i) => (
             <li key={n} className="card card-hover p-6 relative">
               <p className="text-4xl font-extrabold bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] bg-clip-text text-transparent">{n}</p>
@@ -274,7 +274,7 @@ export default function Home() {
       </section>
 
       {/* COMPANIES / REPS */}
-      <section className="container-x pb-4 grid lg:grid-cols-2 gap-5">
+      <section className="container-x pb-4 grid grid-cols-1 lg:grid-cols-2 gap-5">
         <article className="card card-hover p-7 sm:p-9 relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#2563EB] to-[#0EA5E9]" aria-hidden="true" />
           <span className="w-13 h-13 w-12 h-12 rounded-2xl bg-blue-50 grid place-items-center text-[#2563EB]"><Building2 size={26} /></span>
@@ -300,7 +300,7 @@ export default function Home() {
         <SectionHead eyebrow="Entreprises" title={t.companies} sub="Entreprises réelles d'abord ; les exemples sont marqués « démo ». Le badge « vérifié » n'apparaît qu'après une vérification réelle."
           action={<Link href="/entreprises" className="btn btn-o">Toutes les entreprises <ArrowRight size={16} /></Link>} />
         {companies.length > 0
-          ? <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">{companies.map(u => <UserCard key={u.id} u={u} />)}</div>
+          ? <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">{companies.map(u => <UserCard key={u.id} u={u} />)}</div>
           : <div className="card p-10 text-center mt-8"><p className="font-bold">Les premières entreprises arrivent bientôt.</p><Link href="/inscription?role=company" className="btn btn-p mt-4">Créer un compte entreprise</Link></div>}
       </section>
 
@@ -309,7 +309,7 @@ export default function Home() {
         <div className="container-x section-pad">
           <SectionHead eyebrow="Agents" title={t.agents} sub="Profils réels d'abord ; les exemples sont marqués « démo »."
             action={<Link href="/agents" className="btn btn-o">Tous les agents <ArrowRight size={16} /></Link>} />
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
             {agents.map(u => <AgentCard key={u.id} u={u} />)}
           </div>
         </div>
@@ -320,7 +320,7 @@ export default function Home() {
         <SectionHead eyebrow="Matching" title={t.matching} sub={MATCH_CRITERIA} />
         {published.length > 0 && <div className="mt-6 max-w-xl"><label htmlFor="match-mission">Mission de référence</label><select id="match-mission" className="input mt-1.5" value={matchTarget?.id ?? ""} onChange={e => setMatchMission(e.target.value)}>{published.map(m => <option key={m.id} value={m.id}>{m.title} — {m.city} · {m.sector}{m.demo ? " (démo)" : ""}</option>)}</select></div>}
         {matched.length > 0
-          ? <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">{matched.map(({ u, score, reasons }) => <AgentCard key={u.id} u={u} score={score} reasons={reasons} />)}</div>
+          ? <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">{matched.map(({ u, score, reasons }) => <AgentCard key={u.id} u={u} score={score} reasons={reasons} />)}</div>
           : <div className="card p-10 text-center mt-8"><p className="font-bold">Publiez une mission pour voir les agents compatibles.</p><Link href="/inscription?role=company" className="btn btn-p mt-4">Publier une mission</Link></div>}
         <Link href="/agents" className="text-[#2563EB] font-bold mt-7 inline-flex items-center gap-1.5">Explorer tous les agents <ArrowRight size={16} /></Link>
       </section>
@@ -328,7 +328,7 @@ export default function Home() {
       {/* TRANSPARENCE */}
       <section className="container-x pb-4" aria-labelledby="transparence-h">
         <SectionHead eyebrow="Transparence" title="Pas d'avis inventés. Des règles vérifiables." sub="Sellink démarre : nous ne publions aucun témoignage fictif. À la place, voici ce que vous pouvez vérifier avant de vous inscrire." />
-        <div className="grid sm:grid-cols-3 gap-4 mt-8">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
           {[["Le prix, noir sur blanc", "0 MAD à l'inscription, 10 % après vente confirmée : 7 % commercial, 3 % Sellink.", "/tarifs", "Voir les tarifs"],
             ["Le paiement, étape par étape", "Déclaration avec preuve, confirmation sous 7 jours, virement sous 15 jours, annulation sous 14 jours.", "/paiement", "Voir le paiement"],
             ["Les règles, en public", "Conditions, confidentialité, mentions légales et annulation sont lisibles sans compte.", "/conditions", "Lire les conditions"]].map(([title, d, href, label]) => (
@@ -342,7 +342,7 @@ export default function Home() {
         <div className="container-x section-pad">
           <p className="eyebrow-light">{t.trust}</p>
           <h2 className="text-3xl font-extrabold mt-2">Des règles claires, du premier clic au paiement.</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-9">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-9">
             {([[Wallet, "Inscription et publication gratuites", "Aucun frais avant la première vente confirmée. La commission est le seul coût, annoncé dès le départ."],
               [FileText, "Conditions écrites", "Chaque mission affiche produit, zone, client cible et commission avant toute candidature."],
               [BadgeCheck, "Vente confirmée, avec preuve", "Déclaration avec facture ou preuve de paiement, confirmation de l'entreprise sous 7 jours."],
@@ -377,7 +377,7 @@ export default function Home() {
           <div className="relative">
             <h2 className="text-3xl sm:text-4xl font-extrabold leading-tight">{t.final}</h2>
             <p className="mt-3 text-blue-100 max-w-xl">{t.finalSub}</p>
-            <div className="grid sm:grid-cols-2 gap-4 mt-9">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-9">
               <div className="bg-white/12 bg-white/10 border border-white/25 rounded-3xl p-6 backdrop-blur">
                 <p className="font-extrabold text-lg flex items-center gap-2"><Building2 size={20} />Entreprise</p>
                 <p className="text-blue-100 text-sm mt-1.5">Développez votre réseau commercial.</p>

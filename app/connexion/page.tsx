@@ -39,7 +39,7 @@ export default function Page() {
 
   return (
     <div className="container-x py-10 lg:py-16">
-      <div className="grid lg:grid-cols-2 gap-10 items-center max-w-5xl mx-auto">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center max-w-5xl mx-auto">
         {/* Formulaire */}
         <div className="card p-7 sm:p-9 order-2 lg:order-1">
           <p className="eyebrow">Connexion</p>

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useDB, MissionCard, Empty, Pager, Skeleton } from "@/components/ui";
+import { useDB, MissionCard, Empty, Pager, SkeletonCards } from "@/components/ui";
 import { SECTORS, MOROCCAN_CITIES } from "@/lib/store";
 import { Search, SlidersHorizontal, X, MapPin, RotateCcw, Sparkles, ArrowRight } from "lucide-react";
 
@@ -43,7 +43,7 @@ export default function Page() {
   const activeFilters = [city, sector, mode].filter(Boolean).length;
   const clear = () => { setQ(""); setCity(""); setSector(""); setMode(""); setPage(1); };
   const onCity = (v: string) => { setCity(v); setPage(1); };
-  const topCities = cities.slice(0, 6);
+  const topCities = (cities.length ? cities : ["Casablanca", "Rabat", "Marrakech", "Tanger", "Agadir", "Fès"]).slice(0, 6);
 
   const FilterPanel = (
     <div className="space-y-5">
@@ -87,7 +87,7 @@ export default function Page() {
         <p className="eyebrow">Missions commerciales</p>
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mt-2">Des missions près de chez vous.</h1>
         <p className="text-slate-600 mt-3 text-[15px] leading-relaxed">
-          {all.length} mission(s) active(s) au Maroc. Postuler est gratuit : vous touchez <b>7 % du montant confirmé</b> après chaque vente, l'entreprise paie la commission de 10 %.
+          {db ? all.length : "…"} mission(s) active(s) au Maroc. Postuler est gratuit : vous touchez <b>7 % du montant confirmé</b> après chaque vente, l'entreprise paie la commission de 10 %.
         </p>
       </header>
 
@@ -97,14 +97,14 @@ export default function Page() {
           <Search size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-400" />
           <input value={q} onChange={e => { setQ(e.target.value); setPage(1); }} placeholder="Poste, secteur, entreprise, ville…" aria-label="Rechercher une mission" className="input !border-0 !bg-slate-50 !ps-11 !py-3" />
         </div>
-        <div className="flex gap-2">
-          <select aria-label="Ville" value={city} onChange={e => onCity(e.target.value)} className="input !py-3 text-sm flex-1">
-            <option value="">Toutes les villes</option>{cities.map(c => <option key={c}>{c}</option>)}
+        <div className="grid grid-cols-2 gap-2 sm:flex">
+          <select aria-label="Ville" value={city} onChange={e => onCity(e.target.value)} className="input !py-3 text-sm min-w-0 sm:flex-1">
+            <option value="">Ville (toutes)</option>{cities.map(c => <option key={c}>{c}</option>)}
           </select>
-          <select aria-label="Trier" value={sort} onChange={e => setSort(e.target.value)} className="input !py-3 text-sm flex-1">
-            <option value="recent">Plus récentes</option><option value="az">Titre A → Z</option><option value="city">Ville A → Z</option><option value="sector">Secteur A → Z</option>
+          <select aria-label="Trier" value={sort} onChange={e => setSort(e.target.value)} className="input !py-3 text-sm min-w-0 sm:flex-1">
+            <option value="recent">Récentes</option><option value="az">Titre A → Z</option><option value="city">Ville A → Z</option><option value="sector">Secteur A → Z</option>
           </select>
-          <button onClick={() => setShowFilters(v => !v)} className="btn btn-o !py-3 text-sm lg:hidden"><SlidersHorizontal size={16} />Filtres{activeFilters > 0 && ` (${activeFilters})`}</button>
+          <button onClick={() => setShowFilters(v => !v)} aria-expanded={showFilters} aria-controls="filtres-missions" className="btn btn-o !py-3 text-sm lg:hidden col-span-2 sm:col-auto"><SlidersHorizontal size={16} />{showFilters ? "Masquer les filtres" : "Filtres"}{activeFilters > 0 && ` (${activeFilters})`}</button>
         </div>
       </div>
 
@@ -113,8 +113,8 @@ export default function Page() {
         {topCities.map(c => <Link key={c} href={`/missions?city=${encodeURIComponent(c)}`} className={`chip-toggle ${city === c ? "!bg-[#2563EB] !text-white !border-[#2563EB]" : ""}`}>{c}</Link>)}
       </div>
 
-      <div className="grid lg:grid-cols-[260px_1fr] gap-7 mt-8 items-start">
-        <aside className={`${showFilters ? "" : "hidden"} lg:block card p-5 lg:sticky lg:top-24`}>{FilterPanel}</aside>
+      <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-7 mt-8 items-start">
+        <aside id="filtres-missions" className={`${showFilters ? "" : "hidden"} lg:block card p-5 lg:sticky lg:top-24 scroll-mt-24`}>{FilterPanel}</aside>
 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
@@ -123,10 +123,10 @@ export default function Page() {
             {error && <span className="badge badge-red">Connexion interrompue</span>}
           </div>
 
-          {!db && !error && <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4"><Skeleton /><Skeleton /><Skeleton /></div>}
+          {!db && !error && <div className="mt-4"><SkeletonCards n={6} /></div>}
           {error && <div className="card p-8 mt-4 text-center"><p className="font-bold">Impossible de charger les missions.</p><button onClick={retry} className="btn btn-p mt-4">Réessayer</button></div>}
 
-          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
             {list.slice((cur - 1) * PER, cur * PER).map(m => <MissionCard key={m.id} m={m} />)}
           </div>
 
