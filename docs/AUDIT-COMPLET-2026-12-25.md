@@ -189,6 +189,7 @@ analytics respectueux, tests unitaires, back-office d'administration.
 | Analytics | ✅ | Compteur interne sans cookie ni IP, `Do Not Track` respecté, carte Trafic dans l'admin, documenté dans `/cookies` |
 | SPF / DKIM / DMARC | 🟡 **outillé, pas déployé** | `npm run email:dns` + `docs/EMAIL-DNS.md` ; les enregistrements DNS dépendent du domaine et de Resend |
 | Décision de paiement | ✅ **documentée** | `docs/PAIEMENT.md` + référence de virement `SLK-AAAA-NNNN` sur chaque vente |
+| Factures / reçus (P2) | ✅ | `/facture/[saleId]` imprimable (PDF navigateur), réservé aux parties, non fiscal — voir CHANGELOG (10) |
 | Tableaux de bord i18n | ⬜ ouvert | Volume important, priorité plus faible que les pages publiques |
 
 Toujours ouverts : PostgreSQL managé, avis `npm audit` hérités de `next`, décision de paiement,

@@ -469,7 +469,10 @@ export default function Page() {
                 <span className="ms-auto flex gap-1.5"><StatusBadge status={s.status} /><StatusBadge status={s.paymentStatus} /></span>
               </div>
               <p className="text-sm text-slate-500 mt-1">{s.repName} · Client : {s.clientRef} · {fmtDate(s.createdAt)}</p>
-              {s.ref && <p className="text-xs font-bold text-slate-500 mt-1">Référence de virement : <code className="bg-slate-100 rounded px-1.5 py-0.5">{s.ref}</code></p>}
+              <p className="text-xs font-bold text-slate-500 mt-1 flex flex-wrap items-center gap-2">
+                {s.ref && <span>Référence de virement : <code className="bg-slate-100 rounded px-1.5 py-0.5">{s.ref}</code></span>}
+                <Link href={`/facture/${s.id}`} className="underline hover:text-[#2563EB]">Reçu imprimable</Link>
+              </p>
               <p className="mt-2.5 text-sm">Vente : <b>{fmtMAD(s.amount)}</b></p>
               <p className="text-sm">Commission 10% : <b>{fmtMAD(s.commissionTotal)}</b> — commercial 7% : {fmtMAD(s.repShare)} · Sellink 3% : {fmtMAD(s.platformShare)} · Payeur : {s.commissionPayer}</p>
               <p className="text-sm text-slate-500 mt-1">
