@@ -1,3 +1,36 @@
+## 2026-12-25 (9) — PostgreSQL vérifié de bout en bout (PGlite)
+
+### Le doute levé
+Au sprint précédent, le chemin PostgreSQL était écrit mais **jamais exécuté** faute de base
+joignable. C'est maintenant testé pour de vrai, sans installer PostgreSQL : **PGlite** (PostgreSQL
+compilé en WebAssembly) est exposé sur un port TCP compatible avec le protocole `pg`, donc le vrai
+pilote `pg` s'y connecte.
+
+`npm run test:pg` prouve, dans l'ordre :
+1. démarrage de l'application avec `DATABASE_URL`, création de la table ;
+2. une inscription est **répliquée** (révision qui monte, écriture horodatée) ;
+3. **une seconde instance au répertoire vide** retrouve ce compte — c'est l'hydratation réelle ;
+4. le mot de passe du compte migré fonctionne (état complet, pas partiel).
+
+Résultat : **10 assertions, 0 échec**, exécutées aussi par la CI.
+
+### Deux bugs trouvés par ce test
+- **Verrou d'erreur définitif** : au premier échec de connexion, l'instance ne retentait plus jamais.
+  Remplacé par une **reconnexion à délai croissant** (2 s → 5 s → 15 s → 60 s), avec
+  `retryInSeconds` exposé dans `/api/health`. Indispensable quand la base démarre après l'application.
+- **Variables d'environnement inertes en test** : sans `SELLINK_DATA_DIR`, deux instances partagent
+  le même fichier SQLite, donc un test d'hydratation pouvait « réussir » sans PostgreSQL. Le
+  répertoire de données est désormais isolable, et le test vérifie réellement l'instance neuve.
+
+### Outillage
+- `scripts/pglite-server.mjs` + `npm run pg:dev` : PostgreSQL jetable en local (aucune installation).
+- `npm run test:pg` : intégration complète, ajoutée à la CI après le build.
+- `docs/POSTGRES.md` mis à jour : ce qui est prouvé, et ce qui ne l'est pas (TLS, latence, coupures,
+  concurrence entre instances).
+
+### Vérifications
+- 10 assertions PostgreSQL + **281 assertions de parcours** + 15 tests unitaires · `tsc` propre · lint 0 erreur.
+
 ## 2026-12-25 (8) — Sprint F : PostgreSQL, mesure d'audience, e-mail, paiement
 
 ### PostgreSQL : réplication réelle, sans casser le rendu serveur

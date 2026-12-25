@@ -11,7 +11,9 @@ import { join } from "path";
 export type StorageDriver = "sqlite" | "file";
 
 // Sur Vercel le système de fichiers est éphémère : on reste dans /tmp.
-export const dataDir = process.env.VERCEL ? "/tmp/sellink" : join(process.cwd(), "data");
+// Répertoire de travail de l'état. `SELLINK_DATA_DIR` permet d'isoler une instance
+// (démonstration, test d'intégration PostgreSQL) sans toucher aux données réelles.
+export const dataDir = process.env.SELLINK_DATA_DIR || (process.env.VERCEL ? "/tmp/sellink" : join(process.cwd(), "data"));
 export const uploadsDir = join(dataDir, "uploads");
 const jsonPath = join(dataDir, "sellink.json");
 const sqlitePath = join(dataDir, "sellink.sqlite");

@@ -579,6 +579,8 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
 
   // Scripts d'exploitation : jamais bloquants, toujours explicites
   ok("script PostgreSQL présent et sans DATABASE_URL", rf2("scripts/pg-migrate.mjs", "utf8").includes("DATABASE_URL absent"));
+  ok("test d'intégration PostgreSQL présent", rf2("scripts/test-pg.mjs", "utf8").includes("hydratation"));
+  ok("serveur PostgreSQL de test (PGlite) présent", existsSync("scripts/pglite-server.mjs"));
   ok("script e-mail SPF/DKIM/DMARC présent", rf2("scripts/email-dns.mjs", "utf8").includes("_dmarc"));
   const docs = ["docs/POSTGRES.md", "docs/EMAIL-DNS.md", "docs/PAIEMENT.md"];
   ok("documentation d'exploitation présente", docs.every((d) => existsSync(d)));

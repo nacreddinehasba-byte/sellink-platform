@@ -44,6 +44,9 @@ jobs:
       - name: Build de production
         run: npm run build
 
+      - name: Réplication PostgreSQL (PGlite, sans base externe)
+        run: npm run test:pg
+
       - name: Sauvegarde de la base (script)
         run: node scripts/backup.mjs --keep=2
 

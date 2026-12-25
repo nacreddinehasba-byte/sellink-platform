@@ -15,7 +15,9 @@
     "db:migrate": "node scripts/pg-migrate.mjs",
     "db:import": "node scripts/pg-migrate.mjs --import",
     "db:status": "node scripts/pg-migrate.mjs --status",
-    "email:dns": "node scripts/email-dns.mjs"
+    "email:dns": "node scripts/email-dns.mjs",
+    "test:pg": "node scripts/test-pg.mjs",
+    "pg:dev": "node scripts/pglite-server.mjs --port 55432 --dir /tmp/sellink-pg-dev"
   },
   "dependencies": {
     "lucide-react": "^0.469.0",
@@ -26,6 +28,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-socket": "^0.3.5",
     "@eslint/eslintrc": "^3.3.7",
     "@tailwindcss/postcss": "^4.0.0",
     "@types/node": "^22.10.2",

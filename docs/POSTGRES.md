@@ -56,8 +56,32 @@ Sans `DATABASE_URL`, `state` vaut `off` et rien ne change.
 | `PG_NO_SSL=1` | désactive TLS (base locale uniquement) |
 | `PG_POOL_MAX` | taille du pool (3 par défaut : une instance Vercel n'a pas besoin de plus) |
 
+## Vérification réelle (sans base à installer)
+
+Le chemin PostgreSQL est testé de bout en bout avec **PGlite** (PostgreSQL compilé en WebAssembly)
+exposé sur un port TCP compatible avec le protocole `pg` :
+
+```bash
+npm run build
+npm run test:pg
+```
+
+Le test prouve, dans cet ordre :
+
+1. l'application démarre avec `DATABASE_URL` et crée la table ;
+2. une inscription est **répliquée** vers PostgreSQL (révision qui monte, horodatage) ;
+3. **l'instance B, répertoire de données vide**, retrouve ce compte (hydratation réelle) ;
+4. le mot de passe du compte importé fonctionne (l'état migré est complet).
+
+Ce que ce test ne remplace pas : TLS, latence et coupures réseau d'une base distante, concurrence
+entre plusieurs instances. Ces points demandent la vraie base.
+
+Pour bricoler en local avec un PostgreSQL jetable : `npm run pg:dev`, puis
+`DATABASE_URL="postgres://postgres@127.0.0.1:55432/postgres" PG_NO_SSL=1 npm start`.
+
 ## Ce qui n'est pas encore fait
 
+- Vérification contre une base hébergée réelle (le test utilise PGlite : même protocole, autre moteur).
 - Migration des fichiers joints (`data/uploads`) vers un stockage objet (S3/Supabase Storage) :
   aujourd'hui ils restent sur le disque de l'instance.
 - Tables relationnelles normalisées + migrations versionnées (le document JSON reste la source).
