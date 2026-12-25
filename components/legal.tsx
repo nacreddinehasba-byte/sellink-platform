@@ -27,12 +27,12 @@ export function LegalShell({ eyebrow, title, description, updated = "Dernière m
         <p className="eyebrow">{eyebrow}</p>
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mt-2">{title}</h1>
         <p className="text-slate-600 mt-3 leading-relaxed">{description}</p>
-        <p className="text-xs font-bold text-slate-400 mt-3 inline-flex items-center gap-1.5"><FileText size={13} />{updated}</p>
+        <p className="text-xs font-bold text-slate-500 mt-3 inline-flex items-center gap-1.5"><FileText size={13} />{updated}</p>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-9 mt-9 items-start">
         <aside className="card p-5 lg:sticky lg:top-24">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Sommaire</p>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Sommaire</p>
           <nav className="mt-3 space-y-1" aria-label="Sommaire">
             {sections.map((s, i) => (
               <a key={s.id} href={`#${s.id}`} className="flex gap-2 text-sm font-semibold text-slate-600 hover:text-[#2563EB] py-1">
@@ -42,7 +42,7 @@ export function LegalShell({ eyebrow, title, description, updated = "Dernière m
           </nav>
           {related && (
             <div className="border-t border-slate-100 mt-4 pt-4">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Pages légales</p>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Pages légales</p>
               {ALL_PAGES.filter(([h]) => !title.toLowerCase().includes(h.replace("/", ""))).slice(0, 5).map(([h, l]) => (
                 <Link key={h} href={h} className="block text-sm font-semibold text-slate-600 hover:text-[#2563EB] mt-1.5">{l}</Link>
               ))}

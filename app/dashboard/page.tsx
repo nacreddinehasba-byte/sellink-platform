@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useDB, Empty, MissionCard, UserCard, Skeleton, StatusBadge, ApplicationTracker, Toast, Avatar, MatchBar, downloadCSV, fmtMAD, fmtDate } from "@/components/ui";
 import { matchScore, MATCH_CRITERIA } from "@/lib/match";
 import { profileCompletion, SECTORS, MOROCCAN_CITIES } from "@/lib/store";
-import { LayoutDashboard, Bell, PlusCircle, Briefcase, Users, Search, TrendingUp, Wallet, MessageSquare, Settings, Download, Copy, Eye, CheckCircle2, Circle, ArrowRight, FileText, ShieldCheck } from "lucide-react";
+import { Bell, PlusCircle, Briefcase, Users, Search, TrendingUp, Wallet, MessageSquare, Download, Copy, Eye, CheckCircle2, Circle, ArrowRight, FileText, ShieldCheck } from "lucide-react";
 
 const TEMPLATES = [
   { name: "Vente terrain", mode: "Terrain" as const, title: "Vendre [produit] aux boutiques — [ville]", description: "Mission de prospection terrain : présenter le produit, ouvrir des points de vente et assurer le suivi. Commission 10 % après vente confirmée (7 % commercial, 3 % Sellink).", hint: "Idéal pour distribution et retail." },
@@ -148,7 +148,7 @@ export default function Page() {
           ))}
         </nav>
         <div className="hidden lg:block border-t border-slate-100 mt-4 pt-4 px-1">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Aide</p>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Aide</p>
           <Link href="/faq" className="block text-sm font-semibold text-slate-600 hover:text-[#2563EB] mt-2">FAQ & règles</Link>
           <Link href="/contact" className="block text-sm font-semibold text-slate-600 hover:text-[#2563EB] mt-1.5">Contacter Sellink</Link>
         </div>
@@ -204,7 +204,7 @@ export default function Page() {
               <span className={`w-10 h-10 rounded-2xl grid place-items-center ${tint}`}><Icon size={19} /></span>
               <p className="text-sm text-slate-500 font-semibold mt-3">{label}</p>
               <p className="text-2xl font-extrabold mt-1 truncate">{value}</p>
-              <p className="text-xs text-slate-400 font-semibold mt-0.5">{sub}</p>
+              <p className="text-xs text-slate-500 font-semibold mt-0.5">{sub}</p>
             </div>
           ))}
         </div>
@@ -218,7 +218,7 @@ export default function Page() {
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-6">
               <div>
-                <h3 className="font-bold text-sm uppercase tracking-wide text-slate-400">Entonnoir de conversion</h3>
+                <h3 className="font-bold text-sm uppercase tracking-wide text-slate-500">Entonnoir de conversion</h3>
                 <div className="space-y-3 mt-4">
                   {funnel.map(x => (
                     <div key={x.label}>
@@ -227,21 +227,21 @@ export default function Page() {
                     </div>
                   ))}
                 </div>
-                <p className="text-xs text-slate-400 mt-4">CA généré (ventes confirmées) : <b className="text-slate-700">{fmtMAD(revenue)}</b> · Commissions à payer : <b className="text-slate-700">{fmtMAD(commissionsDue)}</b></p>
+                <p className="text-xs text-slate-500 mt-4">CA généré (ventes confirmées) : <b className="text-slate-700">{fmtMAD(revenue)}</b> · Commissions à payer : <b className="text-slate-700">{fmtMAD(commissionsDue)}</b></p>
               </div>
               <div>
-                <h3 className="font-bold text-sm uppercase tracking-wide text-slate-400">Performance par mission</h3>
+                <h3 className="font-bold text-sm uppercase tracking-wide text-slate-500">Performance par mission</h3>
                 <div className="table-wrap mt-3">
                   <table className="table-sellink min-w-[520px]">
                     <thead><tr><th>Mission</th><th>Vues</th><th>Candidatures</th><th>Acceptées</th><th>Ventes</th><th>CA</th></tr></thead>
                     <tbody>
                       {perMission.map(({ m, apps, acc, sales, revenue: rev, views }) => (
                         <tr key={m.id}>
-                          <td><Link href={`/missions/${m.id}`} className="font-bold text-[#2563EB] hover:underline line-clamp-1 max-w-44">{m.title}</Link><span className="text-xs text-slate-400">{m.city} · {m.sector}</span></td>
+                          <td><Link href={`/missions/${m.id}`} className="font-bold text-[#2563EB] hover:underline line-clamp-1 max-w-44">{m.title}</Link><span className="text-xs text-slate-500">{m.city} · {m.sector}</span></td>
                           <td>{views}</td><td>{apps}</td><td>{acc}</td><td>{sales}</td><td className="font-bold">{fmtMAD(rev)}</td>
                         </tr>
                       ))}
-                      {perMission.length === 0 && <tr><td colSpan={6} className="text-slate-400">Aucune mission pour le moment.</td></tr>}
+                      {perMission.length === 0 && <tr><td colSpan={6} className="text-slate-500">Aucune mission pour le moment.</td></tr>}
                     </tbody>
                   </table>
                 </div>
@@ -294,12 +294,12 @@ export default function Page() {
                   <div><label>Mode de travail<select className="input mt-1.5" value={f.mode} onChange={e => setF({ ...f, mode: e.target.value })}><option>Terrain</option><option>À distance</option><option>Hybride</option></select></label></div>
                   <div className="sm:col-span-2 flex flex-wrap gap-3 items-center">
                     <button className="btn btn-p" disabled={busy}>{busy ? "Publication…" : "Publier la mission"}</button>
-                    <span className="text-xs font-bold text-slate-400">Gratuit · visible immédiatement</span>
+                    <span className="text-xs font-bold text-slate-500">Gratuit · visible immédiatement</span>
                   </div>
                 </form>
                 {/* Aperçu en direct */}
                 <div aria-label="Aperçu de la mission">
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Aperçu en direct</p>
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Aperçu en direct</p>
                   <div className="card card-hover p-5 !rounded-3xl">
                     <div className="flex gap-2 items-center flex-wrap text-xs text-slate-500"><span className="badge badge-blue">{f.sector || "Secteur"}</span><span className="font-semibold">{f.city}</span><span>· {f.mode}</span><span className="badge badge-green ms-auto">publiée</span></div>
                     <h3 className="font-bold mt-2.5 leading-snug">{f.title || "Votre titre de mission"}</h3>
@@ -308,7 +308,7 @@ export default function Page() {
                     <p className="text-xs text-slate-500 mt-1">{me.name} · à l'instant</p>
                   </div>
                   <div className="card p-4 mt-3">
-                    <label htmlFor="sim" className="text-xs font-extrabold uppercase tracking-wide text-slate-400">Simulateur commission</label>
+                    <label htmlFor="sim" className="text-xs font-extrabold uppercase tracking-wide text-slate-500">Simulateur commission</label>
                     <div className="flex items-center gap-2 mt-2"><input id="sim" type="number" min="0" step="100" value={simAmount} onChange={e => setSimAmount(Number(e.target.value))} className="input !py-2 text-sm font-bold" /><span className="text-sm font-bold text-slate-500">MAD</span></div>
                     <p className="text-sm mt-2.5">Agent 7% : <b className="text-emerald-600">{fmtMAD(simAmount * 0.07)}</b> · Sellink 3% : <b>{fmtMAD(simAmount * 0.03)}</b></p>
                   </div>
@@ -353,12 +353,12 @@ export default function Page() {
                 <button key={x} onClick={() => setPipeFilter(x)} aria-pressed={pipeFilter === x} className={`chip-toggle capitalize ${pipeFilter === x ? "!bg-[#2563EB] !text-white !border-[#2563EB]" : ""}`}>{x === "toutes" ? "Toutes" : x}</button>
               ))}
               <span className="relative ms-auto min-w-52 flex-1 sm:flex-none">
-                <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
                 <input value={pipeQuery} onChange={e => setPipeQuery(e.target.value)} placeholder="Rechercher un candidat…" aria-label="Rechercher un candidat" className="input !ps-9 !py-2 text-sm" />
               </span>
               <button onClick={exportApps} className="btn btn-o !py-2 text-sm"><Download size={14} /> CSV</button>
             </div>
-            <p className="text-xs text-slate-400 mt-2">{MATCH_CRITERIA}</p>
+            <p className="text-xs text-slate-500 mt-2">{MATCH_CRITERIA}</p>
             <div className="space-y-3 mt-4">
               {pipeline.map(({ a, m, rep, score, reasons }) => (
                 <div key={a.id} className="card card-hover p-5">
@@ -374,7 +374,7 @@ export default function Page() {
                   <p className="mt-3 text-sm leading-relaxed">{a.message}</p>
                   {a.experience && <p className="text-sm text-slate-600 mt-1.5"><b>Expérience :</b> {a.experience}</p>}
                   {a.skills && <p className="text-sm text-slate-600"><b>Compétences :</b> {a.skills}</p>}
-                  <p className="text-xs text-slate-400 mt-1.5">Reçue le {fmtDate(a.createdAt)}</p>
+                  <p className="text-xs text-slate-500 mt-1.5">Reçue le {fmtDate(a.createdAt)}</p>
                   {rep && <MatchBar score={score} reasons={reasons} label="Correspondance avec cette mission" />}
                   <div className="flex gap-2 mt-4 flex-wrap">
                     {a.status === "en attente" && <>
@@ -454,7 +454,7 @@ export default function Page() {
                 <div key={s.id} className="flex-1 min-w-7 flex flex-col items-center gap-1.5">
                   <span className="text-[11px] font-extrabold">{fmtMAD(s.amount)}</span>
                   <div className={`w-full max-w-10 rounded-t-xl ${s.status === "confirmée" ? "bg-emerald-500" : s.status === "litige" ? "bg-red-400" : "bg-[#2563EB]"}`} style={{ height: Math.max(10, Math.round(s.amount / Math.max(...db.sales.map(x => x.amount)) * 100)) + "px" }} />
-                  <span className="text-[10px] text-slate-400 font-semibold">{s.createdAt.slice(5, 10)}</span>
+                  <span className="text-[10px] text-slate-500 font-semibold">{s.createdAt.slice(5, 10)}</span>
                 </div>
               ))}
             </div>
@@ -498,9 +498,9 @@ export default function Page() {
           </div>
           <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">Règle Sellink : après confirmation de la vente, l'entreprise paie par virement sous <b>15 jours</b> — 7% au commercial, 3% à Sellink. Sellink ne détient pas les fonds. « Payée » seulement après confirmation de réception par le commercial.</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
-            <div className="card p-5"><p className="text-sm text-slate-500 font-semibold">À payer (confirmées)</p><p className="text-2xl font-extrabold mt-1">{fmtMAD(payDue.reduce((t, x) => t + myShare(x), 0))}</p><p className="text-xs text-slate-400 font-semibold">{payDue.length} vente(s)</p></div>
-            <div className="card p-5"><p className="text-sm text-slate-500 font-semibold">Déclaré, en attente de réception</p><p className="text-2xl font-extrabold mt-1">{fmtMAD(payDeclared.reduce((t, x) => t + myShare(x), 0))}</p><p className="text-xs text-slate-400 font-semibold">{payDeclared.length} vente(s)</p></div>
-            <div className="card p-5"><p className="text-sm text-slate-500 font-semibold">Payé et reçu</p><p className="text-2xl font-extrabold text-emerald-600 mt-1">{fmtMAD(payDone.reduce((t, x) => t + myShare(x), 0))}</p><p className="text-xs text-slate-400 font-semibold">{payDone.length} vente(s)</p></div>
+            <div className="card p-5"><p className="text-sm text-slate-500 font-semibold">À payer (confirmées)</p><p className="text-2xl font-extrabold mt-1">{fmtMAD(payDue.reduce((t, x) => t + myShare(x), 0))}</p><p className="text-xs text-slate-500 font-semibold">{payDue.length} vente(s)</p></div>
+            <div className="card p-5"><p className="text-sm text-slate-500 font-semibold">Déclaré, en attente de réception</p><p className="text-2xl font-extrabold mt-1">{fmtMAD(payDeclared.reduce((t, x) => t + myShare(x), 0))}</p><p className="text-xs text-slate-500 font-semibold">{payDeclared.length} vente(s)</p></div>
+            <div className="card p-5"><p className="text-sm text-slate-500 font-semibold">Payé et reçu</p><p className="text-2xl font-extrabold text-emerald-600 mt-1">{fmtMAD(payDone.reduce((t, x) => t + myShare(x), 0))}</p><p className="text-xs text-slate-500 font-semibold">{payDone.length} vente(s)</p></div>
           </div>
           <div className="space-y-3 mt-5">
             {db.sales.filter(x => x.status === "confirmée" || x.paymentStatus !== "à payer").map(s => (
@@ -532,7 +532,7 @@ export default function Page() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{db.missions.filter(m => db.savedMissions.includes(m.id)).map(m => <MissionCard key={m.id} m={m} />)}</div>
           </>
         )}
-        <p className="text-xs text-slate-400 mt-8 flex items-center gap-1.5"><FileText size={13} /> Vos données restent exportables à tout moment (boutons CSV en haut). Sellink ne détient pas les fonds des paiements.</p>
+        <p className="text-xs text-slate-500 mt-8 flex items-center gap-1.5"><FileText size={13} /> Vos données restent exportables à tout moment (boutons CSV en haut). Sellink ne détient pas les fonds des paiements.</p>
       </div>
     </div>
   );

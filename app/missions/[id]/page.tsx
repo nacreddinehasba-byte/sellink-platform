@@ -101,7 +101,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
               ].map(({ icon: Icon, label, value }) => (
                 <div key={label} className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
                   <span className="w-8 h-8 rounded-xl bg-white grid place-items-center text-[#2563EB] shadow-sm"><Icon size={15} /></span>
-                  <p className="text-xs font-bold uppercase tracking-wide text-slate-400 mt-2.5">{label}</p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500 mt-2.5">{label}</p>
                   <p className="font-bold text-sm mt-0.5">{value}</p>
                 </div>
               ))}
@@ -129,7 +129,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
                 <div><p className="text-[11px] font-bold uppercase text-blue-200">Total 10 %</p><p className="font-extrabold text-white">{fmtMAD(amount * 0.1)}</p></div>
               </div>
             </div>
-            <p className="text-xs text-slate-500 mt-3 leading-relaxed">Confirmation de la vente sous 7 jours par l'entreprise · virement sous 15 jours · annulation ou retour sous 14 jours : commission annulée. Sellink ne détient pas les fonds.</p>
+            <p className="text-xs text-blue-100 mt-3 leading-relaxed">Confirmation de la vente sous 7 jours par l'entreprise · virement sous 15 jours · annulation ou retour sous 14 jours : commission annulée. Sellink ne détient pas les fonds.</p>
           </section>
 
           {/* Candidature */}
@@ -172,7 +172,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
                   <p className="hint">Les candidatures avec un message concret reçoivent bien plus de réponses.</p></div>
                 <div className="flex flex-wrap gap-3 items-center">
                   <button className="btn btn-p">Envoyer ma candidature <Send size={15} /></button>
-                  <span className="text-xs font-bold text-slate-400 inline-flex items-center gap-1"><ShieldCheck size={13} />Vos coordonnées restent privées</span>
+                  <span className="text-xs font-bold text-slate-500 inline-flex items-center gap-1"><ShieldCheck size={13} />Vos coordonnées restent privées</span>
                 </div>
               </form>
             )}
@@ -193,7 +193,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
         {/* Sidebar */}
         <aside className="lg:sticky lg:top-24 space-y-4">
           <div className="card p-6">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Rémunération</p>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Rémunération</p>
             <p className="text-2xl font-extrabold mt-1">10 % <span className="text-base font-bold text-slate-500">après vente</span></p>
             <p className="text-sm text-slate-500 mt-1">7 % agent · 3 % Sellink · 0 MAD pour postuler</p>
             <div className="mt-4 rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-sm font-semibold text-emerald-800">
@@ -204,7 +204,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
             ) : (
               <Link href="/missions" className="btn btn-o w-full mt-4">Voir d'autres missions</Link>
             )}
-            <p className="text-xs text-slate-400 mt-3 text-center font-semibold">Inscription gratuite · sans engagement</p>
+            <p className="text-xs text-slate-500 mt-3 text-center font-semibold">Inscription gratuite · sans engagement</p>
           </div>
 
           {company && (
@@ -229,7 +229,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
               <li className="flex gap-2"><CheckCircle2 size={15} className="text-emerald-500 shrink-0 mt-0.5" />Les conditions sont écrites avant de postuler.</li>
               <li className="flex gap-2"><CheckCircle2 size={15} className="text-emerald-500 shrink-0 mt-0.5" />Litiges médiés par Sellink sous 10 jours ouvrés.</li>
             </ul>
-            <p className="text-xs text-slate-400 mt-3">Publiée le {fmtDate(m.createdAt)}</p>
+            <p className="text-xs text-slate-500 mt-3">Publiée le {fmtDate(m.createdAt)}</p>
           </div>
         </aside>
       </div>
@@ -238,7 +238,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
       {open && me?.role !== "company" && (
         <div className="lg:hidden fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom))] inset-x-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-2.5 flex items-center gap-3">
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">Rémunération</p>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">Rémunération</p>
             <p className="text-sm font-extrabold truncate">10 % · {fmtMAD(amount * 0.07)} pour vous</p>
           </div>
           <a href="#postuler" className="btn btn-p !py-2.5 ms-auto shrink-0">Postuler <ArrowRight size={15} /></a>

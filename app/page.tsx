@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { useDB, useLocale, MissionCard, UserCard, AgentCard, SectionHead, Avatar, MatchBar, fmtMAD } from "@/components/ui";
+import { useDB, useLocale, MissionCard, UserCard, AgentCard, SectionHead, Avatar, fmtMAD } from "@/components/ui";
 import { SECTORS, MOROCCAN_CITIES } from "@/lib/store";
 import { matchScore, MATCH_CRITERIA } from "@/lib/match";
 import type { LucideIcon } from "lucide-react";
@@ -83,12 +83,12 @@ export default function Home() {
             <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest bg-white/10 border border-white/15 rounded-full px-3.5 py-1.5"><span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />{t.badge}</p>
             <h1 className="text-[2.6rem] sm:text-6xl lg:text-[4.2rem] font-extrabold leading-[1.02] mt-6">{t.h1a}<br /><span className="bg-gradient-to-r from-[#60A5FA] to-[#38BDF8] bg-clip-text text-transparent">{t.h1b}</span></h1>
             <p className="mt-5 text-slate-300 text-lg leading-relaxed max-w-xl">{t.sub}</p>
-            <p className="mt-2 text-slate-400 leading-relaxed max-w-xl">{t.note}</p>
+            <p className="mt-2 text-slate-300 leading-relaxed max-w-xl">{t.note}</p>
             <div className="flex flex-wrap gap-3 mt-7">
               <Link href="/inscription?role=company" className="btn btn-p !px-6 !py-3.5">Publier une mission — gratuit <ArrowRight size={17} /></Link>
               <Link href="/inscription?role=rep" className="btn btn-white !px-6 !py-3.5">Créer mon profil commercial</Link>
             </div>
-            <p className="mt-4 text-sm text-slate-400">Ou explorez d'abord : <Link href="/agents" className="underline font-bold text-slate-200 hover:text-white">{t.ctaCo}</Link> · <Link href="/missions" className="underline font-bold text-slate-200 hover:text-white">{t.ctaRep}</Link> · <Link href="/paiement" className="underline font-bold text-slate-200 hover:text-white">Paiement</Link></p>
+            <p className="mt-4 text-sm text-slate-300">Ou explorez d'abord : <Link href="/agents" className="underline font-bold text-slate-200 hover:text-white">{t.ctaCo}</Link> · <Link href="/missions" className="underline font-bold text-slate-200 hover:text-white">{t.ctaRep}</Link> · <Link href="/paiement" className="underline font-bold text-slate-200 hover:text-white">Paiement</Link></p>
 
             {/* Recherche à onglets */}
             <div className="mt-8 bg-white rounded-3xl p-2.5 shadow-2xl shadow-black/30 text-slate-900">
@@ -101,7 +101,7 @@ export default function Home() {
               </div>
               <form action={tab === "missions" ? "/missions" : "/agents"} method="get" className="mt-2.5 grid gap-2" role="search">
                 <label className="flex items-center gap-2.5 px-3">
-                  <Search className="text-slate-400 shrink-0" size={20} />
+                  <Search className="text-slate-500 shrink-0" size={20} />
                   <input name="q" placeholder={tab === "missions" ? t.ph : "Nom, compétence, ville…"} aria-label={tab === "missions" ? t.ph : "Rechercher un agent"} className="w-full min-w-0 outline-none py-2.5 text-[0.95rem]" />
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-2">
@@ -119,7 +119,7 @@ export default function Home() {
                 <div key={label} className="bg-white/5 border border-white/10 rounded-2xl px-3 py-3">
                   <Icon size={17} className="text-[#60A5FA]" />
                   <dd className="text-xl font-extrabold mt-1.5 leading-none">{value}</dd>
-                  <dt className="text-[11px] text-slate-400 mt-1 leading-tight">{label}</dt>
+                  <dt className="text-[11px] text-slate-500 mt-1 leading-tight">{label}</dt>
                 </div>
               ))}
             </dl>
@@ -174,7 +174,7 @@ export default function Home() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-8">
           <article className="card card-hover p-7 sm:p-8 relative overflow-hidden">
             <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#2563EB] to-[#0EA5E9]" aria-hidden="true" />
-            <p className="text-xs font-extrabold tracking-widest text-slate-400">VARIANTE 1 — ENTREPRISE</p>
+            <p className="text-xs font-extrabold tracking-widest text-slate-500">VARIANTE 1 — ENTREPRISE</p>
             <p className="text-4xl font-extrabold mt-2">0 MAD <span className="text-base font-bold text-slate-500">à l'inscription</span></p>
             <ul className="mt-5 space-y-2.5 text-slate-700 text-[0.95rem]">
               {["Mission publiée gratuitement, conditions écrites", "Commerciaux par ville et secteur, candidatures à choisir", "Commission 10 % seulement après vente confirmée", "Virement sous 15 jours, annulation 14 jours encadrée"].map(x => <li key={x} className="flex gap-2.5"><Check className="text-emerald-600 shrink-0 mt-0.5" size={18} />{x}</li>)}
@@ -183,7 +183,7 @@ export default function Home() {
           </article>
           <article className="card card-hover p-7 sm:p-8 relative overflow-hidden">
             <div className="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-emerald-500 to-teal-400" aria-hidden="true" />
-            <p className="text-xs font-extrabold tracking-widest text-slate-400">VARIANTE 2 — COMMERCIAL</p>
+            <p className="text-xs font-extrabold tracking-widest text-slate-500">VARIANTE 2 — COMMERCIAL</p>
             <p className="text-4xl font-extrabold mt-2">0 MAD <span className="text-base font-bold text-slate-500">à l'inscription</span></p>
             <ul className="mt-5 space-y-2.5 text-slate-700 text-[0.95rem]">
               {["Profil gratuit, missions terrain, à distance ou hybride", "Conditions et commission connues avant de postuler", "7 % sur chaque vente confirmée éligible", "Vente déclarée avec preuve, paiement suivi sur la plateforme"].map(x => <li key={x} className="flex gap-2.5"><Check className="text-emerald-600 shrink-0 mt-0.5" size={18} />{x}</li>)}
@@ -206,7 +206,7 @@ export default function Home() {
               <label htmlFor="amount" className="flex items-center gap-2"><Calculator size={16} className="text-[#2563EB]" />Montant d'une vente confirmée (MAD)</label>
               <input id="amount" type="number" min="0" max="10000000" step="100" value={amount} onChange={e => setAmount(Number(e.target.value))} className="input mt-2.5 text-xl font-extrabold !py-3.5" />
               <input type="range" min="0" max="100000" step="500" value={Math.min(a, 100000)} aria-label="Montant (curseur)" onChange={e => setAmount(Number(e.target.value))} className="w-full mt-5 accent-[#2563EB]" />
-              <div className="flex justify-between text-xs font-bold text-slate-400 mt-1"><span>0</span><span>100 000 MAD</span></div>
+              <div className="flex justify-between text-xs font-bold text-slate-500 mt-1"><span>0</span><span>100 000 MAD</span></div>
               <p className="text-sm text-slate-500 mt-4 leading-relaxed">Exemple illustratif, pas un revenu garanti. L'entreprise paie la commission ; le prix payé par le client ne change pas, sauf mention contraire dans la mission. <Link href="/faq" className="text-[#2563EB] font-bold">Politique de commission</Link></p>
             </div>
             <div>
@@ -250,7 +250,7 @@ export default function Home() {
                 <Link key={s} href={`/missions?sector=${encodeURIComponent(s)}`} className="card card-hover p-4 sm:p-5 group min-w-0">
                   <span className="w-11 h-11 rounded-2xl bg-blue-50 grid place-items-center text-[#2563EB] group-hover:bg-[#2563EB] group-hover:text-white transition"><Icon size={21} /></span>
                   <p className="font-bold text-[0.85rem] sm:text-sm mt-3 leading-snug break-safe hyphens-auto">{s}</p>
-                  {n > 0 ? <p className="text-xs text-slate-500 mt-1 font-semibold">{n} mission{n > 1 ? "s" : ""}</p> : <p className="text-xs text-slate-400 mt-1">Explorer</p>}
+                  {n > 0 ? <p className="text-xs text-slate-500 mt-1 font-semibold">{n} mission{n > 1 ? "s" : ""}</p> : <p className="text-xs text-slate-500 mt-1">Explorer</p>}
                 </Link>
               );
             })}
@@ -367,7 +367,7 @@ export default function Home() {
         <div className="mt-8 space-y-3 max-w-3xl">
           {FAQ6.map(([q, ans]) => <details key={q} className="card p-5 sm:p-6"><summary className="font-bold cursor-pointer flex justify-between items-center gap-3">{q}<span className="text-[#2563EB] text-xl leading-none shrink-0" aria-hidden="true">+</span></summary><p className="text-slate-600 mt-3 text-[0.95rem] leading-relaxed">{ans}</p></details>)}
         </div>
-        {loc !== "fr" && <p className="text-xs text-slate-400 mt-4">Titres et appels à l'action traduits ; le contenu détaillé reste en français pour le moment.</p>}
+        {loc !== "fr" && <p className="text-xs text-slate-500 mt-4">Titres et appels à l'action traduits ; le contenu détaillé reste en français pour le moment.</p>}
       </section>
 
       {/* FINAL CTA */}

@@ -122,11 +122,11 @@ export function Nav() {
                 <button onClick={() => setUserMenu(v => !v)} aria-expanded={userMenu} aria-haspopup="menu" aria-label="Menu du compte" className="flex items-center gap-1.5 sm:gap-2 rounded-xl border border-slate-200 bg-white ps-1 pe-1.5 sm:ps-1.5 sm:pe-2.5 py-1.5 hover:border-[#2563EB] transition">
                   <Avatar name={me.name} size={28} />
                   <span className="hidden md:block text-sm font-bold max-w-28 truncate">{me.name.split("—")[0].trim()}</span>
-                  <ChevronDown size={15} className="text-slate-400 hidden sm:block" />
+                  <ChevronDown size={15} className="text-slate-500 hidden sm:block" />
                 </button>
                 {userMenu && (
                   <div role="menu" aria-label="Compte" className="absolute end-0 mt-2 w-[min(15rem,calc(100vw-2rem))] card p-2 shadow-2xl anim-fade-up z-50">
-                    <p className="px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-400">{me.role === "company" ? "Espace entreprise" : "Espace agent"}</p>
+                    <p className="px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-500">{me.role === "company" ? "Espace entreprise" : "Espace agent"}</p>
                     {([["/dashboard", "Tableau de bord", LayoutDashboard], ["/paiement", "Paiements et commissions", BadgeCheck], ["/messages", "Messages", MessageSquare], ["/parametres", "Profil et paramètres", Settings]] as const).map(([h, label, Icon]) => (
                       <Link key={h + label} href={h} role="menuitem" onClick={() => setUserMenu(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-50 hover:text-[#2563EB]"><Icon size={16} />{label}</Link>
                     ))}
@@ -150,12 +150,12 @@ export function Nav() {
         <nav id="mobile-menu" aria-label="Navigation mobile" className="xl:hidden border-t border-slate-100 bg-white px-4 pt-3 pb-5 flex flex-col gap-0.5 text-[0.95rem] font-semibold max-h-[calc(100dvh-4rem)] overflow-y-auto anim-fade-up">
           {me && (
             <>
-              <p className="text-xs font-extrabold text-slate-400 uppercase tracking-wider mt-1 mb-1">{me.role === "company" ? "Espace entreprise" : "Espace agent"}</p>
+              <p className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mt-1 mb-1">{me.role === "company" ? "Espace entreprise" : "Espace agent"}</p>
               {([["/dashboard", "Tableau de bord"], ["/paiement", "Paiements et commissions"], ["/dashboard#paiements", "Mes ventes et factures"], ["/messages", "Messages"], ["/parametres", "Profil et paramètres"] ] as const).map(([h, label]) => (
                 <Link key={h + label} href={h} onClick={() => setOpen(false)} className="py-2.5 px-2 rounded-xl text-[#2563EB] hover:bg-blue-50">{label}</Link>
               ))}
               <button onClick={async () => { await auth("/api/auth/logout", {}); location.href = "/"; }} className="py-2.5 px-2 rounded-xl text-left text-red-600">Se déconnecter</button>
-              <p className="text-xs font-extrabold text-slate-400 uppercase tracking-wider mt-3 mb-1">Plateforme</p>
+              <p className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mt-3 mb-1">Plateforme</p>
             </>
           )}
           {links.map(([h, k]) => (
@@ -218,13 +218,14 @@ export function Footer() {
           <Link className={linkCls} href="/aide">Centre d'aide</Link><Link className={linkCls} href="/contact">Contact</Link>
           <Link className={linkCls} href="/inscription">Créer un compte</Link>
           <Link className={linkCls} href="/connexion">Se connecter</Link>
+          <Link className={linkCls} href="/statut">État du service</Link>
         </nav>
         <nav className={col} aria-label="Légal"><p className={h}>Légal</p>
           <Link className={linkCls} href="/conditions">Conditions d'utilisation</Link><Link className={linkCls} href="/confidentialite">Confidentialité</Link>
           <Link className={linkCls} href="/mentions-legales">Mentions légales</Link><Link className={linkCls} href="/remboursement">Annulation et remboursement</Link>
         </nav>
       </div>
-      <div className="border-t border-white/10"><div className="container-x py-5 flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-between text-xs text-slate-500">
+      <div className="border-t border-white/10"><div className="container-x py-5 flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-between text-xs text-slate-400">
         <p>© {new Date().getFullYear()} Sellink — Marketplace commerciale du Maroc.</p>
         <p>Inscription gratuite · Commission après vente confirmée · Sans séquestre promis</p>
       </div></div>
@@ -382,7 +383,7 @@ export function ApplicationTracker({ status }: { status: string }) {
           <li key={label} className="flex items-start flex-1 last:flex-none min-w-0">
             <span className="flex flex-col items-center text-center w-16 sm:w-20">
               <span aria-hidden="true" className={`w-6 h-6 rounded-full grid place-items-center text-xs font-bold shrink-0 ${done ? (bad && last ? "bg-red-500 text-white" : "bg-emerald-500 text-white") : "bg-slate-200 text-slate-500"}`}>{done ? "✓" : i + 1}</span>
-              <span className={`text-[11px] mt-1.5 leading-tight ${done ? "font-bold text-slate-700" : "text-slate-400"}`}>{label}</span>
+              <span className={`text-[11px] mt-1.5 leading-tight ${done ? "font-bold text-slate-700" : "text-slate-500"}`}>{label}</span>
             </span>
             {!last && <span aria-hidden="true" className={`h-0.5 flex-1 mt-3 rounded ${i < reached - 1 ? "bg-emerald-500" : "bg-slate-200"}`} />}
           </li>

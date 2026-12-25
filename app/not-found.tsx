@@ -27,7 +27,7 @@ export default function NotFound() {
           <Link href="/contact" className="btn btn-o"><LifeBuoy size={15} />Signaler un problème</Link>
         </div>
         <div className="card p-5 mt-8 text-start">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Pages les plus utiles</p>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Pages les plus utiles</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-3">
             {suggestions.map(([href, label]) => (
               <Link key={href} href={href} className="flex items-center gap-2 text-sm font-bold text-slate-700 hover:text-[#2563EB] py-1.5">

@@ -1,3 +1,42 @@
+## 2026-12-25 (2) — Assistant v2, robustesse, SEO et nettoyage
+
+### Assistant Sellink v2
+- **Moteur réécrit** (`lib/chatbot.ts`) : normalisation FR/EN/Darija/AR (`e-mail` = `email`),
+  28 synonymes, tolérance aux fautes de frappe (distance d'édition ≤ 1), extraction de montants
+  (`20 000`, `20.000`, `20k`, chiffres arabo-indiens), détection ville/secteur, arbitrage
+  intention vs FAQ pondéré (une intention explicite pèse 3×).
+- **8 sujets ajoutés** : déclarer une vente, preuves jointes, e-mail de vérification, mot de passe
+  oublié, facture/comptabilité, installation PWA, langues/RTL, vie privée (CNDP), sécurité/arnaques.
+- **Interface repensée** (`components/chatbot.tsx`) : plein écran mobile avec verrou de scroll,
+  indicateur de frappe, historique local (`localStorage`), suggestions contextuelles, liens d'action,
+  « Parler à un humain », réinitialisation, `aria-live`, anneau de focus, `prefers-reduced-motion`.
+- **`POST /api/chat`** : même moteur côté serveur (clients mobiles, tests, intégrations), 40 req/min,
+  aucune question stockée.
+
+### Robustesse
+- `app/error.tsx` : erreur applicative avec référence `digest`, « Réessayer », accueil, support.
+- `app/global-error.tsx` : panne du layout racine, page autonome.
+- `app/loading.tsx` : transition entre routes avec squelettes (`aria-busy`).
+
+### SEO & confiance
+- `app/opengraph-image.tsx` + `app/twitter-image.tsx` : carte 1200×630 générée à la volée (marque,
+  promesse, 4 preuves), `alt` renseigné.
+- `app/faq/layout.tsx` : métadonnées + données structurées **FAQPage** (24 questions).
+- `app/statut` : page publique d'état (stockage, e-mails, sessions, volumétrie), lien en pied de page.
+- `docs/API_DOCUMENTATION.md` : assistant, e-mails, preuves, santé documentés.
+
+### Accessibilité et propreté
+- 93 occurrences de `text-slate-400` (2,6:1 sur blanc) passées en `text-slate-500` (4,6:1) ;
+  textes du hero et du pied de page repassés en `slate-300`/`slate-400` sur fond navy (≥ 7:1).
+- `.focus-ring` ajouté et appliqué aux contrôles de l'assistant ; écran de chargement annoncé.
+- Suppressions : dossier `designs/` (maquettes mortes), imports inutilisés (`tsc --noUnusedLocals`
+  propre), `OPTIONS`/`void db` de la route de vérification, libellés redondants.
+
+### Vérifications
+- `tsc --noEmit` **et** `--noUnusedLocals --noUnusedParameters` propres · build **40 routes**.
+- Suite parcours : **195 assertions, 195 réussies** (+32), dont 23 formulations FR/Darija/AR/EN
+  de l'assistant, l'image OG (1200×630 réelle), le balisage FAQPage et la page d'état.
+
 ## 2026-12-25 — P0 infrastructure : persistance durable, e-mails réels, preuves stockées
 
 **Objectif** : rendre le site lançable pour de vrai, sans changer l'expérience visible.

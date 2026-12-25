@@ -65,17 +65,17 @@ export default function HowItWorks(){
   <section className="bg-[#0A1128] text-white"><div className="container-x py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
    <div><p className="text-emerald-600 font-bold text-sm">Vendez plus. Recrutez zéro.</p>
     <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight mt-3">{t.hero}</h1>
-    <p className="text-slate-300 mt-5 text-lg">{t.sub}</p><p className="text-slate-400 mt-3">{t.note}</p>
+    <p className="text-slate-300 mt-5 text-lg">{t.sub}</p><p className="text-slate-300 mt-3">{t.note}</p>
     <div className="flex flex-wrap gap-3 mt-8">
      <Link href="/inscription?role=company" className="btn btn-p">{t.co}<ArrowRight className="w-4 h-4 rtl:rotate-180"/></Link>
      <Link href="/inscription?role=rep" className="btn bg-white text-[#0A1128] hover:bg-slate-100">{t.rep}<ArrowRight className="w-4 h-4 rtl:rotate-180"/></Link></div>
-    <p className="text-sm text-slate-400 mt-5">Inscription gratuite · Publication gratuite · 10 % seulement après vente confirmée</p>
+    <p className="text-sm text-slate-500 mt-5">Inscription gratuite · Publication gratuite · 10 % seulement après vente confirmée</p>
     <Link href="/paiement" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#60A5FA] hover:text-white mt-2 underline underline-offset-4">Voir le détail du paiement et des commissions <ArrowRight className="w-4 h-4"/></Link></div>
    <div className="card !bg-white/5 !border-white/10 p-6" aria-hidden="true">
     <div className="grid grid-cols-3 gap-3 text-center text-sm">
-     <div className="rounded-2xl bg-white/10 p-4"><Building2 className="mx-auto w-8 h-8 text-[#60A5FA]"/><p className="mt-2 font-semibold">Entreprise</p><p className="text-slate-400 text-xs">publie une mission</p></div>
+     <div className="rounded-2xl bg-white/10 p-4"><Building2 className="mx-auto w-8 h-8 text-[#60A5FA]"/><p className="mt-2 font-semibold">Entreprise</p><p className="text-slate-500 text-xs">publie une mission</p></div>
      <div className="rounded-2xl bg-[#2563EB] p-4"><Percent className="mx-auto w-8 h-8"/><p className="mt-2 font-extrabold">Sellink</p><p className="text-blue-100 text-xs">vente confirmée</p></div>
-     <div className="rounded-2xl bg-white/10 p-4"><UserRound className="mx-auto w-8 h-8 text-emerald-600"/><p className="mt-2 font-semibold">Commercial</p><p className="text-slate-400 text-xs">vend et déclare</p></div></div>
+     <div className="rounded-2xl bg-white/10 p-4"><UserRound className="mx-auto w-8 h-8 text-emerald-600"/><p className="mt-2 font-semibold">Commercial</p><p className="text-slate-500 text-xs">vend et déclare</p></div></div>
     <div className="mt-4 rounded-2xl bg-white text-[#0A1128] p-4 flex flex-wrap justify-between gap-2 text-sm font-semibold"><span>Vente confirmée : 10 000 MAD</span><span className="text-[#059669]">Commercial 700 MAD</span><span className="text-[#2563EB]">Sellink 300 MAD</span></div>
    </div></div></section>
 

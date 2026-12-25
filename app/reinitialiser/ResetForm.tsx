@@ -51,7 +51,7 @@ export default function ResetForm({ token }: { token: string }) {
             </div>
             {error && <p className="text-sm font-semibold text-red-600" role="alert">{error}</p>}
             <button className="btn btn-p w-full" disabled={state === "busy"}>{state === "busy" ? "Enregistrement…" : "Enregistrer le mot de passe"}</button>
-            <p className="text-xs text-slate-400 inline-flex items-start gap-1.5"><ShieldCheck size={13} className="mt-0.5 shrink-0" />Ce lien est à usage unique : il est invalidé dès l'enregistrement.</p>
+            <p className="text-xs text-slate-500 inline-flex items-start gap-1.5"><ShieldCheck size={13} className="mt-0.5 shrink-0" />Ce lien est à usage unique : il est invalidé dès l'enregistrement.</p>
           </form>
         )}
       </div>

@@ -35,7 +35,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2"><h1 className="text-2xl sm:text-3xl font-extrabold">{u.name}</h1>{u.demo && <Demo />}{u.verificationStatus === "verified" && <Verified />}</div>
                 <p className="text-slate-500 mt-1">{u.sector} · {u.city}</p>
-                <p className="text-xs font-bold text-slate-400 mt-1">{open.length} mission(s) ouverte(s) · membre depuis {u.id.slice(0, 4) === "u" ? "2024" : "2024"}</p>
+                <p className="text-xs font-bold text-slate-500 mt-1">{open.length} mission(s) ouverte(s) · membre depuis {u.id.slice(0, 4) === "u" ? "2024" : "2024"}</p>
               </div>
             </div>
             <p className="mt-5 leading-relaxed text-slate-700 whitespace-pre-line">{u.bio || "Cette entreprise n'a pas encore rédigé de présentation."}</p>
@@ -48,7 +48,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
             <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-7">
               {facts.map(([k, v, Icon]) => (
                 <div key={k} className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
-                  <dt className="text-xs font-extrabold uppercase tracking-wide text-slate-400 inline-flex items-center gap-1.5"><Icon size={13} />{k}</dt>
+                  <dt className="text-xs font-extrabold uppercase tracking-wide text-slate-500 inline-flex items-center gap-1.5"><Icon size={13} />{k}</dt>
                   <dd className="mt-1 font-bold text-sm break-words">{v}</dd>
                 </div>
               ))}

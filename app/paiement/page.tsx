@@ -127,7 +127,7 @@ export default function Page() {
             <a href="#simulateur" className="btn btn-p !py-3.5"><Calculator size={17} /> Simuler une commission</a>
             <Link href="/inscription?role=company" className="btn btn-white !py-3.5">Créer un compte entreprise <ArrowRight size={16} /></Link>
           </div>
-          <p className="text-xs text-slate-400 mt-4 flex items-start gap-2">
+          <p className="text-xs text-slate-500 mt-4 flex items-start gap-2">
             <Info size={14} className="mt-0.5 shrink-0" />
             Sellink ne détient pas les fonds et ne propose pas de séquestre : l'entreprise paie directement par virement. Montants en dirhams (MAD), fuseau de référence Casablanca (GMT+1).
           </p>
@@ -173,7 +173,7 @@ export default function Page() {
               <input id="amount" type="number" inputMode="numeric" min="0" max="10000000" step="100" value={amount}
                 onChange={e => setAmount(Number(e.target.value))}
                 className="input !py-3.5 text-xl font-extrabold pe-14" />
-              <span className="absolute end-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">MAD</span>
+              <span className="absolute end-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-500">MAD</span>
             </div>
             <div className="flex flex-wrap gap-2 mt-3">
               {PRESETS.map(p => (
@@ -182,7 +182,7 @@ export default function Page() {
             </div>
             <input type="range" min="0" max="200000" step="500" value={Math.min(a, 200000)} aria-label="Montant de la vente (curseur)"
               onChange={e => setAmount(Number(e.target.value))} className="w-full mt-5" />
-            <div className="flex justify-between text-xs font-bold text-slate-400"><span>0</span><span>200 000 MAD</span></div>
+            <div className="flex justify-between text-xs font-bold text-slate-500"><span>0</span><span>200 000 MAD</span></div>
 
             {/* Répartition visuelle */}
             <div className="mt-6">
@@ -203,7 +203,7 @@ export default function Page() {
 
           <div className="min-w-0">
             <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4 sm:p-5" aria-live="polite">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400">Récapitulatif</p>
+              <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Récapitulatif</p>
               <dl className="mt-3 divide-y divide-slate-200">
                 {[
                   { l: "Vente confirmée", v: MAD(a), cls: "font-extrabold text-slate-900" },
@@ -250,7 +250,7 @@ export default function Page() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-extrabold text-slate-400">{s.n}</span>
+                      <span className="text-xs font-extrabold text-slate-500">{s.n}</span>
                       <h3 className="font-extrabold leading-snug">{s.title}</h3>
                       <span className="badge badge-blue">{s.who}</span>
                       <span className="badge badge-gray inline-flex items-center gap-1"><Clock size={11} />{s.delay}</span>
@@ -319,7 +319,7 @@ export default function Page() {
 
           {/* Aperçu de facture */}
           <div className="min-w-0">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Aperçu — exemple</p>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Aperçu — exemple</p>
             <article className="card p-5 sm:p-6 !rounded-3xl" aria-label="Exemple de facture de commission">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -341,7 +341,7 @@ export default function Page() {
                   <div className="flex justify-between gap-3 border-t border-slate-200 pt-2"><dt className="font-bold">Total commission</dt><dd className="font-extrabold whitespace-nowrap">{MAD(total)}</dd></div>
                 </dl>
               </div>
-              <p className="text-[11px] text-slate-400 mt-3 leading-relaxed">TVA marocaine 20 % mentionnée sur la facture lorsqu'elle s'applique. Exemple illustratif avec un montant de {MAD(a)}.</p>
+              <p className="text-[11px] text-slate-500 mt-3 leading-relaxed">TVA marocaine 20 % mentionnée sur la facture lorsqu'elle s'applique. Exemple illustratif avec un montant de {MAD(a)}.</p>
             </article>
           </div>
         </div>
@@ -385,9 +385,9 @@ export default function Page() {
             <ul className="mt-3 space-y-1.5">
               {files.map((f, i) => (
                 <li key={f + i} className="flex items-center gap-2 text-sm bg-white border border-slate-200 rounded-xl px-3 py-2">
-                  <FileText size={15} className="text-slate-400 shrink-0" />
+                  <FileText size={15} className="text-slate-500 shrink-0" />
                   <span className="truncate min-w-0">{f}</span>
-                  <button onClick={() => setFiles(files.filter((_, j) => j !== i))} className="ms-auto text-slate-400 hover:text-red-600 shrink-0" aria-label={`Retirer ${f}`}><X size={15} /></button>
+                  <button onClick={() => setFiles(files.filter((_, j) => j !== i))} className="ms-auto text-slate-500 hover:text-red-600 shrink-0" aria-label={`Retirer ${f}`}><X size={15} /></button>
                 </li>
               ))}
             </ul>
@@ -442,7 +442,7 @@ export default function Page() {
               <summary className="cursor-pointer list-none flex items-start gap-3 font-bold text-slate-900">
                 <Receipt size={17} className="text-[#2563EB] shrink-0 mt-0.5" />
                 <span className="flex-1 leading-snug">{q}</span>
-                <span aria-hidden="true" className="text-slate-400">＋</span>
+                <span aria-hidden="true" className="text-slate-500">＋</span>
               </summary>
               <p className="text-sm text-slate-600 mt-3 leading-relaxed ps-8">{a}</p>
             </details>

@@ -6,7 +6,6 @@ import { matchScore, MATCH_CRITERIA } from "@/lib/match";
 import { Search, SlidersHorizontal, RotateCcw, Users, Sparkles, ArrowRight } from "lucide-react";
 
 const PER = 9;
-const AVAIL = ["Immédiate", "Sous 2 semaines", "Sous 1 mois"];
 
 export default function Page() {
   const { db, act, error, retry } = useDB();
@@ -46,25 +45,25 @@ export default function Page() {
         {activeFilters > 0 && <button onClick={reset} className="text-xs font-bold text-[#2563EB] inline-flex items-center gap-1"><RotateCcw size={12} />Réinitialiser</button>}
       </div>
       <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Ville</p>
+        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Ville</p>
         <select aria-label="Ville" value={city} onChange={e => { setCity(e.target.value); setPage(1); }} className="input !py-2 text-sm">
           <option value="">Toutes les villes</option>{cities.map(c => <option key={c}>{c}</option>)}
         </select>
       </div>
       <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Secteur</p>
+        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Secteur</p>
         <select aria-label="Secteur" value={sector} onChange={e => { setSector(e.target.value); setPage(1); }} className="input !py-2 text-sm">
           <option value="">Tous les secteurs</option>{sectors.map(s => <option key={s}>{s}</option>)}
         </select>
       </div>
       <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Langues</p>
+        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Langues</p>
         <div className="flex flex-wrap gap-1.5">
           {langs.slice(0, 6).map(l => <button key={l} onClick={() => { setLang(lang === l ? "" : l); setPage(1); }} className={`chip-toggle ${lang === l ? "!bg-[#2563EB] !text-white !border-[#2563EB]" : ""}`}>{l}</button>)}
         </div>
       </div>
       <div>
-        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-2">Expérience minimum</p>
+        <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Expérience minimum</p>
         <div className="flex flex-wrap gap-1.5">
           {["", "1", "3", "5"].map(v => <button key={v || "all"} onClick={() => { setExp(v); setPage(1); }} className={`chip-toggle ${exp === v ? "!bg-[#2563EB] !text-white !border-[#2563EB]" : ""}`}>{v ? `${v}+ ans` : "Toutes"}</button>)}
         </div>
@@ -91,7 +90,7 @@ export default function Page() {
 
       <div className="card p-3 mt-7 flex flex-col lg:flex-row gap-2 lg:items-center">
         <div className="relative flex-1">
-          <Search size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={18} className="absolute start-4 top-1/2 -translate-y-1/2 text-slate-500" />
           <input value={q} onChange={e => { setQ(e.target.value); setPage(1); }} placeholder="Nom, compétence, langue…" aria-label="Rechercher un agent" className="input !border-0 !bg-slate-50 !ps-11 !py-3" />
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex">
@@ -120,7 +119,7 @@ export default function Page() {
         <aside id="filtres-agents" className={`${showFilters ? "" : "hidden"} lg:block card p-5 lg:sticky lg:top-24 scroll-mt-24`}>{FilterPanel}</aside>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-3">
-            <p className="font-extrabold">{scored.length} agent(s)<span className="text-slate-400 font-semibold"> {activeFilters || q ? "correspondant à votre recherche" : "disponibles"}</span></p>
+            <p className="font-extrabold">{scored.length} agent(s)<span className="text-slate-500 font-semibold"> {activeFilters || q ? "correspondant à votre recherche" : "disponibles"}</span></p>
             {activeFilters > 0 && <button onClick={reset} className="chip-toggle">Effacer les filtres</button>}
           </div>
 
