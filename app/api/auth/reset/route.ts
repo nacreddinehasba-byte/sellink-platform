@@ -16,6 +16,6 @@ export async function PUT(req:Request){ await dbReady(); if(crossOrigin(req)||ra
  const u=db().users.find(x=>x.resetHash===sha(p.data.token)&&(x.resetExp??0)>Date.now());
  if(!u) return Response.json({error:"Lien expiré. Demandez un nouveau lien."},{status:400});
  if(!passwordStrength(p.data.password).ok) return Response.json({error:"Mot de passe trop faible : 10 caractères, majuscule, minuscule et chiffre."},{status:400});
- u.passwordHash=hashPw(p.data.password); u.resetHash=undefined; u.resetExp=undefined;
+ u.passwordHash=await hashPw(p.data.password); u.resetHash=undefined; u.resetExp=undefined;
  revokeAllSessions(u); persist();
  return Response.json({ok:true}); }

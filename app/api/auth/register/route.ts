@@ -20,9 +20,9 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
  if(!p.success) return Response.json({error:"Vérifiez les champs : email valide, mot de passe de 8 caractères minimum, téléphone marocain (+212…), ICE de 15 chiffres si renseigné."},{status:400});
  const strength=passwordStrength(p.data.password);
  if(!strength.ok) return Response.json({error:"Mot de passe trop faible : "+strength.reason},{status:400});
- const d=db(); if(d.users.some(u=>u.email===p.data.email)){ hashPw(p.data.password);
+ const d=db(); if(d.users.some(u=>u.email===p.data.email)){ await hashPw(p.data.password);
    return Response.json({error:"Inscription impossible avec ces informations. Si vous avez déjà un compte, connectez-vous ou réinitialisez votre mot de passe."},{status:400}); }
- const {password,...rest}=p.data; const user={id:newId(),...rest,verificationStatus:"unverified" as const,emailVerified:false,isAdmin:false,createdAt:new Date().toISOString(),passwordHash:hashPw(password)};
+ const {password,...rest}=p.data; const user={id:newId(),...rest,verificationStatus:"unverified" as const,emailVerified:false,isAdmin:false,createdAt:new Date().toISOString(),passwordHash:await hashPw(password)};
  d.users.push(user);
  const token=createEmailToken(user.id,"verify",24*3600e3);
  persist();

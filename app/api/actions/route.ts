@@ -181,9 +181,9 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    applications:d.applications.filter(x=>x.repId===me.id),
    sales:d.sales.filter(s=>s.companyId===me.id||s.repId===me.id),
    messages:d.messages.filter(m=>m.fromId===me.id||m.toId===me.id)}); }
-  case "changePassword":{ if(!checkPw(a.current,me.passwordHash)) return err("Mot de passe actuel incorrect.");
+  case "changePassword":{ if(!(await checkPw(a.current,me.passwordHash))) return err("Mot de passe actuel incorrect.");
    if(!passwordStrength(a.next).ok) return err("Mot de passe trop faible : 10 caractères, majuscule, minuscule et chiffre.");
-   me.passwordHash=hashPw(a.next); revokeAllSessions(me); notify(me.id,"Mot de passe mis à jour. Toutes les sessions ont été fermées.","/parametres");
+   me.passwordHash=await hashPw(a.next); revokeAllSessions(me); notify(me.id,"Mot de passe mis à jour. Toutes les sessions ont été fermées.","/parametres");
    persist(); return Response.json({ok:true,reauth:true},{headers:{"Set-Cookie":cookieHeader(null)}}); }
   case "listSessions":{ return Response.json({sessions:listSessions(me.id,currentSessionId(req))}); }
   case "revokeSession":{ if(!revokeSession(me.id,a.id)) return err("Session introuvable.",404); break; }
@@ -194,7 +194,7 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
   case "totpConfirm":{ if(!me.totpSecret||!verifyTotp(me.totpSecret,a.code)) return err("Code TOTP invalide.");
    me.totpEnabled=true; const codes=newRecoveryCodes(); me.recoveryHashes=codes.map(hashRecovery);
    persist(); return Response.json({ok:true,recoveryCodes:codes}); }
-  case "totpDisable":{ if(!checkPw(a.password,me.passwordHash)) return err("Mot de passe incorrect.",403);
+  case "totpDisable":{ if(!(await checkPw(a.password,me.passwordHash))) return err("Mot de passe incorrect.",403);
    const codeOk=me.totpSecret&&verifyTotp(me.totpSecret,a.code);
    const recIdx=(me.recoveryHashes??[]).indexOf(hashRecovery(a.code));
    if(!codeOk&&recIdx<0) return err("Code invalide.");
@@ -203,7 +203,7 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
   case "unlinkProvider":{ const methods=["password",...(me.oauthProviders??[]).map(x=>x.provider)];
    if(!canUnlink(methods,a.provider)) return err("Impossible de retirer le dernier moyen de connexion.",409);
    me.oauthProviders=(me.oauthProviders??[]).filter(x=>x.provider!==a.provider); break; }
-  case "deleteAccount":{ if(!checkPw(a.password,me.passwordHash)) return err("Mot de passe incorrect.",403);
+  case "deleteAccount":{ if(!(await checkPw(a.password,me.passwordHash))) return err("Mot de passe incorrect.",403);
    const myMissionIds=d.missions.filter(m=>m.companyId===me.id).map(m=>m.id);
    d.users=d.users.filter(u=>u.id!==me.id);
    d.missions=d.missions.filter(m=>m.companyId!==me.id);

@@ -5102,5 +5102,29 @@
 "Candidatures CSV": [
 "Applications CSV",
 "الطلبات CSV"
+],
+"Se connecter avec une passkey": [
+"Sign in with a passkey",
+"تسجيل الدخول بمفتاح مرور"
+],
+"Passkeys": [
+"Passkeys",
+"مفاتيح المرور"
+],
+"Aucune passkey enregistrée.": [
+"No passkey registered.",
+"لا يوجد مفتاح مرور مسجل."
+],
+"Ajouter une passkey": [
+"Add a passkey",
+"إضافة مفتاح مرور"
+],
+"Passkey enregistrée.": [
+"Passkey registered.",
+"تم تسجيل مفتاح المرور."
+],
+"Passkey supprimée.": [
+"Passkey deleted.",
+"تم حذف مفتاح المرور."
 ]
 }

@@ -20,6 +20,7 @@
     "pg:dev": "node scripts/pglite-server.mjs --port 55432 --dir /tmp/sellink-pg-dev"
   },
   "dependencies": {
+    "hash-wasm": "4.13.0",
     "lucide-react": "^0.469.0",
     "next": "^15.1.0",
     "pg": "^8.23.1",
