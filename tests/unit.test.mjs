@@ -309,3 +309,28 @@ test("passkey : enregistrement + connexion ES256, rejets challenge/origin/rejeu"
   bad.signature[10] ^= 0xff;
   assert.throws(() => verifyAssertion({ credential: cred, ...bad, challenge: "challenge-login-3", origin, rpId }), /signature/);
 });
+
+import { isValidCalendarDate, parseDateStrict } from "../.unit-build/lib/dates.js";
+import { addDays } from "../.unit-build/lib/money.js";
+
+test("dates: strict calendar validation (Feb 30 / leap / month bounds)", () => {
+  assert.equal(isValidCalendarDate("2026-02-30"), false);
+  assert.equal(isValidCalendarDate("2025-02-29"), false);
+  assert.equal(isValidCalendarDate("2024-02-29"), true);
+  assert.equal(isValidCalendarDate("2026-13-01"), false);
+  assert.equal(isValidCalendarDate("2026-04-31"), false);
+  assert.equal(isValidCalendarDate("2026-12-26"), true);
+  assert.equal(isValidCalendarDate("26/12/2026"), false);
+  assert.equal(isValidCalendarDate(""), false);
+  assert.ok(Number.isNaN(parseDateStrict("2026-02-30")));
+  assert.ok(Number.isNaN(parseDateStrict("2026-02-30T10:00:00.000Z")));
+  assert.equal(parseDateStrict("2024-02-29T00:00:00.000Z"), Date.UTC(2024, 1, 29));
+});
+
+test("money: invalid calendar date never rolls over into a deadline", () => {
+  // 2026-02-30 does not exist: addDays must not silently use 2026-03-02.
+  const out = addDays("2026-02-30", 7);
+  assert.notEqual(out.slice(0, 10), "2026-03-09");
+  assert.equal(addDays("2026-12-01T10:00:00.000Z", 7), "2026-12-08T10:00:00.000Z");
+  assert.equal(addDays("2024-02-28T00:00:00.000Z", 1), "2024-02-29T00:00:00.000Z");
+});

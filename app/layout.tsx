@@ -21,11 +21,11 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Sellink — Développez vos ventes. Sans recrutement fixe.",
     description: "La marketplace commerciale du Maroc : inscription gratuite, publication gratuite, commission de 10% seulement après une vente confirmée.",
-    type: "website", locale: "fr_MA", siteName: "Sellink",
+    type: "website", locale: "fr_MA", alternateLocale: ["en_US", "ar_MA"], siteName: "Sellink",
   },
   twitter: { card: "summary_large_image", title: "Sellink — Développez vos ventes. Sans recrutement fixe.", description: "Connectez votre entreprise aux commerciaux indépendants. Payez seulement après une vente confirmée." },
   robots: { index: true, follow: true },
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: { "fr-MA": "/", "en": "/", "ar-MA": "/", "x-default": "/" } },
 };
 
 export const viewport: Viewport = {

@@ -184,7 +184,7 @@ export function view(me:ServerUser|null): DB { const d=db();
   const myMissionIds = me? d.missions.filter(m=>m.companyId===me.id).map(m=>m.id):[];
   // Vie privée : email/téléphone/ICE/RC seulement pour soi-même.
   const users=d.users.map(u=>{ const pub=publicUser(u);
-    return me&&u.id===me.id? pub : {...pub,email:"",phone:undefined,ice:undefined,rc:undefined,contactName:undefined,marketingConsent:undefined,preferences:undefined,isAdmin:undefined}; });
+    return me&&u.id===me.id? pub : {...pub,email:"",phone:undefined,ice:undefined,rc:undefined,contactName:undefined,marketingConsent:undefined,preferences:undefined,isAdmin:undefined,oauthProviders:undefined,totpEnabled:undefined}; });
   const missions=d.missions.filter(m=>(m.status??"publiée")==="publiée"||(me&&m.companyId===me.id));
   return { users, missions, session:me?.id??null,
     saved: me? d.savedBy[me.id]??[] : [], savedMissions: me? d.savedMissionsBy?.[me.id]??[] : [],

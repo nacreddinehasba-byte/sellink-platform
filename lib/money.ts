@@ -7,6 +7,7 @@
 // applies, to Sellink's service fee (the 3% share) only — never to the rep's
 // 7% and never to the sale amount. Amounts are HT (hors livraison et taxes).
 import { commission } from "./commission";
+import { parseDateStrict } from "./dates";
 
 export const CONFIRM_DAYS = 7;
 export const TRANSFER_DAYS = 15;
@@ -17,7 +18,7 @@ const DAY = 864e5;
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export function addDays(iso: string, days: number): string {
-  const t = Date.parse(iso);
+  const t = parseDateStrict(iso);
   return new Date((Number.isNaN(t) ? Date.now() : t) + days * DAY).toISOString();
 }
 export const confirmDeadline = (declaredAt: string) => addDays(declaredAt, CONFIRM_DAYS);
@@ -71,19 +72,19 @@ export type MoneyPhase =
   | "dispute";
 
 export function moneyPhase(s: SaleLike, nowIso: string = new Date().toISOString()): MoneyPhase {
-  const now = Date.parse(nowIso);
+  const now = parseDateStrict(nowIso);
   if (s.returnedAt || s.commissionCancelled) return "returned";
   if (s.paymentStatus === "payée") return "paid";
   if (s.status === "refusée") return "refused";
   if (s.status === "litige") return "dispute";
   if (s.paymentStatus === "paiement déclaré") return "payment-declared";
   if (s.status === "déclarée") {
-    const dl = Date.parse(s.confirmDeadline ?? confirmDeadline(s.createdAt));
+    const dl = parseDateStrict(s.confirmDeadline ?? confirmDeadline(s.createdAt));
     return now > dl ? "confirmation-overdue" : "awaiting-confirmation";
   }
   if (s.status === "confirmée") {
     const base = s.confirmedAt ?? s.createdAt;
-    const dl = Date.parse(s.transferDeadline ?? transferDeadline(base));
+    const dl = parseDateStrict(s.transferDeadline ?? transferDeadline(base));
     return now > dl ? "transfer-overdue" : "awaiting-transfer";
   }
   return "dispute";
@@ -95,8 +96,8 @@ export function moneyPhase(s: SaleLike, nowIso: string = new Date().toISOString(
 export function canReturn(s: SaleLike, nowIso: string = new Date().toISOString()): boolean {
   if (s.status !== "confirmée" || s.paymentStatus === "payée" || s.returnedAt) return false;
   const base = s.confirmedAt ?? s.createdAt;
-  const dl = Date.parse(s.returnDeadline ?? returnDeadline(base));
-  return Date.parse(nowIso) <= dl;
+  const dl = parseDateStrict(s.returnDeadline ?? returnDeadline(base));
+  return parseDateStrict(nowIso) <= dl;
 }
 
 /** Fill deadline/VAT fields for legacy sales that predate enforcement. */
