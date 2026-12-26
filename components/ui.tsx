@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Bell, ChevronDown, Home, LayoutDashboard, LogOut, MapPin, Menu, MessageCircle, MessageSquare, Search, Settings, Users, X, BadgeCheck, Eye, Bookmark, ArrowRight } from "lucide-react";
+import { Bell, ChevronDown, Home, LayoutDashboard, LogOut, MapPin, Menu, MessageCircle, MessageSquare, Search, Settings, Users, X, BadgeCheck, Eye, ArrowRight } from "lucide-react";
 import type { DB, Mission, User } from "@/lib/store";
 import { fmtMAD, timeAgo, initials, avatarGradient } from "@/lib/store";
 import { t, dir, type Locale } from "@/lib/i18n";

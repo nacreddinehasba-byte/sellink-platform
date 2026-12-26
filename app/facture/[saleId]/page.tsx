@@ -48,7 +48,7 @@ export default async function Page({ params }: { params: Promise<{ saleId: strin
     ["Référence de virement", sale.ref ?? `SLK-${sale.createdAt.slice(0, 4)}`],
     ["Mission", sale.missionTitle],
     ["Entreprise", company?.name ?? "—"],
-    ["Commercial", sale.repName],
+    ["Commercial", rep?.name ?? sale.repName],
     ["Référence client", sale.clientRef],
     ["Date de déclaration", new Date(sale.createdAt).toLocaleDateString("fr-FR")],
     ...(sale.confirmedAt ? [["Date de confirmation", new Date(sale.confirmedAt).toLocaleDateString("fr-FR")] as [string, string]] : []),
@@ -97,7 +97,9 @@ export default async function Page({ params }: { params: Promise<{ saleId: strin
             <div className="flex justify-between"><span className="text-slate-600">Montant de la vente</span><b className="tabular-nums">{fmtMAD(sale.amount)}</b></div>
             <div className="flex justify-between"><span className="text-slate-600">Commission totale (10 %)</span><b className="tabular-nums">{fmtMAD(sale.commissionTotal)}</b></div>
             <div className="flex justify-between"><span className="text-slate-600">Part du commercial (7 %)</span><b className="tabular-nums">{fmtMAD(sale.repShare)}</b></div>
-            <div className="flex justify-between"><span className="text-slate-600">Part Sellink (3 %)</span><b className="tabular-nums">{fmtMAD(sale.platformShare)}</b></div>
+            <div className="flex justify-between"><span className="text-slate-600">Part Sellink (3 % HT)</span><b className="tabular-nums">{fmtMAD(sale.platformShare)}</b></div>
+            {sale.vatAmount !== undefined && <div className="flex justify-between"><span className="text-slate-600">TVA 20 % sur la part Sellink</span><b className="tabular-nums">{fmtMAD(sale.vatAmount)}</b></div>}
+            {sale.totalDue !== undefined && <div className="flex justify-between"><span className="text-slate-600">Total commission à transférer</span><b className="tabular-nums">{fmtMAD(sale.totalDue)}</b></div>}
             <div className="flex justify-between border-t border-slate-200 pt-2 mt-2">
               <span className="font-bold">{iAmCompany ? "À verser au commercial" : "À recevoir"}</span>
               <b className="tabular-nums text-[#2563EB]">{fmtMAD(sale.repShare)}</b>
