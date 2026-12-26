@@ -1,4 +1,5 @@
 import "@/components/marketplace.css";
+import { jsonLdSafe } from "@/lib/security";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -59,8 +60,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <div className="mk">
       <div className="mk-inner">
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(crumbs) }} />
 
         <nav aria-label="Fil d'Ariane" className="mk-crumbs">
           <Link href="/agents">Agents</Link><span aria-hidden>/</span>

@@ -7,18 +7,30 @@ import { pgConfigured, pgHydrate, pgScheduleSave, pgStatus } from "./pg";
 // - en local : ./data/sellink.json (ignoré par git)
 // - sur Vercel : /tmp (éphémère — brancher Supabase pour la production réelle,
 //   voir docs/INTEGRATIONS.md et supabase/rls.sql)
-export interface ServerUser extends User { passwordHash:string; resetHash?:string; resetExp?:number }
+export interface ServerUser extends User { passwordHash:string; resetHash?:string; resetExp?:number;
+  sessionVersion?:number; totpSecret?:string; totpEnabled?:boolean; recoveryHashes?:string[];
+  oauthProviders?:{provider:string;sub:string;linkedAt:string}[] }
+export interface SessionRecord { id:string; userId:string; createdAt:string; lastSeenAt:string; uaHash:string; revokedAt?:string }
 export interface StoredDocument { id:string; ownerId:string; name:string; mime:string; size:number; sha256:string; at:string; saleId?:string }
 export interface EmailToken { id:string; userId:string; type:"verify"|"reset"; hash:string; exp:number; usedAt?:string }
-export interface ServerDB extends Omit<DB,"users"|"session"|"saved"|"savedMissions"> { users:ServerUser[]; savedBy:Record<string,string[]>; savedMissionsBy?:Record<string,string[]>; contact:{id?:string;name:string;email:string;phone?:string;accountType?:string;subject?:string;message:string;consent?:boolean;status?:string;userId?:string|null;at:string}[]; documents?:StoredDocument[]; emailTokens?:EmailToken[] }
+export interface ServerDB extends Omit<DB,"users"|"session"|"saved"|"savedMissions"> { users:ServerUser[]; savedBy:Record<string,string[]>; savedMissionsBy?:Record<string,string[]>; contact:{id?:string;name:string;email:string;phone?:string;accountType?:string;subject?:string;message:string;consent?:boolean;status?:string;userId?:string|null;at:string}[]; documents?:StoredDocument[]; emailTokens?:EmailToken[]; sessions?:SessionRecord[] }
 const uid = () => randomBytes(8).toString("hex");
 export const now = () => new Date().toISOString();
-export function hashPw(pw:string){ const s=randomBytes(16).toString("hex"); return s+":"+scryptSync(pw,s,64).toString("hex"); }
-export function checkPw(pw:string, stored:string){ const [s,h]=stored.split(":"); if(!s||!h) return false;
+// Argon2id indisponible sans dépendance native : scrypt renforcé, paramètres
+// stockés dans le hash (upgrade transparent au login via needsRehash).
+const SCRYPT={N:32768,r:8,p:1};
+export function hashPw(pw:string){ const s=randomBytes(16).toString("hex");
+  return `scrypt$${SCRYPT.N}$${SCRYPT.r}$${SCRYPT.p}$${s}$`+scryptSync(pw,s,64,{...SCRYPT,maxmem:128*1024*1024}).toString("hex"); }
+export function checkPw(pw:string, stored:string){
+  if(stored.startsWith("scrypt$")){ const [,N,r,p,s,h]=stored.split("$"); if(!s||!h) return false;
+    const a=scryptSync(pw,s,64,{N:Number(N),r:Number(r),p:Number(p),maxmem:256*1024*1024}), b=Buffer.from(h,"hex");
+    return a.length===b.length && timingSafeEqual(a,b); }
+  const [s,h]=stored.split(":"); if(!s||!h) return false; // format historique
   const a=scryptSync(pw,s,64), b=Buffer.from(h,"hex"); return a.length===b.length && timingSafeEqual(a,b); }
+export const needsRehash=(stored:string)=>!stored.startsWith(`scrypt$${SCRYPT.N}$`);
 const demoPw = () => process.env.SELLINK_DEMO_PASSWORD || randomBytes(12).toString("hex");
 function seed(): ServerDB { const pw=hashPw(demoPw()); return {
-  savedBy:{}, savedMissionsBy:{}, contact:[], applications:[], messages:[], sales:[], notifications:[], documents:[], emailTokens:[],
+  savedBy:{}, savedMissionsBy:{}, sessions:[], contact:[], applications:[], messages:[], sales:[], notifications:[], documents:[], emailTokens:[],
   users:[
    {id:"demo-co1",name:"Entreprise démo — Cosmétiques",email:"demo-entreprise@sellink.local",passwordHash:pw,role:"company",city:"Casablanca",sector:"Cosmétiques",bio:"Profil de démonstration. Remplacez-le par votre vraie entreprise après inscription.",skills:"",languages:"Français, Darija",experience:"",demo:true,emailVerified:true},
    {id:"demo-co2",name:"Entreprise démo — Agroalimentaire",email:"demo-agro@sellink.local",passwordHash:pw,role:"company",city:"Agadir",sector:"Agroalimentaire",bio:"Profil de démonstration.",skills:"",languages:"Français, Arabe",experience:"",demo:true,emailVerified:true},
@@ -48,6 +60,7 @@ export function dbReady(): Promise<void> {
     if (remote) {
       if (!remote.documents) remote.documents = [];
       if (!remote.emailTokens) remote.emailTokens = [];
+      if (!remote.sessions) remote.sessions = [];
       cache = remote;
       saveState(cache);
     }
@@ -61,7 +74,7 @@ export function dbReady(): Promise<void> {
 
 export function db(): ServerDB { if(cache) return cache;
   const stored = loadState<ServerDB>();
-  if(stored){ if(!stored.documents) stored.documents=[]; if(!stored.emailTokens) stored.emailTokens=[];
+  if(stored){ if(!stored.documents) stored.documents=[]; if(!stored.emailTokens) stored.emailTokens=[]; if(!stored.sessions) stored.sessions=[];
     cache=stored; if(prune(cache)) persist(); return cache; }
   cache=seed(); persist(); return cache; }
 
@@ -113,12 +126,36 @@ export const sessionConfigured = Boolean(process.env.SESSION_SECRET);
 if (!sessionConfigured && process.env.NODE_ENV === "production") {
   console.error("[sellink] SESSION_SECRET absent : les sessions seront invalidées à chaque redémarrage. Définissez SESSION_SECRET en production.");
 }
-export function makeSession(userId:string){ const exp=Date.now()+7*864e5; const body=`${userId}.${exp}`;
+export function makeSession(userId:string, req?:Request){ const d=db(); d.sessions??=[];
+  const user=d.users.find(u=>u.id===userId); const ver=user?.sessionVersion??0;
+  const sid=randomBytes(16).toString("hex"); const exp=Date.now()+7*864e5;
+  d.sessions.push({id:sid,userId,createdAt:now(),lastSeenAt:now(),
+    uaHash:sha(req?.headers.get("user-agent")??"")});
+  d.sessions=d.sessions.filter(x=>!x.revokedAt||Date.now()-Date.parse(x.revokedAt)<864e5);
+  const body=`${userId}.${sid}.${ver}.${exp}`;
   return body+"."+createHmac("sha256",secret).update(body).digest("hex"); }
 export function readSession(v:string|undefined): string|null { if(!v) return null;
-  const [id,exp,sig]=v.split("."); if(!id||!exp||!sig||Number(exp)<Date.now()) return null;
-  const good=createHmac("sha256",secret).update(`${id}.${exp}`).digest("hex");
-  return sig.length===good.length && timingSafeEqual(Buffer.from(sig),Buffer.from(good)) ? id : null; }
+  const parts=v.split("."); if(parts.length!==5) return null; // anciens jetons invalidés
+  const [id,sid,ver,exp,sig]=parts; if(Number(exp)<Date.now()) return null;
+  const body=`${id}.${sid}.${ver}.${exp}`;
+  const good=createHmac("sha256",secret).update(body).digest("hex");
+  if(sig.length!==good.length||!timingSafeEqual(Buffer.from(sig),Buffer.from(good))) return null;
+  const d=db(); const user=d.users.find(u=>u.id===id); if(!user) return null;
+  if(Number(ver)!==(user.sessionVersion??0)) return null;
+  const rec=(d.sessions??[]).find(x=>x.id===sid&&x.userId===id);
+  if(!rec||rec.revokedAt) return null;
+  rec.lastSeenAt=now(); return id; }
+export function revokeSession(userId:string,sid:string){ const rec=(db().sessions??[]).find(x=>x.id===sid&&x.userId===userId);
+  if(rec&&!rec.revokedAt){ rec.revokedAt=now(); return true; } return false; }
+export function revokeAllSessions(user:ServerUser){ user.sessionVersion=(user.sessionVersion??0)+1;
+  (db().sessions??[]).forEach(x=>{ if(x.userId===user.id&&!x.revokedAt) x.revokedAt=now(); }); }
+export function listSessions(userId:string,currentSid?:string){ return (db().sessions??[])
+  .filter(x=>x.userId===userId&&!x.revokedAt)
+  .map(x=>({id:x.id,createdAt:x.createdAt,lastSeenAt:x.lastSeenAt,current:x.id===currentSid})); }
+export function currentSessionId(req:Request): string|undefined { const c=req.headers.get("cookie")??"";
+  const m=c.split(";").map(s=>s.trim()).find(s=>s.startsWith(COOKIE+"="));
+  if(!m) return undefined; const parts=decodeURIComponent(m.slice(COOKIE.length+1)).split(".");
+  return parts.length===5?parts[1]:undefined; }
 export const COOKIE="sellink-session";
 export function sessionUser(req:Request): ServerUser|null { const c=req.headers.get("cookie")??"";
   const m=c.split(";").map(s=>s.trim()).find(s=>s.startsWith(COOKIE+"="));
@@ -132,17 +169,17 @@ export async function sessionUserFromCookies(): Promise<ServerUser|null> {
     return id ? db().users.find(u => u.id === id) ?? null : null;
   } catch { return null; }
 }
-export function cookieHeader(userId:string|null){ const v=userId?makeSession(userId):"";
+export function cookieHeader(userId:string|null, req?:Request){ const v=userId?makeSession(userId,req):""; if(userId) persist();
   // Secure systématique en production (Vercel, VPS, conteneur derrière TLS).
   return `${COOKIE}=${encodeURIComponent(v)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${userId?7*86400:0}${process.env.NODE_ENV === "production" || process.env.VERCEL ? "; Secure" : ""}`; }
 // Rate limit basique en mémoire (par IP + route)
 const hits=new Map<string,number[]>();
-export function rateLimited(req:Request,key:string,max=20,windowMs=60000){ const ip=(req.headers.get("x-forwarded-for")??"local").split(",")[0].trim(); if(hits.size>5000) hits.clear();
+export function rateLimited(req:Request,key:string,max=20,windowMs=60000){ const trusted=!!process.env.VERCEL||process.env.TRUST_PROXY==="1"; const ip=trusted?(req.headers.get("x-forwarded-for")??"local").split(",")[0].trim():"local"; if(hits.size>5000) hits.clear();
   const k=key+":"+ip, t=Date.now(), arr=(hits.get(k)??[]).filter(x=>t-x<windowMs); arr.push(t); hits.set(k,arr);
   return arr.length>max; }
 /** Profil destiné au navigateur : retire identifiants de connexion ET coordonnées privées. */
-export function publicProfile(u:ServerUser): User { const {passwordHash,resetHash,resetExp,email,phone,ice,rc,...rest}=u; void passwordHash; void resetHash; void resetExp; void email; void phone; void ice; void rc; return rest as User; }
-export function publicUser(u:ServerUser): User { const {passwordHash,resetHash,resetExp,...rest}=u; void passwordHash; void resetHash; void resetExp; return rest; }
+export function publicProfile(u:ServerUser): User { const {passwordHash,resetHash,resetExp,sessionVersion,totpSecret,totpEnabled,recoveryHashes,oauthProviders,email,phone,ice,rc,...rest}=u; void passwordHash; void resetHash; void resetExp; void sessionVersion; void totpSecret; void totpEnabled; void recoveryHashes; void oauthProviders; void email; void phone; void ice; void rc; return rest as User; }
+export function publicUser(u:ServerUser): User { const {passwordHash,resetHash,resetExp,sessionVersion,totpSecret,recoveryHashes,...rest}=u; void passwordHash; void resetHash; void resetExp; void sessionVersion; void totpSecret; void recoveryHashes; return rest; }
 export function view(me:ServerUser|null): DB { const d=db();
   const myMissionIds = me? d.missions.filter(m=>m.companyId===me.id).map(m=>m.id):[];
   // Vie privée : email/téléphone/ICE/RC seulement pour soi-même.
@@ -161,5 +198,5 @@ export function view(me:ServerUser|null): DB { const d=db();
          traffic: pageViewSummary() } : undefined }; }
 export function crossOrigin(req:Request){ const o=req.headers.get("origin"); if(!o) return false;
   try{ return new URL(o).host!==new URL(req.url).host; }catch{ return true; } }
-export const isAdminUser=(u:ServerUser)=>!!(process.env.SELLINK_ADMIN_EMAIL&&u.email===process.env.SELLINK_ADMIN_EMAIL.toLowerCase());
+export const isAdminUser=(u:ServerUser)=>!!(process.env.SELLINK_ADMIN_EMAIL&&!u.demo&&u.emailVerified&&u.email===process.env.SELLINK_ADMIN_EMAIL.toLowerCase());
 export const sha=(s:string)=>createHash("sha256").update(s).digest("hex");

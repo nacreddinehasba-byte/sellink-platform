@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { jsonLdSafe } from "@/lib/security";
 import "./globals.css";
 import { Nav, Footer } from "@/components/ui";
 import { Chatbot } from "@/components/chatbot-lazy";
@@ -69,8 +70,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
         />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(websiteLd) }} />
       </head>
       <body>
         <a href="#contenu" className="skip-link">Aller au contenu principal</a>

@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { commission } from "@/lib/commission";
-import { db, persist, newId, now, notify, rateLimited, sessionUser, view, checkPw, hashPw, cookieHeader, publicUser, crossOrigin, isAdminUser, dbReady } from "@/lib/server";
+import { db, persist, newId, now, notify, rateLimited, sessionUser, view, checkPw, hashPw, cookieHeader, publicUser, crossOrigin, isAdminUser, dbReady, revokeAllSessions, revokeSession, listSessions, currentSessionId } from "@/lib/server";
 import { sendEmail, saleEmail } from "@/lib/email";
+import { passwordStrength, newTotpSecret, verifyTotp, newRecoveryCodes, hashRecovery, canUnlink } from "@/lib/security";
 const str=(max:number)=>z.string().trim().min(1).max(max);
 const fmt=(n:number)=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Math.round(n))+" MAD";
 // Notification par e-mail (jamais bloquante : Resend en prod, outbox locale sinon).
@@ -33,9 +34,16 @@ const S=z.discriminatedUnion("type",[
  z.object({type:z.literal("duplicateMission"),id:str(60)}),
  z.object({type:z.literal("trackView"),missionId:str(60)}),
  z.object({type:z.literal("toggleSavedMission"),missionId:str(60)}),
- z.object({type:z.literal("changePassword"),current:str(200),next:z.string().min(8).max(200)}),
+ z.object({type:z.literal("changePassword"),current:str(200),next:z.string().min(10).max(200)}),
  z.object({type:z.literal("deleteAccount"),password:str(200)}),
  z.object({type:z.literal("exportData")}),
+ z.object({type:z.literal("listSessions")}),
+ z.object({type:z.literal("revokeSession"),id:str(60)}),
+ z.object({type:z.literal("logoutAll")}),
+ z.object({type:z.literal("totpEnroll")}),
+ z.object({type:z.literal("totpConfirm"),code:str(10)}),
+ z.object({type:z.literal("totpDisable"),password:str(200),code:str(20)}),
+ z.object({type:z.literal("unlinkProvider"),provider:str(30)}),
  z.object({type:z.literal("contact"),name:str(120),email:z.string().trim().toLowerCase().email(),message:str(3000),
   phone:z.string().trim().max(30).optional().default(""),accountType:z.enum(["entreprise","commercial","partenaire","autre"]).optional().default("autre"),
   subject:z.string().trim().max(80).optional().default("Information générale"),consent:z.boolean().optional().default(false),
@@ -155,13 +163,37 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    sales:d.sales.filter(s=>s.companyId===me.id||s.repId===me.id),
    messages:d.messages.filter(m=>m.fromId===me.id||m.toId===me.id)}); }
   case "changePassword":{ if(!checkPw(a.current,me.passwordHash)) return err("Mot de passe actuel incorrect.");
-   me.passwordHash=hashPw(a.next); notify(me.id,"Mot de passe mis à jour.","/parametres"); break; }
+   if(!passwordStrength(a.next).ok) return err("Mot de passe trop faible : 10 caractères, majuscule, minuscule et chiffre.");
+   me.passwordHash=hashPw(a.next); revokeAllSessions(me); notify(me.id,"Mot de passe mis à jour. Toutes les sessions ont été fermées.","/parametres");
+   persist(); return Response.json({ok:true,reauth:true},{headers:{"Set-Cookie":cookieHeader(null)}}); }
+  case "listSessions":{ return Response.json({sessions:listSessions(me.id,currentSessionId(req))}); }
+  case "revokeSession":{ if(!revokeSession(me.id,a.id)) return err("Session introuvable.",404); break; }
+  case "logoutAll":{ revokeAllSessions(me); persist();
+   return Response.json({ok:true},{headers:{"Set-Cookie":cookieHeader(null)}}); }
+  case "totpEnroll":{ me.totpSecret=newTotpSecret(); me.totpEnabled=false; persist();
+   return Response.json({ok:true,secret:me.totpSecret,otpauth:`otpauth://totp/Sellink:${encodeURIComponent(me.email)}?secret=${me.totpSecret}&issuer=Sellink`}); }
+  case "totpConfirm":{ if(!me.totpSecret||!verifyTotp(me.totpSecret,a.code)) return err("Code TOTP invalide.");
+   me.totpEnabled=true; const codes=newRecoveryCodes(); me.recoveryHashes=codes.map(hashRecovery);
+   persist(); return Response.json({ok:true,recoveryCodes:codes}); }
+  case "totpDisable":{ if(!checkPw(a.password,me.passwordHash)) return err("Mot de passe incorrect.",403);
+   const codeOk=me.totpSecret&&verifyTotp(me.totpSecret,a.code);
+   const recIdx=(me.recoveryHashes??[]).indexOf(hashRecovery(a.code));
+   if(!codeOk&&recIdx<0) return err("Code invalide.");
+   if(recIdx>=0) me.recoveryHashes!.splice(recIdx,1);
+   me.totpEnabled=false; me.totpSecret=undefined; me.recoveryHashes=[]; break; }
+  case "unlinkProvider":{ const methods=["password",...(me.oauthProviders??[]).map(x=>x.provider)];
+   if(!canUnlink(methods,a.provider)) return err("Impossible de retirer le dernier moyen de connexion.",409);
+   me.oauthProviders=(me.oauthProviders??[]).filter(x=>x.provider!==a.provider); break; }
   case "deleteAccount":{ if(!checkPw(a.password,me.passwordHash)) return err("Mot de passe incorrect.",403);
    const myMissionIds=d.missions.filter(m=>m.companyId===me.id).map(m=>m.id);
    d.users=d.users.filter(u=>u.id!==me.id);
    d.missions=d.missions.filter(m=>m.companyId!==me.id);
    d.applications=d.applications.filter(x=>x.repId!==me.id&&!myMissionIds.includes(x.missionId));
-   d.sales.forEach(x=>{ if(x.repId===me.id) x.repName="Compte supprimé"; });
+   d.sales.forEach(x=>{ if(x.repId===me.id) x.repName="Compte supprimé";
+     if(x.companyId===me.id){ x.clientRef="Compte supprimé"; x.evidence=""; } });
+   d.documents=(d.documents??[]).filter(x=>x.ownerId!==me.id);
+   d.emailTokens=(d.emailTokens??[]).filter(x=>x.userId!==me.id);
+   d.sessions=(d.sessions??[]).filter(x=>x.userId!==me.id);
    Object.keys(d.savedBy).forEach(k=>{ d.savedBy[k]=d.savedBy[k].filter(id=>id!==me.id); });
    if(d.savedMissionsBy) Object.keys(d.savedMissionsBy).forEach(k=>{ d.savedMissionsBy![k]=d.savedMissionsBy![k].filter(id=>!myMissionIds.includes(id)); });
    d.contact.forEach(c=>{ if(c.userId===me.id) c.userId=null; });

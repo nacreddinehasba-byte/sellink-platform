@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { jsonLdSafe } from "@/lib/security";
 import { FAQ } from "@/lib/faq";
 
 // Métadonnées + données structurées FAQPage pour /faq (la page elle-même est un
@@ -22,7 +23,7 @@ export default function FaqLayout({ children }: { children: React.ReactNode }) {
   };
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSafe(ld) }} />
       {children}
     </>
   );
