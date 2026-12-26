@@ -2,6 +2,7 @@ import { randomBytes, scryptSync, timingSafeEqual, createHmac, createHash } from
 import type { DB, User } from "./store";
 import { loadState, saveState, storageInfo, bumpPageView, pageViewSummary } from "./persist";
 import { pgConfigured, pgHydrate, pgScheduleSave, pgStatus } from "./pg";
+import { backfillSale, moneyPhase } from "./money";
 
 // Base serveur. Sans DATABASE_URL (Supabase), stockage JSON sur le serveur :
 // - en local : ./data/sellink.json (ignoré par git)
@@ -181,6 +182,14 @@ export function rateLimited(req:Request,key:string,max=20,windowMs=60000){ const
 export function publicProfile(u:ServerUser): User { const {passwordHash,resetHash,resetExp,sessionVersion,totpSecret,totpEnabled,recoveryHashes,oauthProviders,email,phone,ice,rc,...rest}=u; void passwordHash; void resetHash; void resetExp; void sessionVersion; void totpSecret; void totpEnabled; void recoveryHashes; void oauthProviders; void email; void phone; void ice; void rc; return rest as User; }
 export function publicUser(u:ServerUser): User { const {passwordHash,resetHash,resetExp,sessionVersion,totpSecret,recoveryHashes,...rest}=u; void passwordHash; void resetHash; void resetExp; void sessionVersion; void totpSecret; void recoveryHashes; return rest; }
 export function view(me:ServerUser|null): DB { const d=db();
+  // Délais argent : backfill + bascule litige après 7 jours sans décision
+  // (silence = revue de litige, jamais confirmation automatique).
+  let swept=false;
+  for(const s of d.sales){ backfillSale(s);
+    if(moneyPhase(s)==="confirmation-overdue"){ s.status="litige"; swept=true;
+      notify(s.repId,`Délai de confirmation dépassé (7 jours) : vente de ${s.amount} DH en revue de litige.`,"/dashboard");
+      notify(s.companyId,`Délai de confirmation dépassé (7 jours) : vente de ${s.amount} DH en revue de litige. Fournissez vos preuves.`,"/dashboard"); } }
+  if(swept) persist();
   const myMissionIds = me? d.missions.filter(m=>m.companyId===me.id).map(m=>m.id):[];
   // Vie privée : email/téléphone/ICE/RC seulement pour soi-même.
   const users=d.users.map(u=>{ const pub=publicUser(u);

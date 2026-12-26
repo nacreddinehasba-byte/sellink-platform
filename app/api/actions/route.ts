@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { commission } from "@/lib/commission";
+import { saleMoney, confirmDeadline, transferDeadline, returnDeadline, canReturn, moneyPhase, backfillSale } from "@/lib/money";
 import { db, persist, newId, now, notify, rateLimited, sessionUser, view, checkPw, hashPw, cookieHeader, publicUser, crossOrigin, isAdminUser, dbReady, revokeAllSessions, revokeSession, listSessions, currentSessionId } from "@/lib/server";
 import { sendEmail, saleEmail } from "@/lib/email";
 import { passwordStrength, newTotpSecret, verifyTotp, newRecoveryCodes, hashRecovery, canUnlink } from "@/lib/security";
@@ -27,6 +27,7 @@ const S=z.discriminatedUnion("type",[
  z.object({type:z.literal("disputeSale"),id:str(60)}),
  z.object({type:z.literal("declarePayment"),id:str(60)}),
  z.object({type:z.literal("confirmPayment"),id:str(60)}),
+ z.object({type:z.literal("returnSale"),id:str(60),reason:z.string().trim().max(500).default("")}),
  z.object({type:z.literal("markNotificationsRead")}),
  z.object({type:z.literal("inviteRep"),repId:str(60),missionId:str(60)}),
  z.object({type:z.literal("missionStatus"),id:str(60),status:z.enum(["publiée","en pause","fermée","archivée"])}),
@@ -62,6 +63,16 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    message:a.message,consent:true,status:"nouvelle",userId:sessionUser(req)?.id??null,at:now()});
   persist(); return Response.json({ok:true,reference}); }
  const me=sessionUser(req); if(!me) return err("Connectez-vous d'abord.",401);
+ // Enforcement délais (à chaque action authentifiée, pas de cron requis) :
+ // vente déclarée sans décision sous 7 jours -> litige (revue), jamais
+ // confirmée automatiquement. Virement en retard : signalé, jamais payé
+ // automatiquement (Sellink ne détient pas les fonds, pas d'escrow).
+ let swept=false;
+ for(const s of d.sales){ backfillSale(s);
+   if(moneyPhase(s)==="confirmation-overdue"){ s.status="litige"; swept=true;
+     notify(s.repId,`Délai de confirmation dépassé (7 jours) : vente de ${s.amount} DH en revue de litige.`,"/dashboard");
+     notify(s.companyId,`Délai de confirmation dépassé (7 jours) : vente de ${s.amount} DH en revue de litige. Fournissez vos preuves.`,"/dashboard"); } }
+ if(swept) persist();
  switch(a.type){
   case "publishMission":{ if(me.role!=="company") return err("Seules les entreprises publient des missions.",403);
    d.missions.unshift({id:newId(),companyId:me.id,companyName:me.name,title:a.title,sector:a.sector,city:a.city,description:a.description,
@@ -84,7 +95,7 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    if(!isAdmin) return err("Réservé à l'administration Sellink.",403);
    const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
    if(s.status!=="litige") return err("Seul un litige peut être tranché par l'administration.",409);
-   s.status=a.status; if(a.status==="confirmée") s.confirmedAt=now(); notify(s.repId,`Litige tranché : vente ${a.status} (${s.amount} DH).`,"/dashboard");
+   s.status=a.status; if(a.status==="confirmée"){ s.confirmedAt=now(); s.transferDeadline=transferDeadline(s.confirmedAt); s.returnDeadline=returnDeadline(s.confirmedAt); } notify(s.repId,`Litige tranché : vente ${a.status} (${s.amount} DH).`,"/dashboard");
    notify(s.companyId,`Litige tranché : vente ${a.status} (${s.amount} DH).`,"/dashboard"); break; }
   case "decideApplication":{ const app=d.applications.find(x=>x.id===a.id); if(!app) return err("Candidature introuvable.",404);
    const m=d.missions.find(x=>x.id===app.missionId);
@@ -105,7 +116,7 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    const dup=d.sales.some(s=>s.missionId===m.id&&s.repId===me.id&&s.clientRef.toLowerCase()===a.clientRef.toLowerCase()
      &&s.amount===a.amount&&s.status!=="refusée");
    if(dup) return err("Cette vente semble déjà déclarée (même client et même montant).",409);
-   const {total,rep,platform}=commission(a.amount);
+   const money=saleMoney(a.amount); const total=money.commissionTotal;
    // Preuve jointe (facultative mais recommandée) : le document doit appartenir au déclarant.
    const doc=a.documentId ? (d.documents??[]).find(x=>x.id===a.documentId&&x.ownerId===me.id) : undefined;
    const saleId=newId();
@@ -114,7 +125,7 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    if(doc) doc.saleId=saleId;
    d.sales.unshift({id:saleId,missionId:m.id,missionTitle:m.title,companyId:m.companyId,repId:me.id,repName:me.name,
     amount:a.amount,clientRef:a.clientRef,evidence:a.evidence,status:"déclarée",paymentStatus:"à payer",commissionPayer:m.commissionPayer??"entreprise",
-    commissionTotal:total,repShare:rep,platformShare:platform,createdAt:now(),ref,
+    ...money,createdAt:now(),confirmDeadline:confirmDeadline(now()),ref,
     ...(doc?{evidenceDocId:doc.id,evidenceName:doc.name}:{})});
    notify(m.companyId,`Vente déclarée par ${me.name} : ${a.amount} DH (${a.clientRef}). À confirmer.`,"/dashboard");
    mailTo(m.companyId,"declared",{saleTitle:m.title,amount:fmt(a.amount),commission:fmt(total)}); break; }
@@ -124,7 +135,7 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    const allowed:Record<string,string[]>={"déclarée":["confirmée","refusée","litige"],"confirmée":["litige"],"refusée":[],"litige":[]};
    if(!allowed[s.status].includes(a.status)) return err(`Transition impossible : vente ${s.status} → ${a.status}.`,409);
    if(a.status==="litige"&&s.paymentStatus!=="à payer") return err("Paiement déjà déclaré : litige impossible, contactez le support.",409);
-   s.status=a.status; if(a.status==="confirmée") s.confirmedAt=now(); notify(s.repId,`Vente ${a.status} : ${s.amount} DH. Commission 10% = ${s.commissionTotal} DH (votre part 7% = ${s.repShare} DH).`,"/dashboard");
+   s.status=a.status; if(a.status==="confirmée"){ s.confirmedAt=now(); s.transferDeadline=transferDeadline(s.confirmedAt); s.returnDeadline=returnDeadline(s.confirmedAt); } notify(s.repId,`Vente ${a.status} : ${s.amount} DH. Commission 10% = ${s.commissionTotal} DH (votre part 7% = ${s.repShare} DH).`,"/dashboard");
    mailTo(s.repId,a.status==="confirmée"?"confirmed":a.status==="refusée"?"refused":"disputed",{saleTitle:s.missionTitle,amount:fmt(s.amount),commission:fmt(s.commissionTotal),repShare:fmt(s.repShare),platformShare:fmt(s.platformShare)}); break; }
   case "disputeSale":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
    if(s.repId!==me.id) return err("Seul le commercial de la vente peut ouvrir un litige.",403);
@@ -133,6 +144,7 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    s.status="litige"; notify(s.companyId,`Litige ouvert par ${me.name} sur la vente de ${s.amount} DH.`,"/dashboard"); break; }
   case "declarePayment":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
    if(s.companyId!==me.id) return err("Seule l'entreprise déclare le paiement.",403);
+   if(s.commissionCancelled||s.returnedAt) return err("Retour client : commission annulée, aucun paiement dû.",409);
    if(s.status!=="confirmée") return err("La vente doit être confirmée avant le paiement.");
    if(s.paymentStatus!=="à payer") return err("Paiement déjà déclaré ou payé.",409); s.paymentStatus="paiement déclaré"; s.paymentDeclaredAt=now(); notify(s.repId,`Paiement déclaré pour la vente de ${s.amount} DH. Confirmez la réception.`,"/dashboard");
    mailTo(s.repId,"payment-declared",{saleTitle:s.missionTitle,amount:fmt(s.amount),repShare:fmt(s.repShare),platformShare:fmt(s.platformShare)}); break; }
@@ -141,6 +153,13 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    if(s.paymentStatus!=="paiement déclaré") return err("Aucun paiement déclaré pour cette vente.");
    s.paymentStatus="payée"; s.paidAt=now(); notify(s.companyId,`Réception du paiement confirmée par ${me.name} (${s.amount} DH).`,"/dashboard");
    mailTo(s.companyId,"paid",{saleTitle:s.missionTitle,amount:fmt(s.amount),commission:fmt(s.commissionTotal)}); break; }
+  case "returnSale":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
+   if(s.companyId!==me.id) return err("Seule l'entreprise déclare un retour client.",403);
+   backfillSale(s);
+   if(!canReturn(s)) return err("Retour impossible : fenêtre de 14 jours après confirmation dépassée, vente non confirmée ou déjà payée. Contactez le support.",409);
+   s.returnedAt=now(); s.returnReason=a.reason; s.commissionCancelled=true;
+   notify(s.repId,`Retour client sous 14 jours : commission annulée pour la vente de ${s.amount} DH.`,"/dashboard");
+   break; }
   case "inviteRep":{ if(me.role!=="company") return err("Seules les entreprises invitent des commerciaux.",403);
    const m=d.missions.find(x=>x.id===a.missionId&&x.companyId===me.id); if(!m) return err("Mission introuvable ou pas à vous.",404);
    const rep=d.users.find(u=>u.id===a.repId&&u.role==="rep"); if(!rep) return err("Commercial introuvable.",404);

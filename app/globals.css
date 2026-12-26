@@ -186,8 +186,11 @@
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
     border-radius: 0.9rem; padding: 0.72rem 1.2rem; font-weight: 700; font-size: 0.95rem;
-    line-height: 1.2; transition: all var(--dur-fast); cursor: pointer;
-    white-space: nowrap; max-width: 100%; text-align: center;
+    line-height: 1.25; transition: all var(--dur-fast); cursor: pointer;
+    /* Mobile 320-430px : un libellé long (« Créer mon compte entreprise »)
+       passe à la ligne dans le bouton au lieu de déborder à droite. */
+    white-space: normal; overflow-wrap: break-word; min-width: 0;
+    max-width: 100%; text-align: center;
   }
   .btn:active { transform: translateY(1px) scale(0.99); }
   .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
@@ -461,3 +464,19 @@
 .hover\:bg-orange-50:hover { background-color: rgba(249, 115, 22, 0.12); }
 .hover\:bg-red-50:hover { background-color: rgba(239, 68, 68, 0.12); }
 .hover\:bg-blue-50:hover { background-color: rgba(96, 165, 250, 0.12); }
+
+/* ---------- Auth (inscription / connexion) : uniformité mobile 320-430px ---------- */
+.auth-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+.auth-actions .btn { flex: 1 1 auto; min-height: 2.75rem; }
+@media (max-width: 479px) {
+  .auth-actions { flex-direction: column-reverse; }
+  .auth-actions .btn { width: 100%; flex: none; }
+}
+.auth-error {
+  margin-top: 1rem; border-radius: 0.9rem; padding: 0.65rem 0.85rem;
+  font-size: 0.875rem; font-weight: 600; line-height: 1.45;
+  color: #fca5a5; background: rgba(220, 38, 38, 0.12);
+  border: 1px solid rgba(220, 38, 38, 0.35); overflow-wrap: anywhere;
+}
+.auth-card { min-width: 0; overflow-wrap: break-word; }
+.auth-card input, .auth-card select, .auth-card textarea { min-width: 0; max-width: 100%; }

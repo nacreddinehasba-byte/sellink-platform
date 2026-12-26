@@ -25,8 +25,15 @@ Pour activer les boutons « Démo entreprise » / « Démo commercial » de la p
 Connexion, démarre le serveur avec un mot de passe démo connu :
 
 ```bash
-SESSION_SECRET=dev-secret-local SELLINK_DEMO_PASSWORD=demo-sellink-2026 npm run dev
+SESSION_SECRET="dev-secret-local" SELLINK_DEMO_PASSWORD="Demo-Sellink-2026" npm run dev
 ```
+
+Comptes démo (mot de passe public approuvé pour la soutenance) :
+`demo-entreprise@sellink.local` et `demo-commercial@sellink.local`, mot de passe
+`Demo-Sellink-2026` — connexion par email sur `/connexion` ou boutons démo.
+Sur Vercel : Settings → Environment Variables → `SELLINK_DEMO_PASSWORD` =
+`Demo-Sellink-2026` (Production) → Redeploy. Sans cette variable, la démo est
+fermée côté serveur (403) et les comptes démo ne peuvent pas se connecter.
 
 `SESSION_SECRET` évite que les sessions soient invalidées à chaque rechargement
 du serveur en développement (sans lui, un secret aléatoire est généré au

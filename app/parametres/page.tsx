@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useDB, useLocale, Empty, Avatar, Toast, Skeleton, fmtDate, LOCAL_STORAGE_KEYS } from "@/components/ui";
+import { useDB, Empty, Avatar, Toast, Skeleton, fmtDate, LOCAL_STORAGE_KEYS } from "@/components/ui";
 import { profileCompletion, MOROCCAN_CITIES, SECTORS } from "@/lib/store";
 import "@/components/dashboard.css";
 import { User, Lock, Database, AlertTriangle, Download, Eraser, Save, CheckCircle2, Circle, ShieldCheck, Mail, MapPin, Building2 } from "lucide-react";

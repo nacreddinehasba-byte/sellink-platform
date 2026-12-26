@@ -12,15 +12,15 @@ async function call(path,{method="GET",body,cookie,ip=FAKE_IP}={}){
 const text=(html)=>html.replace(/&#x27;|&#39;/g,"'").replace(/&amp;/g,"&");
 const stamp=Date.now();
 const co=await call("/api/auth/register",{method:"POST",body:{role:"company",name:"Test Entreprise "+stamp,
- email:`co${stamp}@test.ma`,password:"motdepasse-test-1",city:"Casablanca",sector:"Cosmétiques",bio:"Test",skills:"",languages:"Français",experience:"",phone:"+212612345678",ice:"001122334455667",rc:"123456"}});
+ email:`co${stamp}@test.ma`,password:"Montagne7Riviere",city:"Casablanca",sector:"Cosmétiques",bio:"Test",skills:"",languages:"Français",experience:"",phone:"+212612345678",ice:"001122334455667",rc:"123456"}});
 ok("register company + session cookie",co.status===200&&!!co.cookie&&co.data.session);
 const rep=await call("/api/auth/register",{method:"POST",body:{role:"rep",name:"Test Commercial "+stamp,
- email:`rep${stamp}@test.ma`,password:"motdepasse-test-1",city:"Rabat",sector:"Cosmétiques",bio:"Test",skills:"Prospection",languages:"Darija, Français",experience:"3 ans",phone:"0612345678"}});
+ email:`rep${stamp}@test.ma`,password:"Montagne7Riviere",city:"Rabat",sector:"Cosmétiques",bio:"Test",skills:"Prospection",languages:"Darija, Français",experience:"3 ans",phone:"0612345678"}});
 ok("register rep",rep.status===200&&rep.data.session);
 const badPhone=await call("/api/auth/register",{method:"POST",body:{role:"rep",name:"Bad Phone",
- email:`bad${stamp}@test.ma`,password:"motdepasse-test-1",city:"Rabat",sector:"X",phone:"+33612345678"}});
+ email:`bad${stamp}@test.ma`,password:"Montagne7Riviere",city:"Rabat",sector:"X",phone:"+33612345678"}});
 ok("reject non-Moroccan phone",badPhone.status===400);
-const dup=await call("/api/auth/register",{method:"POST",body:{role:"rep",name:"Dup",email:`rep${stamp}@test.ma`,password:"motdepasse-test-1",city:"Rabat",sector:"X"}});
+const dup=await call("/api/auth/register",{method:"POST",body:{role:"rep",name:"Dup",email:`rep${stamp}@test.ma`,password:"Montagne7Riviere",city:"Rabat",sector:"X"}});
 ok("duplicate email rejected",dup.status===409);
 const pub=await call("/api/actions",{method:"POST",cookie:co.cookie,body:{type:"publishMission",title:"Mission test "+stamp,sector:"Cosmétiques",city:"Casablanca",description:"Vendre aux boutiques."}});
 const mission=pub.data.missions?.find(m=>m.title.includes(String(stamp)));
@@ -61,7 +61,7 @@ const paid=await call("/api/actions",{method:"POST",cookie:rep.cookie,body:{type
 ok("rep confirms receipt -> payée",paid.status===200&&paid.data.sales[0].paymentStatus==="payée");
 const invite=await call("/api/actions",{method:"POST",cookie:co.cookie,body:{type:"inviteRep",repId:rep.data.session,missionId:mission.id}});
 ok("company invites rep",invite.status===200);
-const login=await call("/api/auth/login",{method:"POST",body:{email:`co${stamp}@test.ma`,password:"motdepasse-test-1"}});
+const login=await call("/api/auth/login",{method:"POST",body:{email:`co${stamp}@test.ma`,password:"Montagne7Riviere"}});
 ok("login works",login.status===200&&login.data.session===co.data.session);
 const badLogin=await call("/api/auth/login",{method:"POST",body:{email:`co${stamp}@test.ma`,password:"wrong-password"}});
 ok("bad login rejected",badLogin.status===401);
@@ -80,7 +80,7 @@ ok("company pauses mission",pause.status===200&&pause.data.missions.find(m=>m.id
 const pubPaused=await call("/api/data");
 ok("paused mission hidden from public",!pubPaused.data.missions.some(m=>m.id===mission.id));
 const rep2=await call("/api/auth/register",{method:"POST",body:{role:"rep",name:"Test Rep2 "+stamp,
- email:`rep2${stamp}@test.ma`,password:"motdepasse-test-1",city:"Fès",sector:"Cosmétiques"}});
+ email:`rep2${stamp}@test.ma`,password:"Montagne7Riviere",city:"Fès",sector:"Cosmétiques"}});
 const applyPaused=await call("/api/actions",{method:"POST",cookie:rep2.cookie,body:{type:"apply",missionId:mission.id,message:"x"}});
 ok("cannot apply to paused mission",applyPaused.status===409);
 const wrongPause=await call("/api/actions",{method:"POST",cookie:rep.cookie,body:{type:"missionStatus",id:mission.id,status:"publiée"}});
@@ -93,22 +93,22 @@ const exp=await call("/api/actions",{method:"POST",cookie:rep.cookie,body:{type:
 ok("export own data",exp.status===200&&exp.data.profile.email===`rep${stamp}@test.ma`&&exp.data.sales.length===1);
 const delBad=await call("/api/actions",{method:"POST",cookie:rep2.cookie,body:{type:"deleteAccount",password:"wrong-password"}});
 ok("delete with wrong password rejected",delBad.status===403);
-const del=await call("/api/actions",{method:"POST",cookie:rep2.cookie,body:{type:"deleteAccount",password:"motdepasse-test-1"}});
+const del=await call("/api/actions",{method:"POST",cookie:rep2.cookie,body:{type:"deleteAccount",password:"Montagne7Riviere"}});
 ok("delete account works",del.status===200&&del.data.deleted===true);
 const afterDel=await call("/api/data",{cookie:rep2.cookie});
 ok("deleted session no longer valid",!afterDel.data.session);
 for(const route of ["/","/missions","/commerciaux","/entreprises","/comment-ca-marche","/faq","/contact","/conditions","/confidentialite","/connexion","/inscription","/dashboard","/messages","/parametres","/a-propos","/tarifs","/aide"]){
  const r=await fetch(BASE+route); ok("route "+route+" 200",r.status===200); }
 // Registration 2.0
-const regCo=await call("/api/auth/register",{method:"POST",body:{role:"company",name:"Reg2 Entreprise "+stamp,email:`reg2co${stamp}@test.ma`,password:"motdepasse-test-1",city:"Agadir",sector:"Tourisme",phone:"+212661234567",contactName:"Sara Test",position:"DG",products:"Circuits",targetCities:"Agadir, Marrakech",marketingConsent:false}});
+const regCo=await call("/api/auth/register",{method:"POST",body:{role:"company",name:"Reg2 Entreprise "+stamp,email:`reg2co${stamp}@test.ma`,password:"Montagne7Riviere",city:"Agadir",sector:"Tourisme",phone:"+212661234567",contactName:"Sara Test",position:"DG",products:"Circuits",targetCities:"Agadir, Marrakech",marketingConsent:false}});
 ok("reg2 company full profile",regCo.status===200&&regCo.data.users?.some(u=>u.contactName==="Sara Test"&&u.emailVerified===false));
-const regRep=await call("/api/auth/register",{method:"POST",body:{role:"rep",name:"Reg2 Commercial",email:`reg2rep${stamp}@test.ma`,password:"motdepasse-test-1",city:"Tanger",sector:"Automobile",title:"Commercial terrain",skills:"Prospection, Closing",languages:"Darija, Français, Espagnol",experience:"3–5 ans",preferences:"Terrain · Flexible"}});
+const regRep=await call("/api/auth/register",{method:"POST",body:{role:"rep",name:"Reg2 Commercial",email:`reg2rep${stamp}@test.ma`,password:"Montagne7Riviere",city:"Tanger",sector:"Automobile",title:"Commercial terrain",skills:"Prospection, Closing",languages:"Darija, Français, Espagnol",experience:"3–5 ans",preferences:"Terrain · Flexible"}});
 ok("reg2 rep full profile",regRep.status===200&&regRep.data.users?.some(u=>u.title==="Commercial terrain"));
 const weak=await call("/api/auth/register",{method:"POST",body:{role:"rep",name:"Weak",email:`weak${stamp}@test.ma`,password:"court",city:"Rabat",sector:"X"}});
 ok("weak password rejected",weak.status===400);
-const badEmail=await call("/api/auth/register",{method:"POST",body:{role:"rep",name:"Bad Email",email:"pas-un-email",password:"motdepasse-test-1",city:"Rabat",sector:"X"}});
+const badEmail=await call("/api/auth/register",{method:"POST",body:{role:"rep",name:"Bad Email",email:"pas-un-email",password:"Montagne7Riviere",city:"Rabat",sector:"X"}});
 ok("invalid email rejected",badEmail.status===400);
-const badRole=await call("/api/auth/register",{method:"POST",body:{role:"admin",name:"Bad Role",email:`role${stamp}@test.ma`,password:"motdepasse-test-1",city:"Rabat",sector:"X"}});
+const badRole=await call("/api/auth/register",{method:"POST",body:{role:"admin",name:"Bad Role",email:`role${stamp}@test.ma`,password:"Montagne7Riviere",city:"Rabat",sector:"X"}});
 ok("invalid role rejected",badRole.status===400);
 const page=await fetch(BASE+"/inscription"); const html=await page.text();
 ok("inscription page 200 + gratuite",page.status===200&&html.includes("Inscription gratuite"));
@@ -221,19 +221,19 @@ ok("anonymous view leaks no email/contactName/isAdmin",anonData.data.users.every
 const sitemap=await (await fetch(BASE+"/sitemap.xml")).text();
 ok("sitemap uses production URL",sitemap.includes("sellink-platform.vercel.app")&&!sitemap.includes("localhost"));
 const homeHeaders=await fetch(BASE+"/");
-ok("security headers CSP+HSTS",!!homeHeaders.headers.get("content-security-policy")&&!!homeHeaders.headers.get("strict-transport-security"));
+ok("security headers CSP nonce+HSTS",/nonce-/.test(homeHeaders.headers.get("content-security-policy")||"")&&!(homeHeaders.headers.get("content-security-policy")||"").includes("script-src 'self' 'unsafe-inline'")&&!!homeHeaders.headers.get("strict-transport-security"));
 
-const demoCo=await call("/api/auth/demo",{method:"POST",body:{role:"company"}});
+const demoCo=await call("/api/auth/demo",{method:"POST",body:{role:"company",password:process.env.SELLINK_DEMO_PASSWORD||"Demo-Sellink-2026"}});
 ok("demo company login labelled + seeded sale/payment",demoCo.status===200&&demoCo.data.users.find(u=>u.id===demoCo.data.session)?.demo===true&&demoCo.data.sales.some(x=>x.id==="demo-sale1"&&x.paymentStatus==="à payer"&&x.repShare===700));
-const demoRep=await call("/api/auth/demo",{method:"POST",body:{role:"rep"}});
+const demoRep=await call("/api/auth/demo",{method:"POST",body:{role:"rep",password:process.env.SELLINK_DEMO_PASSWORD||"Demo-Sellink-2026"}});
 ok("demo rep login + application/message/notification",demoRep.status===200&&demoRep.data.applications.some(a=>a.id==="demo-app1")&&demoRep.data.messages.length>=1&&demoRep.data.notifications.length>=1);
 const dashSrc=await (await fetch(BASE+"/dashboard")).text();
 ok("dashboard page serves",dashSrc.includes("Sellink"));
 import {readFileSync as rf2, readdirSync} from "fs";
 const dashCode=rf2("app/dashboard/page.tsx","utf8"), navCode=rf2("components/ui.tsx","utf8"), loginCode=rf2("app/connexion/LoginClient.tsx","utf8")+rf2("app/connexion/page.tsx","utf8");
-ok("paiements section + 15d deadline + next actions + checklist",dashCode.includes('id="paiements"')&&dashCode.includes("15 jours")&&dashCode.includes("Prochaines actions")&&dashCode.includes("Votre parcours Sellink"));
+ok("paiements section + 15d deadline + next actions + checklist",dashCode.includes('id="paiements"')&&dashCode.includes("15 jours")&&dashCode.includes("dash.nextActions")&&dashCode.includes("Votre parcours Sellink"));
 ok("nav paiements + mobile logged-in menu",navCode.includes("/dashboard#paiements")&&navCode.includes("Espace entreprise"));
-ok("login demo buttons documented (mot de passe via env)",loginCode.includes("Démo entreprise")&&loginCode.includes("Démo commercial")&&loginCode.includes("demoPassword"));
+ok("login demo buttons documented (mot de passe via env)",loginCode.includes("auth.demoCompany")&&loginCode.includes("auth.demoRep")&&loginCode.includes("demoPassword"));
 
 /* ===================== P0 : persistance, e-mails, preuves ===================== */
 import { DatabaseSync } from "node:sqlite";
@@ -264,7 +264,7 @@ ok("health : volumétrie", typeof health.data.data?.users === "number" && typeof
 
 // --- Inscription : e-mails de bienvenue + vérification réellement produits
 const newEmail = `verif${stamp}@test.ma`;
-const fresh = await call("/api/auth/register", { method: "POST", ip: P0_IP, body: { role: "rep", name: "Test Vérif " + stamp, email: newEmail, password: "motdepasse-test-1", city: "Rabat", sector: "Cosmétiques", phone: "0612345678" } });
+const fresh = await call("/api/auth/register", { method: "POST", ip: P0_IP, body: { role: "rep", name: "Test Vérif " + stamp, email: newEmail, password: "Montagne7Riviere", city: "Rabat", sector: "Cosmétiques", phone: "0612345678" } });
 ok("inscription : compte créé non vérifié", fresh.status === 200 && fresh.data.users.find(u => u.email === newEmail)?.emailVerified === false);
 const mails = outboxFor(newEmail);
 ok("e-mails bienvenue + vérification envoyés", mails.length >= 2 && mails.some(m => m.tag === "verification") && mails.some(m => m.tag === "bienvenue"));
@@ -281,13 +281,13 @@ const forgot = await call("/api/auth/reset", { method: "POST", body: { email: ne
 ok("demande de réinitialisation acceptée", forgot.status === 200);
 const rToken = tokenFrom(outboxFor(newEmail).find(m => m.tag === "reset"), "reset");
 ok("e-mail de réinitialisation : jeton reçu", typeof rToken === "string" && rToken.length >= 32);
-const changed = await call("/api/auth/reset", { method: "PUT", body: { token: rToken, password: "nouveau-mot-de-passe-2" } });
+const changed = await call("/api/auth/reset", { method: "PUT", body: { token: rToken, password: "NouvelleMontagne8" } });
 ok("mot de passe réinitialisé via le lien", changed.status === 200);
-const relogin = await call("/api/auth/login", { method: "POST", body: { email: newEmail, password: "nouveau-mot-de-passe-2" } });
+const relogin = await call("/api/auth/login", { method: "POST", body: { email: newEmail, password: "NouvelleMontagne8" } });
 ok("connexion avec le nouveau mot de passe", relogin.status === 200 && !!relogin.cookie);
-const oldPw = await call("/api/auth/login", { method: "POST", body: { email: newEmail, password: "motdepasse-test-1" } });
+const oldPw = await call("/api/auth/login", { method: "POST", body: { email: newEmail, password: "Montagne7Riviere" } });
 ok("ancien mot de passe refusé", oldPw.status === 401);
-const replay = await call("/api/auth/reset", { method: "PUT", body: { token: rToken, password: "encore-un-autre-mdp-3" } });
+const replay = await call("/api/auth/reset", { method: "PUT", body: { token: rToken, password: "AutreMontagne9x" } });
 ok("jeton de réinitialisation à usage unique", replay.status === 400);
 
 // --- Preuves de vente : dépôt réel, contrôles de format et de taille, accès restreint
@@ -615,7 +615,7 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
   ok("le reçu est en noindex", recuHtml.includes("noindex"));
 
   // Un utilisateur hors de la vente ne doit pas voir le reçu
-  const outsiderReg = await call("/api/auth/register", { method: "POST", body: { role: "company", name: "Tiers " + stamp, email: `tiers${stamp}@test.local`, password: "motdepasse-tiers", city: "Rabat", sector: "Cosmétiques" } });
+  const outsiderReg = await call("/api/auth/register", { method: "POST", body: { role: "company", name: "Tiers " + stamp, email: `tiers${stamp}@test.local`, password: "Montagne7Riviere", city: "Rabat", sector: "Cosmétiques" } });
   const outsider = await fetch(BASE + `/facture/${target?.id ?? "none"}`, { headers: { cookie: outsiderReg.cookie ?? "" } });
   const outsiderHtml = text(await outsider.text());
   ok("un tiers ne peut pas ouvrir le reçu",

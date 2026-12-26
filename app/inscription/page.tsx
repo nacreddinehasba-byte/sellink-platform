@@ -18,7 +18,7 @@ const init:F={name:"",firstName:"",lastName:"",email:"",phone:"",city:"Casablanc
 function Field({label,children}:{label:string;children:React.ReactNode}){return <div><label className="block mb-1">{label}{children}</label></div>;}
 function Chips({options,value,onChange,label}:{options:string[];value:string[];onChange:(v:string[])=>void;label:string}){
  return <fieldset><legend className="text-sm font-semibold text-slate-700 mb-2">{label}</legend><div className="flex flex-wrap gap-2">
- {options.map(o=>{const on=value.includes(o);return <button type="button" key={o} aria-pressed={on} onClick={()=>onChange(on?value.filter(x=>x!==o):[...value,o])} className={`rounded-full border px-3 py-1.5 text-sm transition ${on?"bg-[#2563EB] text-white border-[#2563EB]":"bg-white hover:border-[#2563EB]"}`}>{o}</button>;})}
+ {options.map(o=>{const on=value.includes(o);return <button type="button" key={o} aria-pressed={on} onClick={()=>onChange(on?value.filter(x=>x!==o):[...value,o])} className={`rounded-full border px-3 py-1.5 text-sm transition max-w-full whitespace-normal break-words text-start ${on?"bg-[#2563EB] text-white border-[#2563EB]":"bg-white hover:border-[#2563EB]"}`}>{o}</button>;})}
  </div></fieldset>;}
 export default function Page(){
  const {auth}=useDB(); const {loc}=useLocale(); const t=T[loc];
@@ -70,7 +70,7 @@ export default function Page(){
   ?[["Entreprise",s("name")],["Email",s("email")],["Téléphone",s("phone")],["Ville",s("city")],["Secteur",s("sector")],["Contact",`${s("contactFirst")} ${s("contactLast")}`],["Produits / services",s("products")]]
   :[["Nom",`${s("firstName")} ${s("lastName")}`],["Email",s("email")],["Téléphone",s("phone")],["Ville",s("city")],["Titre",s("title")],["Expérience",s("experience")],["Compétences",arr("skills").join(", ")],["Langues",arr("languages").join(", ")]];
  const review=<div className="grid gap-4">
-  <dl className="divide-y divide-slate-100">{reviewRows.filter(([,v])=>v.trim()).map(([k,v])=><div key={k} className="flex justify-between gap-4 py-2 text-sm"><dt className="text-slate-500">{k}</dt><dd className="font-medium text-end">{v}</dd></div>)}</dl>
+  <dl className="divide-y divide-slate-100">{reviewRows.filter(([,v])=>v.trim()).map(([k,v])=><div key={k} className="flex flex-wrap justify-between gap-x-4 gap-y-0.5 py-2 text-sm min-w-0"><dt className="text-slate-500 shrink-0">{k}</dt><dd className="font-medium text-end break-all min-w-0">{v}</dd></div>)}</dl>
   <label className="flex gap-2 text-sm font-normal"><input type="checkbox" checked={terms} onChange={e=>setTerms(e.target.checked)}/>{t.terms}</label>
   <p className="text-xs text-slate-500"><Link className="underline" href="/conditions">Conditions</Link> · <Link className="underline" href="/confidentialite">Confidentialité</Link></p>
   <label className="flex gap-2 text-sm font-normal"><input type="checkbox" checked={!!f.marketing} onChange={e=>set("marketing",e.target.checked)}/>{t.marketing}</label></div>;
@@ -115,15 +115,15 @@ export default function Page(){
     <Field label="Mode de travail"><select className="input mt-1" value={s("workMode")} onChange={e=>set("workMode",e.target.value)}>{["Terrain","Remote","Hybride"].map(x=><option key={x}>{x}</option>)}</select></Field>
     <Field label="Disponibilité"><select className="input mt-1" value={s("availability")} onChange={e=>set("availability",e.target.value)}>{["Temps plein","Temps partiel","Flexible"].map(x=><option key={x}>{x}</option>)}</select></Field></div></div>;
   if(step===4)return passwordStep; return review;}
- if(done)return <div className="max-w-xl mx-auto px-4 py-16"><div className="card p-8 text-center">
+ if(done)return <div className="max-w-xl mx-auto px-4 py-10 sm:py-16"><div className="card auth-card p-5 sm:p-8 text-center">
   <span className="mx-auto w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 grid place-items-center"><Check size={28}/></span>
   <h1 className="text-2xl font-extrabold mt-4">{role==="company"?t.welcomeCo:t.welcomeRep}</h1>
   <p className="text-slate-600 mt-2">{role==="company"?t.welcomeCoD:t.welcomeRepD}</p>
   <p className="text-sm bg-amber-50 border border-amber-200 rounded-xl p-3 mt-5 text-start">{t.verify}</p>
-  <div className="flex flex-wrap gap-3 justify-center mt-6">
+  <div className="auth-actions justify-center">
    <Link href={role==="company"?"/dashboard":"/missions"} className="btn btn-p">{role==="company"?t.goCo:t.goRep}</Link>
    <Link href="/parametres" className="btn btn-o">Compléter mon profil</Link></div></div></div>;
- return <div className="container-x py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_1.minmax(0,1fr)] gap-8 items-stretch">
+ return <div className="container-x pt-6 pb-28 sm:pt-8 lg:py-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-6 sm:gap-8 items-stretch min-w-0">
   <aside className="hidden lg:flex flex-col justify-between rounded-[1.75rem] hero-bg text-white p-10 relative overflow-hidden">
    <div><p className="font-extrabold text-2xl">Sell<span className="text-emerald-300">ink</span></p>
    <h1 className="text-4xl font-extrabold leading-tight mt-10">{t.headline}</h1><p className="text-blue-100 mt-4">{t.sub}</p>
@@ -133,20 +133,20 @@ export default function Page(){
     <li className="flex gap-3"><ShieldCheck className="text-emerald-300 shrink-0" size={20}/>{t.b3}</li></ul></div>
    <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mt-10"><p className="font-semibold">{t.free}</p>
    <p className="text-sm text-blue-100 mt-2">7% commercial · 3% Sellink. Une vente confirmée = vente déclarée par le commercial, puis confirmée par l'entreprise.</p></div></aside>
-  <section className="card p-6 sm:p-8" aria-label="Inscription">
+  <section className="card auth-card p-5 sm:p-8 min-w-0" aria-label="Inscription">
    <p className="lg:hidden font-extrabold text-xl mb-4">Sell<span className="text-[#2563EB]">ink</span></p>
    {role&&<div className="mb-6"><div className="flex justify-between text-xs text-slate-500 mb-2"><span>{t.step} {step+1} {t.of} {total}</span><span>{role==="company"?t.co:t.rep}</span></div>
    <div className="h-2 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-valuenow={step+1} aria-valuemin={1} aria-valuemax={total}>
    <div className="h-full bg-[#2563EB] rounded-full transition-all motion-reduce:transition-none" style={{width:`${(step+1)/total*100}%`}}/></div></div>}
    <h2 className="text-xl font-extrabold mb-5">{!role?t.free.split(".")[0]+".":step===total-1?t.review:""}</h2>
    {stepBody()}
-   {touched&&stepError()&&<p role="alert" className="text-red-600 text-sm mt-4">{stepError()}</p>}
-   {err&&<p role="alert" className="text-red-600 text-sm mt-4">{err}</p>}
-   {role&&<div className="flex gap-3 mt-7">
+   {touched&&stepError()&&<p role="alert" className="auth-error">{stepError()}</p>}
+   {err&&<p role="alert" className="auth-error">{err}</p>}
+   {role&&<div className="auth-actions">
     <button type="button" className="btn btn-o" onClick={()=>{setTouched(false);setErr("");if(step===0)setRole(null);else setStep(step-1);}}><ArrowLeft size={16} className="rtl:rotate-180"/>{t.back}</button>
     {step<total-1
-     ?<button type="button" className="btn btn-p ms-auto" onClick={()=>{setTouched(true);if(!stepError()){setTouched(false);setStep(step+1);}}}>{t.next}<ArrowRight size={16} className="rtl:rotate-180"/></button>
-     :<button type="button" disabled={busy} className="btn btn-p ms-auto disabled:opacity-60" onClick={submit}>{busy?"…":role==="company"?t.createCo:t.createRep}</button>}
+     ?<button type="button" className="btn btn-p" onClick={()=>{setTouched(true);if(!stepError()){setTouched(false);setStep(step+1);}}}>{t.next}<ArrowRight size={16} className="rtl:rotate-180"/></button>
+     :<button type="button" disabled={busy} className="btn btn-p disabled:opacity-60" onClick={submit}>{busy?"…":role==="company"?t.createCo:t.createRep}</button>}
    </div>}
    <p className="text-sm text-slate-500 mt-6"><Link className="text-[#2563EB] font-semibold" href="/connexion">{t.login}</Link></p>
   </section></div>;
