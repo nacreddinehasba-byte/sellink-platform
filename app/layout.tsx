@@ -6,6 +6,7 @@ import { Nav, Footer } from "@/components/ui";
 import { Chatbot } from "@/components/chatbot-lazy";
 import { SitePolish } from "@/components/cinematic";
 import { PageTracker } from "@/components/page-tracker";
+import { I18nDom } from "@/components/i18n-dom";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sellink-platform.vercel.app"),
@@ -77,6 +78,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <a href="#contenu" className="skip-link">Aller au contenu principal</a>
+        <I18nDom />
         <Nav />
         <main id="contenu" className="min-h-[70vh]">{children}</main>
         <Footer />
