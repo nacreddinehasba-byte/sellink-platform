@@ -31,7 +31,7 @@ export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(
   {a.traffic && (
     <section className="card p-5 mt-6" aria-labelledby="trafic-h">
       <div className="flex flex-wrap items-baseline gap-3">
-        <h2 id="trafic-h" className="font-extrabold text-xl inline-flex items-center gap-2"><TrendingUp size={19} className="text-[#2563EB]" />Trafic</h2>
+        <h2 id="trafic-h" className="font-extrabold text-xl inline-flex items-center gap-2"><TrendingUp size={19} className="text-[#FB923C]" />Trafic</h2>
         <p className="text-xs text-slate-500">Compteur interne : aucune adresse IP, aucun cookie, aucun identifiant conservé.</p>
       </div>
       {a.traffic.available ? (
@@ -57,14 +57,14 @@ export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(
       ) : <p className="text-sm text-slate-500 mt-2">Compteur indisponible : le stockage SQLite n'est pas actif sur cette instance.</p>}
     </section>
   )}
-  <h2 className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><Users size={19} className="text-[#2563EB]" />Utilisateurs</h2>
+  <h2 className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><Users size={19} className="text-[#FB923C]" />Utilisateurs</h2>
   <div className="card mt-3 overflow-x-auto"><table className="table-sellink">
    <thead><tr><th>Nom</th><th>Rôle</th><th>Ville</th><th>Secteur</th><th>Vérification</th></tr></thead>
    <tbody>{a.users.filter(u=>match(u.name+u.city+u.sector+u.role)).map(u=><tr key={u.id}>
     <td className="font-semibold">{u.name} {u.demo&&<Demo/>}</td><td>{u.role==="company"?"Entreprise":"Agent"}</td>
     <td>{u.city}</td><td>{u.sector}</td><td><span className={`badge ${u.verificationStatus==="verified"?"badge-green":"badge-gray"}`}>{u.verificationStatus??"non vérifié"}</span></td></tr>)}
    {a.users.length===0&&<tr><td colSpan={5} className="text-slate-500">Aucun utilisateur.</td></tr>}</tbody></table></div>
-  <h2 className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><Briefcase size={19} className="text-[#2563EB]" />Missions</h2>
+  <h2 className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><Briefcase size={19} className="text-[#FB923C]" />Missions</h2>
   <div className="space-y-3 mt-3">{a.missions.filter(m=>match(m.title+m.companyName+m.city)).map(m=>
    <div key={m.id} className="card p-4 flex flex-wrap items-center gap-3">
     <div className="grow min-w-56"><p className="font-bold">{m.title} {m.demo&&<Demo/>}</p>
@@ -74,7 +74,7 @@ export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(
      ?<button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("adminMissionStatus",{id:m.id,status:"en pause"})}>Mettre en pause</button>
      :<button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("adminMissionStatus",{id:m.id,status:"publiée"})}>Republier</button>}
    </div>)}</div>
-  <h2 className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><Wallet size={19} className="text-[#2563EB]" />Ventes et litiges</h2>
+  <h2 className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><Wallet size={19} className="text-[#FB923C]" />Ventes et litiges</h2>
   <div className="space-y-3 mt-3">{a.sales.filter(s=>match(s.missionTitle+s.repName+s.status)).map(s=>
    <div key={s.id} className="card p-4 flex flex-wrap items-center gap-3">
     <div className="grow min-w-56"><p className="font-bold">{s.missionTitle}</p>
@@ -84,7 +84,7 @@ export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(
     <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("adminResolveSale",{id:s.id,status:"refusée"})}>Trancher : refusée</button></>}
    </div>)}
    {a.sales.length===0&&<Empty text="Aucune vente enregistrée pour le moment."/>}</div>
-  <h2 className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><LifeBuoy size={19} className="text-[#2563EB]" />Demandes support</h2>
+  <h2 className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><LifeBuoy size={19} className="text-[#FB923C]" />Demandes support</h2>
   <div className="space-y-2 mt-3">{a.contact.map((c,i)=>
    <div key={c.id??i} className="card p-4 text-sm flex flex-wrap gap-3"><span className="font-bold">{c.id}</span>
    <span>{c.subject}</span><StatusBadge status={c.status??"nouvelle"}/><span className="text-slate-500">{c.at?fmtDate(c.at):""}</span></div>)}

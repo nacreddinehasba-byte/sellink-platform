@@ -30,11 +30,11 @@ export default function Page(){ const {loc}=useLocale(); const t=H[loc];
  </section>
  <section className="mt-12"><h2 className="text-2xl font-extrabold">Nos valeurs</h2>
   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-5">{values.map(([v,d])=><article key={v} className="card p-5">
-   <h3 className="font-bold text-[#2563EB]">{v}</h3><p className="text-sm text-slate-600 mt-2">{d}</p></article>)}</div></section>
+   <h3 className="font-bold text-[#FB923C]">{v}</h3><p className="text-sm text-slate-600 mt-2">{d}</p></article>)}</div></section>
  <section className="card p-8 mt-12"><h2 className="text-2xl font-extrabold">Un modèle basé sur la vente confirmée</h2>
   <p className="text-slate-600 mt-3">Inscription gratuite, publication gratuite. L'entreprise paie 10% uniquement après une vente confirmée.</p>
   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 text-center">
-   <div className="bg-[#F8FAFC] rounded-2xl p-6"><p className="text-4xl font-extrabold text-[#2563EB]">7%</p><p className="font-semibold mt-1">Commercial</p><p className="text-sm text-slate-500">700 MAD sur 10 000 MAD</p></div>
+   <div className="bg-[#F8FAFC] rounded-2xl p-6"><p className="text-4xl font-extrabold text-[#FB923C]">7%</p><p className="font-semibold mt-1">Commercial</p><p className="text-sm text-slate-500">700 MAD sur 10 000 MAD</p></div>
    <div className="bg-[#F8FAFC] rounded-2xl p-6"><p className="text-4xl font-extrabold text-emerald-600">3%</p><p className="font-semibold mt-1">Sellink</p><p className="text-sm text-slate-500">300 MAD sur 10 000 MAD</p></div>
    <div className="bg-[#0A1128] text-white rounded-2xl p-6"><p className="text-4xl font-extrabold">10%</p><p className="font-semibold mt-1">Total</p><p className="text-sm text-slate-300">Exemple illustratif, selon les conditions de la mission</p></div>
   </div></section>
@@ -47,7 +47,7 @@ export default function Page(){ const {loc}=useLocale(); const t=H[loc];
   <article className="card p-7"><h2 className="font-extrabold text-xl">Un écosystème pensé pour le marché marocain</h2>
    <p className="text-slate-600 mt-3 leading-relaxed">Entreprises locales, talents commerciaux marocains, villes et régions du Royaume, communication en français et en arabe, téléphone +212 et montants en dirhams (MAD).</p></article>
  </section>
- <section className="rounded-[1.75rem] bg-[#2563EB] text-white p-8 sm:p-12 mt-12 text-center">
+ <section className="rounded-[1.75rem] bg-[#C2410C] text-white p-8 sm:p-12 mt-12 text-center">
   <h2 className="text-2xl sm:text-3xl font-extrabold">Faisons grandir les opportunités commerciales ensemble.</h2>
   <div className="flex flex-wrap gap-3 justify-center mt-6">
    <Link href="/inscription?role=company" className="btn btn-white">Je représente une entreprise</Link>

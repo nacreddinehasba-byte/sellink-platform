@@ -78,8 +78,8 @@ export default function LoginClient({ demoPassword }: { demoPassword: string }) 
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 mt-3">
-            <button onClick={reset} className="text-sm font-bold text-[#2563EB]">{tr("auth.forgot")}</button>
-            <Link href="/inscription" className="text-sm font-bold text-slate-600 hover:text-[#2563EB]">{tr("auth.createFree")}</Link>
+            <button onClick={reset} className="text-sm font-bold text-[#FB923C]">{tr("auth.forgot")}</button>
+            <Link href="/inscription" className="text-sm font-bold text-slate-600 hover:text-[#FB923C]">{tr("auth.createFree")}</Link>
           </div>
 
           {demoPassword ? (
@@ -100,9 +100,9 @@ export default function LoginClient({ demoPassword }: { demoPassword: string }) 
 
         {/* Panneau valeur */}
         <div className="order-1 lg:order-2 rounded-3xl bg-[#0A1128] text-white p-6 sm:p-10 relative overflow-hidden min-w-0">
-          <div className="absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#2563EB]/30 blur-3xl" aria-hidden="true" />
+          <div className="absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#C2410C]/30 blur-3xl" aria-hidden="true" />
           <div className="relative">
-            <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-300"><Sparkles size={14} />{tr("auth.marketplace")}</p>
+            <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#FDBA74]"><Sparkles size={14} />{tr("auth.marketplace")}</p>
             <h2 className="text-2xl sm:text-3xl font-extrabold mt-4 leading-tight">{tr("auth.sellMore")}</h2>
             <ul className="mt-6 space-y-3.5 text-sm text-blue-50/90">
               <li className="flex gap-3"><BadgePercent size={18} className="text-emerald-300 shrink-0 mt-0.5" /><span><b className="text-white">0 MAD</b> à l'inscription et à la publication. Commission de 10 % seulement après une vente confirmée.</span></li>

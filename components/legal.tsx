@@ -22,7 +22,7 @@ export function LegalShell({ eyebrow, title, description, updated = "Dernière m
   return (
     <div className="container-x py-10 lg:py-14">
       <nav aria-label="Fil d'Ariane" className="text-sm font-semibold text-slate-500 flex items-center gap-2">
-        <Link href="/" className="hover:text-[#2563EB]">Accueil</Link><span>/</span><span className="text-slate-800">{title}</span>
+        <Link href="/" className="hover:text-[#FB923C]">Accueil</Link><span>/</span><span className="text-slate-800">{title}</span>
       </nav>
 
       <header className="max-w-3xl mt-6">
@@ -38,7 +38,7 @@ export function LegalShell({ eyebrow, title, description, updated = "Dernière m
           <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Sommaire</p>
           <nav className="mt-3 space-y-1" aria-label="Sommaire">
             {sections.map((s, i) => (
-              <a key={s.id} href={`#${s.id}`} className="flex gap-2 text-sm font-semibold text-slate-600 hover:text-[#2563EB] py-1">
+              <a key={s.id} href={`#${s.id}`} className="flex gap-2 text-sm font-semibold text-slate-600 hover:text-[#FB923C] py-1">
                 <span className="text-slate-300 font-extrabold tabular-nums">{String(i + 1).padStart(2, "0")}</span>{s.heading}
               </a>
             ))}
@@ -47,7 +47,7 @@ export function LegalShell({ eyebrow, title, description, updated = "Dernière m
             <div className="border-t border-slate-100 mt-4 pt-4">
               <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Pages légales</p>
               {ALL_PAGES.filter(([h]) => !title.toLowerCase().includes(h.replace("/", ""))).slice(0, 5).map(([h, l]) => (
-                <Link key={h} href={h} className="block text-sm font-semibold text-slate-600 hover:text-[#2563EB] mt-1.5">{l}</Link>
+                <Link key={h} href={h} className="block text-sm font-semibold text-slate-600 hover:text-[#FB923C] mt-1.5">{l}</Link>
               ))}
             </div>
           )}
@@ -58,7 +58,7 @@ export function LegalShell({ eyebrow, title, description, updated = "Dernière m
             {sections.map((s, i) => (
               <section key={s.id} id={s.id} className={"scroll-mt-24" + (i ? " mt-9" : "")}>
                 <h2 className="text-lg font-extrabold text-slate-900 flex items-baseline gap-2">
-                  <span className="text-[#2563EB] text-sm font-extrabold tabular-nums">{String(i + 1).padStart(2, "0")}</span>{s.heading}
+                  <span className="text-[#FB923C] text-sm font-extrabold tabular-nums">{String(i + 1).padStart(2, "0")}</span>{s.heading}
                 </h2>
                 <div className="mt-2.5 text-[15px] text-slate-700 leading-relaxed space-y-3">{s.body}</div>
               </section>

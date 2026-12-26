@@ -104,7 +104,7 @@ export function Chatbot() {
     {/* Bouton flottant (desktop / tablette ; sur mobile la barre d'onglets l'ouvre) */}
     <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="sellink-chat-panel"
       aria-label={open ? "Fermer l'assistant Sellink" : "Ouvrir l'assistant Sellink"}
-      className="hidden md:flex fixed bottom-5 right-5 z-50 items-center gap-2.5 rounded-full bg-[#0A1128] text-white ps-4 pe-4 py-3 shadow-xl shadow-slate-900/20 hover:bg-[#2563EB] focus-ring transition motion-reduce:transition-none">
+      className="hidden md:flex fixed bottom-5 right-5 z-50 items-center gap-2.5 rounded-full bg-[#0A1128] text-white ps-4 pe-4 py-3 shadow-xl shadow-slate-900/20 hover:bg-[#C2410C] focus-ring transition motion-reduce:transition-none">
       {open ? <X size={19} /> : <><MessageCircle size={19} /><span className="text-sm font-bold">Assistant Sellink</span><span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden /></>}
     </button>
 
@@ -114,7 +114,7 @@ export function Chatbot() {
         className="fixed z-50 inset-0 md:inset-auto md:bottom-20 md:right-5 md:w-[24rem] md:max-h-[min(36rem,calc(100dvh-7rem))] bg-white md:rounded-3xl md:border md:border-slate-200 md:shadow-2xl flex flex-col overflow-hidden">
 
         <header className="bg-[#0A1128] text-white px-4 pt-[max(0.9rem,env(safe-area-inset-top))] pb-3.5 flex items-start gap-3 shrink-0">
-          <span className="w-10 h-10 rounded-2xl bg-white/10 grid place-items-center shrink-0"><Sparkles size={18} className="text-[#93C5FD]" /></span>
+          <span className="w-10 h-10 rounded-2xl bg-white/10 grid place-items-center shrink-0"><Sparkles size={18} className="text-[#FDBA74]" /></span>
           <div className="min-w-0 flex-1">
             <p className="font-extrabold leading-tight">Assistant Sellink</p>
             <p className="text-[11px] text-slate-300 mt-0.5 inline-flex items-center gap-1.5">
@@ -131,18 +131,18 @@ export function Chatbot() {
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-[#F8FAFC]" aria-live="polite" aria-atomic="false">
           {msgs.map(m => (
             <div key={m.id} className={`flex gap-2.5 ${m.from === "user" ? "flex-row-reverse" : ""}`}>
-              <span className={`w-7 h-7 rounded-full grid place-items-center shrink-0 mt-0.5 ${m.from === "user" ? "bg-[#2563EB] text-white" : "bg-white text-[#2563EB] border border-slate-200"}`} aria-hidden>
+              <span className={`w-7 h-7 rounded-full grid place-items-center shrink-0 mt-0.5 ${m.from === "user" ? "bg-[#C2410C] text-white" : "bg-white text-[#FB923C] border border-slate-200"}`} aria-hidden>
                 {m.from === "user" ? <UserRound size={14} /> : <Bot size={14} />}
               </span>
               <div className={`min-w-0 max-w-[85%] ${m.from === "user" ? "text-right" : ""}`}>
-                <div className={`inline-block text-left rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${m.from === "user" ? "bg-[#2563EB] text-white rounded-tr-md" : "bg-white text-slate-800 border border-slate-200 rounded-tl-md shadow-sm"}`}>
+                <div className={`inline-block text-left rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${m.from === "user" ? "bg-[#C2410C] text-white rounded-tr-md" : "bg-white text-slate-800 border border-slate-200 rounded-tl-md shadow-sm"}`}>
                   {m.text}
                 </div>
                 {m.links && m.links.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-2">
                     {m.links.map(l => (
                       <Link key={l.href + l.label} href={l.href} onClick={() => setOpen(false)}
-                        className="inline-flex items-center gap-1 text-xs font-extrabold text-[#2563EB] bg-blue-50 border border-blue-100 rounded-full px-2.5 py-1 hover:bg-blue-100 focus-ring">
+                        className="inline-flex items-center gap-1 text-xs font-extrabold text-[#FB923C] bg-blue-50 border border-blue-100 rounded-full px-2.5 py-1 hover:bg-blue-100 focus-ring">
                         {l.label}<ArrowUpRight size={12} />
                       </Link>
                     ))}
@@ -155,7 +155,7 @@ export function Chatbot() {
 
           {typing && (
             <div className="flex gap-2.5" aria-label="L'assistant écrit">
-              <span className="w-7 h-7 rounded-full grid place-items-center bg-white text-[#2563EB] border border-slate-200 shrink-0" aria-hidden><Bot size={14} /></span>
+              <span className="w-7 h-7 rounded-full grid place-items-center bg-white text-[#FB923C] border border-slate-200 shrink-0" aria-hidden><Bot size={14} /></span>
               <span className="rounded-2xl rounded-tl-md bg-white border border-slate-200 px-3.5 py-3 inline-flex gap-1 items-center">
                 {[0, 150, 300].map(d => <span key={d} className="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce motion-reduce:animate-none" style={{ animationDelay: `${d}ms` }} />)}
               </span>
@@ -168,7 +168,7 @@ export function Chatbot() {
               <div className="flex flex-wrap gap-1.5">
                 {QUICK_ACTIONS.map(q => (
                   <button key={q.label} type="button" onClick={() => ask(q.query)}
-                    className="text-xs font-bold rounded-full border border-slate-200 bg-white px-3 py-1.5 text-slate-700 hover:border-[#2563EB] hover:text-[#2563EB] focus-ring">{q.label}</button>
+                    className="text-xs font-bold rounded-full border border-slate-200 bg-white px-3 py-1.5 text-slate-700 hover:border-[#FB923C] hover:text-[#FB923C] focus-ring">{q.label}</button>
                 ))}
               </div>
             </div>
@@ -178,7 +178,7 @@ export function Chatbot() {
             <div className="flex flex-wrap gap-1.5">
               {suggestions.map(s => (
                 <button key={s} type="button" onClick={() => ask(s)}
-                  className="text-xs font-bold rounded-full border border-slate-200 bg-white px-2.5 py-1 text-slate-600 hover:border-[#2563EB] hover:text-[#2563EB] focus-ring">{s}</button>
+                  className="text-xs font-bold rounded-full border border-slate-200 bg-white px-2.5 py-1 text-slate-600 hover:border-[#FB923C] hover:text-[#FB923C] focus-ring">{s}</button>
               ))}
             </div>
           )}
@@ -190,7 +190,7 @@ export function Chatbot() {
             <div className="px-3 pt-2 flex flex-wrap gap-1.5">
               {CHAT_TOPICS.slice(0, 3).map(t => (
                 <button key={t} type="button" onClick={() => ask(t)}
-                  className="text-[11px] font-semibold text-slate-500 hover:text-[#2563EB] focus-ring">{t}</button>
+                  className="text-[11px] font-semibold text-slate-500 hover:text-[#FB923C] focus-ring">{t}</button>
               ))}
             </div>
           )}
@@ -198,15 +198,15 @@ export function Chatbot() {
             <label className="sr-only" htmlFor="sellink-chat-input">Votre question</label>
             <input id="sellink-chat-input" ref={inputRef} value={input} onChange={e => setInput(e.target.value)} enterKeyHint="send"
               placeholder="Votre question…" autoComplete="off" maxLength={300}
-              className="flex-1 min-w-0 rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-100" />
+              className="flex-1 min-w-0 rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 outline-none focus:border-[#FB923C] focus:ring-2 focus:ring-blue-100" />
             <button type="submit" aria-label="Envoyer la question" disabled={!input.trim()}
-              className="rounded-xl bg-[#2563EB] text-white px-3.5 py-2.5 hover:bg-[#1D4ED8] disabled:bg-slate-300 disabled:cursor-not-allowed focus-ring shrink-0">
+              className="rounded-xl bg-[#C2410C] text-white px-3.5 py-2.5 hover:bg-[#9A3412] disabled:bg-slate-300 disabled:cursor-not-allowed focus-ring shrink-0">
               <Send size={18} />
             </button>
           </form>
           <div className="px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] -mt-1 flex flex-wrap items-center justify-between gap-2">
             <p className="text-[10px] text-slate-500 font-semibold">Réponses issues de la FAQ, pas d'IA générative.</p>
-            <Link href="/contact" onClick={() => setOpen(false)} className="text-[11px] font-extrabold text-[#2563EB] hover:underline focus-ring">Parler à un humain →</Link>
+            <Link href="/contact" onClick={() => setOpen(false)} className="text-[11px] font-extrabold text-[#FB923C] hover:underline focus-ring">Parler à un humain →</Link>
           </div>
         </div>
       </section>

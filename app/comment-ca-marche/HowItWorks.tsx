@@ -71,43 +71,43 @@ export default function HowItWorks(){
      <Link href="/inscription?role=company" className="btn btn-p">{t.co}<ArrowRight className="w-4 h-4 rtl:rotate-180"/></Link>
      <Link href="/inscription?role=rep" className="btn bg-white text-[#0A1128] hover:bg-slate-100">{t.rep}<ArrowRight className="w-4 h-4 rtl:rotate-180"/></Link></div>
     <p className="text-sm text-slate-500 mt-5">Inscription gratuite · Publication gratuite · 10 % seulement après vente confirmée</p>
-    <Link href="/paiement" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#60A5FA] hover:text-white mt-2 underline underline-offset-4">Voir le détail du paiement et des commissions <ArrowRight className="w-4 h-4"/></Link></div>
+    <Link href="/paiement" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#FDBA74] hover:text-white mt-2 underline underline-offset-4">Voir le détail du paiement et des commissions <ArrowRight className="w-4 h-4"/></Link></div>
    <div className="card !bg-white/5 !border-white/10 p-6" aria-hidden="true">
     <div className="grid grid-cols-3 gap-3 text-center text-sm">
-     <div className="rounded-2xl bg-white/10 p-4"><Building2 className="mx-auto w-8 h-8 text-[#60A5FA]"/><p className="mt-2 font-semibold">Entreprise</p><p className="text-slate-500 text-xs">publie une mission</p></div>
-     <div className="rounded-2xl bg-[#2563EB] p-4"><Percent className="mx-auto w-8 h-8"/><p className="mt-2 font-extrabold">Sellink</p><p className="text-blue-100 text-xs">vente confirmée</p></div>
+     <div className="rounded-2xl bg-white/10 p-4"><Building2 className="mx-auto w-8 h-8 text-[#FDBA74]"/><p className="mt-2 font-semibold">Entreprise</p><p className="text-slate-500 text-xs">publie une mission</p></div>
+     <div className="rounded-2xl bg-[#C2410C] p-4"><Percent className="mx-auto w-8 h-8"/><p className="mt-2 font-extrabold">Sellink</p><p className="text-blue-100 text-xs">vente confirmée</p></div>
      <div className="rounded-2xl bg-white/10 p-4"><UserRound className="mx-auto w-8 h-8 text-emerald-600"/><p className="mt-2 font-semibold">Commercial</p><p className="text-slate-500 text-xs">vend et déclare</p></div></div>
-    <div className="mt-4 rounded-2xl bg-white text-[#0A1128] p-4 flex flex-wrap justify-between gap-2 text-sm font-semibold"><span>Vente confirmée : 10 000 MAD</span><span className="text-[#059669]">Commercial 700 MAD</span><span className="text-[#2563EB]">Sellink 300 MAD</span></div>
+    <div className="mt-4 rounded-2xl bg-white text-[#0A1128] p-4 flex flex-wrap justify-between gap-2 text-sm font-semibold"><span>Vente confirmée : 10 000 MAD</span><span className="text-[#059669]">Commercial 700 MAD</span><span className="text-[#FB923C]">Sellink 300 MAD</span></div>
    </div></div></section>
 
   <section className="container-x py-16"><h2 className="text-3xl font-extrabold">Comment ça marche, en quatre étapes</h2>
-   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">{steps.map(s=><article key={s.t} className="card p-6 hover:border-[#2563EB] transition"><s.icon className="w-8 h-8 text-[#2563EB]"/><h3 className="font-bold mt-4">{s.t}</h3><p className="text-sm text-slate-600 mt-2 leading-relaxed">{s.d}</p></article>)}</div></section>
+   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">{steps.map(s=><article key={s.t} className="card p-6 hover:border-[#FB923C] transition"><s.icon className="w-8 h-8 text-[#FB923C]"/><h3 className="font-bold mt-4">{s.t}</h3><p className="text-sm text-slate-600 mt-2 leading-relaxed">{s.d}</p></article>)}</div></section>
 
   <section className="bg-white border-y border-slate-200"><div className="container-x py-16 grid grid-cols-1 lg:grid-cols-2 gap-6">
-   {journeys.map(j=><article key={j.role} className="card p-7"><j.icon className="w-9 h-9 text-[#2563EB]"/><p className="text-sm font-bold text-[#2563EB] mt-3">{j.title}</p>
+   {journeys.map(j=><article key={j.role} className="card p-7"><j.icon className="w-9 h-9 text-[#FB923C]"/><p className="text-sm font-bold text-[#FB923C] mt-3">{j.title}</p>
     <h2 className="text-2xl font-extrabold mt-1">{j.head}</h2>
-    <ol className="mt-5 space-y-2 text-sm text-slate-700">{j.items.map((x,i)=><li key={x} className="flex gap-3"><span className="w-6 h-6 shrink-0 rounded-full bg-blue-50 text-[#2563EB] grid place-items-center text-xs font-bold">{i+1}</span>{x}</li>)}</ol>
+    <ol className="mt-5 space-y-2 text-sm text-slate-700">{j.items.map((x,i)=><li key={x} className="flex gap-3"><span className="w-6 h-6 shrink-0 rounded-full bg-blue-50 text-[#FB923C] grid place-items-center text-xs font-bold">{i+1}</span>{x}</li>)}</ol>
     <ul className="mt-5 space-y-1.5 text-sm text-slate-600">{j.benefits.map(x=><li key={x} className="flex gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"/>{x}</li>)}</ul>
     <Link href={`/inscription?role=${j.role}`} className="btn btn-p mt-6">{j.cta}</Link></article>)}
   </div></section>
 
   <section className="container-x py-16 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-   <div><Calculator className="w-9 h-9 text-[#2563EB]"/><h2 className="text-3xl font-extrabold mt-3">{t.calc}</h2><p className="text-slate-600 mt-3">{t.calcD}</p>
+   <div><Calculator className="w-9 h-9 text-[#FB923C]"/><h2 className="text-3xl font-extrabold mt-3">{t.calc}</h2><p className="text-slate-600 mt-3">{t.calcD}</p>
     <p className="text-slate-600 mt-3 text-sm">Entreprise : vous payez 10 % seulement quand la vente est confirmée. Commercial : vous touchez 7 % du montant confirmé, selon les conditions de la mission.</p></div>
    <div className="card p-7"><label htmlFor="calc-amount">{t.sale} (MAD)</label>
     <input id="calc-amount" data-testid="calc-input" type="number" min={0} max={10000000} step={100} value={amount}
      onChange={e=>setAmount(Math.min(10000000,Math.max(0,Number(e.target.value)||0)))} className="input mt-2 text-2xl font-extrabold"/>
-    <input aria-label={t.sale} type="range" min={0} max={100000} step={500} value={Math.min(amount,100000)} onChange={e=>setAmount(Number(e.target.value))} className="w-full mt-4 accent-[#2563EB]"/>
+    <input aria-label={t.sale} type="range" min={0} max={100000} step={500} value={Math.min(amount,100000)} onChange={e=>setAmount(Number(e.target.value))} className="w-full mt-4 accent-[#FB923C]"/>
     <dl className="mt-6 space-y-3 text-sm">
      <div className="flex justify-between"><dt>Commercial — 7 %</dt><dd data-testid="calc-rep" className="font-extrabold text-[#059669]">{fmt(c.rep)}</dd></div>
-     <div className="flex justify-between"><dt>Sellink — 3 %</dt><dd data-testid="calc-sellink" className="font-extrabold text-[#2563EB]">{fmt(c.sellink)}</dd></div>
+     <div className="flex justify-between"><dt>Sellink — 3 %</dt><dd data-testid="calc-sellink" className="font-extrabold text-[#FB923C]">{fmt(c.sellink)}</dd></div>
      <div className="flex justify-between border-t pt-3"><dt className="font-semibold">{t.total}</dt><dd data-testid="calc-total" className="font-extrabold">{fmt(c.total)}</dd></div></dl></div>
   </section>
 
   <section className="bg-white border-y border-slate-200"><div className="container-x py-16">
    <h2 className="text-3xl font-extrabold">{t.life}</h2>
    <ol className="mt-8 relative border-s-2 border-slate-200 ms-3 space-y-6">
-    {lifecycle.map(([a,b,now],i)=><li key={a} className="ps-8 relative"><span className={`absolute -start-[13px] top-0 w-6 h-6 rounded-full grid place-items-center text-xs font-bold text-white ${now?"bg-[#2563EB]":"bg-slate-400"}`}>{i+1}</span>
+    {lifecycle.map(([a,b,now],i)=><li key={a} className="ps-8 relative"><span className={`absolute -start-[13px] top-0 w-6 h-6 rounded-full grid place-items-center text-xs font-bold text-white ${now?"bg-[#C2410C]":"bg-slate-400"}`}>{i+1}</span>
      <h3 className="font-bold">{a} <span className={`text-xs rounded-full px-2 py-0.5 ms-2 ${now?"bg-emerald-50 text-emerald-700":"bg-slate-100 text-slate-600"}`}>{now?t.now:t.planned}</span></h3>
      <p className="text-sm text-slate-600 mt-1">{b}</p></li>)}
    </ol></div></section>
@@ -119,16 +119,16 @@ export default function HowItWorks(){
   <section className="bg-white border-y border-slate-200"><div className="container-x py-16"><h2 className="text-3xl font-extrabold">{t.why}</h2>
    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
     <div className="card p-6"><h3 className="font-bold">Recrutement traditionnel</h3><ul className="mt-4 space-y-2 text-sm text-slate-600">{["Salaire fixe avant la première vente","Coûts et délais de recrutement","Engagement de long terme","Une seule zone couverte par salarié"].map(x=><li key={x} className="flex gap-2"><X className="w-4 h-4 text-red-500 shrink-0 mt-0.5"/>{x}</li>)}</ul></div>
-    <div className="card p-6 !border-[#2563EB]"><h3 className="font-bold">Modèle Sellink</h3><ul className="mt-4 space-y-2 text-sm text-slate-600">{["Inscription et publication gratuites","Commerciaux indépendants, par ville et secteur","Commission seulement après vente confirmée","Vous gardez la confirmation de chaque vente"].map(x=><li key={x} className="flex gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"/>{x}</li>)}</ul></div>
+    <div className="card p-6 !border-[#FB923C]"><h3 className="font-bold">Modèle Sellink</h3><ul className="mt-4 space-y-2 text-sm text-slate-600">{["Inscription et publication gratuites","Commerciaux indépendants, par ville et secteur","Commission seulement après vente confirmée","Vous gardez la confirmation de chaque vente"].map(x=><li key={x} className="flex gap-2"><Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"/>{x}</li>)}</ul></div>
    </div><p className="text-xs text-slate-500 mt-4">Sellink ne supprime pas les obligations légales qui s'appliquent à votre activité ; elle change la façon de trouver et rémunérer des commerciaux indépendants.</p></div></section>
 
   <section className="container-x py-16"><h2 className="text-3xl font-extrabold">{t.faq}</h2>
-   <div className="mt-8 space-y-3">{faq.map(([q,a])=><details key={q} className="card p-5 group"><summary className="font-bold cursor-pointer list-none flex justify-between gap-4">{q}<span aria-hidden="true" className="text-[#2563EB] group-open:rotate-45 transition">+</span></summary><p className="text-sm text-slate-600 mt-3 leading-relaxed">{a}</p></details>)}</div></section>
+   <div className="mt-8 space-y-3">{faq.map(([q,a])=><details key={q} className="card p-5 group"><summary className="font-bold cursor-pointer list-none flex justify-between gap-4">{q}<span aria-hidden="true" className="text-[#FB923C] group-open:rotate-45 transition">+</span></summary><p className="text-sm text-slate-600 mt-3 leading-relaxed">{a}</p></details>)}</div></section>
 
   <section className="container-x pb-20"><div className="bg-[#0A1128] text-white rounded-3xl p-8 lg:p-12 text-center">
    <h2 className="text-3xl font-extrabold">{t.final}</h2><p className="text-slate-300 mt-3">{t.finalD}</p>
    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8 text-start">
-    <Link href="/inscription?role=company" className="rounded-2xl bg-white/10 hover:bg-white/15 transition p-6"><Building2 className="w-8 h-8 text-[#60A5FA]"/><p className="font-bold mt-3">{t.co}</p><p className="text-sm text-slate-300 mt-1">Publiez votre première mission gratuitement.</p></Link>
+    <Link href="/inscription?role=company" className="rounded-2xl bg-white/10 hover:bg-white/15 transition p-6"><Building2 className="w-8 h-8 text-[#FDBA74]"/><p className="font-bold mt-3">{t.co}</p><p className="text-sm text-slate-300 mt-1">Publiez votre première mission gratuitement.</p></Link>
     <Link href="/inscription?role=rep" className="rounded-2xl bg-white/10 hover:bg-white/15 transition p-6"><UserRound className="w-8 h-8 text-emerald-600"/><p className="font-bold mt-3">{t.rep}</p><p className="text-sm text-slate-300 mt-1">Découvrez les missions qui correspondent à vos compétences.</p></Link>
    </div></div></section>
  </div>;

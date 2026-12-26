@@ -75,6 +75,25 @@ export function useLocale() {
   return { loc, set };
 }
 
+
+/* ---------- Logo Link-S (identity B) ---------- */
+export function LogoMark({ size = 30 }: { size?: number }) {
+  return (
+    <svg className="logo-mark" width={size} height={size} viewBox="0 0 64 64" fill="none" strokeWidth="8" strokeLinecap="round" aria-hidden="true">
+      <path d="M45 15.5c-2.8-4.6-8-7-13.5-5.8C23.6 11.5 19.6 19.4 24 25l4.6 4.1" stroke="#FFFFFF" />
+      <path d="M19 48.5c2.8 4.6 8 7 13.5 5.8 7.9-1.8 11.9-9.7 7.5-15.3l-4.6-4.1" stroke="#F97316" />
+    </svg>
+  );
+}
+export function Logo({ size = 30, wordClass = "text-[1.3rem]" }: { size?: number; wordClass?: string }) {
+  return (
+    <span className="inline-flex items-center gap-2" dir="ltr">
+      <LogoMark size={size} />
+      <span className={`logo-word ${wordClass}`}>sel<span className="logo-link">link</span></span>
+    </span>
+  );
+}
+
 /* ---------- Toast ---------- */
 export function Toast({ msg, kind }: { msg: string; kind: "ok" | "err" }) {
   if (!msg) return null;
@@ -124,8 +143,7 @@ export function Nav() {
     <header className={`sticky top-0 z-40 border-b transition-shadow ${scrolled ? "glass-dark border-white/10 shadow-[0_18px_40px_-28px_rgba(2,6,23,.9)]" : "bg-[#070D1F] border-white/5"}`}>
       <div className="container-x h-16 sm:h-[68px] flex items-center gap-1.5 sm:gap-3">
         <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0" aria-label={t(loc, "nav.homeAria")} aria-current={path === "/" ? "page" : undefined}>
-          <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] grid place-items-center text-white font-extrabold text-base sm:text-lg shadow-lg shadow-blue-500/30">S</span>
-          <span className="font-extrabold text-lg sm:text-[1.35rem] tracking-tight text-white">Sell<span className="text-[#FB923C]">ink</span></span>
+          <Logo size={30} wordClass="text-lg sm:text-[1.35rem]" />
         </Link>
         <nav aria-label={t(loc, "nav.mainAria")} className="hidden lg:flex items-center gap-0.5 ms-3 shrink-0 text-[0.92rem] font-semibold text-slate-300">
           {links.map(([h, k]) => (
@@ -180,7 +198,7 @@ export function Nav() {
             <>
               <p className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mt-1 mb-1">{t(loc, me.role === "company" ? "nav.companySpace" : "nav.agentSpace")}</p>
               {([["/dashboard", "nav.dashboard"], ["/paiement", "nav.payments"], ["/dashboard#paiements", "nav.mySales"], ["/messages", "nav.messages"], ["/parametres", "nav.profileSettings"]] as const).map(([h, label]) => (
-                <Link key={h + label} href={h} onClick={() => setOpen(false)} className="py-2.5 px-2 rounded-xl text-[#93C5FD] hover:bg-white/5">{t(loc, label)}</Link>
+                <Link key={h + label} href={h} onClick={() => setOpen(false)} className="py-2.5 px-2 rounded-xl text-[#FDBA74] hover:bg-white/5">{t(loc, label)}</Link>
               ))}
               <button onClick={async () => { await auth("/api/auth/logout", {}); location.href = "/"; }} className="py-2.5 px-2 rounded-xl text-start text-red-400">{t(loc, "nav.logout")}</button>
               <p className="text-xs font-extrabold text-slate-500 uppercase tracking-wider mt-3 mb-1">{t(loc, "nav.platform")}</p>
@@ -225,7 +243,7 @@ export function Footer() {
     <footer className="bg-[#070D1F] text-slate-400 border-t border-white/10 mt-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
       <div className="container-x pt-12 pb-10 sm:py-14 grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-[1.5fr_repeat(3,minmax(0,1fr))] lg:gap-10 text-sm">
         <div className="col-span-2 lg:col-span-1 min-w-0">
-          <p className="flex items-center gap-2.5"><span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] grid place-items-center text-white font-extrabold text-lg">S</span><span className="font-extrabold text-white text-xl">Sell<span className="text-[#FB923C]">ink</span></span></p>
+          <p><Logo size={32} wordClass="text-xl" /></p>
           <p className="mt-3 font-bold text-white text-base">Développez vos ventes. Sans recrutement fixe.</p>
           <p className="mt-2 leading-relaxed max-w-sm">Inscription gratuite · 10 % après vente confirmée.</p>
         </div>
