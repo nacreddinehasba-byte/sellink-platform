@@ -17,6 +17,7 @@
     "lib/security.ts",
     "lib/commission.ts",
     "lib/money.ts",
+    "lib/dates.ts",
     "lib/i18n.ts",
     "lib/password.ts",
     "lib/webauthn.ts"
