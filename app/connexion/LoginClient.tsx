@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useDB, useLocale } from "@/components/ui";
 import { t } from "@/lib/i18n";
-import { Eye, EyeOff, ArrowRight, ShieldCheck, BadgePercent, Building2, UserRound, Sparkles } from "lucide-react";
+import { Eye, EyeOff, ArrowRight, ShieldCheck, BadgePercent, Building2, UserRound, Sparkles, KeyRound } from "lucide-react";
+import { loginPasskey, passkeySupported } from "@/components/passkey";
 
 export default function LoginClient({ demoPassword }: { demoPassword: string }) {
   const { auth } = useDB();
@@ -32,6 +33,12 @@ export default function LoginClient({ demoPassword }: { demoPassword: string }) 
     setBusy(false);
     if (x) { setErr(x); return; }
     r.push("/dashboard"); r.refresh();
+  };
+  const passkey = async () => {
+    setBusy(true);
+    try { await loginPasskey(email || undefined); r.push("/dashboard"); r.refresh(); }
+    catch (e) { setErr(e instanceof Error ? e.message : "Passkey refusée."); }
+    setBusy(false);
   };
   const reset = async () => {
     if (!email) { setErr("Écrivez votre email, puis cliquez sur mot de passe oublié."); return; }
@@ -63,6 +70,12 @@ export default function LoginClient({ demoPassword }: { demoPassword: string }) 
             {msg && <p className="text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">{msg}</p>}
             <button className="btn btn-p w-full" disabled={busy}>{busy ? tr("auth.signingIn") : tr("auth.signIn")}<ArrowRight size={16} /></button>
           </form>
+
+          {passkeySupported() && (
+            <button type="button" onClick={passkey} disabled={busy} className="btn btn-o w-full mt-3">
+              <KeyRound size={15} />Se connecter avec une passkey
+            </button>
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 mt-3">
             <button onClick={reset} className="text-sm font-bold text-[#2563EB]">{tr("auth.forgot")}</button>

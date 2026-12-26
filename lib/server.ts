@@ -1,4 +1,7 @@
-import { randomBytes, scryptSync, timingSafeEqual, createHmac, createHash } from "crypto";
+import { randomBytes, timingSafeEqual, createHmac, createHash } from "crypto";
+import { hashPwSync } from "./password";
+import type { PasskeyCredential } from "./webauthn";
+export { hashPw, checkPw, needsRehash } from "./password";
 import type { DB, User } from "./store";
 import { loadState, saveState, storageInfo, bumpPageView, pageViewSummary } from "./persist";
 import { pgConfigured, pgHydrate, pgScheduleSave, pgStatus } from "./pg";
@@ -10,27 +13,15 @@ import { backfillSale, moneyPhase } from "./money";
 //   voir docs/INTEGRATIONS.md et supabase/rls.sql)
 export interface ServerUser extends User { passwordHash:string; resetHash?:string; resetExp?:number;
   sessionVersion?:number; totpSecret?:string; totpEnabled?:boolean; recoveryHashes?:string[];
-  oauthProviders?:{provider:string;sub:string;linkedAt:string}[] }
+  oauthProviders?:{provider:string;sub:string;linkedAt:string}[]; passkeys?:PasskeyCredential[] }
 export interface SessionRecord { id:string; userId:string; createdAt:string; lastSeenAt:string; uaHash:string; revokedAt?:string }
 export interface StoredDocument { id:string; ownerId:string; name:string; mime:string; size:number; sha256:string; at:string; saleId?:string }
 export interface EmailToken { id:string; userId:string; type:"verify"|"reset"; hash:string; exp:number; usedAt?:string }
-export interface ServerDB extends Omit<DB,"users"|"session"|"saved"|"savedMissions"> { users:ServerUser[]; savedBy:Record<string,string[]>; savedMissionsBy?:Record<string,string[]>; contact:{id?:string;name:string;email:string;phone?:string;accountType?:string;subject?:string;message:string;consent?:boolean;status?:string;userId?:string|null;at:string}[]; documents?:StoredDocument[]; emailTokens?:EmailToken[]; sessions?:SessionRecord[] }
+export interface ServerDB extends Omit<DB,"users"|"session"|"saved"|"savedMissions"> { users:ServerUser[]; savedBy:Record<string,string[]>; savedMissionsBy?:Record<string,string[]>; contact:{id?:string;name:string;email:string;phone?:string;accountType?:string;subject?:string;message:string;consent?:boolean;status?:string;userId?:string|null;at:string}[]; documents?:StoredDocument[]; emailTokens?:EmailToken[]; sessions?:SessionRecord[]; webauthnChallenges?:{id:string;userId:string|null;challenge:string;purpose:"register"|"login";exp:number;usedAt?:string}[] }
 const uid = () => randomBytes(8).toString("hex");
 export const now = () => new Date().toISOString();
-// Argon2id indisponible sans dépendance native : scrypt renforcé, paramètres
-// stockés dans le hash (upgrade transparent au login via needsRehash).
-const SCRYPT={N:32768,r:8,p:1};
-export function hashPw(pw:string){ const s=randomBytes(16).toString("hex");
-  return `scrypt$${SCRYPT.N}$${SCRYPT.r}$${SCRYPT.p}$${s}$`+scryptSync(pw,s,64,{...SCRYPT,maxmem:128*1024*1024}).toString("hex"); }
-export function checkPw(pw:string, stored:string){
-  if(stored.startsWith("scrypt$")){ const [,N,r,p,s,h]=stored.split("$"); if(!s||!h) return false;
-    const a=scryptSync(pw,s,64,{N:Number(N),r:Number(r),p:Number(p),maxmem:256*1024*1024}), b=Buffer.from(h,"hex");
-    return a.length===b.length && timingSafeEqual(a,b); }
-  const [s,h]=stored.split(":"); if(!s||!h) return false; // format historique
-  const a=scryptSync(pw,s,64), b=Buffer.from(h,"hex"); return a.length===b.length && timingSafeEqual(a,b); }
-export const needsRehash=(stored:string)=>!stored.startsWith(`scrypt$${SCRYPT.N}$`);
 const demoPw = () => process.env.SELLINK_DEMO_PASSWORD || randomBytes(12).toString("hex");
-function seed(): ServerDB { const pw=hashPw(demoPw()); return {
+function seed(): ServerDB { const pw=hashPwSync(demoPw()); return {
   savedBy:{}, savedMissionsBy:{}, sessions:[], contact:[], applications:[], messages:[], sales:[], notifications:[], documents:[], emailTokens:[],
   users:[
    {id:"demo-co1",name:"Entreprise démo — Cosmétiques",email:"demo-entreprise@sellink.local",passwordHash:pw,role:"company",city:"Casablanca",sector:"Cosmétiques",bio:"Profil de démonstration. Remplacez-le par votre vraie entreprise après inscription.",skills:"",languages:"Français, Darija",experience:"",demo:true,emailVerified:true},
@@ -179,8 +170,8 @@ export function rateLimited(req:Request,key:string,max=20,windowMs=60000){ const
   const k=key+":"+ip, t=Date.now(), arr=(hits.get(k)??[]).filter(x=>t-x<windowMs); arr.push(t); hits.set(k,arr);
   return arr.length>max; }
 /** Profil destiné au navigateur : retire identifiants de connexion ET coordonnées privées. */
-export function publicProfile(u:ServerUser): User { const {passwordHash,resetHash,resetExp,sessionVersion,totpSecret,totpEnabled,recoveryHashes,oauthProviders,email,phone,ice,rc,...rest}=u; void passwordHash; void resetHash; void resetExp; void sessionVersion; void totpSecret; void totpEnabled; void recoveryHashes; void oauthProviders; void email; void phone; void ice; void rc; return rest as User; }
-export function publicUser(u:ServerUser): User { const {passwordHash,resetHash,resetExp,sessionVersion,totpSecret,recoveryHashes,...rest}=u; void passwordHash; void resetHash; void resetExp; void sessionVersion; void totpSecret; void recoveryHashes; return rest; }
+export function publicProfile(u:ServerUser): User { const {passwordHash,resetHash,resetExp,sessionVersion,totpSecret,totpEnabled,recoveryHashes,oauthProviders,passkeys,email,phone,ice,rc,...rest}=u; void passwordHash; void resetHash; void resetExp; void sessionVersion; void totpSecret; void totpEnabled; void recoveryHashes; void oauthProviders; void passkeys; void email; void phone; void ice; void rc; return rest as User; }
+export function publicUser(u:ServerUser): User { const {passwordHash,resetHash,resetExp,sessionVersion,totpSecret,recoveryHashes,passkeys,...rest}=u; void passwordHash; void resetHash; void resetExp; void sessionVersion; void totpSecret; void recoveryHashes; void passkeys; return rest; }
 export function view(me:ServerUser|null): DB { const d=db();
   // Délais argent : backfill + bascule litige après 7 jours sans décision
   // (silence = revue de litige, jamais confirmation automatique).

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useDB, Empty, Avatar, Toast, Skeleton, fmtDate, LOCAL_STORAGE_KEYS } from "@/components/ui";
 import { profileCompletion, MOROCCAN_CITIES, SECTORS } from "@/lib/store";
 import "@/components/dashboard.css";
-import { User, Lock, Database, AlertTriangle, Download, Eraser, Save, CheckCircle2, Circle, ShieldCheck, Mail, MapPin, Building2 } from "lucide-react";
+import { User, Lock, Database, AlertTriangle, Download, Eraser, Save, CheckCircle2, Circle, ShieldCheck, Mail, MapPin, Building2, KeyRound, Trash2 } from "lucide-react";
+import { registerPasskey, listPasskeys, deletePasskey, passkeySupported } from "@/components/passkey";
 
 type Tab = "profil" | "securite" | "donnees";
 
@@ -21,6 +22,22 @@ export default function Page() {
   const [busy, setBusy] = useState(false);
   const [mailMsg, setMailMsg] = useState("");
   const [mailBusy, setMailBusy] = useState(false);
+  const [passkeys, setPasskeys] = useState<{ id: string; name: string; createdAt: string; lastUsedAt: string | null }[]>([]);
+  const [pkName, setPkName] = useState("");
+  const [pkPw, setPkPw] = useState("");
+  const refreshPasskeys = async () => { try { setPasskeys((await listPasskeys()).passkeys ?? []); } catch { /* session */ } };
+  useEffect(() => { if (tab === "securite") refreshPasskeys(); }, [tab]);
+  const addPasskey = async () => {
+    setBusy(true);
+    try { await registerPasskey(pkName.trim() || "Passkey"); setPkName(""); setErr(""); setOk("Passkey enregistrée."); await refreshPasskeys(); }
+    catch (e) { setErr(e instanceof Error ? e.message : "Passkey refusée."); setOk(""); }
+    setBusy(false);
+  };
+  const removePasskey = async (id: string) => {
+    if (!pkPw) { setErr("Entrez votre mot de passe pour supprimer une passkey."); return; }
+    try { await deletePasskey(id, pkPw); setPkPw(""); setErr(""); setOk("Passkey supprimée."); await refreshPasskeys(); }
+    catch (e) { setErr(e instanceof Error ? e.message : "Suppression refusée."); setOk(""); }
+  };
   const me = db?.users.find(u => u.id === db.session);
 
   // Retour de confirmation d'e-mail (?email=verifie|expire|invalide).
@@ -181,6 +198,30 @@ export default function Page() {
                     {mailMsg && <p className="text-xs font-semibold text-slate-600 mt-1.5" role="status">{mailMsg}</p>}
                   </div>
                   <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4"><p className="text-xs font-extrabold uppercase tracking-wide text-slate-500 inline-flex items-center gap-1.5"><MapPin size={13} />Session</p><p className="font-bold text-sm mt-1">Cookie httpOnly signé</p><p className="text-xs text-slate-500 mt-0.5">Expire après 7 jours, révoqué à la déconnexion.</p></div>
+                </div>
+                <div className="mt-6 max-w-md">
+                  <h3 className="font-bold flex items-center gap-2"><KeyRound size={16} />Passkeys</h3>
+                  <p className="text-xs text-slate-500 mt-1">Connexion sans mot de passe (empreinte, visage ou clé de sécurité). Si vous perdez une passkey, connectez-vous avec votre mot de passe puis supprimez-la ici.</p>
+                  {passkeys.length === 0 ? <p className="text-sm text-slate-500 mt-3">Aucune passkey enregistrée.</p> : (
+                    <ul className="mt-3 space-y-2">
+                      {passkeys.map(k => (
+                        <li key={k.id} className="flex items-center gap-2 rounded-xl bg-slate-50 border border-slate-100 px-3 py-2 text-sm">
+                          <span className="font-bold">{k.name}</span>
+                          <span className="text-xs text-slate-500">créée le {fmtDate(k.createdAt)}{k.lastUsedAt ? ` · utilisée le ${fmtDate(k.lastUsedAt)}` : ""}</span>
+                          <button type="button" onClick={() => removePasskey(k.id)} aria-label="Supprimer la passkey" className="ms-auto text-red-600"><Trash2 size={15} /></button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {passkeySupported() ? (
+                    <div className="flex flex-wrap gap-2 mt-3">
+                      <input aria-label="Nom de la passkey" className="input !w-auto flex-1 min-w-40" placeholder="Nom (ex. Téléphone)" value={pkName} onChange={e => setPkName(e.target.value)} />
+                      <button type="button" onClick={addPasskey} disabled={busy} className="btn btn-o"><KeyRound size={15} />Ajouter une passkey</button>
+                    </div>
+                  ) : <p className="text-xs text-slate-500 mt-3">Ce navigateur ne prend pas en charge les passkeys.</p>}
+                  {passkeys.length > 0 && (
+                    <input aria-label="Mot de passe pour suppression" type="password" autoComplete="current-password" className="input mt-3" placeholder="Mot de passe (requis pour supprimer)" value={pkPw} onChange={e => setPkPw(e.target.value)} />
+                  )}
                 </div>
                 <form className="mt-6 max-w-md space-y-4" onSubmit={changePw}>
                   <h3 className="font-bold">Changer de mot de passe</h3>

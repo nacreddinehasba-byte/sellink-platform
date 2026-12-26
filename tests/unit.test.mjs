@@ -217,3 +217,95 @@ test("i18n: parité des clés FR/EN/AR + RTL arabe", () => {
   assert.equal(dir("en"), "ltr");
   assert.equal(dir("fr"), "ltr");
 });
+
+/* ---------- Auth round 2 : Argon2id + passkeys ---------- */
+import { generateKeyPairSync, createSign, createHash, randomBytes } from "node:crypto";
+const { hashPw, checkPw, hashPwSync, needsRehash } = require("../.unit-build/lib/password.js");
+const { verifyRegistration, verifyAssertion } = require("../.unit-build/lib/webauthn.js");
+
+test("Argon2id : hash PHC, vérification, mauvais mot de passe rejeté", async () => {
+  const h = await hashPw("MotDePasse123");
+  assert.match(h, /^\$argon2id\$v=19\$m=19456,t=2,p=1\$/);
+  assert.equal(await checkPw("MotDePasse123", h), true);
+  assert.equal(await checkPw("autre", h), false);
+  assert.equal(needsRehash(h), false);
+});
+
+test("scrypt historique : vérifiable et marqué à migrer vers Argon2id", async () => {
+  const h = hashPwSync("MotDePasse123");
+  assert.match(h, /^scrypt\$32768\$/);
+  assert.equal(await checkPw("MotDePasse123", h), true);
+  assert.equal(await checkPw("autre", h), false);
+  assert.equal(needsRehash(h), true);
+});
+
+// Authentificateur logiciel minimal (ES256) pour tester les cérémonies.
+function cborHead(major, n) {
+  if (n < 24) return Buffer.from([(major << 5) | n]);
+  if (n < 256) return Buffer.from([(major << 5) | 24, n]);
+  const b = Buffer.alloc(3); b[0] = (major << 5) | 25; b.writeUInt16BE(n, 1); return b;
+}
+const cborInt = (n) => n >= 0 ? cborHead(0, n) : cborHead(1, -1 - n);
+const cborBytes = (b) => Buffer.concat([cborHead(2, b.length), b]);
+const cborText = (s) => { const b = Buffer.from(s); return Buffer.concat([cborHead(3, b.length), b]); };
+const cborMap = (pairs) => Buffer.concat([cborHead(5, pairs.length), ...pairs.flatMap(([k, v]) => [k, v])]);
+
+function softwareAuthenticator(rpId, origin) {
+  const { publicKey, privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+  const jwk = publicKey.export({ format: "jwk" });
+  const credentialId = randomBytes(16);
+  const coseKey = cborMap([
+    [cborInt(1), cborInt(2)], [cborInt(3), cborInt(-7)], [cborInt(-1), cborInt(1)],
+    [cborInt(-2), cborBytes(Buffer.from(jwk.x, "base64url"))],
+    [cborInt(-3), cborBytes(Buffer.from(jwk.y, "base64url"))],
+  ]);
+  const rpHash = createHash("sha256").update(rpId).digest();
+  const authData = (flags, signCount, attested) => {
+    const head = Buffer.alloc(37);
+    rpHash.copy(head, 0); head[32] = flags; head.writeUInt32BE(signCount, 33);
+    if (!attested) return head;
+    const aaguid = Buffer.alloc(16);
+    const len = Buffer.alloc(2); len.writeUInt16BE(credentialId.length, 0);
+    return Buffer.concat([head, aaguid, len, credentialId, coseKey]);
+  };
+  const clientData = (type, challenge, org = origin) =>
+    Buffer.from(JSON.stringify({ type, challenge, origin: org, crossOrigin: false }));
+  return {
+    register(challenge, org) {
+      const attestationObject = cborMap([
+        [cborText("fmt"), cborText("none")],
+        [cborText("attStmt"), cborMap([])],
+        [cborText("authData"), cborBytes(authData(0x45, 0, true))],
+      ]);
+      return { attestationObject, clientDataJSON: clientData("webauthn.create", challenge, org) };
+    },
+    assert(challenge, signCount, org) {
+      const authenticatorData = authData(0x05, signCount, false);
+      const cdj = clientData("webauthn.get", challenge, org);
+      const signed = Buffer.concat([authenticatorData, createHash("sha256").update(cdj).digest()]);
+      const signature = createSign("SHA256").update(signed).sign({ key: privateKey, dsaEncoding: "der" });
+      return { authenticatorData, clientDataJSON: cdj, signature };
+    },
+  };
+}
+
+test("passkey : enregistrement + connexion ES256, rejets challenge/origin/rejeu", () => {
+  const rpId = "sellink-platform.vercel.app";
+  const origin = "https://sellink-platform.vercel.app";
+  const auth = softwareAuthenticator(rpId, origin);
+  const reg = auth.register("challenge-reg-1");
+  const cred = verifyRegistration({ ...reg, challenge: "challenge-reg-1", origin, rpId, name: "Test" });
+  assert.equal(cred.alg, -7);
+  assert.ok(cred.publicKeyJwk.x && cred.publicKeyJwk.y);
+  assert.throws(() => verifyRegistration({ ...reg, challenge: "autre", origin, rpId, name: "x" }), /challenge/);
+  assert.throws(() => verifyRegistration({ ...auth.register("c2", "https://evil.example"), challenge: "c2", origin, rpId, name: "x" }), /origin/);
+
+  const a1 = auth.assert("challenge-login-1", 1);
+  assert.deepEqual(verifyAssertion({ credential: cred, ...a1, challenge: "challenge-login-1", origin, rpId }), { signCount: 1 });
+  cred.signCount = 1;
+  const replay = auth.assert("challenge-login-2", 1);
+  assert.throws(() => verifyAssertion({ credential: cred, ...replay, challenge: "challenge-login-2", origin, rpId }), /rejoué/);
+  const bad = auth.assert("challenge-login-3", 2);
+  bad.signature[10] ^= 0xff;
+  assert.throws(() => verifyAssertion({ credential: cred, ...bad, challenge: "challenge-login-3", origin, rpId }), /signature/);
+});
