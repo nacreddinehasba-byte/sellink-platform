@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "fs";
 import { join } from "path";
-import { db, sessionUser, dbReady } from "@/lib/server";
+import { db, sessionUser, dbReady, isAdminUser } from "@/lib/server";
 import { uploadsDir } from "@/lib/persist";
 
 // Téléchargement contrôlé d'une preuve : propriétaire, contrepartie de la vente, ou admin.
@@ -15,7 +15,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
   if (!doc) return Response.json({ error: "Document introuvable." }, { status: 404 });
 
   const sale = d.sales.find(s => s.evidenceDocId === doc.id);
-  const allowed = doc.ownerId === me.id || me.isAdmin === true || (sale && (sale.companyId === me.id || sale.repId === me.id));
+  const allowed = doc.ownerId === me.id || isAdminUser(me) || (sale && (sale.companyId === me.id || sale.repId === me.id));
   if (!allowed) return Response.json({ error: "Accès refusé." }, { status: 403 });
 
   const path = join(uploadsDir, `${doc.id}.${EXT[doc.mime] ?? "bin"}`);
