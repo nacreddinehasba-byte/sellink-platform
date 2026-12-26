@@ -15,7 +15,7 @@ const S=z.object({role:z.enum(["company","rep"]),name:z.string().trim().min(2).m
  targetCustomers:z.string().max(500).default(""),targetCities:z.string().max(500).default(""),
  preferredProfiles:z.string().max(500).default(""),title:z.string().max(160).default(""),
  preferences:z.string().max(500).default(""),marketingConsent:z.boolean().default(false)});
-export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) return Response.json({error:"Origine non autorisée."},{status:403}); if(rateLimited(req,"register",10)) return Response.json({error:"Trop de tentatives. Réessayez dans une minute."},{status:429});
+export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) return Response.json({error:"Origine non autorisée."},{status:403}); if(rateLimited(req,"register",15)) return Response.json({error:"Trop de tentatives. Réessayez dans une minute."},{status:429});
  const p=S.safeParse(await req.json().catch(()=>null));
  if(!p.success) return Response.json({error:"Vérifiez les champs : email valide, mot de passe de 8 caractères minimum, téléphone marocain (+212…), ICE de 15 chiffres si renseigné."},{status:400});
  const strength=passwordStrength(p.data.password);
