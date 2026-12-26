@@ -13,7 +13,8 @@ export interface MailInput { to: string; subject: string; html: string; text: st
 export interface MailResult { ok: boolean; simulated: boolean; id?: string; error?: string }
 
 export async function sendEmail(mail: MailInput): Promise<MailResult> {
-  const payload = { to: mail.to, subject: mail.subject, html: mail.html, text: mail.text, tag: mail.tag ?? "transactionnel", at: new Date().toISOString() };
+  const redact=(v:string)=>v.replace(/token=[A-Za-z0-9_-]+/g,"token=[redacted]");
+  const payload = { to: mail.to, subject: mail.subject, html: redact(mail.html), text: redact(mail.text), tag: mail.tag ?? "transactionnel", at: new Date().toISOString() };
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     const id = saveEmail({ ...payload, provider: "outbox" });

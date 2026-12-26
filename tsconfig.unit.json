@@ -9,5 +9,5 @@
     "rootDir": ".",
     "noEmit": false
   },
-  "include": ["lib/match.ts", "lib/chatbot.ts", "lib/faq.ts", "lib/store.ts"]
+  "include": ["lib/match.ts", "lib/chatbot.ts", "lib/faq.ts", "lib/store.ts", "lib/security.ts"]
 }

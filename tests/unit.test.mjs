@@ -131,3 +131,30 @@ test("fmtMAD : format marocain, arrondi, sans décimale", () => {
   assert.equal(plain(fmtMAD(1234.6)), "1 235 MAD");
   assert.equal(plain(fmtMAD(20000)), "20 000 MAD");
 });
+
+import { jsonLdSafe, passwordStrength, newTotpSecret, totpCode, verifyTotp, validateOAuthCallback, canUnlink, oauthConfig } from "../.unit-build/lib/security.js";
+test("security: JSON-LD escape bloque </script>", () => {
+  assert.ok(!jsonLdSafe({ name: "</script><script>alert(1)" }).includes("</script>"));
+});
+test("security: password strength", () => {
+  assert.equal(passwordStrength("court").ok, false);
+  assert.equal(passwordStrength("Sellink2026!x").ok, false);
+  assert.equal(passwordStrength("Montagne7Riviere").ok, true);
+});
+test("security: TOTP enrol/verify + mauvais code rejeté", () => {
+  const secret = newTotpSecret(); const code = totpCode(secret);
+  assert.equal(verifyTotp(secret, code), true);
+  assert.equal(verifyTotp(secret, "000000" === code ? "111111" : "000000"), false);
+});
+test("security: OAuth state/nonce/redirect invalides rejetés", () => {
+  const base = { state: "a", expectedState: "a", redirectUri: "https://x/cb", expectedRedirectUri: "https://x/cb", nonce: "n", expectedNonce: "n", oidc: true };
+  assert.equal(validateOAuthCallback(base).ok, true);
+  assert.equal(validateOAuthCallback({ ...base, state: "b" }).ok, false);
+  assert.equal(validateOAuthCallback({ ...base, nonce: "z" }).ok, false);
+  assert.equal(validateOAuthCallback({ ...base, redirectUri: "https://evil/cb" }).ok, false);
+});
+test("security: unlink dernier moyen protégé + OAuth sans credentials null", () => {
+  assert.equal(canUnlink(["password"], "password"), false);
+  assert.equal(canUnlink(["password", "google"], "google"), true);
+  assert.equal(oauthConfig("google"), null);
+});

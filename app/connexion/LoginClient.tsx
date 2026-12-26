@@ -25,7 +25,7 @@ export default function LoginClient({ demoPassword }: { demoPassword: string }) 
   };
   const demo = async (role: "company" | "rep") => {
     setBusy(true);
-    const x = await auth("/api/auth/demo", { role });
+    const x = await auth("/api/auth/demo", { role, password: demoPassword });
     setBusy(false);
     if (x) { setErr(x); return; }
     r.push("/dashboard"); r.refresh();

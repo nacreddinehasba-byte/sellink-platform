@@ -24,6 +24,8 @@ export async function POST(req: Request) {
   if (!me) return Response.json({ error: "Connexion requise." }, { status: 401 });
   if (rateLimited(req, "upload", 20, 3600e3)) return Response.json({ error: "Trop de dépôts en une heure. Réessayez plus tard." }, { status: 429 });
 
+  const declared=Number(req.headers.get("content-length")??0);
+  if(declared>MAX+65536) return Response.json({ error: "Fichier trop lourd (5 Mo maximum)." }, { status: 413 });
   let form: FormData;
   try { form = await req.formData(); } catch { return Response.json({ error: "Envoi invalide." }, { status: 400 }); }
   const file = form.get("file");
