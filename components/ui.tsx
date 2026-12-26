@@ -232,12 +232,6 @@ export function Footer() {
           <p className="mt-2 leading-relaxed max-w-sm">La marketplace commerciale du Maroc : inscription gratuite, publication gratuite, commission de 10 % seulement après une vente confirmée (7 % commercial, 3 % Sellink).</p>
           <div className="flex flex-wrap gap-2 mt-5 text-xs font-bold">
             <span className="bg-white/10 rounded-full px-3 py-1.5">Maroc · MAD</span>
-            <span className="bg-white/10 rounded-full px-3 py-1.5">Casablanca GMT+1</span>
-            <span className="bg-white/10 rounded-full px-3 py-1.5">FR · EN · عربي (RTL)</span>
-          </div>
-          <div className="flex flex-col gap-2 mt-5 text-sm font-semibold">
-            <a href="mailto:nacreddinehasba@gmail.com" className="break-all hover:text-white transition">nacreddinehasba@gmail.com</a>
-            <a href="https://wa.me/212600324491" target="_blank" rel="noopener noreferrer" className="text-[#34D399] hover:text-[#6EE7B7] transition">WhatsApp : 0600 324491</a>
           </div>
         </div>
         {groups.map(([title, links]) => (
