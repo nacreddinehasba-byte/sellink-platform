@@ -158,3 +158,62 @@ test("security: unlink dernier moyen protégé + OAuth sans credentials null", (
   assert.equal(canUnlink(["password", "google"], "google"), true);
   assert.equal(oauthConfig("google"), null);
 });
+
+import { saleMoney, confirmDeadline, transferDeadline, returnDeadline, moneyPhase, canReturn, backfillSale } from "../.unit-build/lib/money.js";
+import { commission } from "../.unit-build/lib/commission.js";
+import { dict, dir } from "../.unit-build/lib/i18n.js";
+
+test("money: 10% = 7% + 3%, TVA 20% sur la part Sellink uniquement", () => {
+  const m = saleMoney(10000);
+  assert.equal(m.commissionTotal, 1000);
+  assert.equal(m.repShare, 700);
+  assert.equal(m.platformShare, 300);
+  assert.equal(m.vatAmount, 60); // 20% x 300, pas sur 700 ni sur 10000
+  assert.equal(m.totalDue, 1060);
+  assert.equal(commission(3333).rep + commission(3333).platform, commission(3333).total);
+});
+
+test("money: délais 7 / 15 / 14 jours", () => {
+  const t0 = "2026-12-01T10:00:00.000Z";
+  assert.equal(confirmDeadline(t0), "2026-12-08T10:00:00.000Z");
+  assert.equal(transferDeadline(t0), "2026-12-16T10:00:00.000Z");
+  assert.equal(returnDeadline(t0), "2026-12-15T10:00:00.000Z");
+});
+
+test("money: phases — silence 7j = litige, virement 15j en retard signalé", () => {
+  const declared = { status: "déclarée", paymentStatus: "à payer", createdAt: "2026-12-01T10:00:00.000Z" };
+  assert.equal(moneyPhase(declared, "2026-12-07T10:00:00.000Z"), "awaiting-confirmation");
+  assert.equal(moneyPhase(declared, "2026-12-09T10:00:00.000Z"), "confirmation-overdue");
+  const confirmed = { status: "confirmée", paymentStatus: "à payer", createdAt: "2026-12-01T10:00:00.000Z", confirmedAt: "2026-12-02T10:00:00.000Z" };
+  assert.equal(moneyPhase(confirmed, "2026-12-10T10:00:00.000Z"), "awaiting-transfer");
+  assert.equal(moneyPhase(confirmed, "2026-12-20T10:00:00.000Z"), "transfer-overdue");
+  assert.equal(moneyPhase({ ...confirmed, paymentStatus: "payée" }, "2026-12-20T10:00:00.000Z"), "paid");
+});
+
+test("money: retour client 14j annule, après 14j ou payée refusé", () => {
+  const confirmed = { status: "confirmée", paymentStatus: "à payer", createdAt: "2026-12-01T10:00:00.000Z", confirmedAt: "2026-12-02T10:00:00.000Z" };
+  assert.equal(canReturn(confirmed, "2026-12-16T10:00:00.000Z"), true);
+  assert.equal(canReturn(confirmed, "2026-12-17T10:00:01.000Z"), false);
+  assert.equal(canReturn({ ...confirmed, paymentStatus: "payée" }, "2026-12-10T10:00:00.000Z"), false);
+  assert.equal(moneyPhase({ ...confirmed, returnedAt: "2026-12-10T10:00:00.000Z", commissionCancelled: true }), "returned");
+});
+
+test("money: backfill legacy sale (deadlines + TVA)", () => {
+  const s = backfillSale({ status: "confirmée", paymentStatus: "à payer", amount: 10000, createdAt: "2026-12-01T10:00:00.000Z", confirmedAt: "2026-12-02T10:00:00.000Z" });
+  assert.equal(s.confirmDeadline, "2026-12-08T10:00:00.000Z");
+  assert.equal(s.transferDeadline, "2026-12-17T10:00:00.000Z");
+  assert.equal(s.returnDeadline, "2026-12-16T10:00:00.000Z");
+  assert.equal(s.vatAmount, 60);
+  assert.equal(s.totalDue, 1060);
+});
+
+test("i18n: parité des clés FR/EN/AR + RTL arabe", () => {
+  const fr = Object.keys(dict.fr).sort();
+  assert.deepEqual(Object.keys(dict.en).sort(), fr);
+  assert.deepEqual(Object.keys(dict.ar).sort(), fr);
+  assert.ok(fr.length >= 463);
+  for (const loc of ["fr", "en", "ar"]) for (const k of fr) assert.ok(dict[loc][k].trim().length > 0, `${loc}:${k} vide`);
+  assert.equal(dir("ar"), "rtl");
+  assert.equal(dir("en"), "ltr");
+  assert.equal(dir("fr"), "ltr");
+});

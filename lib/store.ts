@@ -6,7 +6,8 @@ export interface Application { id:string; missionId:string; repId:string; repNam
 export interface Msg { id:string; fromId:string; toId:string; text:string; at:string; read:boolean }
 export interface Sale { id:string; missionId:string; missionTitle:string; companyId:string; repId:string; repName:string; amount:number; clientRef:string; evidence:string;
   status:"déclarée"|"confirmée"|"refusée"|"litige"; paymentStatus:"à payer"|"paiement déclaré"|"payée";
-  commissionPayer:string; commissionTotal:number; repShare:number; platformShare:number; createdAt:string; confirmedAt?:string; paymentDeclaredAt?:string; paidAt?:string; evidenceDocId?:string; evidenceName?:string; ref?:string }
+  commissionPayer:string; commissionTotal:number; repShare:number; platformShare:number; createdAt:string; confirmedAt?:string; paymentDeclaredAt?:string; paidAt?:string; evidenceDocId?:string; evidenceName?:string; ref?:string;
+  confirmDeadline?:string; transferDeadline?:string; returnDeadline?:string; returnedAt?:string; returnReason?:string; commissionCancelled?:boolean; vatRate?:number; vatAmount?:number; totalDue?:number }
 export interface Notif { id:string; userId:string; text:string; link:string; read:boolean; at:string }
 export interface DB { users:User[]; missions:Mission[]; applications:Application[]; messages:Msg[]; saved:string[]; savedMissions:string[]; sales:Sale[]; notifications:Notif[]; session:string|null; admin?:{users:User[];missions:Mission[];applications:Application[];sales:Sale[];contact:{id?:string;name?:string;email?:string;phone?:string;subject?:string;message?:string;status?:string;at:string}[];traffic?:{available:boolean;total7d:number;total30d:number;top:{path:string;count:number}[];days:{day:string;count:number}[]}} }
 export const MOROCCAN_CITIES=["Casablanca","Rabat","Marrakech","Agadir","Tanger","Fès","Meknès","Oujda","Kénitra","Tétouan","Mohammedia","El Jadida","Béni Mellal","Nador","Khouribga","Settat","Laâyoune","Dakhla"];

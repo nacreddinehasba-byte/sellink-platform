@@ -1,8 +1,10 @@
 "use client";
 import { commission } from "@/lib/commission";
+import { t } from "@/lib/i18n";
+import { moneyPhase, canReturn } from "@/lib/money";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useDB, Empty, MissionCard, UserCard, Skeleton, StatusBadge, ApplicationTracker, Toast, Avatar, MatchBar, downloadCSV, fmtMAD, fmtDate } from "@/components/ui";
+import { useDB, useLocale, Empty, MissionCard, UserCard, Skeleton, StatusBadge, ApplicationTracker, Toast, Avatar, MatchBar, downloadCSV, fmtMAD, fmtDate } from "@/components/ui";
 import { matchScore, MATCH_CRITERIA } from "@/lib/match";
 import { profileCompletion, SECTORS, MOROCCAN_CITIES } from "@/lib/store";
 import "@/components/dashboard.css";
@@ -42,6 +44,8 @@ function SaleTimeline({ status, paymentStatus }: { status: string; paymentStatus
 
 export default function Page() {
   const { db, act } = useDB();
+  const { loc } = useLocale();
+  const tr = (k: Parameters<typeof t>[1]) => t(loc, k);
   const [f, setF] = useState({ title: "", sector: "", city: "Casablanca", description: "", commissionPayer: "entreprise", mode: "Terrain" });
   const [sale, setSale] = useState<{ missionId: string; amount: string; clientRef: string; evidence: string; doc: { id: string; name: string } | null }>({ missionId: "", amount: "", clientRef: "", evidence: "", doc: null });
   const [docBusy, setDocBusy] = useState(false);
@@ -60,7 +64,7 @@ export default function Page() {
   const accepted = useMemo(() => mine.filter(a => a.status === "acceptée"), [mine]);
 
   if (!db) return <div className="db-shell"><Skeleton /></div>;
-  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-14"><h1 className="text-2xl font-extrabold text-center mb-5">Tableau de bord</h1><Empty text="Connectez-vous pour voir votre tableau de bord." cta="Connexion" href="/connexion" /></div></div>;
+  if (!me) return <div className="db-shell"><div className="max-w-md mx-auto px-4 py-14"><h1 className="text-2xl font-extrabold text-center mb-5">{tr("dash.title")}</h1><Empty text={tr("dash.loginToSee")} cta={tr("auth.login")} href="/connexion" /></div></div>;
 
   // Dépôt réel de la preuve (PDF/JPG/PNG ≤ 5 Mo) avant déclaration de vente.
   const uploadProof = async (file: File) => {
@@ -196,15 +200,15 @@ export default function Page() {
         </div>
 
         <div className="card p-5 mt-5 max-w-xl">
-          <div className="flex justify-between text-sm font-bold"><span>Profil complété</span><span className="text-[#2563EB]">{profileCompletion(me)}%</span></div>
+          <div className="flex justify-between text-sm font-bold"><span>{tr("dash.profileComplete")}</span><span className="text-[#2563EB]">{profileCompletion(me)}%</span></div>
           <div className="h-2.5 bg-slate-100 rounded-full mt-2.5 overflow-hidden"><div className="h-2.5 bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style={{ width: profileCompletion(me) + "%" }} /></div>
           {profileCompletion(me) < 100 && <Link href="/parametres" className="text-sm text-[#2563EB] font-bold mt-2.5 inline-flex items-center gap-1">Compléter mon profil <ArrowRight size={14} /></Link>}
         </div>
-        {me.demo && <p className="card p-4 mt-4 !bg-amber-50 !border-amber-200 text-sm font-bold text-amber-800 flex gap-2"><ShieldCheck size={18} className="shrink-0" />Compte de démonstration — données d'exemple pour la soutenance, pas de vrais utilisateurs ni de vrais paiements.</p>}
+        {me.demo && <p className="card p-4 mt-4 !bg-amber-50 !border-amber-200 text-sm font-bold text-amber-800 flex gap-2"><ShieldCheck size={18} className="shrink-0" />{tr("dash.demoBanner")}</p>}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
           <section className="card p-5" aria-label="Prochaines actions">
-            <h2 className="font-extrabold flex items-center gap-2"><TrendingUp size={18} className="text-[#2563EB]" />Prochaines actions</h2>
+            <h2 className="font-extrabold flex items-center gap-2"><TrendingUp size={18} className="text-[#2563EB]" />{tr("dash.nextActions")}</h2>
             {nextActions.length ? nextActions.map(a => <Link key={a.label} href={a.href} className="flex items-center gap-2 mt-2.5 text-sm font-bold text-[#2563EB] hover:underline"><ArrowRight size={14} className="shrink-0" />{a.label}</Link>)
               : <p className="text-sm text-slate-500 mt-2.5">Tout est à jour. Parcourez {isCompany ? "les agents" : "les missions"} pour la suite.</p>}
           </section>
@@ -281,12 +285,12 @@ export default function Page() {
         {/* Notifications */}
         <section id="notifications" className="card p-6 mt-8">
           <div className="flex justify-between items-center gap-3 flex-wrap">
-            <h2 className="font-extrabold text-xl flex items-center gap-2"><Bell size={19} className="text-[#2563EB]" />Notifications</h2>
-            {db.notifications.some(n => !n.read) && <button className="btn btn-o !py-2 text-sm" onClick={() => run("markNotificationsRead")}>Tout marquer comme lu</button>}
+            <h2 className="font-extrabold text-xl flex items-center gap-2"><Bell size={19} className="text-[#2563EB]" />{tr("dash.notifications")}</h2>
+            {db.notifications.some(n => !n.read) && <button className="btn btn-o !py-2 text-sm" onClick={() => run("markNotificationsRead")}>{tr("dash.markAllRead")}</button>}
           </div>
           <div className="space-y-2 mt-4">
             {db.notifications.slice(0, 10).map(n => <Link key={n.id} href={n.link} className={`block rounded-2xl px-4 py-3 text-sm transition hover:shadow-sm ${n.read ? "bg-slate-50 text-slate-600" : "bg-blue-50 font-bold text-slate-800 border border-blue-100"}`}>{n.text}</Link>)}
-            {db.notifications.length === 0 && <p className="text-slate-500 text-sm">Aucune notification pour le moment.</p>}
+            {db.notifications.length === 0 && <p className="text-slate-500 text-sm">{tr("dash.noNotifications")}</p>}
           </div>
         </section>
 
@@ -294,7 +298,7 @@ export default function Page() {
         {isCompany && (
           <>
             <section id="publier" className="card p-6 mt-8">
-              <h2 className="font-extrabold text-xl flex items-center gap-2"><PlusCircle size={20} className="text-[#2563EB]" />Publier une mission</h2>
+              <h2 className="font-extrabold text-xl flex items-center gap-2"><PlusCircle size={20} className="text-[#2563EB]" />{tr("dash.publishMission")}</h2>
               <div className="flex flex-wrap gap-2 mt-4" aria-label="Modèles de mission">
                 {TEMPLATES.map(tp => (
                   <button key={tp.name} type="button" title={tp.hint} onClick={() => setF(p => ({ ...p, title: tp.title, description: tp.description, mode: tp.mode }))} className="chip-toggle">{tp.name}</button>
@@ -344,7 +348,7 @@ export default function Page() {
               </div>
             </section>
 
-            <h2 id="mes-missions" className="font-extrabold text-xl mt-10 flex items-center gap-2"><Briefcase size={20} className="text-[#2563EB]" />Mes missions</h2>
+            <h2 id="mes-missions" className="font-extrabold text-xl mt-10 flex items-center gap-2"><Briefcase size={20} className="text-[#2563EB]" />{tr("dash.myMissions")}</h2>
             <div className="space-y-3 mt-4">
               {myMissions.map(m => {
                 const stats = perMission.find(x => x.m.id === m.id);
@@ -375,7 +379,7 @@ export default function Page() {
               {myMissions.length === 0 && <div className="mt-4"><Empty text="Aucune mission publiée. Publiez la première ci-dessus — c'est gratuit." /></div>}
             </div>
 
-            <h2 id="candidatures" className="font-extrabold text-xl mt-10 flex items-center gap-2"><Users size={20} className="text-[#2563EB]" />Candidatures reçues</h2>
+            <h2 id="candidatures" className="font-extrabold text-xl mt-10 flex items-center gap-2"><Users size={20} className="text-[#2563EB]" />{tr("dash.receivedApps")}</h2>
             <div className="flex flex-wrap gap-2 mt-4 items-center">
               {(["toutes", "en attente", "acceptée", "refusée"] as const).map(x => (
                 <button key={x} onClick={() => setPipeFilter(x)} aria-pressed={pipeFilter === x} className={`chip-toggle capitalize ${pipeFilter === x ? "!bg-[#2563EB] !text-white !border-[#2563EB]" : ""}`}>{x === "toutes" ? "Toutes" : x}</button>
@@ -433,7 +437,7 @@ export default function Page() {
         {/* Rep */}
         {!isCompany && (
           <>
-            <h2 id="candidatures" className="font-extrabold text-xl mt-10">Mes candidatures</h2>
+            <h2 id="candidatures" className="font-extrabold text-xl mt-10">{tr("dash.myApps")}</h2>
             <div className="space-y-3 mt-4">
               {mine.map(a => {
                 const m = db.missions.find(x => x.id === a.missionId);
@@ -447,13 +451,13 @@ export default function Page() {
               })}
               {mine.length === 0 && <Empty text="Aucune candidature. Parcourez les missions et postulez." cta="Voir les missions" href="/missions" />}
             </div>
-            <h2 className="font-extrabold text-xl mt-10">Missions recommandées pour vous</h2>
+            <h2 className="font-extrabold text-xl mt-10">{tr("dash.recommended")}</h2>
             <p className="text-sm text-slate-500 mt-1.5">{MATCH_CRITERIA}</p>
             {recommended.length > 0 ? <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
               {recommended.map(({ m, score, reasons }) => <div key={m.id} className="space-y-2"><MissionCard m={m} /><div className="card p-4"><MatchBar score={score} reasons={reasons} label="Correspondance (démo)" /></div></div>)}
             </div> : <div className="mt-4"><Empty text="Aucune recommandation pour le moment. Complétez votre profil (secteur, ville, compétences, langues) ou parcourez toutes les missions." cta="Voir les missions" href="/missions" /></div>}
             <section id="vente" className="card p-6 mt-8">
-              <h2 className="font-extrabold text-xl">Déclarer une vente</h2>
+              <h2 className="font-extrabold text-xl">{tr("dash.declareSale")}</h2>
               <p className="text-sm text-slate-500 mt-1.5">Après une candidature acceptée. L'entreprise confirme, puis la commission de 10% est calculée : 7% pour vous, 3% pour Sellink.</p>
               {accepted.length === 0 ? <p className="text-sm mt-3">Aucune mission acceptée pour le moment.</p> :
                 <form className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4" onSubmit={async e => {
@@ -484,7 +488,7 @@ export default function Page() {
         )}
 
         {/* Ventes */}
-        <h2 id="ventes" className="font-extrabold text-xl mt-10 scroll-mt-24">Ventes et commissions</h2>
+        <h2 id="ventes" className="font-extrabold text-xl mt-10 scroll-mt-24">{tr("dash.salesCommissions")}</h2>
         {db.sales.length > 0 && (
           <div className="card p-6 mt-4">
             <h3 className="font-bold">Montants des ventes déclarées</h3>
@@ -514,6 +518,16 @@ export default function Page() {
               </p>
               <p className="mt-2.5 text-sm">Vente : <b>{fmtMAD(s.amount)}</b></p>
               <p className="text-sm">Commission 10% : <b>{fmtMAD(s.commissionTotal)}</b> — commercial 7% : {fmtMAD(s.repShare)} · Sellink 3% : {fmtMAD(s.platformShare)} · Payeur : {s.commissionPayer}</p>
+              <p className="text-xs font-semibold text-slate-500 mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                {s.status === "déclarée" && s.confirmDeadline && <span>{tr("sale.confirmBy")} {fmtDate(s.confirmDeadline)}</span>}
+                {s.status === "confirmée" && s.transferDeadline && <span>{tr("sale.transferBy")} {fmtDate(s.transferDeadline)}</span>}
+                {s.status === "confirmée" && s.returnDeadline && !s.returnedAt && <span>{tr("sale.returnBy")} {fmtDate(s.returnDeadline)}</span>}
+                {s.vatAmount !== undefined && <span>{tr("sale.vat")} : {fmtMAD(s.vatAmount)}</span>}
+                {s.totalDue !== undefined && <span>{tr("sale.totalDue")} : <b>{fmtMAD(s.totalDue)}</b></span>}
+                {moneyPhase(s) === "transfer-overdue" && <span className="text-red-600 font-bold">{tr("sale.transferOverdue")}</span>}
+                {moneyPhase(s) === "confirmation-overdue" && <span className="text-red-600 font-bold">{tr("sale.confirmOverdue")}</span>}
+                {s.returnedAt && <span className="text-red-600 font-bold">{tr("sale.returned")}</span>}
+              </p>
               <SaleTimeline status={s.status} paymentStatus={s.paymentStatus} />
               <p className="text-sm text-slate-500 mt-1">
                 Preuve : {s.evidence}
@@ -526,6 +540,7 @@ export default function Page() {
                   <button className="btn btn-o !py-2 text-sm" onClick={() => run("decideSale", { id: s.id, status: "refusée" }, "Vente refusée.")}>Refuser</button>
                 </>}
                 {isCompany && s.status === "confirmée" && s.paymentStatus === "à payer" && <button className="btn btn-p !py-2 text-sm" onClick={() => run("declarePayment", { id: s.id }, "Paiement déclaré. Le commercial confirme la réception.")}>Déclarer le paiement</button>}
+                {isCompany && canReturn(s) && <button className="btn btn-o !py-2 text-sm" onClick={() => run("returnSale", { id: s.id, reason: "Retour client" }, tr("sale.returned"))}>{tr("sale.declareReturn")}</button>}
                 {!isCompany && (s.status === "refusée" || s.status === "confirmée") && s.paymentStatus === "à payer" && <button className="btn btn-o !py-2 text-sm" onClick={() => run("disputeSale", { id: s.id }, "Litige ouvert. Sellink médie avec les preuves des deux parties.")}>Ouvrir un litige</button>}
                 {!isCompany && s.paymentStatus === "paiement déclaré" && <button className="btn btn-p !py-2 text-sm" onClick={() => run("confirmPayment", { id: s.id }, "Réception confirmée. Commission payée.")}>Confirmer la réception</button>}
               </div>
@@ -537,7 +552,7 @@ export default function Page() {
         {/* Paiements */}
         <section id="paiements" className="card p-4 sm:p-6 mt-8 scroll-mt-24">
           <div className="flex flex-wrap items-center gap-3 justify-between">
-            <h2 className="font-extrabold text-xl">Paiements et commissions</h2>
+            <h2 className="font-extrabold text-xl">{tr("dash.payments")}</h2>
             <Link href="/paiement" className="btn btn-o !py-2 text-xs sm:text-sm">Comment ça marche <ArrowRight size={14} /></Link>
           </div>
           <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">Règle Sellink : après confirmation de la vente, l'entreprise paie par virement sous <b>15 jours</b> — 7% au commercial, 3% à Sellink. Sellink ne détient pas les fonds. « Payée » seulement après confirmation de réception par le commercial.</p>

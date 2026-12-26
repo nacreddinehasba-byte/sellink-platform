@@ -62,7 +62,7 @@ const appEnv = (dir, port) => ({
   PG_NO_SSL: "1",
   SELLINK_DATA_DIR: dir,
   SESSION_SECRET: "pg-test-secret-not-a-production-value",
-  SELLINK_DEMO_PASSWORD: "demo-sellink-2026",
+  SELLINK_DEMO_PASSWORD: "Demo-Sellink-2026",
   NEXT_TELEMETRY_DISABLED: "1",
 });
 
