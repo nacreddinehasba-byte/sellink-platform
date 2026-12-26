@@ -216,23 +216,18 @@ export function Footer() {
   const col = "flex flex-col gap-2.5 min-w-0";
   const h = "font-extrabold text-white mb-1.5 text-[0.95rem]";
   const linkCls = "hover:text-[#FDBA74] transition break-safe w-fit max-w-full";
-  // Four groups, each destination appears exactly once.
   const groups: [string, [string, string][]][] = [
-    ["Plateforme", [["/missions", "Missions"], ["/agents", "Agents commerciaux"], ["/entreprises", "Entreprises"], ["/comment-ca-marche", "Comment ça marche"], ["/tarifs", "Tarifs"], ["/a-propos", "À propos"]]],
-    ["Entreprises", [["/inscription?role=company", "Publier une mission"], ["/paiement", "Paiement & commissions"], ["/faq", "FAQ"], ["/contact", "Contact"]]],
-    ["Commerciaux", [["/inscription?role=rep", "Créer mon profil commercial"], ["/inscription", "Inscription gratuite"], ["/connexion", "Connexion"], ["/aide", "Centre d'aide"], ["/statut", "État du service"]]],
-    ["Informations légales", [["/conditions", "Conditions d'utilisation"], ["/confidentialite", "Confidentialité"], ["/mentions-legales", "Mentions légales"], ["/cookies", "Cookies"], ["/remboursement", "Annulation et remboursement"]]],
+    ["Plateforme", [["/missions", "Missions"], ["/agents", "Agents"], ["/entreprises", "Entreprises"]]],
+    ["Aide", [["/paiement", "Paiement & commissions"], ["/faq", "FAQ"], ["/contact", "Contact"]]],
+    ["Légal", [["/conditions", "Conditions"], ["/confidentialite", "Confidentialité"], ["/mentions-legales", "Mentions légales"]]],
   ];
   return (
     <footer className="bg-[#070D1F] text-slate-400 border-t border-white/10 mt-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
-      <div className="container-x pt-12 pb-10 sm:py-14 grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-[1.5fr_repeat(4,minmax(0,1fr))] lg:gap-10 text-sm">
+      <div className="container-x pt-12 pb-10 sm:py-14 grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-[1.5fr_repeat(3,minmax(0,1fr))] lg:gap-10 text-sm">
         <div className="col-span-2 lg:col-span-1 min-w-0">
           <p className="flex items-center gap-2.5"><span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#0EA5E9] grid place-items-center text-white font-extrabold text-lg">S</span><span className="font-extrabold text-white text-xl">Sell<span className="text-[#FB923C]">ink</span></span></p>
           <p className="mt-3 font-bold text-white text-base">Développez vos ventes. Sans recrutement fixe.</p>
-          <p className="mt-2 leading-relaxed max-w-sm">La marketplace commerciale du Maroc : inscription gratuite, publication gratuite, commission de 10 % seulement après une vente confirmée (7 % commercial, 3 % Sellink).</p>
-          <div className="flex flex-wrap gap-2 mt-5 text-xs font-bold">
-            <span className="bg-white/10 rounded-full px-3 py-1.5">Maroc · MAD</span>
-          </div>
+          <p className="mt-2 leading-relaxed max-w-sm">Inscription gratuite · 10 % après vente confirmée.</p>
         </div>
         {groups.map(([title, links]) => (
           <nav key={title} className={col} aria-label={title}><p className={h}>{title}</p>
@@ -242,7 +237,7 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10"><div className="container-x py-5 flex flex-col sm:flex-row gap-2 sm:gap-3 sm:justify-between text-xs text-slate-400">
         <p>© {new Date().getFullYear()} Sellink — Marketplace commerciale du Maroc.</p>
-        <p>Inscription gratuite · Commission après vente confirmée · Sans séquestre promis</p>
+        
       </div></div>
     </footer>
   );
