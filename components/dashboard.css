@@ -5,12 +5,12 @@
 
 .db-shell {
   --db-bg: #070d1f;
-  --db-panel: #0d1526;
-  --db-panel-2: #121e38;
-  --db-line: rgba(148, 178, 255, 0.16);
-  --db-text: #eef2fb;
-  --db-muted: #b8c4dd;
-  --db-faint: #8494b5;
+  --db-panel: #0b1222;
+  --db-panel-2: #0f1830;
+  --db-line: rgba(148, 163, 184, 0.16);
+  --db-text: #f4f7fc;
+  --db-muted: #a9b7cc;
+  --db-faint: #8a9ab2;
   --db-accent: #f97316;
   --db-accent-strong: #c2410c; /* white on it = 5.18:1 AA */
   --db-accent-soft: rgba(249, 115, 22, 0.12);
@@ -44,7 +44,7 @@
 .db-shell .bg-white { background-color: var(--db-panel-2); }
 .db-shell .bg-slate-50, .db-shell .bg-slate-50\/60 { background-color: rgba(255, 255, 255, 0.03); }
 .db-shell .bg-slate-100, .db-shell .bg-slate-200 { background-color: rgba(255, 255, 255, 0.07); }
-.db-shell .bg-blue-50, .db-shell .bg-sky-50 { background-color: rgba(96, 165, 250, 0.1); }
+.db-shell .bg-blue-50, .db-shell .bg-sky-50 { background-color: rgba(253, 186, 116, 0.1); }
 .db-shell .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.1); }
 .db-shell .bg-amber-50 { background-color: rgba(245, 158, 11, 0.1); }
 .db-shell .bg-red-50 { background-color: rgba(239, 68, 68, 0.1); }
@@ -58,7 +58,7 @@
 .db-shell .text-slate-400, .db-shell .text-slate-500, .db-shell .text-slate-600 { color: var(--db-muted); }
 .db-shell .text-slate-700, .db-shell .text-slate-800, .db-shell .text-slate-900 { color: var(--db-text); }
 .db-shell .text-slate-300 { color: #c6ccd8; }
-.db-shell [class*="text-\[#2563EB\]"], .db-shell [class*="text-\[#1D4ED8\]"] { color: #ff8a3d; }
+.db-shell [class*="text-\[#FB923C\]"], .db-shell [class*="text-\[#9A3412\]"] { color: #ff8a3d; }
 .db-shell .text-blue-900, .db-shell .text-sky-900 { color: #bfdbfe; }
 .db-shell .text-emerald-600, .db-shell .text-emerald-700, .db-shell .text-emerald-900 { color: #34d399; }
 .db-shell .text-amber-600, .db-shell .text-amber-700, .db-shell .text-amber-800, .db-shell .text-amber-900 { color: #fbbf24; }
@@ -70,11 +70,11 @@
 
 /* ---------- Controls ---------- */
 .db-shell .btn-p {
-  background: var(--db-accent-strong);
-  color: #fff;
+  background: var(--db-accent);
+  color: #160b02;
   box-shadow: none;
 }
-.db-shell .btn-p:hover { background: #9a3412; box-shadow: none; }
+.db-shell .btn-p:hover { background: #fb923c; box-shadow: none; }
 .db-shell .btn-p::after { display: none; }
 .db-shell .btn-o {
   background: transparent;
@@ -119,7 +119,7 @@
 }
 
 /* ---------- Badges ---------- */
-.db-shell .badge-blue { background: rgba(96, 165, 250, 0.14); color: #93c5fd; }
+.db-shell .badge-blue { background: rgba(253, 186, 116, 0.14); color: #fdba74; }
 .db-shell .badge-green { background: rgba(16, 185, 129, 0.14); color: #34d399; }
 .db-shell .badge-amber { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
 .db-shell .badge-red { background: rgba(239, 68, 68, 0.14); color: #f87171; }
@@ -127,12 +127,12 @@
 .db-shell .badge-dark { background: #eef1f6; color: #0b0d12; }
 
 /* Active-looking blue fills in existing markup (nav tabs, bubbles, bars) */
-.db-shell .bg-\[\#2563EB\] { background-color: var(--db-accent-strong); }
+.db-shell .bg-\[\#FB923C\] { background-color: var(--db-accent-strong); }
 .db-shell .bg-\[\#0A1128\] { background-color: var(--db-panel-2); }
-.db-shell [class*="!bg-\[#2563EB\]"] { background-color: var(--db-accent-strong) !important; }
-.db-shell [class*="!border-\[#2563EB\]"] { border-color: var(--db-accent-strong) !important; }
+.db-shell [class*="!bg-\[#FB923C\]"] { background-color: var(--db-accent-strong) !important; }
+.db-shell [class*="!border-\[#FB923C\]"] { border-color: var(--db-accent-strong) !important; }
 .db-shell [class*="from-emerald-500"] { background-image: none; background-color: #10b981; }
-.db-shell [class*="from-\[#2563EB\]"] { background-image: none; background-color: var(--db-accent-strong); }
+.db-shell [class*="from-\[#FB923C\]"] { background-image: none; background-color: var(--db-accent-strong); }
 
 /* ---------- Tables ---------- */
 .db-shell .table-sellink th {

@@ -102,7 +102,7 @@ export default async function Page({ params }: { params: Promise<{ saleId: strin
             {sale.totalDue !== undefined && <div className="flex justify-between"><span className="text-slate-600">Total commission à transférer</span><b className="tabular-nums">{fmtMAD(sale.totalDue)}</b></div>}
             <div className="flex justify-between border-t border-slate-200 pt-2 mt-2">
               <span className="font-bold">{iAmCompany ? "À verser au commercial" : "À recevoir"}</span>
-              <b className="tabular-nums text-[#2563EB]">{fmtMAD(sale.repShare)}</b>
+              <b className="tabular-nums text-[#FB923C]">{fmtMAD(sale.repShare)}</b>
             </div>
           </div>
           <p className="text-xs text-slate-500 mt-3">

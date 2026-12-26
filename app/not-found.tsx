@@ -17,7 +17,7 @@ export default function NotFound() {
   return (
     <div className="container-x py-16 lg:py-24">
       <div className="max-w-2xl mx-auto text-center">
-        <span className="w-14 h-14 rounded-2xl bg-blue-50 text-[#2563EB] grid place-items-center mx-auto"><Compass size={26} /></span>
+        <span className="w-14 h-14 rounded-2xl bg-blue-50 text-[#FB923C] grid place-items-center mx-auto"><Compass size={26} /></span>
         <p className="eyebrow mt-5">Erreur 404</p>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mt-2">Cette page n'existe pas (ou plus).</h1>
         <p className="text-slate-600 mt-3 leading-relaxed">Le lien est peut-être ancien, ou l'adresse contient une faute de frappe. Voici par où continuer.</p>
@@ -30,8 +30,8 @@ export default function NotFound() {
           <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Pages les plus utiles</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mt-3">
             {suggestions.map(([href, label]) => (
-              <Link key={href} href={href} className="flex items-center gap-2 text-sm font-bold text-slate-700 hover:text-[#2563EB] py-1.5">
-                <ArrowRight size={13} className="text-[#2563EB]" />{label}
+              <Link key={href} href={href} className="flex items-center gap-2 text-sm font-bold text-slate-700 hover:text-[#FB923C] py-1.5">
+                <ArrowRight size={13} className="text-[#FB923C]" />{label}
               </Link>
             ))}
           </div>

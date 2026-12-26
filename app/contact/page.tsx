@@ -37,8 +37,8 @@ export default function Page() {
           const I = Icon as React.ComponentType<{ size?: number }>;
           return (
             <Link key={a as string} href={h as string} className="card card-hover p-5 group">
-              <span className="w-10 h-10 rounded-2xl bg-blue-50 text-[#2563EB] grid place-items-center"><I size={18} /></span>
-              <h2 className="font-bold mt-3 group-hover:text-[#2563EB] transition">{a as string}</h2>
+              <span className="w-10 h-10 rounded-2xl bg-blue-50 text-[#FB923C] grid place-items-center"><I size={18} /></span>
+              <h2 className="font-bold mt-3 group-hover:text-[#FB923C] transition">{a as string}</h2>
               <p className="text-sm text-slate-600 mt-1 leading-relaxed">{b as string}</p>
             </Link>
           );
@@ -83,7 +83,7 @@ export default function Page() {
               <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
               <label className="flex gap-2 items-start font-normal text-sm text-slate-600">
                 <input required type="checkbox" name="consent" className="mt-1" />
-                <span>J'accepte que mes informations soient utilisées pour traiter ma demande, selon la <Link href="/confidentialite" className="text-[#2563EB] underline font-semibold">politique de confidentialité</Link>.</span>
+                <span>J'accepte que mes informations soient utilisées pour traiter ma demande, selon la <Link href="/confidentialite" className="text-[#FB923C] underline font-semibold">politique de confidentialité</Link>.</span>
               </label>
               {err && <p className="text-red-600 text-sm font-semibold" role="alert">{err}</p>}
               <button disabled={busy} className="btn btn-p disabled:opacity-60">{busy ? "Envoi en cours…" : t.send}<ArrowRight size={15} /></button>
@@ -93,15 +93,15 @@ export default function Page() {
 
         <aside className="space-y-4">
           <a href="mailto:nacreddinehasba@gmail.com" className="card card-hover p-5 flex items-center gap-3">
-            <span className="w-10 h-10 rounded-2xl bg-blue-50 text-[#2563EB] grid place-items-center"><Mail size={18} /></span>
-            <div className="min-w-0"><p className="font-bold">Email</p><p className="text-sm text-[#2563EB] font-semibold break-all">nacreddinehasba@gmail.com</p></div>
+            <span className="w-10 h-10 rounded-2xl bg-blue-50 text-[#FB923C] grid place-items-center"><Mail size={18} /></span>
+            <div className="min-w-0"><p className="font-bold">Email</p><p className="text-sm text-[#FB923C] font-semibold break-all">nacreddinehasba@gmail.com</p></div>
           </a>
           <a href="https://wa.me/212600324491" target="_blank" rel="noopener noreferrer" className="card card-hover p-5 flex items-center gap-3">
             <span className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 grid place-items-center"><MessageCircle size={18} /></span>
             <div><p className="font-bold">WhatsApp</p><p className="text-sm text-emerald-700 font-semibold">0600 324491</p></div>
           </a>
           <div className="card p-5">
-            <p className="font-bold flex items-center gap-2"><Clock size={16} className="text-[#2563EB]" />Délais de réponse</p>
+            <p className="font-bold flex items-center gap-2"><Clock size={16} className="text-[#FB923C]" />Délais de réponse</p>
             <p className="text-sm text-slate-600 mt-1.5">Sous 24 h ouvrées pour les demandes générales ; 48 h pour un litige de commission.</p>
           </div>
           <div className="card p-5 !bg-[#0A1128] !border-[#0A1128] text-white">

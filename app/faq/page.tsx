@@ -20,18 +20,18 @@ export default function Page(){ const {loc}=useLocale(); const t=T[loc];
    {t.note&&<p className="mt-4 text-sm text-amber-300">{t.note}</p>}
   </section>
   <nav aria-label="Catégories FAQ" className="flex gap-2 flex-wrap mt-8">
-   {["Toutes",...FAQ_CATS].map(c=><button key={c} onClick={()=>setCat(c)} aria-pressed={cat===c} className={`rounded-full px-4 py-2 text-sm font-semibold border ${cat===c?"bg-[#2563EB] text-white border-[#2563EB]":"bg-white border-slate-300 hover:border-[#2563EB]"}`}>{c==="Toutes"?t.all:c}</button>)}
+   {["Toutes",...FAQ_CATS].map(c=><button key={c} onClick={()=>setCat(c)} aria-pressed={cat===c} className={`rounded-full px-4 py-2 text-sm font-semibold border ${cat===c?"bg-[#C2410C] text-white border-[#FB923C]":"bg-white border-slate-300 hover:border-[#FB923C]"}`}>{c==="Toutes"?t.all:c}</button>)}
   </nav>
   <p className="text-sm text-slate-500 mt-4" role="status">{items.length} question{items.length>1?"s":""}</p>
   {items.length===0?<div className="card p-10 text-center mt-4"><p className="font-semibold">{t.empty}</p>
     <button className="btn btn-o mt-4" onClick={()=>{setQ("");setCat("Toutes");}}>{t.clear}</button></div>
   :<div className="space-y-3 mt-4">{items.map(f=><details key={f.q} className="card p-5">
-    <summary className="font-bold cursor-pointer list-none flex justify-between gap-3 items-center"><span>{f.q}</span><span aria-hidden className="w-7 h-7 rounded-full bg-blue-50 text-[#2563EB] grid place-items-center font-extrabold shrink-0">+</span></summary>
-    <p className="text-xs font-semibold text-[#2563EB] mt-2">{f.cat}</p>
+    <summary className="font-bold cursor-pointer list-none flex justify-between gap-3 items-center"><span>{f.q}</span><span aria-hidden className="w-7 h-7 rounded-full bg-blue-50 text-[#FB923C] grid place-items-center font-extrabold shrink-0">+</span></summary>
+    <p className="text-xs font-semibold text-[#FB923C] mt-2">{f.cat}</p>
     <p className="text-slate-600 mt-1 leading-relaxed">{f.a}</p>
     <div className="mt-3 text-sm text-slate-500 flex gap-2 items-center">{fb[f.q]?<span>{t.thanks}</span>:<><span>{t.help}</span>
-     <button className="border rounded-lg px-2.5 py-1 hover:border-[#2563EB]" onClick={()=>setFb({...fb,[f.q]:"oui"})}>{t.yes}</button>
-     <button className="border rounded-lg px-2.5 py-1 hover:border-[#2563EB]" onClick={()=>setFb({...fb,[f.q]:"non"})}>{t.no}</button></>}</div>
+     <button className="border rounded-lg px-2.5 py-1 hover:border-[#FB923C]" onClick={()=>setFb({...fb,[f.q]:"oui"})}>{t.yes}</button>
+     <button className="border rounded-lg px-2.5 py-1 hover:border-[#FB923C]" onClick={()=>setFb({...fb,[f.q]:"non"})}>{t.no}</button></>}</div>
    </details>)}</div>}
   <div className="card p-7 mt-10 flex flex-wrap gap-4 items-center justify-between">
    <div><h2 className="font-extrabold text-lg">Vous ne trouvez pas votre réponse ?</h2>

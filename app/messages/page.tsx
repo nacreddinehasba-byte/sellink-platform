@@ -57,7 +57,7 @@ function Inner() {
     <div className="db-shell"><div className="container-x py-8 lg:py-10">
       <header className="flex flex-wrap items-end gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-2"><MessageSquare size={24} className="text-[#2563EB]" />Messages</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-2"><MessageSquare size={24} className="text-[#FB923C]" />Messages</h1>
           <p className="text-sm text-slate-500 mt-1">Échangez avec vos {me.role === "company" ? "agents" : "entreprises"} · {totalUnread} non lu(s)</p>
         </div>
         <span className="ms-auto text-xs font-bold text-slate-500 inline-flex items-center gap-1.5"><ShieldCheck size={13} />Messagerie privée entre parties concernées</span>
@@ -96,7 +96,7 @@ function Inner() {
           {targetUser ? (
             <>
               <div className="p-4 border-b border-slate-100 flex items-center gap-3">
-                <button type="button" onClick={() => setPane("list")} className="lg:hidden -ms-1 w-9 h-9 grid place-items-center rounded-xl text-slate-500 hover:text-[#2563EB] hover:bg-slate-50" aria-label="Retour aux contacts"><ArrowLeft size={20} /></button>
+                <button type="button" onClick={() => setPane("list")} className="lg:hidden -ms-1 w-9 h-9 grid place-items-center rounded-xl text-slate-500 hover:text-[#FB923C] hover:bg-slate-50" aria-label="Retour aux contacts"><ArrowLeft size={20} /></button>
                 <Avatar name={targetUser.name} size={38} />
                 <div className="min-w-0">
                   <p className="font-bold leading-tight break-words">{targetUser.name}</p>
@@ -113,7 +113,7 @@ function Inner() {
                   const mine = m.fromId === me.id;
                   return (
                     <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-                      <div className={`max-w-[78%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm ${mine ? "bg-[#2563EB] text-white rounded-br-md" : "bg-white border border-slate-100 rounded-bl-md"}`}>
+                      <div className={`max-w-[78%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm ${mine ? "bg-[#C2410C] text-white rounded-br-md" : "bg-white border border-slate-100 rounded-bl-md"}`}>
                         <p className="whitespace-pre-line leading-relaxed">{m.text}</p>
                         <span className={`block text-[10px] mt-1 ${mine ? "text-orange-100" : "text-slate-500"}`}>{fmtClock(m.at)}</span>
                       </div>
@@ -139,7 +139,7 @@ function Inner() {
             </>
           ) : (
             <div className="flex-1 grid place-items-center p-8 text-center">
-              <div><span className="w-12 h-12 rounded-2xl bg-blue-50 text-[#2563EB] grid place-items-center mx-auto"><MessageSquare size={22} /></span>
+              <div><span className="w-12 h-12 rounded-2xl bg-blue-50 text-[#FB923C] grid place-items-center mx-auto"><MessageSquare size={22} /></span>
                 <p className="font-bold mt-3">Aucune conversation</p>
                 <p className="text-sm text-slate-500 mt-1 max-w-sm">Les messages apparaissent après une candidature, une invitation ou un premier contact depuis un profil.</p>
                 <Link href={me.role === "company" ? "/agents" : "/missions"} className="btn btn-p !py-2 text-sm mt-4">Découvrir {me.role === "company" ? "les agents" : "les missions"}</Link></div>

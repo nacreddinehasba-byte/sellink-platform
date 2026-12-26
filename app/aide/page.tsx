@@ -28,11 +28,11 @@ export default function Page() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-9">
         {guides.map(({ icon: Icon, title, text, steps, href, cta }) => (
           <article key={title} className="card card-hover p-6 flex flex-col">
-            <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#2563EB] grid place-items-center"><Icon size={20} /></span>
+            <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#FB923C] grid place-items-center"><Icon size={20} /></span>
             <h2 className="font-extrabold mt-3.5">{title}</h2>
             <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{text}</p>
             <ol className="mt-3 space-y-1.5 text-sm text-slate-600 flex-1">
-              {steps.map((st, i) => <li key={st} className="flex gap-2"><span className="text-[#2563EB] font-extrabold text-xs mt-0.5">{i + 1}</span>{st}</li>)}
+              {steps.map((st, i) => <li key={st} className="flex gap-2"><span className="text-[#FB923C] font-extrabold text-xs mt-0.5">{i + 1}</span>{st}</li>)}
             </ol>
             <Link href={href} className="btn btn-o !py-2 text-sm mt-4">{cta} <ArrowRight size={14} /></Link>
           </article>

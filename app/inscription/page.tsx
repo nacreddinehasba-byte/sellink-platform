@@ -18,7 +18,7 @@ const init:F={name:"",firstName:"",lastName:"",email:"",phone:"",city:"Casablanc
 function Field({label,children}:{label:string;children:React.ReactNode}){return <div><label className="block mb-1">{label}{children}</label></div>;}
 function Chips({options,value,onChange,label}:{options:string[];value:string[];onChange:(v:string[])=>void;label:string}){
  return <fieldset><legend className="text-sm font-semibold text-slate-700 mb-2">{label}</legend><div className="flex flex-wrap gap-2">
- {options.map(o=>{const on=value.includes(o);return <button type="button" key={o} aria-pressed={on} onClick={()=>onChange(on?value.filter(x=>x!==o):[...value,o])} className={`rounded-full border px-3 py-1.5 text-sm transition max-w-full whitespace-normal break-words text-start ${on?"bg-[#2563EB] text-white border-[#2563EB]":"bg-white hover:border-[#2563EB]"}`}>{o}</button>;})}
+ {options.map(o=>{const on=value.includes(o);return <button type="button" key={o} aria-pressed={on} onClick={()=>onChange(on?value.filter(x=>x!==o):[...value,o])} className={`rounded-full border px-3 py-1.5 text-sm transition max-w-full whitespace-normal break-words text-start ${on?"bg-[#C2410C] text-white border-[#FB923C]":"bg-white hover:border-[#FB923C]"}`}>{o}</button>;})}
  </div></fieldset>;}
 export default function Page(){
  const {auth}=useDB(); const {loc}=useLocale(); const t=T[loc];
@@ -77,8 +77,8 @@ export default function Page(){
  function stepBody(){
   if(!role)return <div className="grid gap-4" role="radiogroup" aria-label="Type de compte">
    {([["company",t.co,t.coD,Building2],["rep",t.rep,t.repD,UserRound]] as const).map(([r,title,desc,Icon])=>
-   <button key={r} role="radio" aria-checked={false} onClick={()=>{setRole(r);setStep(0);}} className="text-start border border-slate-200 rounded-2xl p-5 hover:border-[#2563EB] hover:shadow-md hover:-translate-y-0.5 transition bg-white">
-    <Icon className="text-[#2563EB]" size={26}/><span className="block font-bold text-lg mt-2">{title}</span><span className="block text-sm text-slate-600 mt-1">{desc}</span></button>)}</div>;
+   <button key={r} role="radio" aria-checked={false} onClick={()=>{setRole(r);setStep(0);}} className="text-start border border-slate-200 rounded-2xl p-5 hover:border-[#FB923C] hover:shadow-md hover:-translate-y-0.5 transition bg-white">
+    <Icon className="text-[#FB923C]" size={26}/><span className="block font-bold text-lg mt-2">{title}</span><span className="block text-sm text-slate-600 mt-1">{desc}</span></button>)}</div>;
   if(role==="company"){
    if(step===0)return <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <Field label="Nom de l'entreprise *">{input("name",{autoComplete:"organization"})}</Field>
@@ -125,7 +125,7 @@ export default function Page(){
    <Link href="/parametres" className="btn btn-o">Compléter mon profil</Link></div></div></div>;
  return <div className="container-x pt-6 pb-28 sm:pt-8 lg:py-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-6 sm:gap-8 items-stretch min-w-0">
   <aside className="hidden lg:flex flex-col justify-between rounded-[1.75rem] hero-bg text-white p-10 relative overflow-hidden">
-   <div><p className="font-extrabold text-2xl">Sell<span className="text-emerald-300">ink</span></p>
+   <div><p className="font-extrabold text-2xl">sel<span className="text-[#F97316]">link</span></p>
    <h1 className="text-4xl font-extrabold leading-tight mt-10">{t.headline}</h1><p className="text-blue-100 mt-4">{t.sub}</p>
    <ul className="mt-8 space-y-4 text-sm">
     <li className="flex gap-3"><Users className="text-emerald-300 shrink-0" size={20}/>{t.b1}</li>
@@ -134,10 +134,10 @@ export default function Page(){
    <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mt-10"><p className="font-semibold">{t.free}</p>
    <p className="text-sm text-blue-100 mt-2">7% commercial · 3% Sellink. Une vente confirmée = vente déclarée par le commercial, puis confirmée par l'entreprise.</p></div></aside>
   <section className="card auth-card p-5 sm:p-8 min-w-0" aria-label="Inscription">
-   <p className="lg:hidden font-extrabold text-xl mb-4">Sell<span className="text-[#2563EB]">ink</span></p>
+   <p className="lg:hidden font-extrabold text-xl mb-4">sel<span className="text-[#F97316]">link</span></p>
    {role&&<div className="mb-6"><div className="flex justify-between text-xs text-slate-500 mb-2"><span>{t.step} {step+1} {t.of} {total}</span><span>{role==="company"?t.co:t.rep}</span></div>
    <div className="h-2 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-valuenow={step+1} aria-valuemin={1} aria-valuemax={total}>
-   <div className="h-full bg-[#2563EB] rounded-full transition-all motion-reduce:transition-none" style={{width:`${(step+1)/total*100}%`}}/></div></div>}
+   <div className="h-full bg-[#C2410C] rounded-full transition-all motion-reduce:transition-none" style={{width:`${(step+1)/total*100}%`}}/></div></div>}
    <h2 className="text-xl font-extrabold mb-5">{!role?t.free.split(".")[0]+".":step===total-1?t.review:""}</h2>
    {stepBody()}
    {touched&&stepError()&&<p role="alert" className="auth-error">{stepError()}</p>}
@@ -148,6 +148,6 @@ export default function Page(){
      ?<button type="button" className="btn btn-p" onClick={()=>{setTouched(true);if(!stepError()){setTouched(false);setStep(step+1);}}}>{t.next}<ArrowRight size={16} className="rtl:rotate-180"/></button>
      :<button type="button" disabled={busy} className="btn btn-p disabled:opacity-60" onClick={submit}>{busy?"…":role==="company"?t.createCo:t.createRep}</button>}
    </div>}
-   <p className="text-sm text-slate-500 mt-6"><Link className="text-[#2563EB] font-semibold" href="/connexion">{t.login}</Link></p>
+   <p className="text-sm text-slate-500 mt-6"><Link className="text-[#FB923C] font-semibold" href="/connexion">{t.login}</Link></p>
   </section></div>;
 }

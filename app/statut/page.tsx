@@ -49,7 +49,7 @@ export default async function Page() { await dbReady();
           const Icon = r.icon;
           return (
             <li key={r.label} className="card p-4 flex items-start gap-3">
-              <span className="w-9 h-9 rounded-xl bg-blue-50 text-[#2563EB] grid place-items-center shrink-0"><Icon size={17} /></span>
+              <span className="w-9 h-9 rounded-xl bg-blue-50 text-[#FB923C] grid place-items-center shrink-0"><Icon size={17} /></span>
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-sm">{r.label}</p>
                 <p className="text-xs text-slate-500 mt-0.5">{r.detail}</p>

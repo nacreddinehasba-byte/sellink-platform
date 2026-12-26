@@ -121,8 +121,8 @@ export default function Page() {
   const revenue = confirmed.reduce((s, x) => s + x.amount, 0);
   const commissionsDue = payDue.reduce((s, x) => s + x.commissionTotal, 0);
   const funnel = [
-    { label: "Missions publiées", value: myMissions.length, color: "bg-[#2563EB]" },
-    { label: "Candidatures reçues", value: received.length, color: "bg-[#0EA5E9]" },
+    { label: "Missions publiées", value: myMissions.length, color: "bg-[#C2410C]" },
+    { label: "Candidatures reçues", value: received.length, color: "bg-[#F97316]" },
     { label: "Candidatures acceptées", value: acceptedApps, color: "bg-emerald-500" },
     { label: "Ventes confirmées", value: confirmed.length, color: "bg-teal-500" },
     { label: "Commissions payées", value: payDone.length, color: "bg-orange-500" },
@@ -172,7 +172,7 @@ export default function Page() {
         </div>
         <nav className="flex lg:flex-col gap-1 lg:mt-4 -mx-1 px-1 text-sm font-semibold overflow-x-auto no-scrollbar scroll-row">
           {navItems.map(([h, label]) => (
-            <Link key={h + label} href={h} className="px-3.5 py-2.5 rounded-xl hover:bg-blue-50 hover:text-[#2563EB] whitespace-nowrap transition flex items-center gap-2">
+            <Link key={h + label} href={h} className="px-3.5 py-2.5 rounded-xl hover:bg-blue-50 hover:text-[#FB923C] whitespace-nowrap transition flex items-center gap-2">
               {label}
               {label === "Notifications" && unread > 0 && <span className="badge badge-red ms-auto">{unread}</span>}
               {label === "Candidatures reçues" && pendingApps > 0 && <span className="badge badge-amber ms-auto">{pendingApps}</span>}
@@ -181,8 +181,8 @@ export default function Page() {
         </nav>
         <div className="hidden lg:block border-t border-slate-100 mt-4 pt-4 px-1">
           <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Aide</p>
-          <Link href="/faq" className="block text-sm font-semibold text-slate-600 hover:text-[#2563EB] mt-2">FAQ & règles</Link>
-          <Link href="/contact" className="block text-sm font-semibold text-slate-600 hover:text-[#2563EB] mt-1.5">Contacter Sellink</Link>
+          <Link href="/faq" className="block text-sm font-semibold text-slate-600 hover:text-[#FB923C] mt-2">FAQ & règles</Link>
+          <Link href="/contact" className="block text-sm font-semibold text-slate-600 hover:text-[#FB923C] mt-1.5">Contacter Sellink</Link>
         </div>
       </aside>
 
@@ -200,16 +200,16 @@ export default function Page() {
         </div>
 
         <div className="card p-5 mt-5 max-w-xl">
-          <div className="flex justify-between text-sm font-bold"><span>{tr("dash.profileComplete")}</span><span className="text-[#2563EB]">{profileCompletion(me)}%</span></div>
+          <div className="flex justify-between text-sm font-bold"><span>{tr("dash.profileComplete")}</span><span className="text-[#FB923C]">{profileCompletion(me)}%</span></div>
           <div className="h-2.5 bg-slate-100 rounded-full mt-2.5 overflow-hidden"><div className="h-2.5 bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style={{ width: profileCompletion(me) + "%" }} /></div>
-          {profileCompletion(me) < 100 && <Link href="/parametres" className="text-sm text-[#2563EB] font-bold mt-2.5 inline-flex items-center gap-1">Compléter mon profil <ArrowRight size={14} /></Link>}
+          {profileCompletion(me) < 100 && <Link href="/parametres" className="text-sm text-[#FB923C] font-bold mt-2.5 inline-flex items-center gap-1">Compléter mon profil <ArrowRight size={14} /></Link>}
         </div>
         {me.demo && <p className="card p-4 mt-4 !bg-amber-50 !border-amber-200 text-sm font-bold text-amber-800 flex gap-2"><ShieldCheck size={18} className="shrink-0" />{tr("dash.demoBanner")}</p>}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
           <section className="card p-5" aria-label="Prochaines actions">
-            <h2 className="font-extrabold flex items-center gap-2"><TrendingUp size={18} className="text-[#2563EB]" />{tr("dash.nextActions")}</h2>
-            {nextActions.length ? nextActions.map(a => <Link key={a.label} href={a.href} className="flex items-center gap-2 mt-2.5 text-sm font-bold text-[#2563EB] hover:underline"><ArrowRight size={14} className="shrink-0" />{a.label}</Link>)
+            <h2 className="font-extrabold flex items-center gap-2"><TrendingUp size={18} className="text-[#FB923C]" />{tr("dash.nextActions")}</h2>
+            {nextActions.length ? nextActions.map(a => <Link key={a.label} href={a.href} className="flex items-center gap-2 mt-2.5 text-sm font-bold text-[#FB923C] hover:underline"><ArrowRight size={14} className="shrink-0" />{a.label}</Link>)
               : <p className="text-sm text-slate-500 mt-2.5">Tout est à jour. Parcourez {isCompany ? "les agents" : "les missions"} pour la suite.</p>}
           </section>
           <section className="card p-5" aria-label="Parcours de démarrage">
@@ -227,7 +227,7 @@ export default function Page() {
         {/* KPIs */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-6">
           {[
-            { icon: Briefcase, label: isCompany ? "Missions publiées" : "Candidatures", value: String(isCompany ? myMissions.length : mine.length), sub: isCompany ? `${myMissions.filter(m => (m.status ?? "publiée") === "publiée").length} active(s)` : `${accepted.length} acceptée(s)`, tint: "bg-blue-50 text-[#2563EB]" },
+            { icon: Briefcase, label: isCompany ? "Missions publiées" : "Candidatures", value: String(isCompany ? myMissions.length : mine.length), sub: isCompany ? `${myMissions.filter(m => (m.status ?? "publiée") === "publiée").length} active(s)` : `${accepted.length} acceptée(s)`, tint: "bg-blue-50 text-[#FB923C]" },
             { icon: Users, label: isCompany ? "Candidatures reçues" : "Messages non lus", value: String(isCompany ? received.length : unread), sub: isCompany ? `${pendingApps} en attente` : "Ouvrez vos messages", tint: "bg-emerald-50 text-emerald-600" },
             { icon: Eye, label: "Vues des missions", value: String(isCompany ? totalViews : db.missions.filter(m => db.savedMissions.includes(m.id)).length), sub: isCompany ? "Sur vos missions" : "Missions sauvegardées", tint: "bg-violet-50 text-violet-600" },
             { icon: Wallet, label: isCompany ? "Commissions dues (10%)" : "Commissions gagnées (7%)", value: fmtMAD(confirmed.reduce((s, x) => s + (isCompany ? x.commissionTotal : x.repShare), 0)), sub: `${confirmed.length} vente(s) confirmée(s)`, tint: "bg-amber-50 text-amber-600" },
@@ -245,7 +245,7 @@ export default function Page() {
         {isCompany && (
           <section className="card p-6 mt-8" aria-labelledby="analytics-h">
             <div className="flex flex-wrap justify-between items-center gap-3">
-              <h2 id="analytics-h" className="font-extrabold text-xl flex items-center gap-2"><TrendingUp size={20} className="text-[#2563EB]" />Pilotage de vos missions</h2>
+              <h2 id="analytics-h" className="font-extrabold text-xl flex items-center gap-2"><TrendingUp size={20} className="text-[#FB923C]" />Pilotage de vos missions</h2>
               <span className="badge badge-blue">Taux de réponse : {responseRate} %</span>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-6">
@@ -269,7 +269,7 @@ export default function Page() {
                     <tbody>
                       {perMission.map(({ m, apps, acc, sales, revenue: rev, views }) => (
                         <tr key={m.id}>
-                          <td><Link href={`/missions/${m.id}`} className="font-bold text-[#2563EB] hover:underline line-clamp-1 max-w-44">{m.title}</Link><span className="text-xs text-slate-500">{m.city} · {m.sector}</span></td>
+                          <td><Link href={`/missions/${m.id}`} className="font-bold text-[#FB923C] hover:underline line-clamp-1 max-w-44">{m.title}</Link><span className="text-xs text-slate-500">{m.city} · {m.sector}</span></td>
                           <td>{views}</td><td>{apps}</td><td>{acc}</td><td>{sales}</td><td className="font-bold">{fmtMAD(rev)}</td>
                         </tr>
                       ))}
@@ -285,7 +285,7 @@ export default function Page() {
         {/* Notifications */}
         <section id="notifications" className="card p-6 mt-8">
           <div className="flex justify-between items-center gap-3 flex-wrap">
-            <h2 className="font-extrabold text-xl flex items-center gap-2"><Bell size={19} className="text-[#2563EB]" />{tr("dash.notifications")}</h2>
+            <h2 className="font-extrabold text-xl flex items-center gap-2"><Bell size={19} className="text-[#FB923C]" />{tr("dash.notifications")}</h2>
             {db.notifications.some(n => !n.read) && <button className="btn btn-o !py-2 text-sm" onClick={() => run("markNotificationsRead")}>{tr("dash.markAllRead")}</button>}
           </div>
           <div className="space-y-2 mt-4">
@@ -298,7 +298,7 @@ export default function Page() {
         {isCompany && (
           <>
             <section id="publier" className="card p-6 mt-8">
-              <h2 className="font-extrabold text-xl flex items-center gap-2"><PlusCircle size={20} className="text-[#2563EB]" />{tr("dash.publishMission")}</h2>
+              <h2 className="font-extrabold text-xl flex items-center gap-2"><PlusCircle size={20} className="text-[#FB923C]" />{tr("dash.publishMission")}</h2>
               <div className="flex flex-wrap gap-2 mt-4" aria-label="Modèles de mission">
                 {TEMPLATES.map(tp => (
                   <button key={tp.name} type="button" title={tp.hint} onClick={() => setF(p => ({ ...p, title: tp.title, description: tp.description, mode: tp.mode }))} className="chip-toggle">{tp.name}</button>
@@ -336,7 +336,7 @@ export default function Page() {
                     <div className="flex gap-2 items-center flex-wrap text-xs text-slate-500"><span className="badge badge-blue">{f.sector || "Secteur"}</span><span className="font-semibold">{f.city}</span><span>· {f.mode}</span><span className="badge badge-green ms-auto">publiée</span></div>
                     <h3 className="font-bold mt-2.5 leading-snug">{f.title || "Votre titre de mission"}</h3>
                     <p className="text-sm text-slate-600 mt-1.5 line-clamp-3">{f.description || "Votre description apparaîtra ici…"}</p>
-                    <p className="text-sm font-extrabold text-[#2563EB] mt-3">10% après vente confirmée</p>
+                    <p className="text-sm font-extrabold text-[#FB923C] mt-3">10% après vente confirmée</p>
                     <p className="text-xs text-slate-500 mt-1">{me.name} · à l'instant</p>
                   </div>
                   <div className="card p-4 mt-3">
@@ -348,7 +348,7 @@ export default function Page() {
               </div>
             </section>
 
-            <h2 id="mes-missions" className="font-extrabold text-xl mt-10 flex items-center gap-2"><Briefcase size={20} className="text-[#2563EB]" />{tr("dash.myMissions")}</h2>
+            <h2 id="mes-missions" className="font-extrabold text-xl mt-10 flex items-center gap-2"><Briefcase size={20} className="text-[#FB923C]" />{tr("dash.myMissions")}</h2>
             <div className="space-y-3 mt-4">
               {myMissions.map(m => {
                 const stats = perMission.find(x => x.m.id === m.id);
@@ -379,10 +379,10 @@ export default function Page() {
               {myMissions.length === 0 && <div className="mt-4"><Empty text="Aucune mission publiée. Publiez la première ci-dessus — c'est gratuit." /></div>}
             </div>
 
-            <h2 id="candidatures" className="font-extrabold text-xl mt-10 flex items-center gap-2"><Users size={20} className="text-[#2563EB]" />{tr("dash.receivedApps")}</h2>
+            <h2 id="candidatures" className="font-extrabold text-xl mt-10 flex items-center gap-2"><Users size={20} className="text-[#FB923C]" />{tr("dash.receivedApps")}</h2>
             <div className="flex flex-wrap gap-2 mt-4 items-center">
               {(["toutes", "en attente", "acceptée", "refusée"] as const).map(x => (
-                <button key={x} onClick={() => setPipeFilter(x)} aria-pressed={pipeFilter === x} className={`chip-toggle capitalize ${pipeFilter === x ? "!bg-[#2563EB] !text-white !border-[#2563EB]" : ""}`}>{x === "toutes" ? "Toutes" : x}</button>
+                <button key={x} onClick={() => setPipeFilter(x)} aria-pressed={pipeFilter === x} className={`chip-toggle capitalize ${pipeFilter === x ? "!bg-[#C2410C] !text-white !border-[#FB923C]" : ""}`}>{x === "toutes" ? "Toutes" : x}</button>
               ))}
               <span className="relative ms-auto min-w-52 flex-1 sm:flex-none">
                 <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
@@ -426,7 +426,7 @@ export default function Page() {
         {/* Agents sélectionnés (entreprise) : candidatures acceptées, données réelles */}
         {isCompany && received.some(a => a.status === "acceptée") && (
           <>
-            <h2 className="font-extrabold text-xl mt-10 flex items-center gap-2"><Users size={20} className="text-[#2563EB]" />Agents sélectionnés</h2>
+            <h2 className="font-extrabold text-xl mt-10 flex items-center gap-2"><Users size={20} className="text-[#FB923C]" />Agents sélectionnés</h2>
             <p className="text-sm text-slate-500 mt-1.5">Commerciaux dont vous avez accepté la candidature : ils peuvent déclarer des ventes sur vos missions.</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
               {db.users.filter(u => received.some(a => a.status === "acceptée" && a.repId === u.id)).map(u => <UserCard key={u.id} u={u} />)}
@@ -473,7 +473,7 @@ export default function Page() {
                     <div className="mt-1.5 flex flex-wrap items-center gap-3">
                       <input id="proof-file" type="file" accept=".pdf,.jpg,.jpeg,.png" disabled={docBusy}
                         onChange={e => { const f = e.target.files?.[0]; if (f) void uploadProof(f); }}
-                        className="block w-full max-w-xs text-sm file:me-3 file:rounded-xl file:border-0 file:bg-[#2563EB] file:px-3.5 file:py-2 file:text-sm file:font-bold file:text-white hover:file:bg-[#1D4ED8] cursor-pointer" />
+                        className="block w-full max-w-xs text-sm file:me-3 file:rounded-xl file:border-0 file:bg-[#C2410C] file:px-3.5 file:py-2 file:text-sm file:font-bold file:text-white hover:file:bg-[#9A3412] cursor-pointer" />
                       {docBusy && <span className="text-sm font-semibold text-slate-500">Envoi sécurisé…</span>}
                       {sale.doc && <span className="badge badge-green max-w-full truncate">✓ {sale.doc.name}</span>}
                       {sale.doc && <button type="button" onClick={() => setSale(v => ({ ...v, doc: null }))} className="text-xs font-bold text-slate-500 hover:text-red-600">Retirer</button>}
@@ -496,7 +496,7 @@ export default function Page() {
               {db.sales.slice(0, 12).map(s => (
                 <div key={s.id} className="flex-1 min-w-7 flex flex-col items-center gap-1.5">
                   <span className="text-[11px] font-extrabold">{fmtMAD(s.amount)}</span>
-                  <div className={`w-full max-w-10 rounded-t-xl ${s.status === "confirmée" ? "bg-emerald-500" : s.status === "litige" ? "bg-red-400" : "bg-[#2563EB]"}`} style={{ height: Math.max(10, Math.round(s.amount / Math.max(...db.sales.map(x => x.amount)) * 100)) + "px" }} />
+                  <div className={`w-full max-w-10 rounded-t-xl ${s.status === "confirmée" ? "bg-emerald-500" : s.status === "litige" ? "bg-red-400" : "bg-[#C2410C]"}`} style={{ height: Math.max(10, Math.round(s.amount / Math.max(...db.sales.map(x => x.amount)) * 100)) + "px" }} />
                   <span className="text-[10px] text-slate-500 font-semibold">{s.createdAt.slice(5, 10)}</span>
                 </div>
               ))}
@@ -514,7 +514,7 @@ export default function Page() {
               <p className="text-sm text-slate-500 mt-1">{s.repName} · Client : {s.clientRef} · {fmtDate(s.createdAt)}</p>
               <p className="text-xs font-bold text-slate-500 mt-1 flex flex-wrap items-center gap-2">
                 {s.ref && <span>Référence de virement : <code className="bg-slate-100 rounded px-1.5 py-0.5">{s.ref}</code></span>}
-                <Link href={`/facture/${s.id}`} className="underline hover:text-[#2563EB]">Reçu imprimable</Link>
+                <Link href={`/facture/${s.id}`} className="underline hover:text-[#FB923C]">Reçu imprimable</Link>
               </p>
               <p className="mt-2.5 text-sm">Vente : <b>{fmtMAD(s.amount)}</b></p>
               <p className="text-sm">Commission 10% : <b>{fmtMAD(s.commissionTotal)}</b> — commercial 7% : {fmtMAD(s.repShare)} · Sellink 3% : {fmtMAD(s.platformShare)} · Payeur : {s.commissionPayer}</p>
@@ -531,7 +531,7 @@ export default function Page() {
               <SaleTimeline status={s.status} paymentStatus={s.paymentStatus} />
               <p className="text-sm text-slate-500 mt-1">
                 Preuve : {s.evidence}
-                {s.evidenceDocId && <> · <a href={`/api/documents/${s.evidenceDocId}`} target="_blank" rel="noopener noreferrer" className="text-[#2563EB] font-bold underline underline-offset-2">Voir la pièce jointe{s.evidenceName ? ` (${s.evidenceName})` : ""}</a></>}
+                {s.evidenceDocId && <> · <a href={`/api/documents/${s.evidenceDocId}`} target="_blank" rel="noopener noreferrer" className="text-[#FB923C] font-bold underline underline-offset-2">Voir la pièce jointe{s.evidenceName ? ` (${s.evidenceName})` : ""}</a></>}
               </p>
               <div className="flex gap-2 mt-4 flex-wrap">
                 {isCompany && s.status === "déclarée" && <>
@@ -573,7 +573,7 @@ export default function Page() {
                 </div>
               </div>
             ))}
-            {confirmed.length === 0 && <p className="text-sm text-slate-500">Aucune vente confirmée pour le moment — les paiements apparaîtront ici dès la première confirmation. {isCompany ? <Link href="#publier" className="text-[#2563EB] font-bold">Publier une mission</Link> : <Link href="/missions" className="text-[#2563EB] font-bold">Voir les missions</Link>}</p>}
+            {confirmed.length === 0 && <p className="text-sm text-slate-500">Aucune vente confirmée pour le moment — les paiements apparaîtront ici dès la première confirmation. {isCompany ? <Link href="#publier" className="text-[#FB923C] font-bold">Publier une mission</Link> : <Link href="/missions" className="text-[#FB923C] font-bold">Voir les missions</Link>}</p>}
           </div>
         </section>
 

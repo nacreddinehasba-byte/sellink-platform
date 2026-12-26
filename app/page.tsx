@@ -139,7 +139,7 @@ export default function Home() {
 
           {/* Marketplace visual: one mission, one agent, the split, live counts */}
           <div className="relative anim-fade-up" style={{ animationDelay: ".12s" }} aria-label="Aperçu de la marketplace Sellink">
-            <div className="absolute -inset-6 bg-gradient-to-tr from-blue-600/20 to-orange-500/15 blur-3xl rounded-full" aria-hidden="true" />
+            <div className="absolute -inset-6 bg-gradient-to-tr from-slate-500/15 to-orange-500/15 blur-3xl rounded-full" aria-hidden="true" />
             <div className="relative panel-dark p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3">
                 <p className="font-extrabold text-white">Marketplace Sellink</p>
@@ -191,11 +191,11 @@ export default function Home() {
                 </div>
                 <div className="flex h-3 rounded-full overflow-hidden mt-3" aria-hidden="true">
                   <div className="bg-gradient-to-r from-[#EA580C] to-[#FB923C]" style={{ width: "70%" }} />
-                  <div className="bg-[#2563EB]" style={{ width: "30%" }} />
+                  <div className="bg-[#475569]" style={{ width: "30%" }} />
                 </div>
                 <div className="flex justify-between text-xs font-bold mt-2">
                   <span className="text-[#FDBA74]">Commercial 7 % · {fmtMAD(700)}</span>
-                  <span className="text-[#93C5FD]">Sellink 3 % · {fmtMAD(300)}</span>
+                  <span className="text-[#FDBA74]">Sellink 3 % · {fmtMAD(300)}</span>
                 </div>
               </div>
 
@@ -414,7 +414,7 @@ export default function Home() {
                 </div>
                 <div className="flex justify-between items-center">
                   <dt className="font-semibold text-slate-300">Sellink (3 %)</dt>
-                  <dd className="font-extrabold text-lg text-[#93C5FD]">{fmtMAD(platformShare)}</dd>
+                  <dd className="font-extrabold text-lg text-[#FDBA74]">{fmtMAD(platformShare)}</dd>
                 </div>
                 <div className="flex justify-between items-center border-t border-white/10 pt-3.5">
                   <dt className="font-bold text-white">Commission totale (10 %)</dt>
@@ -423,11 +423,11 @@ export default function Home() {
               </dl>
               <div className="flex h-4 rounded-full overflow-hidden mt-6" aria-hidden="true">
                 <div className="bg-gradient-to-r from-[#EA580C] to-[#FB923C]" style={{ width: "70%" }} />
-                <div className="bg-[#2563EB]" style={{ width: "30%" }} />
+                <div className="bg-[#475569]" style={{ width: "30%" }} />
               </div>
               <div className="flex justify-between text-xs font-bold mt-2">
                 <span className="text-[#FDBA74]">Commercial 7 %</span>
-                <span className="text-[#93C5FD]">Sellink 3 %</span>
+                <span className="text-[#FDBA74]">Sellink 3 %</span>
               </div>
               <p className="flex items-center gap-2 text-xs font-bold text-slate-400 mt-5">
                 <TrendingUp size={14} className="text-emerald-400" aria-hidden="true" />

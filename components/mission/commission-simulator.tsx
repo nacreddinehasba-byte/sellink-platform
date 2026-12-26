@@ -33,7 +33,7 @@ export function CommissionSimulator({ defaultAmount = 10000 }: { defaultAmount?:
         </div>
         <div>
           <p style={{ fontSize: ".7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--mk-faint)" }}>Sellink 3 %</p>
-          <p style={{ fontWeight: 800, color: "#93c5fd", marginTop: ".2rem", fontVariantNumeric: "tabular-nums" }}>{fmtMAD(c.platform)}</p>
+          <p style={{ fontWeight: 800, color: "#fdba74", marginTop: ".2rem", fontVariantNumeric: "tabular-nums" }}>{fmtMAD(c.platform)}</p>
         </div>
         <div>
           <p style={{ fontSize: ".7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--mk-faint)" }}>Total 10 %</p>

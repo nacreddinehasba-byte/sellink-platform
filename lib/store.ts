@@ -35,7 +35,7 @@ export function timeAgo(iso:string){
 export function initials(name:string){ return name.replace(/[—–-].*$/,"").trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0)).join("").toUpperCase()||"S"; }
 /** Couleur d'avatar déterministe (dégradés pro) */
 export function avatarGradient(name:string){
-  const palette=["from-blue-700 to-sky-700","from-emerald-700 to-teal-700","from-violet-700 to-indigo-700","from-amber-700 to-orange-700","from-rose-600 to-pink-700","from-cyan-700 to-blue-700"]; // white initials AA
+  const palette=["from-slate-700 to-slate-900","from-emerald-700 to-teal-700","from-violet-700 to-indigo-700","from-amber-700 to-orange-700","from-rose-600 to-pink-700","from-orange-800 to-amber-800"]; // white initials AA
   let h=0; for(let i=0;i<name.length;i++) h=(h*31+name.charCodeAt(i))>>>0;
   return palette[h%palette.length];
 }

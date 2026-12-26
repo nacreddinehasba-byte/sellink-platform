@@ -23,9 +23,9 @@ export default function ResetForm({ token }: { token: string }) {
 
   return (
     <div className="container-x py-10 sm:py-16 max-w-xl">
-      <Link href="/connexion" className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-[#2563EB]"><ArrowLeft size={15} /> Retour à la connexion</Link>
+      <Link href="/connexion" className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-[#FB923C]"><ArrowLeft size={15} /> Retour à la connexion</Link>
       <div className="card p-6 sm:p-8 mt-5">
-        <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#2563EB] grid place-items-center"><KeyRound size={20} /></span>
+        <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#FB923C] grid place-items-center"><KeyRound size={20} /></span>
         <h1 className="text-2xl sm:text-3xl font-extrabold mt-4">Nouveau mot de passe</h1>
         <p className="text-slate-600 mt-2 text-sm leading-relaxed">Choisissez un mot de passe de 8 caractères minimum. Le lien reçu par e-mail est valable une heure.</p>
 

@@ -28,7 +28,7 @@ export default function Page() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-9">
         <article className="card p-7 sm:p-8 relative overflow-hidden">
           <span className="absolute top-6 end-6 badge badge-blue">{tr("pricingPage.popular")}</span>
-          <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#2563EB] grid place-items-center"><Building2 size={20} /></span>
+          <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#FB923C] grid place-items-center"><Building2 size={20} /></span>
           <h2 className="text-xl font-extrabold mt-4">{tr("pricingPage.company")}</h2>
           <p className="text-sm text-slate-500 mt-1">{tr("pricingPage.companyPitch")}</p>
           <p className="text-4xl font-extrabold mt-5">0 <span className="text-lg font-bold text-slate-500">{tr("pricingPage.perMonth")}</span></p>
@@ -51,18 +51,18 @@ export default function Page() {
       {/* Simulateur */}
       <section className="card p-7 sm:p-9 mt-6" aria-labelledby="calc-h">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#2563EB] grid place-items-center"><Calculator size={20} /></span>
+          <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#FB923C] grid place-items-center"><Calculator size={20} /></span>
           <div><h2 id="calc-h" className="text-xl font-extrabold">{tr("pricingPage.calcTitle")}</h2><p className="text-sm text-slate-500">{tr("pricingPage.calcNote")}</p></div>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-7 mt-6 items-center">
           <div>
             <label htmlFor="sale" className="text-sm font-bold text-slate-600">{tr("pricingPage.calcLabel")}</label>
             <div className="flex items-center gap-4 mt-3">
-              <input id="sale" type="range" min={1000} max={200000} step={1000} value={amount} onChange={e => setAmount(Number(e.target.value))} className="flex-1 accent-[#2563EB]" />
+              <input id="sale" type="range" min={1000} max={200000} step={1000} value={amount} onChange={e => setAmount(Number(e.target.value))} className="flex-1 accent-[#FB923C]" />
               <input type="number" min={0} value={amount} onChange={e => setAmount(Math.max(0, Number(e.target.value)))} aria-label={tr("pricingPage.calcAria")} className="input !w-32 !py-2 text-sm font-extrabold" />
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
-              {[5000, 10000, 20000, 50000].map(v => <button key={v} onClick={() => setAmount(v)} className={`chip-toggle ${amount === v ? "!bg-[#2563EB] !text-white !border-[#2563EB]" : ""}`}>{fmtMAD(v)}</button>)}
+              {[5000, 10000, 20000, 50000].map(v => <button key={v} onClick={() => setAmount(v)} className={`chip-toggle ${amount === v ? "!bg-[#C2410C] !text-white !border-[#FB923C]" : ""}`}>{fmtMAD(v)}</button>)}
             </div>
           </div>
           <div className="rounded-3xl bg-[#0A1128] text-white p-6">

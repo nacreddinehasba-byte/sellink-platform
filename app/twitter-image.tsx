@@ -10,13 +10,13 @@ const PILL = { display: "flex", border: "1px solid rgba(148,163,184,.35)", borde
 export default async function Image() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#0A1128", padding: "64px 72px" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: "#070D1F", padding: "64px 72px" }}>
         <div style={{ display: "flex", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div style={{ display: "flex", width: 54, height: 54, borderRadius: 16, background: "#2563EB" }} />
-            <div style={{ display: "flex", fontSize: 36, fontWeight: 800, color: "#FFFFFF", letterSpacing: -0.5 }}>Sellink</div>
+            <svg width="54" height="54" viewBox="0 0 64 64" fill="none" strokeWidth="8" strokeLinecap="round"><path d="M45 15.5c-2.8-4.6-8-7-13.5-5.8C23.6 11.5 19.6 19.4 24 25l4.6 4.1" stroke="#FFFFFF" /><path d="M19 48.5c2.8 4.6 8 7 13.5 5.8 7.9-1.8 11.9-9.7 7.5-15.3l-4.6-4.1" stroke="#F97316" /></svg>
+            <div style={{ display: "flex", fontSize: 36, fontWeight: 800, color: "#FFFFFF", letterSpacing: -0.5 }}><span>sel</span><span style={{ color: "#F97316" }}>link</span></div>
           </div>
-          <div style={{ display: "flex", marginLeft: "auto", fontSize: 21, fontWeight: 700, color: "#93C5FD", border: "2px solid rgba(147,197,253,.35)", borderRadius: 999, padding: "8px 20px" }}>
+          <div style={{ display: "flex", marginLeft: "auto", fontSize: 21, fontWeight: 700, color: "#FDBA74", border: "2px solid rgba(253,186,116,.35)", borderRadius: 999, padding: "8px 20px" }}>
             Maroc · 0 MAD avant la vente
           </div>
         </div>
