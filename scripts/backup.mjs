@@ -34,8 +34,10 @@ if (existsSync(dbFile)) {
     copyFileSync(json, target);
     console.log(`[backup] ${target} (stockage fichier)`);
   } else {
+    // Fresh CI checkout: data/ does not exist yet (server/journeys run later),
+    // so there is legitimately nothing to back up — warn, do not fail the job.
     console.error("[backup] aucune base trouvée dans data/ — rien à sauvegarder.");
-    process.exit(1);
+    process.exit(process.env.CI ? 0 : 1);
   }
 }
 
