@@ -5126,5 +5126,13 @@
 "Passkey supprimée.": [
 "Passkey deleted.",
 "تم حذف مفتاح المرور."
-]
+],
+"Voir le site": ["View site", "عرض الموقع"],
+"Mode sombre": ["Dark mode", "الوضع الداكن"],
+"Payées": ["Paid", "المدفوعة"],
+"Villes actives": ["Active cities", "المدن النشطة"],
+"Aucune ville enregistrée.": ["No city recorded.", "لا توجد مدينة مسجلة."],
+"Utilisateurs et missions par ville, données réelles.": ["Users and missions by city, real data.", "المستخدمون والمهام حسب المدينة، بيانات حقيقية."],
+"Ventes — 14 jours": ["Sales — 14 days", "المبيعات — 14 يوماً"],
+"Activité — 30 jours": ["Activity — 30 days", "النشاط — 30 يوماً"]
 }
