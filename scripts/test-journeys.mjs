@@ -742,4 +742,20 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
     css.includes("#2563EB") && css.includes("prefers-reduced-motion"));
 }
 
+// ---------- Animated hero ----------
+{
+  const home = text(await (await fetch(BASE + "/")).text());
+  const comp = rf2("components/hero-animated.tsx", "utf8");
+  const css = rf2("app/globals.css", "utf8");
+  ok("Hero animé : dashboard rise + chart + cartes flottantes + notifs",
+    home.includes("ha-dash") && home.includes("ha-match") && home.includes("ha-notifs") && home.includes("Mission match"));
+  ok("Hero animé : orbite + téléphone COD + prompt assistant + villes cinétiques",
+    comp.includes("ha-orbit") && comp.includes("ha-phone") && comp.includes("/aide-technique") && comp.includes("ha-cities"));
+  ok("Hero animé : démo étiquetée, aucun chiffre inventé, taux toujours une fois",
+    comp.includes("aperçu démo") && comp.includes("Graphique illustratif") && (home.match(/10 %/g) || []).length === 1);
+  ok("Hero animé : CSS noir+bleu, mouvement réduit + RTL",
+    css.includes(".ha-stage") && css.includes("#2563EB") && css.includes("haCities") &&
+    css.includes('[dir="rtl"] .ha-cities-track') && css.includes("prefers-reduced-motion"));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);
