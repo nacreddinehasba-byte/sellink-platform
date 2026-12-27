@@ -28,49 +28,49 @@ export default function Page() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-9">
         <article className="card p-7 sm:p-8 relative overflow-hidden">
           <span className="absolute top-6 end-6 badge badge-blue">{tr("pricingPage.popular")}</span>
-          <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#A3E635] grid place-items-center"><Building2 size={20} /></span>
+          <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#38BDF8] grid place-items-center"><Building2 size={20} /></span>
           <h2 className="text-xl font-extrabold mt-4">{tr("pricingPage.company")}</h2>
           <p className="text-sm text-slate-500 mt-1">{tr("pricingPage.companyPitch")}</p>
           <p className="text-4xl font-extrabold mt-5">0 <span className="text-lg font-bold text-slate-500">{tr("pricingPage.perMonth")}</span></p>
           <p className="text-sm text-slate-500 mt-1">{tr("pricingPage.companyFee")}</p>
           <Link href="/inscription?role=company" className="btn btn-p w-full mt-5">{tr("pricingPage.companyCta")} <ArrowRight size={16} /></Link>
-          <ul className="mt-6 space-y-2.5 text-sm text-slate-700">{COMPANY_KEYS.map(k => <li key={k} className="flex gap-2.5"><Check size={17} className="text-emerald-500 shrink-0" />{tr(`pricingPage.${k}`)}</li>)}</ul>
+          <ul className="mt-6 space-y-2.5 text-sm text-slate-700">{COMPANY_KEYS.map(k => <li key={k} className="flex gap-2.5"><Check size={17} className="text-sky-500 shrink-0" />{tr(`pricingPage.${k}`)}</li>)}</ul>
         </article>
 
         <article className="card p-7 sm:p-8">
-          <span className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 grid place-items-center"><UserRound size={20} /></span>
+          <span className="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 grid place-items-center"><UserRound size={20} /></span>
           <h2 className="text-xl font-extrabold mt-4">{tr("pricingPage.rep")}</h2>
           <p className="text-sm text-slate-500 mt-1">{tr("pricingPage.repPitch")}</p>
           <p className="text-4xl font-extrabold mt-5">0 <span className="text-lg font-bold text-slate-500">{tr("pricingPage.perMonth")}</span></p>
           <p className="text-sm text-slate-500 mt-1">{tr("pricingPage.repFee")}</p>
           <Link href="/inscription?role=rep" className="btn btn-dark w-full mt-5">{tr("pricingPage.repCta")} <ArrowRight size={16} /></Link>
-          <ul className="mt-6 space-y-2.5 text-sm text-slate-700">{REP_KEYS.map(k => <li key={k} className="flex gap-2.5"><Check size={17} className="text-emerald-500 shrink-0" />{tr(`pricingPage.${k}`)}</li>)}</ul>
+          <ul className="mt-6 space-y-2.5 text-sm text-slate-700">{REP_KEYS.map(k => <li key={k} className="flex gap-2.5"><Check size={17} className="text-sky-500 shrink-0" />{tr(`pricingPage.${k}`)}</li>)}</ul>
         </article>
       </div>
 
       {/* Simulateur */}
       <section className="card p-7 sm:p-9 mt-6" aria-labelledby="calc-h">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#A3E635] grid place-items-center"><Calculator size={20} /></span>
+          <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#38BDF8] grid place-items-center"><Calculator size={20} /></span>
           <div><h2 id="calc-h" className="text-xl font-extrabold">{tr("pricingPage.calcTitle")}</h2><p className="text-sm text-slate-500">{tr("pricingPage.calcNote")}</p></div>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-7 mt-6 items-center">
           <div>
             <label htmlFor="sale" className="text-sm font-bold text-slate-600">{tr("pricingPage.calcLabel")}</label>
             <div className="flex items-center gap-4 mt-3">
-              <input id="sale" type="range" min={1000} max={200000} step={1000} value={amount} onChange={e => setAmount(Number(e.target.value))} className="flex-1 accent-[#A3E635]" />
+              <input id="sale" type="range" min={1000} max={200000} step={1000} value={amount} onChange={e => setAmount(Number(e.target.value))} className="flex-1 accent-[#38BDF8]" />
               <input type="number" min={0} value={amount} onChange={e => setAmount(Math.max(0, Number(e.target.value)))} aria-label={tr("pricingPage.calcAria")} className="input !w-32 !py-2 text-sm font-extrabold" />
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
-              {[5000, 10000, 20000, 50000].map(v => <button key={v} onClick={() => setAmount(v)} className={`chip-toggle ${amount === v ? "!bg-[#065F46] !text-white !border-[#A3E635]" : ""}`}>{fmtMAD(v)}</button>)}
+              {[5000, 10000, 20000, 50000].map(v => <button key={v} onClick={() => setAmount(v)} className={`chip-toggle ${amount === v ? "!bg-[#1D4ED8] !text-white !border-[#38BDF8]" : ""}`}>{fmtMAD(v)}</button>)}
             </div>
           </div>
-          <div className="rounded-3xl bg-[#0E3A34] text-white p-6">
+          <div className="rounded-3xl bg-[#0B1226] text-white p-6">
             <p className="text-xs font-extrabold uppercase tracking-wider text-slate-300">{tr("pricingPage.total")}</p>
             <p className="text-3xl font-extrabold mt-1">{fmtMAD(total)}</p>
             <div className="db-split mt-4" aria-hidden="true"><div className="db-split-rep" style={{ width: "70%" }} /><div className="db-split-platform" style={{ width: "30%" }} /></div>
             <div className="mt-4 space-y-2 text-sm">
-              <div className="flex justify-between border-t border-white/10 pt-2"><span className="text-slate-300">{tr("pricingPage.repShare")}</span><b className="text-emerald-300">{fmtMAD(rep7)}</b></div>
+              <div className="flex justify-between border-t border-white/10 pt-2"><span className="text-slate-300">{tr("pricingPage.repShare")}</span><b className="text-sky-300">{fmtMAD(rep7)}</b></div>
               <div className="flex justify-between"><span className="text-slate-300">{tr("pricingPage.sellinkShare")}</span><b className="text-slate-300">{fmtMAD(sell3)}</b></div>
               <div className="flex justify-between"><span className="text-slate-300">{tr("pricingPage.paidBy")}</span><b>{tr("pricingPage.paidByCompany")}</b></div>
             </div>

@@ -1,6 +1,6 @@
 {
 ", une part pour Sellink, virement sous 15 jours.": [
-", la part Sellink for Sellink, bank transfer within 15 days.",
+", shared with Sellink, bank transfer within 15 days.",
 "، la part Sellink لـ Sellink، التحويل البنكي خلال 15 يوماً."
 ],
 ", aucune mesure n'est envoyée.": [
@@ -383,7 +383,7 @@
 "Change my password",
 "تغيير كلمة المرور الخاصة بي"
 ],
-"Chaque mission affiche le modèle : commission après vente confirmée, dont votre part. Lisez les conditions de la mission avant de postuler.": [
+"Chaque mission affiche le modèle : commission après vente confirmée, dont une part pour le commercial. Lisez les conditions de la mission avant de postuler.": [
 "Each mission displays the model: la commission after confirmed sale, of which votre part is for you. Read the mission terms before applying.",
 "تعرض كل مهمة النموذج: la commission بعد تأكيد البيع، منها votre part لك. اقرأ شروط المهمة قبل التقديم."
 ],
@@ -647,11 +647,11 @@
 "Sales Representative",
 "مندوب مبيعات"
 ],
-"Commercial votre part": [
+"Part du commercial": [
 "Sales rep votre part",
 "مكون تجاري votre part"
 ],
-"Commercial votre part :": [
+"Part du commercial :": [
 "Sales rep votre part :",
 "مكون تجاري votre part :"
 ],
@@ -3839,7 +3839,7 @@
 "Let's talk about your project.",
 "دعنا نتحدث عن مشروعك."
 ],
-"Part commercial votre part": [
+"Part du commercial": [
 "Commercial share votre part",
 "الحصة التجارية votre part"
 ],
@@ -3919,11 +3919,11 @@
 "Why does Sellink receive la part Sellink?",
 "لماذا تتلقى سيليك la part Sellink؟"
 ],
-"Pourquoi le commercial reçoit-il votre part ?": [
+"Pourquoi le commercial reçoit-il une part de la commission ?": [
 "Why does the sales rep receive votre part?",
 "لماذا يتلقى الممثل التجاري votre part؟"
 ],
-"Pourquoi le commercial reçoit-il votre part ?": [
+"Pourquoi le commercial reçoit-il une part de la commission ?": [
 "Why does the sales rep receive votre part?",
 "لماذا يتلقى الممثل التجاري votre part؟"
 ],
@@ -4832,7 +4832,7 @@
 "تؤكد الشركة خلال 7 أيام، أو ترفض مع ذكر السبب."
 ],
 "L'entreprise confirme sous 7 jours. Commission partagée entre le commercial et Sellink, virement sous 15 jours.": [
-"The company confirms within 7 days. votre part for the sales rep, la part Sellink for Sellink, bank transfer within 15 days.",
+"The company confirms within 7 days. votre part for the sales rep, shared with Sellink, bank transfer within 15 days.",
 "تؤكد الشركة خلال 7 أيام. votre part للمندوب وla part Sellink لـ Sellink، تحويل خلال 15 يومًا."
 ],
 "L'entreprise confirme, refuse ou ouvre un litige": [

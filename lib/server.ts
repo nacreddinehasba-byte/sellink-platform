@@ -34,6 +34,18 @@ function seed(): ServerDB { const pw=hashPwSync(demoPw()); return {
    {id:"demo-m1",companyId:"demo-co1",companyName:"Entreprise démo — Cosmétiques",title:"Mission démo : vendre une crème aux boutiques",sector:"Cosmétiques",city:"Casablanca",description:"Exemple de mission. L'entreprise paie seulement après une vente confirmée : commission sur le montant, dont une part pour le commercial et une part pour Sellink.",commission:"commission après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",status:"publiée",mode:"Terrain",demo:true,views:128,kitText:"Argumentaire démo : crème naturelle, marge boutique 40 %, livraison 48 h, paiement à la livraison (COD).",kitLinks:"Catalogue démo : https://sellink-platform.vercel.app/missions",kitChecklist:"Lire l'argumentaire produit\nConnaître les prix et la marge boutique\nPréparer 5 boutiques cibles à Casablanca",territoryCity:"Casablanca",territorySector:"Cosmétiques",territoryDays:90},
    {id:"demo-m2",companyId:"demo-co2",companyName:"Entreprise démo — Agroalimentaire",title:"Mission démo : ouvrir des points de vente",sector:"Agroalimentaire",city:"Agadir",description:"Exemple de mission terrain auprès des épiceries et supérettes.",commission:"commission après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",status:"publiée",mode:"Hybride",demo:true,views:86},
    {id:"demo-m3",companyId:"demo-co1",companyName:"Entreprise démo — Cosmétiques",title:"Mission démo : pharmacies et parapharmacies",sector:"Cosmétiques",city:"Rabat",description:"Exemple de mission : présenter la gamme aux pharmacies de Rabat-Salé.",commission:"commission après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",status:"publiée",mode:"Terrain",demo:true,views:64}]}; }
+/**
+ * Fusion démo : un état persisté (blob/PG) sans les exemples démo les
+ * réinjecte, étiquetés `demo:true`, sans jamais écraser une donnée réelle
+ * (même id = on garde l'existant). Corrige /missions vide en production.
+ */
+export function mergeDemoSeed(d: ServerDB): boolean {
+  const demo = seed(); let changed = false;
+  d.users ??= []; d.missions ??= [];
+  for (const u of demo.users) if (!d.users.some(x => x.id === u.id)) { d.users.push(u); changed = true; }
+  for (const m of demo.missions) if (!d.missions.some(x => x.id === m.id)) { d.missions.push(m); changed = true; }
+  return changed;
+}
 let cache: ServerDB|null=null;
 let hydrated = false;
 let hydration: Promise<void> | null = null;
@@ -55,7 +67,9 @@ export function dbReady(): Promise<void> {
       if (!remote.sessions) remote.sessions = [];
       if (!remote.prospects) remote.prospects = []; if (!remote.orders) remote.orders = [];
       cache = remote;
+      const mergedDemo = mergeDemoSeed(cache);
       saveState(cache);
+      if (mergedDemo) pgScheduleSave(cache);
     }
     hydrated = true;
   })().catch((err) => {
@@ -68,7 +82,7 @@ export function dbReady(): Promise<void> {
 export function db(): ServerDB { if(cache) return cache;
   const stored = loadState<ServerDB>();
   if(stored){ if(!stored.documents) stored.documents=[]; if(!stored.emailTokens) stored.emailTokens=[]; if(!stored.sessions) stored.sessions=[]; if(!stored.prospects) stored.prospects=[]; if(!stored.orders) stored.orders=[];
-    cache=stored; if(prune(cache)) persist(); return cache; }
+    cache=stored; const merged=mergeDemoSeed(cache); if(prune(cache)||merged) persist(); return cache; }
   cache=seed(); persist(); return cache; }
 
 /** Nettoyage des données qui grossissent sans fin (jetons et notifications). */

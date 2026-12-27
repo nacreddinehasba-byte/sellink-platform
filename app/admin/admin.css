@@ -1,7 +1,7 @@
 /* Admin Dashboard 2.0 — scoped .adm-shell, light default + dark navy toggle.
    RTL-safe logical props, 44px targets, visible focus. */
-.adm-shell{--a-bg:#f4f6fb;--a-panel:#fff;--a-panel2:#eef2f9;--a-line:#dde4f0;--a-text:#0b1530;--a-muted:#52627e;--a-accent:#047857;--a-accent-strong:#065f46;--a-navy:#0b2e2a;background:var(--a-bg);color:var(--a-text);min-height:80vh}
-.adm-shell[data-theme="dark"]{--a-bg:#0b2e2a;--a-panel:#0b1222;--a-panel2:#0f1830;--a-line:rgba(148,163,184,.18);--a-text:#f4f7fc;--a-muted:#a9b7cc}
+.adm-shell{--a-bg:#f4f6fb;--a-panel:#fff;--a-panel2:#eef2f9;--a-line:#dde4f0;--a-text:#0b1530;--a-muted:#52627e;--a-accent:#2563EB;--a-accent-strong:#60A5FA;--a-navy:#05070D;background:var(--a-bg);color:var(--a-text);min-height:80vh}
+.adm-shell[data-theme="dark"]{--a-bg:#05070D;--a-panel:#0b1222;--a-panel2:#0f1830;--a-line:rgba(148,163,184,.18);--a-text:#f4f7fc;--a-muted:#a9b7cc}
 .adm-shell .card{background:var(--a-panel);border:1px solid var(--a-line);border-radius:18px;color:var(--a-text);box-shadow:0 10px 30px -24px rgba(7,13,31,.35)}
 .adm-shell .text-slate-500,.adm-shell .text-slate-600{color:var(--a-muted)}
 .adm-shell .input{background:var(--a-panel);border-color:var(--a-line);color:var(--a-text);min-height:44px}
@@ -23,7 +23,7 @@
 .adm-funnel-bar{height:2.1rem;border-radius:12px;background:var(--a-navy);color:#fff;display:flex;align-items:center;padding-inline:.8rem;font-weight:800;font-size:.85rem;min-width:8.5rem;transition:width .4s}
 .adm-shell[data-theme="dark"] .adm-funnel-bar{background:var(--a-panel2);border:1px solid var(--a-line)}
 .adm-funnel-row:nth-child(2) .adm-funnel-bar{background:#16264d}.adm-funnel-row:nth-child(3) .adm-funnel-bar{background:#7c2d12}
-.adm-funnel-row:nth-child(4) .adm-funnel-bar{background:var(--a-accent-strong)}.adm-funnel-row:nth-child(5) .adm-funnel-bar{background:#047857}
+.adm-funnel-row:nth-child(4) .adm-funnel-bar{background:var(--a-accent-strong)}.adm-funnel-row:nth-child(5) .adm-funnel-bar{background:#2563EB}
 .adm-heat{display:grid;grid-template-columns:repeat(15,1fr);gap:.3rem}
 .adm-heat i{aspect-ratio:1;border-radius:5px;background:var(--a-panel2);display:block}
 .adm-cols{display:flex;align-items:flex-end;gap:.35rem;height:8.5rem}

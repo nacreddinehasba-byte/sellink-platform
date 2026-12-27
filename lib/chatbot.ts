@@ -7,7 +7,8 @@ import { MOROCCAN_CITIES, SECTORS } from "./store";
 // tolérance aux fautes de frappe, extraction d'entités (montant, ville, secteur),
 // puis correspondance d'intentions et repli sur la FAQ.
 export interface ChatLink { label: string; href: string }
-export interface ChatAnswer { text: string; links: ChatLink[]; intent: string; suggestions?: string[]; confidence?: number }
+export interface ChatAnswer { text: string; links: ChatLink[]; intent: string; suggestions?: string[]; confidence?: number; escalate?: boolean }
+export interface ChatContext { path?: string; role?: "company" | "rep" | null; locale?: string }
 
 const norm = (s: string) => s.toLowerCase()
   .replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660)) // chiffres arabo-indiens
@@ -74,6 +75,11 @@ const L = {
   entreprises: { label: "Entreprises", href: "/entreprises" },
   faq: { label: "FAQ complète", href: "/faq" },
   contact: { label: "Contact & support", href: "/contact" },
+  aide: { label: "Aide technique", href: "/aide-technique" },
+  simulateur: { label: "Simulateur", href: "/simulateur" },
+  commande: { label: "Commander (COD) — démo", href: "/commande/nouvelle?mission=demo-m1" },
+  publier: { label: "Publier une mission", href: "/connexion?next=%2Fdashboard%23publier" },
+  candidater: { label: "Candidater aux missions", href: "/missions" },
   tarifs: { label: "Tarifs & calculateur", href: "/tarifs" },
   how: { label: "Comment ça marche", href: "/comment-ca-marche" },
   about: { label: "À propos de Sellink", href: "/a-propos" },
@@ -87,9 +93,9 @@ const L = {
 };
 
 export const CHAT_INTENTS: Intent[] = [
-  { id: "commission", keys: ["commission", "votre part", "la part Sellink", "la commission", "700", "300", "combien je touche", "ma part"], text: "La commission est de commission après vente confirmée : partagée entre le commercial et Sellink — soit 700 MAD pour toi sur une vente de 10 000 MAD. C'est l'entreprise qui paie, le prix du client ne change pas. Donne-moi un montant (ex. « 20000 ») et je calcule.", links: [L.tarifs, L.faq], suggestions: ["Calcule pour 20000 MAD", "Quand la commission est-elle due ?", "Qui paie la commission ?"] },
+  { id: "commission", keys: ["commission", "votre part", "la part Sellink", "la commission", "700", "300", "combien je touche", "ma part"], text: "La commission n'est due qu'après une vente confirmée : elle est partagée entre le commercial et Sellink — soit 700 MAD pour toi sur une vente de 10 000 MAD. C'est l'entreprise qui paie, le prix du client ne change pas. Donne-moi un montant (ex. « 20000 ») et je calcule.", links: [L.tarifs, L.faq], suggestions: ["Calcule pour 20000 MAD", "Quand la commission est-elle due ?", "Qui paie la commission ?"] },
   { id: "inscription", keys: ["inscription", "gratuit", "gratuite", "creer un compte", "ouvrir un compte", "s inscrire", "combien coute l inscription"], text: "L'inscription est gratuite, pour les entreprises comme pour les commerciaux, et la publication de mission aussi. En 4 étapes : profil, informations de contact (+212), profil business ou professionnel, sécurité. Aucun frais caché, aucune carte bancaire demandée.", links: [L.co, L.rep], suggestions: ["Comment publier une mission ?", "Comment postuler ?", "C'est quoi Sellink ?"] },
-  { id: "mission", keys: ["mission", "publier", "postuler", "publier une mission"], text: "Une mission = une opportunité de vente publiée gratuitement par une entreprise (produit/service, secteur, ville, conditions et commission). Les agents postulent, l'entreprise choisit, l'agent vend puis déclare la vente avec preuve ; l'entreprise confirme sous 7 jours.", links: [L.missions, L.how], suggestions: ["Missions à Casablanca", "Comment être sélectionné ?", "Statuts de candidature"] },
+  { id: "mission", keys: ["mission", "missions ouvertes", "voir les missions"], text: "Une mission = une opportunité de vente publiée gratuitement par une entreprise (produit/service, secteur, ville, conditions et commission). Les agents postulent, l'entreprise choisit, l'agent vend puis déclare la vente avec preuve ; l'entreprise confirme sous 7 jours.", links: [L.missions, L.how], suggestions: ["Missions à Casablanca", "Comment être sélectionné ?", "Statuts de candidature"] },
   { id: "agent", keys: ["agent", "trouver un", "profil", "recruter un commercial"], text: "Les agents commerciaux sont des vendeurs indépendants. Filtre par ville, secteur, compétences, langues et disponibilité, avec un score de compatibilité transparent (secteur 40, ville 30, compétences 20, langues 10 — calcul affiché, pas une IA opaque). Email et téléphone ne sont jamais publics.", links: [L.agents, L.entreprises], suggestions: ["Agents à Rabat", "Comment marche le matching ?", "Créer un profil commercial"] },
   { id: "declarer", keys: ["declarer", "declaration de vente", "declarer une vente", "saisir une vente"], text: "Déclarer une vente : tableau de bord → « Déclarer une vente » (une candidature acceptée est nécessaire). Renseigne la mission, le montant, la référence client et le détail, puis joins la preuve (PDF/JPG/PNG, 5 Mo). La commission est calculée automatiquement (commission partagée) et l'entreprise doit confirmer sous 7 jours. Une même vente (client + montant) ne peut pas être déclarée deux fois.", links: [L.dash, L.paiement], suggestions: ["Quelles preuves fournir ?", "L'entreprise a refusé ma vente", "Quand suis-je payé ?"] },
   { id: "confirmation", keys: ["confirme", "confirmee", "confirmation", "confirmer", "vente confirmee", "تأكيد", "7 jours"], text: "Une vente confirmée = le client a payé (ou commande signée + premier paiement en B2B), l'agent déclare avec preuve (facture, bon de commande, reçu), et l'entreprise confirme dans la plateforme sous 7 jours. Sans réponse : revue en litige, jamais de confirmation automatique. Un refus est toujours motivé.", links: [L.how, L.faq], suggestions: ["Quelles preuves fournir ?", "Délai de paiement", "Que faire en cas de désaccord ?"] },
@@ -117,11 +123,23 @@ export const CHAT_INTENTS: Intent[] = [
   { id: "vieprivee", keys: ["rgpd", "cndp", "donnees personnelles", "vie privee", "confidentialite", "privacy", "privees", "privee", "protegees", "protection des donnees"], text: "Vos coordonnées ne sont jamais publiques : un visiteur voit le nom, la ville, le secteur et les compétences, jamais l'email ni le téléphone. La messagerie interne remplace les échanges directs. Vos données sont exportables en JSON et supprimables depuis Paramètres.", links: [L.secu, L.faq], suggestions: ["Supprimer mon compte", "Comment protéger mes informations ?"] },
   { id: "securite", keys: ["securite", "arnaque", "arnaques", "faux profil", "fraude", "spam", "signaler un compte", "escroquerie", "usurpation"], text: "Pour signaler un comportement suspect (faux profil, demande de paiement hors plateforme, propos abusifs) : formulaire de contact avec la référence du profil ou de la mission. Les échanges hors plateforme ne sont pas couverts par la médiation Sellink.", links: [L.contact, L.faq], suggestions: ["Comment sont traités les désaccords ?", "Contacter le support"] },
   { id: "contact", keys: ["contact", "aide", "equipe", "parler a", "humain", "support"], text: "Écris à l'équipe via le formulaire de contact : la demande est enregistrée avec une référence de suivi (SUP-…). Aucun email ni numéro fictif n'est affiché. La FAQ répond aussi à 36 questions.", links: [L.contact, L.faq], suggestions: ["Voir la FAQ", "Signaler un problème"] },
+  { id: "publier", keys: ["publier une mission", "creer une mission", "poster une mission", "post a mission", "n9ayed mission", "publier"], text: "Publier une mission (entreprise, gratuit) : connectez-vous, tableau de bord → « Publier une mission », décrivez produit, ville, client cible et conditions, puis publiez. Les commerciaux postulent, vous choisissez. Le lien ci-dessous vous connecte puis vous ramène directement au formulaire.", links: [L.publier, L.co], suggestions: ["Comment choisir un commercial ?", "Territoire protégé, c'est quoi ?"] },
+  { id: "candidater", keys: ["candidater", "postuler a une mission", "comment postuler"], text: "Candidater (commercial, gratuit) : ouvrez une mission, lisez les conditions écrites, puis « Postuler » avec un message court. L'entreprise accepte ou refuse ; vous suivez le statut dans votre tableau de bord. Les missions démo sont étiquetées « démo ».", links: [L.candidater, L.rep], suggestions: ["Missions à Casablanca", "Comment déclarer une vente ?"] },
+  { id: "cod", keys: ["cod", "commander", "commande", "paiement a la livraison", "livraison", "suivre ma commande"], text: "Commande COD : depuis une mission, « Commander (COD) » en 1 clic, formulaire nom/téléphone/adresse/montant, référence CMD-… de suivi public. Vous payez à la livraison au livreur ou à l'entreprise ; Sellink ne détient aucun fonds. Essayez la démo ci-dessous.", links: [L.commande, L.missions], suggestions: ["Quand la commission est-elle due ?", "Suivi des commissions"] },
+  { id: "simulateur", keys: ["simulateur", "simuler", "combien je vais gagner", "revenu estime"], text: "Le simulateur calcule en MAD : part du commercial par vente confirmée, et pour l'entreprise le coût après vente contre le coût fixe d'un recrutement. Hypothèses étiquetées, aucun revenu garanti.", links: [L.simulateur, L.tarifs], suggestions: ["Calcule pour 20000 MAD", "Tarifs Sellink"] },
+  { id: "oauth", keys: ["google", "github", "oauth", "connexion externe", "se connecter avec"], text: "Connexion Google/GitHub : boutons sur Connexion et Inscription. Si le badge « Bientôt » s'affiche, les identifiants du fournisseur ne sont pas encore configurés sur cet environnement — utilisez e-mail + mot de passe ou une passkey. Un compte existant avec le même e-mail doit d'abord se connecter par mot de passe.", links: [L.login, L.aide], suggestions: ["Passkey, comment ça marche ?", "Mot de passe oublié", "Créer un ticket support"] },
+  { id: "passkey", keys: ["passkey", "empreinte", "face id", "cle de securite", "biometrie"], text: "Passkey : Connexion → « Se connecter avec une passkey » (empreinte/visage de votre appareil, aucun mot de passe envoyé). Pour l'enregistrer : Paramètres → Sécurité. Si l'appareil ne la propose pas, vérifiez le navigateur à jour, puis réessayez ou utilisez le mot de passe.", links: [L.login, L.secu, L.aide], suggestions: ["Mot de passe oublié", "Créer un ticket support"] },
+  { id: "login-bloque", keys: ["je ne peux pas me connecter", "connexion impossible", "compte bloque", "identifiants incorrects", "ca ne marche pas", "bug", "erreur technique", "page blanche"], text: "Dépannage connexion : 1) vérifiez l'e-mail exact et les majuscules du mot de passe ; 2) « Mot de passe oublié » envoie un lien valable 1 h (regardez les indésirables) ; 3) Google/GitHub « Bientôt » = fournisseur non configuré, utilisez l'e-mail ; 4) passkey refusée = réessayez sur l'appareil d'origine. Toujours bloqué ? Créez un ticket : l'équipe le voit dans l'administration.", links: [L.aide, L.login], suggestions: ["Mot de passe oublié", "Créer un ticket support"] },
+  { id: "ticket", keys: ["ticket", "humain", "escalade", "plainte technique", "parler a un humain", "support technique"], text: "Je peux créer un ticket support : cliquez « Créer un ticket support » sous cette réponse, décrivez le problème, vous recevez une référence SUP-… Le ticket arrive dans la boîte support de l'administration. Réponse honnête : pas de délai garanti affiché, l'équipe répond dès que possible.", links: [L.aide, L.contact], suggestions: ["Aide technique pas à pas", "Voir la FAQ"] },
+  { id: "aide-technique", keys: ["aide technique", "guide pas a pas", "tutoriel", "statut du service"], text: "L'aide technique regroupe : statut du service en direct, guides pas à pas (connexion, OAuth, passkey, publier, candidater, commander COD, paiement), et le formulaire de ticket.", links: [L.aide], suggestions: ["Créer un ticket support", "Comment publier une mission ?"] },
+  { id: "territoire", keys: ["territoire", "zone protegee", "exclusivite"], text: "Territoire protégé : l'entreprise peut réserver une ville + un secteur au commercial accepté, pour une durée écrite dans la mission. Visible avant de candidater, pas négocié après coup.", links: [L.missions, L.how], suggestions: ["Voir les missions", "Anti-doublon, c'est quoi ?"] },
+  { id: "antidoublon", keys: ["anti doublon", "antidoublon", "doublon", "meme prospect"], text: "Anti-doublon : quand vous ajoutez un prospect à votre pipeline, Sellink vous alerte si un autre commercial le suit déjà. Le contact est hashé : son identité n'est jamais révélée.", links: [L.dash, L.how], suggestions: ["Comment postuler ?", "Voir les missions"] },
   { id: "bonjour", keys: ["bonjour", "salut", "hello", "salam", "سلام", "merci", "شكرا"], text: "Bonjour ! Assistant Sellink — je réponds sur la commission, l'inscription, les missions, les agents, les preuves, le paiement, les litiges, les langues et le compte. Pose ta question, même en Darija, ou donne un montant à calculer.", links: [L.missions, L.faq], suggestions: ["C'est quoi Sellink ?", "Comment marche la commission ?", "Missions à Casablanca"] },
 ];
 
 export const CHAT_FALLBACK: ChatAnswer = {
   intent: "fallback",
+  escalate: true,
   confidence: 0,
   text: "Je n'ai pas trouvé de réponse dans la base Sellink (FAQ + règles v1). Essaie un mot-clé : commission, inscription, mission, agent, preuve, paiement, litige, secteur, ville… ou écris à l'équipe via le formulaire de contact.",
   links: [L.contact, L.faq],
@@ -149,7 +167,7 @@ function amountAnswer(q: string): ChatAnswer | null {
   return {
     intent: "calcul",
     confidence: 95,
-    text: `Pour une vente confirmée de ${fmt(amount)} : commercial votre part = ${fmt(repShare)}, Sellink la part Sellink = ${fmt(platformShare)}, total = ${fmt(totalShare)}. C'est l'entreprise qui paie, par virement sous 15 jours après confirmation. Exemple illustratif : les conditions de la mission font foi.`,
+    text: `Pour une vente confirmée de ${fmt(amount)} : part du commercial = ${fmt(repShare)}, part Sellink = ${fmt(platformShare)}, total = ${fmt(totalShare)}. C'est l'entreprise qui paie, par virement sous 15 jours après confirmation. Exemple illustratif : les conditions de la mission font foi.`,
     links: [L.tarifs, L.faq],
     suggestions: ["Quand suis-je payé ?", "Comment une vente est-elle confirmée ?", "Voir la facture d'exemple"],
   };
@@ -195,9 +213,23 @@ function faqAnswer(q: string): (ChatAnswer & { faqScore?: number }) | null {
   return { intent: "faq", faqScore: score, confidence: Math.min(85, 40 + score * 2), text: best.a, links: [L.faq, L.contact], suggestions: ["Autre question ?", "Voir les missions", "Comment marche la commission ?"] };
 }
 
-export function answerChat(query: string): ChatAnswer {
+const PAGE_HINTS: [string, string, ChatLink[]][] = [
+  ["/missions", "Vous êtes sur les missions : filtrez par ville/secteur, ouvrez une mission pour candidater ou commander en COD.", [L.candidater, L.commande]],
+  ["/dashboard", "Vous êtes dans votre tableau de bord : publier, candidatures, ventes, prospects anti-doublon et commandes COD y sont regroupés.", [L.dash, L.aide]],
+  ["/connexion", "Vous êtes sur la connexion : e-mail + mot de passe, Google/GitHub si configurés, ou passkey. Après connexion, vous revenez à la page demandée.", [L.aide, L.login]],
+  ["/commande", "Vous êtes sur une commande COD : la référence CMD-… suit la commande jusqu'à « livrée payée », paiement à la livraison.", [L.commande, L.aide]],
+  ["/paiement", "Vous êtes sur le paiement : commission après vente confirmée, virement sous 15 jours, retour 14 jours.", [L.paiement, L.simulateur]],
+  ["/aide-technique", "Vous êtes sur l'aide technique : guides pas à pas et ticket support ci-dessous.", [L.aide]],
+];
+
+export function answerChat(query: string, ctx: ChatContext = {}): ChatAnswer {
   const q = canon(query);
   if (!q) return CHAT_FALLBACK;
+  // Contexte page : question vague (« aide », « comment ? ») -> réponse de la page.
+  if (ctx.path && /^(aide|help|comment|quoi faire|et maintenant|support)$/.test(q)) {
+    const hint = PAGE_HINTS.find(([p]) => ctx.path!.startsWith(p));
+    if (hint) return { intent: "contexte-page", confidence: 90, text: hint[1], links: hint[2], suggestions: ["Créer un ticket support", "Comment marche la commission ?"] };
+  }
 
   // 1) Montant (le plus spécifique)
   const calc = amountAnswer(q);
@@ -225,20 +257,26 @@ export function answerChat(query: string): ChatAnswer {
 
   // 4) Arbitrage : une intention reconnue pèse trois fois plus qu'une correspondance FAQ
   const faq = faqAnswer(q);
-  if (best && score >= 8 && score * 3 >= (faq?.faqScore ?? 0)) return { intent: best.id, text: best.text, links: best.links, suggestions: best.suggestions, confidence: Math.min(96, 55 + score * 2) };
+  if (best && score >= 8 && score * 3 >= (faq?.faqScore ?? 0)) {
+    const roleLink = ctx.role === "company" ? L.publier : ctx.role === "rep" ? L.candidater : null;
+    const links = roleLink && !best.links.some(l => l.href === roleLink.href) ? [...best.links, roleLink] : best.links;
+    return { intent: best.id, text: best.text, links, suggestions: best.suggestions, confidence: Math.min(96, 55 + score * 2), escalate: ["ticket", "login-bloque", "oauth", "passkey", "litige", "contact"].includes(best.id) };
+  }
   if (faq) return faq;
   if (place) return place;
   return CHAT_FALLBACK;
 }
 
 /** Questions suggérées à l'ouverture (6 chips, ordre = priorité commerciale). */
-export const QUICK_ACTIONS = [
-  { label: "Comment marche la commission ?", query: "comment fonctionne la commission ?" },
-  { label: "Calculer un montant", query: "commission pour 20000 MAD" },
-  { label: "Inscription gratuite", query: "l'inscription est-elle gratuite ?" },
-  { label: "Missions à Casablanca", query: "missions à Casablanca" },
-  { label: "Quand suis-je payé ?", query: "délai de paiement" },
-  { label: "C'est quoi Sellink ?", query: "c'est quoi Sellink ?" },
+export const QUICK_ACTIONS: { label: string; query: string; href?: string }[] = [
+  { label: "Publier une mission", query: "comment publier une mission ?", href: "/connexion?next=%2Fdashboard%23publier" },
+  { label: "Candidater", query: "comment postuler ?", href: "/missions" },
+  { label: "Commander (COD)", query: "commander en COD", href: "/commande/nouvelle?mission=demo-m1" },
+  { label: "Simulateur", query: "simulateur", href: "/simulateur" },
+  { label: "Aide technique", query: "aide technique", href: "/aide-technique" },
+  { label: "Commission ?", query: "comment fonctionne la commission ?" },
+  { label: "Calculer 20 000 MAD", query: "commission pour 20000 MAD" },
+  { label: "Ticket support", query: "créer un ticket support" },
 ];
 
 /** Sujets proposés après une réponse (repli quand l'intention est floue). */

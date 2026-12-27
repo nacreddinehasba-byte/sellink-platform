@@ -36,7 +36,7 @@ export default async function Page() { await dbReady();
       <p className="text-slate-600 mt-2">Vérifié côté serveur à chaque chargement — {now()}.</p>
 
       <div className="card p-5 mt-6 flex flex-wrap items-center gap-3">
-        <span className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 grid place-items-center shrink-0"><Activity size={19} /></span>
+        <span className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 grid place-items-center shrink-0"><Activity size={19} /></span>
         <div className="min-w-0">
           <p className="font-extrabold">{allOk ? "Tous les composants répondent" : "Service dégradé"}</p>
           <p className="text-sm text-slate-600">{allOk ? "Aucune interruption en cours." : "Un ou plusieurs composants sont dégradés — voir le détail ci-dessous."}</p>
@@ -49,12 +49,12 @@ export default async function Page() { await dbReady();
           const Icon = r.icon;
           return (
             <li key={r.label} className="card p-4 flex items-start gap-3">
-              <span className="w-9 h-9 rounded-xl bg-blue-50 text-[#A3E635] grid place-items-center shrink-0"><Icon size={17} /></span>
+              <span className="w-9 h-9 rounded-xl bg-blue-50 text-[#38BDF8] grid place-items-center shrink-0"><Icon size={17} /></span>
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-sm">{r.label}</p>
                 <p className="text-xs text-slate-500 mt-0.5">{r.detail}</p>
               </div>
-              <span className="text-sm font-bold text-slate-800 shrink-0 inline-flex items-center gap-1.5"><CheckCircle2 size={15} className={r.ok ? "text-emerald-600" : "text-amber-500"} />{r.value}</span>
+              <span className="text-sm font-bold text-slate-800 shrink-0 inline-flex items-center gap-1.5"><CheckCircle2 size={15} className={r.ok ? "text-sky-600" : "text-amber-500"} />{r.value}</span>
             </li>
           );
         })}

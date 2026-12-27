@@ -27,7 +27,7 @@ export const GUIDES: Guide[] = [
     description: "Qui paie quoi, quand, et ce qui se passe en cas de retour client : les règles d'argent Sellink sans surprise.",
     sections: [
       { h: "Le principe", p: [
-        "L'inscription et la publication de missions sont gratuites. Sellink ne gagne que lorsqu'une vente est confirmée par l'entreprise : commission sur le montant confirmé, dont une part pour le commercial et une part pour Sellink. La TVA de 20 % s'applique uniquement sur la part Sellink (la part Sellink), jamais sur votre part.",
+        "L'inscription et la publication de missions sont gratuites. Sellink ne gagne que lorsqu'une vente est confirmée par l'entreprise : commission sur le montant confirmé, dont une part pour le commercial et une part pour Sellink. La TVA de 20 % s'applique uniquement sur la part Sellink (part Sellink), jamais sur votre part.",
         "Exemple : vente confirmée de 10 000 MAD → 700 MAD pour le commercial, 300 MAD pour Sellink (+ 60 MAD de TVA sur les 300). Total payé par l'entreprise : 1 060 MAD.",
       ]},
       { h: "Les délais qui protègent les deux côtés", p: [

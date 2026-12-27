@@ -7,7 +7,7 @@ const STAGES: { key: ProspectStage; label: string; color: string }[] = [
   { key: "nouveau", label: "Nouveau", color: "bg-slate-100 text-slate-700" },
   { key: "contacte", label: "Contacté", color: "bg-blue-50 text-blue-700" },
   { key: "qualifie", label: "Qualifié", color: "bg-amber-50 text-amber-700" },
-  { key: "gagne", label: "Gagné", color: "bg-emerald-50 text-emerald-700" },
+  { key: "gagne", label: "Gagné", color: "bg-sky-50 text-sky-700" },
   { key: "perdu", label: "Perdu", color: "bg-red-50 text-red-600" },
 ];
 
@@ -112,7 +112,7 @@ export function ProspectKanban({ prospects, act }: {
                           type="button"
                           disabled={busy}
                           onClick={() => void run("moveProspect", { id: p.id, stage: s.key })}
-                          className="min-h-11 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:border-[#047857] hover:text-[#065F46] transition"
+                          className="min-h-11 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:border-[#2563EB] hover:text-[#60A5FA] transition"
                           aria-label={`Déplacer ${p.name} vers ${s.label}`}
                         >
                           → {s.label}

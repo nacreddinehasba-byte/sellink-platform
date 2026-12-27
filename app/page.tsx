@@ -11,6 +11,7 @@ import SalesMachine from "@/components/sales-machine";
 import {
   ArrowRight, BadgeCheck, Building2, Calculator, Check, FileText, MapPin,
   Scale, ShieldCheck, Target, TrendingUp, UserRound, Users, Wallet, KanbanSquare, Award, BookOpen,
+  CopyX, MapPinned, MessageCircle, PackageCheck, QrCode, HeartHandshake,
 } from "lucide-react";
 
 /* Homepage v2 — hierarchy A→I (J = footer, in layout):
@@ -93,6 +94,26 @@ const TOOLS: [LucideIcon, string, string, string][] = [
   [BookOpen, "Guides Maroc", "Statut d'agent indépendant, commission partagée, vente en paiement à la livraison (COD) : les règles, sans zones grises.", "/guides"],
 ];
 
+
+const DIFFS: [LucideIcon, string, string, string][] = [
+  [BadgeCheck, "Commission après preuve", "Vente déclarée avec facture/preuve, confirmée sous 7 jours. Silence = revue de litige, jamais confirmation automatique.", "/paiement"],
+  [PackageCheck, "Checkout COD suivi", "Commande en 1 clic depuis une mission, référence publique, statuts jusqu'à « livrée payée ». Sellink ne détient aucun fonds.", "/commande/nouvelle?mission=demo-m1"],
+  [CopyX, "Anti-doublon prospect", "Alerte si un autre commercial suit déjà votre prospect — contact hashé, identité jamais révélée.", "/connexion?next=%2Fdashboard%23prospects"],
+  [MapPinned, "Territoire protégé", "Ville + secteur réservés au commercial accepté, pour une durée écrite dans la mission.", "/missions"],
+  [HeartHandshake, "Trust score réel", "Calculé sur ventes confirmées et délais réels. Nouveau profil = « nouveau », aucun score inventé.", "/agents"],
+  [QrCode, "Certificat vérifiable", "Lien public + code de vérification : ventes, taux de confirmation et délais, pas des badges décoratifs.", "/agents"],
+  [MessageCircle, "Pitch WhatsApp prêt", "Message de prospection généré depuis la mission, à copier dans WhatsApp — aucun envoi automatique.", "/missions"],
+  [Calculator, "Simulateur honnête", "Revenu commercial et coût entreprise en MAD, hypothèses étiquetées, avant toute inscription.", "/simulateur"],
+];
+
+const COMPARE: [string, string, string][] = [
+  ["Entrée", "Inscription + publication gratuites", "Gratuit aussi chez le concurrent direct"],
+  ["Quand payez-vous ?", "Après vente confirmée avec preuve", "Salaire fixe, ou rien de suivi après l'annonce"],
+  ["Preuve & litige", "Déclaration documentée, médiation 10 j ouvrés", "Échanges hors plateforme, sans trace"],
+  ["Paiement client", "COD suivi par référence, sans séquestre", "À organiser seul"],
+  ["Outils commercial", "Pipeline, anti-doublon, territoire, certificat", "Annonce seule"],
+];
+
 const PRESETS = [5000, 10000, 25000, 50000];
 
 export default function Home() {
@@ -131,20 +152,21 @@ export default function Home() {
         <div className="absolute inset-0 hero-grid" aria-hidden="true" />
         <div className="container-x relative pt-12 pb-10 lg:pt-16 text-center">
           <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest bg-white/5 border border-white/15 rounded-full px-3.5 py-1.5">
-            <span className="pulse-dot w-2 h-2 rounded-full bg-[#A3E635]" aria-hidden="true" />{t.badge}
+            <span className="pulse-dot w-2 h-2 rounded-full bg-[#38BDF8]" aria-hidden="true" />{t.badge}
           </p>
           <h1 className="text-[length:var(--text-display)] font-extrabold mt-6 max-w-4xl mx-auto">
             <WordReveal text={t.h1a} /><br />
-            <WordReveal text={t.h1b} delay={0.22} className="grad-anim bg-gradient-to-r from-[#A3E635] via-[#047857] to-[#BEF264] bg-clip-text text-transparent" />
+            <WordReveal text={t.h1b} delay={0.22} className="grad-anim bg-gradient-to-r from-[#38BDF8] via-[#2563EB] to-[#7DD3FC] bg-clip-text text-transparent" />
           </h1>
           <p className="mt-5 text-slate-300 text-lg leading-relaxed max-w-2xl mx-auto">{t.sub}</p>
           <p className="mt-3 text-slate-400 leading-relaxed max-w-2xl mx-auto">{t.note}</p>
           <div className="flex flex-wrap justify-center gap-3 mt-8">
             <Link href="/inscription?role=company" className="btn btn-p !px-6 !py-3.5">{t.ctaPublish} <ArrowRight size={17} className="rtl:rotate-180" /></Link>
             <Link href="/missions" className="btn btn-o-dark !px-6 !py-3.5">{t.ctaFind}</Link>
+            <Link href="/commande/nouvelle?mission=demo-m1" className="btn btn-o-dark !px-6 !py-3.5">Commander en COD — démo, 1 clic</Link>
           </div>
           <p className="mt-4 text-sm text-slate-400 flex flex-wrap justify-center items-center gap-x-2 gap-y-1">
-            <Check size={15} className="text-emerald-400" aria-hidden="true" /> Inscription gratuite
+            <Check size={15} className="text-sky-400" aria-hidden="true" /> Inscription gratuite
             <span aria-hidden="true">·</span> Sans carte bancaire
             <span aria-hidden="true">·</span>
             <Link href="/comment-ca-marche" className="underline font-bold text-slate-200 hover:text-white">Comment ça marche</Link>
@@ -154,7 +176,7 @@ export default function Home() {
           {!db && !error && <div className="container-x" aria-busy="true" aria-label="Chargement de la marketplace"><div className="skeleton-dark h-56 rounded-3xl" /></div>}
           {db && wheelCards.length > 0 && <MarketplaceWheel cards={wheelCards} label="Missions et commerciaux sur la marketplace Sellink" />}
           {db && wheelCards.length === 0 && (
-            <p className="container-x text-center text-slate-300">Les premières missions arrivent bientôt. <Link href="/inscription?role=company" className="font-bold text-[#BEF264] underline">Publiez la vôtre gratuitement.</Link></p>
+            <p className="container-x text-center text-slate-300">Les premières missions arrivent bientôt. <Link href="/inscription?role=company" className="font-bold text-[#7DD3FC] underline">Publiez la vôtre gratuitement.</Link></p>
           )}
           <dl className="container-x grid grid-cols-3 gap-2 max-w-xl mx-auto mt-6 text-center" aria-label="La plateforme en direct, hors exemples démo">
             {[
@@ -228,7 +250,7 @@ export default function Home() {
           <ol className="stagger journey mt-9">
             {STEPS.map(([n, title, d]) => (
               <li key={n} className="card-dark card-dark-hover p-6">
-                <p className="step-num text-4xl font-extrabold bg-gradient-to-br from-[#A3E635] via-[#065F46] to-[#BEF264] bg-clip-text text-transparent">{n}</p>
+                <p className="step-num text-4xl font-extrabold bg-gradient-to-br from-[#38BDF8] via-[#60A5FA] to-[#7DD3FC] bg-clip-text text-transparent">{n}</p>
                 <h3 className="font-bold text-white mt-3 leading-snug">{title}</h3>
                 <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">{d}</p>
               </li>
@@ -275,7 +297,7 @@ export default function Home() {
                 "Nouvelles villes ouvertes sans ouvrir de poste",
                 "Chaque vente confirmée par vous, avec preuve",
                 "Vous payez après la vente, jamais avant",
-              ].map(x => <li key={x} className="flex gap-2.5"><Check className="text-[#A3E635] shrink-0 mt-0.5" size={18} />{x}</li>)}
+              ].map(x => <li key={x} className="flex gap-2.5"><Check className="text-[#38BDF8] shrink-0 mt-0.5" size={18} />{x}</li>)}
             </ul>
             <div className="flex flex-wrap gap-3 mt-8">
               <Link href="/inscription?role=company" className="btn btn-p">{t.ctaPublish} <ArrowRight size={16} className="rtl:rotate-180" /></Link>
@@ -288,7 +310,7 @@ export default function Home() {
               <p className="text-xs text-slate-400 font-semibold mt-1">à l'inscription et à la publication</p>
             </div>
             <div className="card-dark p-5 text-center">
-              <p className="font-extrabold text-3xl text-[#A3E635]">Après vente</p>
+              <p className="font-extrabold text-3xl text-[#38BDF8]">Après vente</p>
               <p className="text-xs text-slate-400 font-semibold mt-1">commission seulement si vente confirmée</p>
             </div>
           </div>
@@ -310,7 +332,7 @@ export default function Home() {
                 "Un profil professionnel qui vous représente",
                 "Ventes déclarées avec preuve, suivi sur la plateforme",
                 "Votre part sur chaque vente confirmée éligible",
-              ].map(x => <li key={x} className="flex gap-2.5"><Check className="text-emerald-400 shrink-0 mt-0.5" size={18} />{x}</li>)}
+              ].map(x => <li key={x} className="flex gap-2.5"><Check className="text-sky-400 shrink-0 mt-0.5" size={18} />{x}</li>)}
             </ul>
             <div className="flex flex-wrap gap-3 mt-8">
               <Link href="/missions" className="btn btn-p">{t.ctaFind} <ArrowRight size={16} className="rtl:rotate-180" /></Link>
@@ -319,7 +341,7 @@ export default function Home() {
           </div>
           <div className="relative grid grid-cols-2 lg:grid-cols-1 gap-3">
             <div className="card-dark p-5 text-center">
-              <p className="font-extrabold text-3xl text-emerald-400">Votre part</p>
+              <p className="font-extrabold text-3xl text-sky-400">Votre part</p>
               <p className="text-xs text-slate-400 font-semibold mt-1">par vente confirmée, en MAD</p>
             </div>
             <div className="card-dark p-5 text-center">
@@ -337,7 +359,7 @@ export default function Home() {
           <div className="panel-dark p-6 sm:p-8 mt-9 grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div>
               <label htmlFor="amount" className="label-dark flex items-center gap-2">
-                <Calculator size={16} className="text-[#A3E635]" />Montant d'une vente confirmée (MAD)
+                <Calculator size={16} className="text-[#38BDF8]" />Montant d'une vente confirmée (MAD)
               </label>
               <input id="amount" type="number" min="0" max="10000000" step="100" value={amount}
                 onChange={e => setAmount(Number(e.target.value))}
@@ -355,8 +377,8 @@ export default function Home() {
               <div className="flex justify-between text-xs font-bold text-slate-500 mt-1"><span>0</span><span>100 000 MAD</span></div>
               <p className="text-sm text-slate-400 mt-4 leading-relaxed">
                 Exemple illustratif, pas un revenu garanti. L'entreprise paie la commission ; le prix payé par le client ne change pas, sauf mention contraire dans la mission.{" "}
-                <Link href="/paiement" className="text-[#BEF264] font-bold">Comment le paiement fonctionne</Link> ·{" "}
-                <Link href="/tarifs" className="text-[#BEF264] font-bold">Tarifs</Link>
+                <Link href="/paiement" className="text-[#7DD3FC] font-bold">Comment le paiement fonctionne</Link> ·{" "}
+                <Link href="/tarifs" className="text-[#7DD3FC] font-bold">Tarifs</Link>
               </p>
             </div>
             <div>
@@ -367,11 +389,11 @@ export default function Home() {
                 </div>
                 <div className="flex justify-between items-center">
                   <dt className="font-semibold text-slate-300">Part du commercial</dt>
-                  <dd className="font-extrabold text-lg text-[#A3E635]">{fmtMAD(repShare)}</dd>
+                  <dd className="font-extrabold text-lg text-[#38BDF8]">{fmtMAD(repShare)}</dd>
                 </div>
                 <div className="flex justify-between items-center">
                   <dt className="font-semibold text-slate-300">Part Sellink</dt>
-                  <dd className="font-extrabold text-lg text-[#BEF264]">{fmtMAD(platformShare)}</dd>
+                  <dd className="font-extrabold text-lg text-[#7DD3FC]">{fmtMAD(platformShare)}</dd>
                 </div>
                 <div className="flex justify-between items-center border-t border-white/10 pt-3.5">
                   <dt className="font-bold text-white">Commission totale</dt>
@@ -379,15 +401,15 @@ export default function Home() {
                 </div>
               </dl>
               <div className="split-anim flex h-4 rounded-full overflow-hidden mt-6" aria-hidden="true">
-                <div className="bg-gradient-to-r from-[#065F46] to-[#A3E635]" style={{ width: "70%" }} />
+                <div className="bg-gradient-to-r from-[#60A5FA] to-[#38BDF8]" style={{ width: "70%" }} />
                 <div className="bg-[#475569]" style={{ width: "30%" }} />
               </div>
               <div className="flex justify-between text-xs font-bold mt-2">
-                <span className="text-[#BEF264]">Commercial</span>
-                <span className="text-[#BEF264]">Sellink</span>
+                <span className="text-[#7DD3FC]">Commercial</span>
+                <span className="text-[#7DD3FC]">Sellink</span>
               </div>
               <p className="flex items-center gap-2 text-xs font-bold text-slate-400 mt-5">
-                <TrendingUp size={14} className="text-emerald-400" aria-hidden="true" />
+                <TrendingUp size={14} className="text-sky-400" aria-hidden="true" />
                 Aucun frais avant la première vente confirmée.
               </p>
             </div>
@@ -418,11 +440,11 @@ export default function Home() {
             ["/mentions-legales", "Mentions légales"],
             ["/faq", "FAQ"],
           ].map(([href, label]) => (
-            <Link key={href} href={href} className="rounded-md border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:border-emerald-500 hover:text-[#065F46] transition">{label}</Link>
+            <Link key={href} href={href} className="rounded-md border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:border-sky-500 hover:text-[#60A5FA] transition">{label}</Link>
           ))}
         </nav>
         <p className="flex items-center gap-2 text-sm text-slate-400 mt-6">
-          <Users size={15} className="text-[#A3E635]" aria-hidden="true" />
+          <Users size={15} className="text-[#38BDF8]" aria-hidden="true" />
           Email, téléphone et identifiants d'entreprise ne sont jamais publics.
         </p>
       </section>
@@ -438,7 +460,7 @@ export default function Home() {
                 <span className="glass-icon glass-icon-accent w-11 h-11"><Icon size={21} /></span>
                 <h3 className="font-bold text-white mt-4">{title}</h3>
                 <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">{d}</p>
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#A3E635] mt-3.5">Ouvrir <ArrowRight size={14} className="rtl:rotate-180 group-hover:translate-x-0.5 transition" /></span>
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#38BDF8] mt-3.5">Ouvrir <ArrowRight size={14} className="rtl:rotate-180 group-hover:translate-x-0.5 transition" /></span>
               </Link>
             ))}
           </div>
@@ -452,6 +474,68 @@ export default function Home() {
           {[["1 · Commande","Le client commande depuis la mission, avec suivi public par référence."],["2 · Livraison COD","L'entreprise confirme, livre, et le client paie à la livraison."],["3 · Commission","Après livraison payée confirmée, la commission est suivie dans le tableau de bord."]].map(([t2,d])=>(
             <div key={t2} className="card-dark motion-card p-6"><h3 className="font-bold text-white">{t2}</h3><p className="text-sm text-slate-300 mt-1.5">{d}</p></div>))}
         </div>
+      </section>
+
+      {/* ============ H3 · WOW vs concurrents + différenciateurs ============ */}
+      <section className="container-x section-pad" aria-labelledby="wow-h">
+        <SectionHead dark id="wow-h" eyebrow="Pourquoi Sellink gagne" title="Ce que les autres plateformes ne font pas"
+          sub="Pas de promesses : des mécanismes visibles dans le produit, vérifiables en démo. Aucun chiffre inventé, aucun « premier au Maroc »." />
+        <Reveal>
+          <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-9">
+            {DIFFS.map(([Icon, title, d, href]) => (
+              <Link key={title} href={href} className="card-dark card-dark-hover motion-card p-6 block group">
+                <span className="glass-icon glass-icon-accent w-11 h-11"><Icon size={21} /></span>
+                <h3 className="font-bold text-white mt-4">{title}</h3>
+                <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">{d}</p>
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#38BDF8] mt-3.5">Voir <ArrowRight size={14} className="rtl:rotate-180 group-hover:translate-x-0.5 transition" /></span>
+              </Link>
+            ))}
+          </div>
+        </Reveal>
+        <div className="panel-dark p-6 sm:p-8 mt-8 overflow-x-auto">
+          <h3 className="font-extrabold text-white text-lg">Sellink face aux alternatives</h3>
+          <p className="text-sm text-slate-400 mt-1">Comparaison honnête : Commercial.ma est un concurrent direct et 100 % gratuit pour publier. Sellink se différencie sur le suivi de la vente confirmée, pas sur le prix d'entrée.</p>
+          <table className="table-sellink w-full mt-5 text-sm min-w-[34rem]">
+            <thead><tr><th scope="col">Critère</th><th scope="col">Sellink</th><th scope="col">Annonces / recrutement classique</th></tr></thead>
+            <tbody>
+              {COMPARE.map(([c, a, b]) => (
+                <tr key={c}><th scope="row" className="text-left font-bold text-white">{c}</th><td>{a}</td><td>{b}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* ============ H4 · Tableaux de bord visibles (aperçus démo) ============ */}
+      <section className="container-x section-pad" aria-labelledby="dash-h">
+        <SectionHead dark id="dash-h" eyebrow="Tableaux de bord" title="Trois espaces, visibles avant inscription"
+          sub="Aperçus étiquetés démo, alimentés par les données de démonstration réelles de la plateforme. Cliquez : connexion, puis retour automatique à l'espace demandé." />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-9">
+          {[
+            { icon: Building2, title: "Espace Entreprise", href: "/connexion?next=%2Fdashboard", cta: "Ouvrir l'espace entreprise",
+              rows: [["Missions démo publiées", String(published.filter(m => m.demo).length)], ["Candidatures", "reçues + décision"], ["Ventes à confirmer", "sous 7 jours, avec preuve"], ["Commandes COD", "suivi par référence"]] },
+            { icon: UserRound, title: "Espace Commercial", href: "/connexion?next=%2Fdashboard%23prospects", cta: "Ouvrir l'espace commercial",
+              rows: [["Profils démo", String((db?.users ?? []).filter(u => u.demo).length)], ["Pipeline prospects", "anti-doublon inclus"], ["Territoire protégé", "ville + secteur, durée écrite"], ["Certificat", "lien vérifiable, données réelles"]] },
+            { icon: ShieldCheck, title: "Espace Admin", href: "/connexion?next=%2Fadmin", cta: "Ouvrir l'administration",
+              rows: [["Utilisateurs / missions", "vue complète, modération"], ["Ventes & litiges", "preuves des deux parties"], ["Support", "tickets SUP-… de l'assistant"], ["Trafic", "pages vues, sans cookie"]] },
+          ].map(card => (
+            <article key={card.title} className="card-dark card-dark-hover motion-card p-6 flex flex-col">
+              <p className="flex items-center gap-2.5 font-extrabold text-white text-lg">
+                <span className="glass-icon glass-icon-accent w-10 h-10"><card.icon size={19} /></span>{card.title}
+                <span className="badge badge-amber ms-auto">aperçu démo</span>
+              </p>
+              <dl className="mt-5 space-y-2.5 text-sm flex-1">
+                {card.rows.map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-3 border-b border-white/10 pb-2.5">
+                    <dt className="text-slate-400 font-semibold">{k}</dt><dd className="font-bold text-white text-right">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              <Link href={card.href} className="btn btn-p mt-6 w-full">{card.cta} <ArrowRight size={15} className="rtl:rotate-180" /></Link>
+            </article>
+          ))}
+        </div>
+        <p className="text-sm text-slate-400 mt-4">Besoin d'aide pour vous connecter ou publier ? <Link href="/aide-technique" className="font-bold text-[#38BDF8] underline">Aide technique pas à pas</Link> — ou l'assistant, en bas à droite.</p>
       </section>
 
       {/* ============ I · FINAL CTA ============ */}
@@ -468,12 +552,12 @@ export default function Home() {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-9">
               <div className="card-dark p-6">
-                <p className="font-extrabold text-lg text-white flex items-center gap-2"><Building2 size={20} className="text-[#A3E635]" />Entreprise</p>
+                <p className="font-extrabold text-lg text-white flex items-center gap-2"><Building2 size={20} className="text-[#38BDF8]" />Entreprise</p>
                 <p className="text-slate-300 text-sm mt-1.5">Publiez votre première mission et recevez des candidatures de commerciaux indépendants.</p>
                 <Link href="/inscription?role=company" className="btn btn-p mt-5">{t.ctaPublish}</Link>
               </div>
               <div className="card-dark p-6">
-                <p className="font-extrabold text-lg text-white flex items-center gap-2"><UserRound size={20} className="text-emerald-400" />Commercial</p>
+                <p className="font-extrabold text-lg text-white flex items-center gap-2"><UserRound size={20} className="text-sky-400" />Commercial</p>
                 <p className="text-slate-300 text-sm mt-1.5">Créez votre profil et postulez aux missions qui correspondent à votre ville et votre secteur.</p>
                 <Link href="/inscription?role=rep" className="btn btn-o-dark mt-5">Créer mon profil commercial</Link>
               </div>

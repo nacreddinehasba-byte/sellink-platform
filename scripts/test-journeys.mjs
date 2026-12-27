@@ -240,7 +240,7 @@ import { DatabaseSync } from "node:sqlite";
 import { existsSync } from "node:fs";
 
 // Outbox : source de vérité des e-mails en local (aucune fuite d'API publique).
-const DBFILE = "data/sellink.sqlite";
+const DBFILE = (process.env.SELLINK_DATA_DIR || "data") + "/sellink.sqlite";
 function outboxFor(address) {
   if (!existsSync(DBFILE)) return [];
   const db = new DatabaseSync(DBFILE);
@@ -368,7 +368,7 @@ ok("chat : GET refusé (405)", chatGet.status === 405);
 const chatUi = rf2("components/chatbot.tsx", "utf8");
 ok("chat UI : historique local + réinitialisation", chatUi.includes("sellink:chat:v2") && chatUi.includes("Réinitialiser"));
 ok("chat UI : indicateur de frappe + suggestions", chatUi.includes("typing") && chatUi.includes("suggestions"));
-ok("chat UI : passage à un humain", chatUi.includes("Parler à un humain") && chatUi.includes('href="/contact"'));
+ok("chat UI : escalade ticket + aide technique", chatUi.includes("Créer un ticket support") && chatUi.includes('href="/aide-technique"'));
 ok("chat UI : plein écran mobile + verrou de scroll", chatUi.includes("matchMedia") && chatUi.includes("inset-0"));
 ok("chat UI : aria-live + focus clavier", chatUi.includes('aria-live="polite"') && chatUi.includes("focus-ring"));
 
@@ -696,6 +696,30 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
     const html = text(await (await fetch(BASE + route)).text());
     ok(`boutons OAuth sur ${route}`, html.includes("Google") && html.includes("GitHub") && !html.includes("Microsoft") && !html.includes("Apple"));
   }
+}
+
+// ---------- WOW batch ----------
+{
+  const data = await call("/api/data");
+  ok("WOW seed démo fusionné : 3 missions démo visibles", data.data.missions.filter(m => m.demo).length >= 3);
+  const home = text(await (await fetch(BASE + "/")).text());
+  ok("WOW home : différenciateurs + dashboards + COD 1 clic", home.includes("Ce que les autres plateformes") && home.includes("Trois espaces") && home.includes("Commander en COD"));
+  ok("WOW home : 10 % une seule fois", (home.match(/10 %/g) || []).length === 1);
+  for (const route of ["/missions", "/paiement", "/connexion", "/inscription"]) {
+    const html = text(await (await fetch(BASE + route)).text());
+    ok(`WOW ${route} : aucun 10 % marketing`, !(html.match(/10 %/g) || []).length);
+    ok(`WOW ${route} : aucune phrase cassée`, !html.includes("votre part ?") && !html.includes("de commission après"));
+  }
+  const aide = await fetch(BASE + "/aide-technique");
+  const aideHtml = text(await aide.text());
+  ok("WOW /aide-technique 200 + guides + ticket", aide.status === 200 && aideHtml.includes("Aide technique") && aideHtml.includes("ticket support"));
+  const ticket = await call("/api/actions", { method: "POST", body: { type: "contact", name: "Test WOW", email: `wow${stamp}@test.ma`, message: "Ticket assistant test", subject: "Assistance technique (assistant)", accountType: "autre", consent: true, website: "" } });
+  ok("WOW ticket support SUP- créé", ticket.status === 200 && String(ticket.data.reference || "").startsWith("SUP-"));
+  const order = await call("/api/actions", { method: "POST", body: { type: "createOrder", missionId: "demo-m1", customerName: "Client Test", phone: "0612345678", city: "Casablanca", address: "Rue test", qty: 1, amount: 149, note: "", repId: "", website: "" } });
+  ok("WOW checkout COD mission démo 1 clic", order.status === 200 && String(order.data.reference || "").startsWith("CMD-"));
+  const adminAnon = await fetch(BASE + "/admin", { redirect: "manual" });
+  const adminBody = await adminAnon.text();
+  ok("WOW /admin anonyme -> connexion?next=/admin", (adminAnon.headers.get("location") || "").includes("next=") || adminBody.includes("/connexion?next=%2Fadmin"));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);

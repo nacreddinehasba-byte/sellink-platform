@@ -37,8 +37,8 @@ export default function Page() {
           const I = Icon as React.ComponentType<{ size?: number }>;
           return (
             <Link key={a as string} href={h as string} className="card card-hover p-5 group">
-              <span className="w-10 h-10 rounded-2xl bg-blue-50 text-[#A3E635] grid place-items-center"><I size={18} /></span>
-              <h2 className="font-bold mt-3 group-hover:text-[#A3E635] transition">{a as string}</h2>
+              <span className="w-10 h-10 rounded-2xl bg-blue-50 text-[#38BDF8] grid place-items-center"><I size={18} /></span>
+              <h2 className="font-bold mt-3 group-hover:text-[#38BDF8] transition">{a as string}</h2>
               <p className="text-sm text-slate-600 mt-1 leading-relaxed">{b as string}</p>
             </Link>
           );
@@ -49,7 +49,7 @@ export default function Page() {
         <div className="card p-6 sm:p-8">
           {ref ? (
             <div role="status" className="text-center py-10">
-              <span className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 grid place-items-center mx-auto"><CheckCircle2 size={26} /></span>
+              <span className="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 grid place-items-center mx-auto"><CheckCircle2 size={26} /></span>
               <h2 className="font-extrabold text-xl mt-4">Demande enregistrée</h2>
               <p className="text-slate-600 mt-2">Votre référence de support : <strong className="text-slate-900">{ref}</strong>. Conservez-la pour tout suivi.</p>
               <div className="flex gap-2 justify-center mt-5 flex-wrap"><Link href="/faq" className="btn btn-o !py-2 text-sm">Voir la FAQ</Link><Link href="/" className="btn btn-p !py-2 text-sm">Retour à l'accueil</Link></div>
@@ -83,7 +83,7 @@ export default function Page() {
               <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
               <label className="flex gap-2 items-start font-normal text-sm text-slate-600">
                 <input required type="checkbox" name="consent" className="mt-1" />
-                <span>J'accepte que mes informations soient utilisées pour traiter ma demande, selon la <Link href="/confidentialite" className="text-[#A3E635] underline font-semibold">politique de confidentialité</Link>.</span>
+                <span>J'accepte que mes informations soient utilisées pour traiter ma demande, selon la <Link href="/confidentialite" className="text-[#38BDF8] underline font-semibold">politique de confidentialité</Link>.</span>
               </label>
               {err && <p className="text-red-600 text-sm font-semibold" role="alert">{err}</p>}
               <button disabled={busy} className="btn btn-p disabled:opacity-60">{busy ? "Envoi en cours…" : t.send}<ArrowRight size={15} /></button>
@@ -93,19 +93,19 @@ export default function Page() {
 
         <aside className="space-y-4">
           <a href="mailto:nacreddinehasba@gmail.com" className="card card-hover p-5 flex items-center gap-3">
-            <span className="w-10 h-10 rounded-2xl bg-blue-50 text-[#A3E635] grid place-items-center"><Mail size={18} /></span>
-            <div className="min-w-0"><p className="font-bold">Email</p><p className="text-sm text-[#A3E635] font-semibold break-all">nacreddinehasba@gmail.com</p></div>
+            <span className="w-10 h-10 rounded-2xl bg-blue-50 text-[#38BDF8] grid place-items-center"><Mail size={18} /></span>
+            <div className="min-w-0"><p className="font-bold">Email</p><p className="text-sm text-[#38BDF8] font-semibold break-all">nacreddinehasba@gmail.com</p></div>
           </a>
           <a href="https://wa.me/212600324491" target="_blank" rel="noopener noreferrer" className="card card-hover p-5 flex items-center gap-3">
-            <span className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 grid place-items-center"><MessageCircle size={18} /></span>
-            <div><p className="font-bold">WhatsApp</p><p className="text-sm text-emerald-700 font-semibold">0600 324491</p></div>
+            <span className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 grid place-items-center"><MessageCircle size={18} /></span>
+            <div><p className="font-bold">WhatsApp</p><p className="text-sm text-sky-700 font-semibold">0600 324491</p></div>
           </a>
           <div className="card p-5">
-            <p className="font-bold flex items-center gap-2"><Clock size={16} className="text-[#A3E635]" />Délais de réponse</p>
+            <p className="font-bold flex items-center gap-2"><Clock size={16} className="text-[#38BDF8]" />Délais de réponse</p>
             <p className="text-sm text-slate-600 mt-1.5">Sous 24 h ouvrées pour les demandes générales ; 48 h pour un litige de commission.</p>
           </div>
-          <div className="card p-5 !bg-[#0E3A34] !border-[#0E3A34] text-white">
-            <p className="font-bold flex items-center gap-2"><ShieldCheck size={16} className="text-emerald-300" />Litige de paiement ?</p>
+          <div className="card p-5 !bg-[#0B1226] !border-[#0B1226] text-white">
+            <p className="font-bold flex items-center gap-2"><ShieldCheck size={16} className="text-sky-300" />Litige de paiement ?</p>
             <p className="text-sm text-blue-100 mt-1.5">Ouvrez le litige depuis la vente concernée dans votre tableau de bord : les preuves des deux parties sont alors réunies.</p>
             <Link href="/dashboard#ventes" className="btn btn-white !py-2 text-sm mt-3">Aller aux ventes</Link>
           </div>

@@ -14,7 +14,7 @@ function buckets(dates:(string|undefined)[],days=14){const out=new Array(days).f
 function Spark({data,label}:{data:number[];label:string}){const max=Math.max(1,...data);
  const pts=data.map((v,i)=>`${(i/(data.length-1))*96},${30-(v/max)*26}`).join(" ");
  return <svg width="96" height="34" viewBox="0 0 96 34" role="img" aria-label={label}>
-  <polyline points={pts} fill="none" stroke="#047857" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"/></svg>;}
+  <polyline points={pts} fill="none" stroke="#2563EB" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"/></svg>;}
 
 export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(""); const [msg,setMsg]=useState("");
  const [theme,setTheme]=useState<"light"|"dark">("light");
@@ -22,7 +22,7 @@ export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(
  const toggle=()=>{const t=theme==="light"?"dark":"light";setTheme(t);localStorage.setItem("sellink-admin-theme",t);};
  if(!db) return <Skeleton/>;
  const me=db.users.find(u=>u.id===db.session);
- if(!me) return <div className="max-w-md mx-auto px-4 py-14"><Empty text="Connectez-vous pour accéder à l'administration." cta="Connexion" href="/connexion"/></div>;
+ if(!me) return <div className="max-w-md mx-auto px-4 py-14"><Empty text="Connectez-vous pour accéder à l'administration." cta="Connexion" href="/connexion?next=%2Fadmin"/></div>;
  if(!db.admin) return <div className="max-w-2xl mx-auto px-4 py-14"><div className="card p-8">
   <h1 className="text-2xl font-extrabold">Administration Sellink</h1>
   <p className="text-slate-600 mt-3">Cet espace est réservé au compte administrateur. Pour l'activer, définissez la variable d'environnement <code className="bg-slate-100 rounded px-1">SELLINK_ADMIN_EMAIL</code> avec l'email du compte propriétaire, puis reconnectez-vous avec ce compte. Aucun accès n'est accordé sans cette configuration.</p>
@@ -57,7 +57,7 @@ export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(
   ["#support","Demandes support",<LifeBuoy key="i" size={17}/>]];
  return <div className="adm-shell" data-theme={theme}><div className="container-x py-8"><div className="adm-layout">
   <aside className="adm-side">
-   <p className="font-extrabold inline-flex items-center gap-2"><ShieldCheck size={18} className="text-[#A3E635]"/>Administration</p>
+   <p className="font-extrabold inline-flex items-center gap-2"><ShieldCheck size={18} className="text-[#38BDF8]"/>Administration</p>
    <p className="text-xs mt-1" style={{color:"#93a5c4"}}>Sellink · Maroc</p>
    <nav aria-label="Administration">{nav.map(([h,l,icon])=><a key={h} href={h}>{icon}{l}</a>)}
     <Link href="/dashboard"><LayoutDashboard size={17}/>Tableau de bord</Link>
@@ -76,13 +76,13 @@ export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(
   </div>
   <div className="grid lg:grid-cols-2 gap-4 mt-4">
    <section className="card p-5" aria-labelledby="funnel-h">
-    <h2 id="funnel-h" className="font-extrabold text-lg inline-flex items-center gap-2"><Filter size={18} className="text-[#A3E635]"/>Entonnoir de conversion</h2>
+    <h2 id="funnel-h" className="font-extrabold text-lg inline-flex items-center gap-2"><Filter size={18} className="text-[#38BDF8]"/>Entonnoir de conversion</h2>
     <div className="adm-funnel mt-4">{funnel.map(([l,v])=><div key={l} className="adm-funnel-row">
      <div className="adm-funnel-bar" style={{width:`${Math.max(24,(v/funnelMax)*100)}%`}}>{l}</div>
      <span className="font-extrabold tabular-nums">{v}</span></div>)}</div>
    </section>
    <section className="card p-5" aria-labelledby="villes-h">
-    <h2 id="villes-h" className="font-extrabold text-lg inline-flex items-center gap-2"><MapPin size={18} className="text-[#A3E635]"/>Villes actives</h2>
+    <h2 id="villes-h" className="font-extrabold text-lg inline-flex items-center gap-2"><MapPin size={18} className="text-[#38BDF8]"/>Villes actives</h2>
     {cityRows.length===0?<p className="text-sm text-slate-500 mt-3">Aucune ville enregistrée.</p>:
     <div className="grid gap-2.5 mt-4">{cityRows.map(([city,n])=><div key={city} className="adm-bar-row">
      <span className="font-semibold truncate">{city}</span>
@@ -91,25 +91,25 @@ export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(
     <p className="text-xs text-slate-500 mt-3">Utilisateurs et missions par ville, données réelles.</p>
    </section>
    <section className="card p-5" aria-labelledby="ventes14-h">
-    <h2 id="ventes14-h" className="font-extrabold text-lg inline-flex items-center gap-2"><BarChart3 size={18} className="text-[#A3E635]"/>Ventes — 14 jours</h2>
+    <h2 id="ventes14-h" className="font-extrabold text-lg inline-flex items-center gap-2"><BarChart3 size={18} className="text-[#38BDF8]"/>Ventes — 14 jours</h2>
     <div className="adm-cols mt-4" role="img" aria-label="Ventes — 14 jours">
      {sales14.map((v,i)=><i key={i} style={{height:`${Math.max(3,(v/salesMax)*100)}%`}} title={String(v)}/>)}</div>
    </section>
    <section className="card p-5" aria-labelledby="activite-h">
-    <h2 id="activite-h" className="font-extrabold text-lg inline-flex items-center gap-2"><Activity size={18} className="text-[#A3E635]"/>Activité — 30 jours</h2>
+    <h2 id="activite-h" className="font-extrabold text-lg inline-flex items-center gap-2"><Activity size={18} className="text-[#38BDF8]"/>Activité — 30 jours</h2>
     {heat.length===0?<p className="text-sm text-slate-500 mt-3">Aucune vue enregistrée pour l'instant.</p>:
     <div className="adm-heat mt-4" role="img" aria-label="Activité — 30 jours">
      {heat.map(d=><i key={d.day} title={`${d.day} : ${d.count}`}
-       style={{background:`rgba(4,120,87,${0.12+0.88*(d.count/heatMax)})`}}/>)}</div>}
+       style={{background:`rgba(37,99,235,${0.12+0.88*(d.count/heatMax)})`}}/>)}</div>}
    </section>
   </div>
   <div className="relative mt-6 max-w-md"><Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-500" />
    <input className="input !ps-9" placeholder="Rechercher dans les tableaux…" aria-label="Rechercher" value={q} onChange={e=>setQ(e.target.value)} /></div>
-  {msg&&<p className="font-semibold mt-3 text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2 inline-block" role="status">{msg}</p>}
+  {msg&&<p className="font-semibold mt-3 text-sky-700 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2 inline-block" role="status">{msg}</p>}
   {a.traffic && (
     <section className="card p-5 mt-6" id="trafic" aria-labelledby="trafic-h">
       <div className="flex flex-wrap items-baseline gap-3">
-        <h2 id="trafic-h" className="font-extrabold text-xl inline-flex items-center gap-2"><TrendingUp size={19} className="text-[#A3E635]" />Trafic</h2>
+        <h2 id="trafic-h" className="font-extrabold text-xl inline-flex items-center gap-2"><TrendingUp size={19} className="text-[#38BDF8]" />Trafic</h2>
         <p className="text-xs text-slate-500">Compteur interne : aucune adresse IP, aucun cookie, aucun identifiant conservé.</p>
       </div>
       {a.traffic.available ? (
@@ -135,14 +135,14 @@ export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(
       ) : <p className="text-sm text-slate-500 mt-2">Compteur indisponible : le stockage SQLite n'est pas actif sur cette instance.</p>}
     </section>
   )}
-  <h2 id="utilisateurs" className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><Users size={19} className="text-[#A3E635]" />Utilisateurs</h2>
+  <h2 id="utilisateurs" className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><Users size={19} className="text-[#38BDF8]" />Utilisateurs</h2>
   <div className="card mt-3 overflow-x-auto"><table className="table-sellink">
    <thead><tr><th>Nom</th><th>Rôle</th><th>Ville</th><th>Secteur</th><th>Vérification</th></tr></thead>
    <tbody>{a.users.filter(u=>match(u.name+u.city+u.sector+u.role)).map(u=><tr key={u.id}>
     <td className="font-semibold">{u.name} {u.demo&&<Demo/>}</td><td>{u.role==="company"?"Entreprise":"Agent"}</td>
     <td>{u.city}</td><td>{u.sector}</td><td><span className={`badge ${u.verificationStatus==="verified"?"badge-green":"badge-gray"}`}>{u.verificationStatus??"non vérifié"}</span></td></tr>)}
    {a.users.length===0&&<tr><td colSpan={5} className="text-slate-500">Aucun utilisateur.</td></tr>}</tbody></table></div>
-  <h2 id="missions" className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><Briefcase size={19} className="text-[#A3E635]" />Missions</h2>
+  <h2 id="missions" className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><Briefcase size={19} className="text-[#38BDF8]" />Missions</h2>
   <div className="space-y-3 mt-3">{a.missions.filter(m=>match(m.title+m.companyName+m.city)).map(m=>
    <div key={m.id} className="card p-4 flex flex-wrap items-center gap-3">
     <div className="grow min-w-56"><p className="font-bold">{m.title} {m.demo&&<Demo/>}</p>
@@ -152,17 +152,17 @@ export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(
      ?<button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("adminMissionStatus",{id:m.id,status:"en pause"})}>Mettre en pause</button>
      :<button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("adminMissionStatus",{id:m.id,status:"publiée"})}>Republier</button>}
    </div>)}</div>
-  <h2 id="ventes" className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><Wallet size={19} className="text-[#A3E635]" />Ventes et litiges</h2>
+  <h2 id="ventes" className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><Wallet size={19} className="text-[#38BDF8]" />Ventes et litiges</h2>
   <div className="space-y-3 mt-3">{a.sales.filter(s=>match(s.missionTitle+s.repName+s.status)).map(s=>
    <div key={s.id} className="card p-4 flex flex-wrap items-center gap-3">
     <div className="grow min-w-56"><p className="font-bold">{s.missionTitle}</p>
-    <p className="text-xs text-slate-500">{s.repName} · vente {s.amount} MAD · commission {s.commissionTotal} MAD (votre part {s.repShare} / la part Sellink {s.platformShare})</p></div>
+    <p className="text-xs text-slate-500">{s.repName} · vente {s.amount} MAD · commission {s.commissionTotal} MAD (part commercial {s.repShare} / part Sellink {s.platformShare})</p></div>
     <StatusBadge status={s.status}/><StatusBadge status={s.paymentStatus}/>
     {s.status==="litige"&&<><button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("adminResolveSale",{id:s.id,status:"confirmée"})}>Trancher : confirmée</button>
     <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("adminResolveSale",{id:s.id,status:"refusée"})}>Trancher : refusée</button></>}
    </div>)}
    {a.sales.length===0&&<Empty text="Aucune vente enregistrée pour le moment."/>}</div>
-  <h2 id="support" className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><LifeBuoy size={19} className="text-[#A3E635]" />Demandes support</h2>
+  <h2 id="support" className="font-extrabold text-xl mt-8 inline-flex items-center gap-2"><LifeBuoy size={19} className="text-[#38BDF8]" />Demandes support</h2>
   <div className="space-y-2 mt-3">{a.contact.map((c,i)=>
    <div key={c.id??i} className="card p-4 text-sm flex flex-wrap gap-3"><span className="font-bold">{c.id}</span>
    <span>{c.subject}</span><StatusBadge status={c.status??"nouvelle"}/><span className="text-slate-500">{c.at?fmtDate(c.at):""}</span></div>)}
