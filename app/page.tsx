@@ -461,7 +461,7 @@ export default function Home() {
             ["/mentions-legales", "Mentions légales"],
             ["/faq", "FAQ"],
           ].map(([href, label]) => (
-            <Link key={href} href={href} className="rounded-full border border-white/15 bg-white/[.04] px-4 py-2 text-slate-200 hover:border-orange-400/60 hover:text-white transition">{label}</Link>
+            <Link key={href} href={href} className="rounded-md border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:border-orange-500 hover:text-[#C2410C] transition">{label}</Link>
           ))}
         </nav>
         <p className="flex items-center gap-2 text-sm text-slate-400 mt-6">
@@ -472,7 +472,7 @@ export default function Home() {
 
       {/* ============ I · FINAL CTA ============ */}
       <section className="container-x pb-20" aria-labelledby="final-h">
-        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-gradient-to-br from-[#101A36] via-[#0A1128] to-[#1A1207] p-8 sm:p-12">
+        <div className="panel-dark relative overflow-hidden p-8 sm:p-12">
           <div className="absolute inset-0 hero-grid opacity-60" aria-hidden="true" />
           <AuroraField />
           <div className="relative">
