@@ -14,6 +14,11 @@ export default function LoginClient({ demoPassword, oauth }: { demoPassword: str
   const { loc } = useLocale();
   const tr = (k: Parameters<typeof t>[1]) => t(loc, k);
   const r = useRouter();
+  // Retour après connexion : ?next=/dashboard#prospects (chemin interne uniquement).
+  const nextPath = () => {
+    const n = new URLSearchParams(location.search).get("next") ?? "";
+    return n.startsWith("/") && !n.startsWith("//") ? n : "/dashboard";
+  };
   const [email, setEmail] = useState("");
   const [oauthMsg, setOauthMsg] = useState("");
   useEffect(() => {
@@ -43,18 +48,18 @@ export default function LoginClient({ demoPassword, oauth }: { demoPassword: str
     const x = await auth("/api/auth/login", { email, password: pw });
     setBusy(false);
     if (x) { setErr(x); setMsg(""); return; }
-    r.push("/dashboard"); r.refresh();
+    r.push(nextPath()); r.refresh();
   };
   const demo = async (role: "company" | "rep") => {
     setBusy(true);
     const x = await auth("/api/auth/demo", { role, password: demoPassword });
     setBusy(false);
     if (x) { setErr(x); return; }
-    r.push("/dashboard"); r.refresh();
+    r.push(nextPath()); r.refresh();
   };
   const passkey = async () => {
     setBusy(true);
-    try { await loginPasskey(email || undefined); r.push("/dashboard"); r.refresh(); }
+    try { await loginPasskey(email || undefined); r.push(nextPath()); r.refresh(); }
     catch (e) { setErr(e instanceof Error ? e.message : "Passkey refusée."); }
     setBusy(false);
   };
@@ -86,7 +91,7 @@ export default function LoginClient({ demoPassword, oauth }: { demoPassword: str
               </div>
             </div>
             {err && <p className="auth-error !mt-0" role="alert">{err}</p>}
-            {msg && <p className="text-sm font-semibold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">{msg}</p>}
+            {msg && <p className="text-sm font-semibold text-sky-700 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2">{msg}</p>}
             <button className="btn btn-p w-full" disabled={busy}>{busy ? tr("auth.signingIn") : tr("auth.signIn")}<ArrowRight size={16} /></button>
           </form>
 
@@ -99,8 +104,8 @@ export default function LoginClient({ demoPassword, oauth }: { demoPassword: str
           )}
 
           <div className="flex flex-wrap items-center justify-between gap-2 mt-3">
-            <button onClick={reset} className="text-sm font-bold text-[#A3E635]">{tr("auth.forgot")}</button>
-            <Link href="/inscription" className="text-sm font-bold text-slate-600 hover:text-[#A3E635]">{tr("auth.createFree")}</Link>
+            <button onClick={reset} className="text-sm font-bold text-[#38BDF8]">{tr("auth.forgot")}</button>
+            <Link href="/inscription" className="text-sm font-bold text-slate-600 hover:text-[#38BDF8]">{tr("auth.createFree")}</Link>
           </div>
 
           {demoPassword ? (
@@ -121,14 +126,14 @@ export default function LoginClient({ demoPassword, oauth }: { demoPassword: str
 
         {/* Panneau valeur */}
         <div className="auth-aside">
-          <div className="absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#065F46]/30 blur-3xl" aria-hidden="true" />
+          <div className="absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#1D4ED8]/30 blur-3xl" aria-hidden="true" />
           <div className="relative">
-            <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#BEF264]"><Sparkles size={14} />{tr("auth.marketplace")}</p>
+            <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#7DD3FC]"><Sparkles size={14} />{tr("auth.marketplace")}</p>
             <h2 className="text-2xl sm:text-3xl font-extrabold mt-4 leading-tight">{tr("auth.sellMore")}</h2>
             <ul className="mt-6 space-y-3.5 text-sm text-blue-50/90">
-              <li className="flex gap-3"><BadgePercent size={18} className="text-emerald-300 shrink-0 mt-0.5" /><span><b className="text-white">0 MAD</b> à l'inscription et à la publication. Commission seulement après une vente confirmée.</span></li>
-              <li className="flex gap-3"><ShieldCheck size={18} className="text-emerald-300 shrink-0 mt-0.5" /><span><b className="text-white">Conditions écrites</b> avant de postuler : commission, zone, délais.</span></li>
-              <li className="flex gap-3"><ArrowRight size={18} className="text-emerald-300 shrink-0 mt-0.5" /><span><b className="text-white">Commission partagée</b> entre l'agent et Sellink, virement sous 15 jours.</span></li>
+              <li className="flex gap-3"><BadgePercent size={18} className="text-sky-300 shrink-0 mt-0.5" /><span><b className="text-white">0 MAD</b> à l'inscription et à la publication. Commission seulement après une vente confirmée.</span></li>
+              <li className="flex gap-3"><ShieldCheck size={18} className="text-sky-300 shrink-0 mt-0.5" /><span><b className="text-white">Conditions écrites</b> avant de postuler : commission, zone, délais.</span></li>
+              <li className="flex gap-3"><ArrowRight size={18} className="text-sky-300 shrink-0 mt-0.5" /><span><b className="text-white">Commission partagée</b> entre l'agent et Sellink, virement sous 15 jours.</span></li>
             </ul>
             <div className="mt-8 grid grid-cols-3 gap-3 text-center">
               {[["0 MAD", "inscription"], ["0 MAD", "avant vente"], ["15 j", "délai paiement"]].map(([v, l]) => (

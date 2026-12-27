@@ -390,3 +390,25 @@ test("monthly invoice: TVA 20% on 3% only, month filter, cancelled excluded", ()
   assert.equal(inv.vatAmount, 60);
   assert.equal(inv.totalDue, 1060);
 });
+
+test("chatbot WOW: quick actions directes + intents publier/candidater/COD/aide", () => {
+  assert.ok(QUICK_ACTIONS.some(q => q.href === "/aide-technique"));
+  assert.ok(QUICK_ACTIONS.some(q => q.href?.startsWith("/commande/nouvelle")));
+  assert.equal(answerChat("comment publier une mission ?").intent, "publier");
+  assert.equal(answerChat("commander en COD").intent, "cod");
+  assert.equal(answerChat("aide technique").intent, "aide-technique");
+  assert.equal(answerChat("passkey refusée").escalate, true);
+  assert.equal(answerChat("créer un ticket support").intent, "ticket");
+  assert.equal(answerChat("zzzzqqqq").escalate, true);
+});
+
+test("chatbot WOW: contexte page + rôle", () => {
+  const a = answerChat("aide", { path: "/missions" });
+  assert.equal(a.intent, "contexte-page");
+  assert.ok(a.links.some(l => l.href.startsWith("/commande")));
+  const b = answerChat("comment fonctionne la commission ?", { role: "company" });
+  assert.ok(b.links.some(l => l.href.includes("next=%2Fdashboard")));
+  const c = answerChat("comment fonctionne la commission ?", { role: "rep" });
+  assert.ok(c.links.some(l => l.href === "/missions"));
+  assert.ok(!/votre part|la part Sellink/.test(answerChat("commission pour 20000 MAD").text.replace("part du commercial", "")));
+});

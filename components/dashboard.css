@@ -4,23 +4,23 @@
    Light paper SaaS (Refero Brex adaptation), orange accent used sparingly. RTL-safe: logical props. */
 
 .db-shell {
-  --db-bg: #faf7f0;
-  --db-panel: #ffffff;
-  --db-panel-2: #f8fafc;
-  --db-line: #e5e9f2;
-  --db-text: #0f172a;
-  --db-muted: #475569;
-  --db-faint: #64748b;
-  --db-accent: #047857;
-  --db-accent-strong: #065f46; /* white on it = 5.18:1 AA */
-  --db-accent-soft: rgba(4, 120, 87, 0.12);
+  --db-bg: #05070D;
+  --db-panel: #0B1226;
+  --db-panel-2: #0E1830;
+  --db-line: rgba(148,163,184,.22);
+  --db-text: #f4f7fc;
+  --db-muted: #c3cfe2;
+  --db-faint: #9fb0c9;
+  --db-accent: #2563EB;
+  --db-accent-strong: #60A5FA; /* white on it = 5.18:1 AA */
+  --db-accent-soft: rgba(37, 99, 235, 0.12);
   background: var(--db-bg);
   color: var(--db-text);
   min-height: 70vh;
 }
 .db-shell ::selection { background: var(--db-accent); color: #fff; }
 .db-shell :focus-visible { outline-color: var(--db-accent); }
-.db-shell label { color: #334155; }
+.db-shell label { color: #c3cfe2; }
 
 /* ---------- Surfaces ---------- */
 .db-shell .card {
@@ -31,18 +31,18 @@
   color: var(--db-text);
 }
 .db-shell .card-hover:hover {
-  border-color: rgba(4, 120, 87, 0.35);
+  border-color: rgba(37, 99, 235, 0.35);
   box-shadow: none;
   transform: none;
 }
-.db-shell .skeleton-shimmer { background: #eef2f7; animation: none; }
+.db-shell .skeleton-shimmer { background: #0E1830; animation: none; }
 
 /* Light utility surfaces used by existing markup / shared ui.tsx cards */
-.db-shell .bg-white { background-color: #fff; }
-.db-shell .bg-slate-50, .db-shell .bg-slate-50\/60 { background-color: #f8fafc; }
-.db-shell .bg-slate-100, .db-shell .bg-slate-200 { background-color: #f1f5f9; }
+.db-shell .bg-white { background-color: #0B1226; }
+.db-shell .bg-slate-50, .db-shell .bg-slate-50\/60 { background-color: #0E1830; }
+.db-shell .bg-slate-100, .db-shell .bg-slate-200 { background-color: #0E1830; }
 .db-shell .bg-blue-50, .db-shell .bg-sky-50 { background-color: rgba(253, 186, 116, 0.1); }
-.db-shell .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.1); }
+.db-shell .bg-emerald-50 { background-color: rgba(56, 189, 248, 0.1); }
 .db-shell .bg-amber-50 { background-color: rgba(245, 158, 11, 0.1); }
 .db-shell .bg-red-50 { background-color: rgba(239, 68, 68, 0.1); }
 .db-shell .bg-violet-50 { background-color: rgba(139, 92, 246, 0.12); }
@@ -54,10 +54,10 @@
 /* ---------- Text ---------- */
 .db-shell .text-slate-400, .db-shell .text-slate-500, .db-shell .text-slate-600 { color: var(--db-muted); }
 .db-shell .text-slate-700, .db-shell .text-slate-800, .db-shell .text-slate-900 { color: var(--db-text); }
-.db-shell .text-slate-300 { color: #334155; }
-.db-shell [class*="text-\[#A3E635\]"], .db-shell [class*="text-\[#9A3412\]"] { color: #065f46; }
-.db-shell .text-blue-900, .db-shell .text-sky-900 { color: #334155; }
-.db-shell .text-emerald-600, .db-shell .text-emerald-700, .db-shell .text-emerald-900 { color: #047857; }
+.db-shell .text-slate-300 { color: #c3cfe2; }
+.db-shell [class*="text-\[#38BDF8\]"], .db-shell [class*="text-\[#1D4ED8\]"] { color: #60A5FA; }
+.db-shell .text-blue-900, .db-shell .text-sky-900 { color: #c3cfe2; }
+.db-shell .text-emerald-600, .db-shell .text-emerald-700, .db-shell .text-emerald-900 { color: #2563EB; }
 .db-shell .text-amber-600, .db-shell .text-amber-700, .db-shell .text-amber-800, .db-shell .text-amber-900 { color: #b45309; }
 .db-shell .text-red-600, .db-shell .text-red-700, .db-shell .text-red-900 { color: #b91c1c; }
 .db-shell .text-violet-600 { color: #6d28d9; }
@@ -68,25 +68,25 @@
 /* ---------- Controls ---------- */
 .db-shell .btn-p {
   background: var(--db-accent);
-  color: #160b02;
+  color: #FFFFFF;
   box-shadow: none;
 }
-.db-shell .btn-p:hover { background: #065f46; box-shadow: none; }
+.db-shell .btn-p:hover { background: #60A5FA; box-shadow: none; }
 .db-shell .btn-p::after { display: none; }
 .db-shell .btn-o {
   background: transparent;
   border: 1px solid #cbd5e1;
   color: var(--db-text);
 }
-.db-shell .btn-o:hover { border-color: rgba(4, 120, 87, 0.55); color: #065f46; box-shadow: none; }
-.db-shell .btn-dark { background: #0b2e2a; color: #fff; }
+.db-shell .btn-o:hover { border-color: rgba(37, 99, 235, 0.55); color: #60A5FA; box-shadow: none; }
+.db-shell .btn-dark { background: #05070D; color: #fff; }
 .db-shell .btn-dark:hover { background: #101a36; }
 .db-shell .btn-white { background: #eef1f6; color: #0b0d12; }
 .db-shell .btn-ghost { color: var(--db-muted); }
 .db-shell .btn-ghost:hover { background: #eef2f7; color: var(--db-text); }
 
 .db-shell .input {
-  background: #fff;
+  background: #0B1226;
   border-color: #cbd5e1;
   color: var(--db-text);
   border-radius: 12px;
@@ -108,7 +108,7 @@
   border-color: #cbd5e1;
   color: var(--db-muted);
 }
-.db-shell .chip-toggle:hover { border-color: rgba(4, 120, 87, 0.55); color: #065f46; }
+.db-shell .chip-toggle:hover { border-color: rgba(37, 99, 235, 0.55); color: #60A5FA; }
 .db-shell .chip-toggle[aria-pressed="true"] {
   background: var(--db-accent-strong) !important;
   border-color: var(--db-accent-strong) !important;
@@ -116,34 +116,34 @@
 }
 
 /* ---------- Badges ---------- */
-.db-shell .badge-blue { background: rgba(253, 186, 116, 0.14); color: #065f46; }
-.db-shell .badge-green { background: rgba(16, 185, 129, 0.14); color: #047857; }
+.db-shell .badge-blue { background: rgba(253, 186, 116, 0.14); color: #60A5FA; }
+.db-shell .badge-green { background: rgba(56, 189, 248, 0.14); color: #2563EB; }
 .db-shell .badge-amber { background: rgba(245, 158, 11, 0.14); color: #b45309; }
 .db-shell .badge-red { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
-.db-shell .badge-gray { background: #f1f5f9; color: var(--db-muted); }
-.db-shell .badge-dark { background: #0b2e2a; color: #fff; }
+.db-shell .badge-gray { background: #0E1830; color: var(--db-muted); }
+.db-shell .badge-dark { background: #05070D; color: #fff; }
 
 /* Active-looking blue fills in existing markup (nav tabs, bubbles, bars) */
-.db-shell .bg-\[\#A3E635\] { background-color: var(--db-accent-strong); }
-.db-shell .bg-\[\#0E3A34\] { background-color: #0e3a34; }
-.db-shell [class*="!bg-\[#A3E635\]"] { background-color: var(--db-accent-strong) !important; }
-.db-shell [class*="!border-\[#A3E635\]"] { border-color: var(--db-accent-strong) !important; }
-.db-shell [class*="from-emerald-500"] { background-image: none; background-color: #10b981; }
-.db-shell [class*="from-\[#A3E635\]"] { background-image: none; background-color: var(--db-accent-strong); }
+.db-shell .bg-\[\#38BDF8\] { background-color: var(--db-accent-strong); }
+.db-shell .bg-\[\#0B1226\] { background-color: #0B1226; }
+.db-shell [class*="!bg-\[#38BDF8\]"] { background-color: var(--db-accent-strong) !important; }
+.db-shell [class*="!border-\[#38BDF8\]"] { border-color: var(--db-accent-strong) !important; }
+.db-shell [class*="from-emerald-500"] { background-image: none; background-color: #38BDF8; }
+.db-shell [class*="from-\[#38BDF8\]"] { background-image: none; background-color: var(--db-accent-strong); }
 
 /* ---------- Tables ---------- */
 .db-shell .table-sellink th {
-  background: #f8fafc;
+  background: #0E1830;
   color: var(--db-faint);
   border-bottom-color: var(--db-line);
   text-align: start;
 }
 .db-shell .table-sellink td { border-bottom-color: var(--db-line); }
-.db-shell .table-sellink tr:hover td { background: #f8fafc; }
+.db-shell .table-sellink tr:hover td { background: #0E1830; }
 
 /* ---------- Details / FAQ ---------- */
 .db-shell details.card summary { color: var(--db-text); }
-.db-shell details.card[open] summary { color: #065f46; }
+.db-shell details.card[open] summary { color: #60A5FA; }
 .db-shell .db-details { border-top: 1px solid var(--db-line); }
 .db-shell .db-details > summary {
   cursor: pointer;
@@ -169,7 +169,7 @@
   font-size: 0.9rem;
   line-height: 1.7;
 }
-.db-shell .db-details-body a { color: #065f46; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.db-shell .db-details-body a { color: #60A5FA; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---------- New db- components ---------- */
 .db-eyebrow {
@@ -189,7 +189,7 @@
   display: flex; height: 0.65rem; border-radius: 999px; overflow: hidden;
   background: #e2e8f0;
 }
-.db-split-rep { background: #10b981; transition: width 0.3s; }
+.db-split-rep { background: #38BDF8; transition: width 0.3s; }
 .db-split-platform { background: var(--db-accent); transition: width 0.3s; }
 
 /* Payment timeline: Declared → Confirmed → Payment declared → Paid.
@@ -212,12 +212,12 @@
   background: var(--db-panel-2); border: 1px solid #cbd5e1;
   color: var(--db-muted); font-size: 0.72rem; font-weight: 800;
 }
-.db-step.is-done .db-step-dot { background: #10b981; border-color: #10b981; color: #fff; }
+.db-step.is-done .db-step-dot { background: #38BDF8; border-color: #38BDF8; color: #fff; }
 .db-step.is-current .db-step-dot {
   background: var(--db-accent-strong); border-color: var(--db-accent-strong); color: #fff;
   box-shadow: none;
 }
-.db-step.is-done::before { background: rgba(16, 185, 129, 0.55); }
+.db-step.is-done::before { background: rgba(56, 189, 248, 0.55); }
 .db-step-title { font-weight: 800; font-size: 0.9rem; margin-top: 0.65rem; line-height: 1.3; }
 .db-step-meta { color: var(--db-faint); font-size: 0.75rem; font-weight: 700; margin-top: 0.15rem; }
 .db-step-text { color: var(--db-muted); font-size: 0.85rem; line-height: 1.6; margin-top: 0.4rem; }

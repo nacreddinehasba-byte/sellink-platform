@@ -5,10 +5,10 @@ import { initials, timeAgo } from "@/lib/store";
 
 /* Deterministic premium avatar gradients (original palette, orange kept rare). */
 const GRADIENTS = [
-  "linear-gradient(135deg,#9a3412,#047857)",
-  "linear-gradient(135deg,#0f766e,#10b981)",
+  "linear-gradient(135deg,#9a3412,#2563EB)",
+  "linear-gradient(135deg,#0f766e,#38BDF8)",
   "linear-gradient(135deg,#6d28d9,#4f46e5)",
-  "linear-gradient(135deg,#92400e,#065f46)",
+  "linear-gradient(135deg,#92400e,#60A5FA)",
   "linear-gradient(135deg,#be123c,#e11d48)",
   "linear-gradient(135deg,#155e75,#0891b2)",
 ];
@@ -71,7 +71,7 @@ export function MkMissionCard({ m }: { m: Mission }) {
       <div className="mk-card-foot">
         <div className="mk-commission">
           <span className="mk-commission-main">{m.commission}</span>
-          <span className="mk-commission-sub">votre part pour l&apos;agent<br />commission totale, après vente</span>
+          <span className="mk-commission-sub">part de l&apos;agent<br />commission totale, après vente</span>
         </div>
         <div className="mk-card-actions">
           <Link href={`/missions/${m.id}`} className="mk-btn mk-btn-ghost mk-btn-sm">Voir la mission</Link>

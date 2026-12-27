@@ -126,13 +126,13 @@ export default function Page() {
             <nav className="grid grid-cols-3 lg:flex lg:flex-col gap-1" aria-label="Sections des paramètres">
               {tabs.map(([k, label, Icon]) => (
                 <button key={k} onClick={() => { setTab(k); setErr(""); setOk(""); }} aria-current={tab === k ? "page" : undefined}
-                  className={`px-2 lg:px-3.5 py-2.5 rounded-xl text-[0.8rem] sm:text-sm font-bold inline-flex items-center justify-center lg:justify-start gap-1.5 lg:gap-2 transition text-center ${tab === k ? "bg-[#065F46] text-white" : "hover:bg-blue-50 hover:text-[#A3E635]"}`}>
+                  className={`px-2 lg:px-3.5 py-2.5 rounded-xl text-[0.8rem] sm:text-sm font-bold inline-flex items-center justify-center lg:justify-start gap-1.5 lg:gap-2 transition text-center ${tab === k ? "bg-[#1D4ED8] text-white" : "hover:bg-blue-50 hover:text-[#38BDF8]"}`}>
                   <Icon size={15} /><span className="leading-tight">{label}</span>
                 </button>
               ))}
             </nav>
             <div className="hidden lg:block border-t border-slate-100 mt-3 pt-3 px-1">
-              <Link href="/dashboard" className="text-sm font-bold text-[#A3E635]">← Tableau de bord</Link>
+              <Link href="/dashboard" className="text-sm font-bold text-[#38BDF8]">← Tableau de bord</Link>
             </div>
           </aside>
 
@@ -181,17 +181,17 @@ export default function Page() {
 
             {tab === "securite" && (
               <section className="card p-6 sm:p-8">
-                <h2 className="font-extrabold text-xl flex items-center gap-2"><ShieldCheck size={19} className="text-emerald-600" />Sécurité du compte</h2>
+                <h2 className="font-extrabold text-xl flex items-center gap-2"><ShieldCheck size={19} className="text-sky-600" />Sécurité du compte</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5">
                   <div className="rounded-2xl bg-slate-50 border border-slate-100 p-4">
                     <p className="text-xs font-extrabold uppercase tracking-wide text-slate-500 inline-flex items-center gap-1.5"><Mail size={13} />E-mail</p>
                     <p className="font-bold text-sm mt-1 break-all">{me.email}</p>
                     {me.emailVerified ? (
-                      <p className="text-xs font-bold text-emerald-700 mt-1 inline-flex items-center gap-1"><CheckCircle2 size={12} />Adresse confirmée</p>
+                      <p className="text-xs font-bold text-sky-700 mt-1 inline-flex items-center gap-1"><CheckCircle2 size={12} />Adresse confirmée</p>
                     ) : (
                       <div className="mt-1">
                         <p className="text-xs font-bold text-amber-700 inline-flex items-center gap-1"><Circle size={12} />À confirmer</p>
-                        <button type="button" onClick={resendMail} disabled={mailBusy} className="text-xs font-extrabold text-[#A3E635] underline underline-offset-2 mt-1">
+                        <button type="button" onClick={resendMail} disabled={mailBusy} className="text-xs font-extrabold text-[#38BDF8] underline underline-offset-2 mt-1">
                           {mailBusy ? "Envoi…" : "Renvoyer l'e-mail de confirmation"}
                         </button>
                       </div>
@@ -237,7 +237,7 @@ export default function Page() {
             {tab === "donnees" && (
               <>
                 <section className="card p-6 sm:p-8">
-                  <h2 className="font-extrabold text-xl flex items-center gap-2"><Database size={19} className="text-[#A3E635]" />Mes données</h2>
+                  <h2 className="font-extrabold text-xl flex items-center gap-2"><Database size={19} className="text-[#38BDF8]" />Mes données</h2>
                   <p className="text-sm text-slate-500 mt-1.5">Vous pouvez exporter l'ensemble de vos données à tout moment, ou supprimer définitivement votre compte.</p>
                   <div className="flex flex-wrap gap-2 mt-4">
                     <button onClick={exportData} className="btn btn-o"><Download size={15} />Exporter mes données (JSON)</button>

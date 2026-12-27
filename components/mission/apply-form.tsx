@@ -70,7 +70,7 @@ export function ApplyForm({ missionId, open, checklist = [] }: { missionId: stri
   );
 
   if (state === "applied" || ok) return (
-    <div style={{ ...notice, borderColor: "rgba(52,211,153,.4)", background: "var(--mk-green-soft)", display: "flex", alignItems: "flex-start", gap: ".8rem" }} role="status">
+    <div style={{ ...notice, borderColor: "rgba(56,189,248,.4)", background: "var(--mk-blue-soft)", display: "flex", alignItems: "flex-start", gap: ".8rem" }} role="status">
       <CheckCircle2 size={20} style={{ color: "var(--mk-green)", flexShrink: 0, marginTop: 2 }} />
       <div>
         <p style={{ fontWeight: 800 }}>Candidature envoyée.</p>

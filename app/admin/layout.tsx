@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const me = await sessionUserFromCookies();
-  if (!me) redirect("/connexion");
+  if (!me) redirect("/connexion?next=%2Fadmin");
   if (!isAdminUser(me)) redirect("/dashboard");
   return children;
 }

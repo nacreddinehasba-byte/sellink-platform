@@ -317,7 +317,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <div style={{ minWidth: 0 }}>
             <p className="mk-aside-label">Rémunération</p>
             <p style={{ fontSize: ".9rem", fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              la commission · votre part
+              Commission après vente confirmée
             </p>
           </div>
           <a href="#postuler" className="mk-btn mk-btn-primary mk-btn-sm">Postuler</a>

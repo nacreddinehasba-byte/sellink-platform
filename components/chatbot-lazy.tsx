@@ -59,11 +59,11 @@ export function Chatbot() {
         setPendingOpen(true);
       }}
       aria-label="Ouvrir l'assistant Sellink"
-      className="hidden md:flex fixed bottom-5 right-5 z-50 items-center gap-2.5 rounded-full bg-[#0E3A34] text-white ps-4 pe-4 py-3 shadow-xl shadow-slate-900/20 hover:bg-[#065F46] focus-ring transition motion-reduce:transition-none"
+      className="hidden md:flex fixed bottom-5 right-5 z-50 items-center gap-2.5 rounded-full bg-[#0B1226] text-white ps-4 pe-4 py-3 shadow-xl shadow-slate-900/20 hover:bg-[#1D4ED8] focus-ring transition motion-reduce:transition-none"
     >
       <MessageCircle size={19} />
       <span className="text-sm font-bold">Assistant Sellink</span>
-      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden />
+      <span className="w-1.5 h-1.5 rounded-full bg-sky-400" aria-hidden />
     </button>
   );
 }

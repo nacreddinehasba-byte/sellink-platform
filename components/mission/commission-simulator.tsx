@@ -28,12 +28,12 @@ export function CommissionSimulator({ defaultAmount = 10000 }: { defaultAmount?:
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: ".75rem", marginTop: "1rem", textAlign: "center" }}>
         <div>
-          <p style={{ fontSize: ".7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--mk-faint)" }}>Agent votre part</p>
+          <p style={{ fontSize: ".7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--mk-faint)" }}>Part de l'agent</p>
           <p style={{ fontWeight: 800, color: "var(--mk-accent-2)", marginTop: ".2rem", fontVariantNumeric: "tabular-nums" }}>{fmtMAD(c.rep)}</p>
         </div>
         <div>
-          <p style={{ fontSize: ".7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--mk-faint)" }}>Sellink la part Sellink</p>
-          <p style={{ fontWeight: 800, color: "#bef264", marginTop: ".2rem", fontVariantNumeric: "tabular-nums" }}>{fmtMAD(c.platform)}</p>
+          <p style={{ fontSize: ".7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--mk-faint)" }}>Part Sellink</p>
+          <p style={{ fontWeight: 800, color: "#7DD3FC", marginTop: ".2rem", fontVariantNumeric: "tabular-nums" }}>{fmtMAD(c.platform)}</p>
         </div>
         <div>
           <p style={{ fontSize: ".7rem", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".08em", color: "var(--mk-faint)" }}>Total</p>

@@ -19,7 +19,7 @@ const init:F={name:"",firstName:"",lastName:"",email:"",phone:"",city:"Casablanc
 function Field({label,children}:{label:string;children:React.ReactNode}){return <div><label className="block mb-1">{label}{children}</label></div>;}
 function Chips({options,value,onChange,label}:{options:string[];value:string[];onChange:(v:string[])=>void;label:string}){
  return <fieldset><legend className="text-sm font-semibold text-slate-700 mb-2">{label}</legend><div className="flex flex-wrap gap-2">
- {options.map(o=>{const on=value.includes(o);return <button type="button" key={o} aria-pressed={on} onClick={()=>onChange(on?value.filter(x=>x!==o):[...value,o])} className={`rounded-full border px-3 py-1.5 text-sm transition max-w-full whitespace-normal break-words text-start ${on?"bg-[#065F46] text-white border-[#A3E635]":"bg-white hover:border-[#A3E635]"}`}>{o}</button>;})}
+ {options.map(o=>{const on=value.includes(o);return <button type="button" key={o} aria-pressed={on} onClick={()=>onChange(on?value.filter(x=>x!==o):[...value,o])} className={`rounded-full border px-3 py-1.5 text-sm transition max-w-full whitespace-normal break-words text-start ${on?"bg-[#1D4ED8] text-white border-[#38BDF8]":"bg-white hover:border-[#38BDF8]"}`}>{o}</button>;})}
  </div></fieldset>;}
 export default function InscriptionClient({ oauth }: { oauth: { google: boolean; github: boolean } }){
  const {auth}=useDB(); const {loc}=useLocale(); const t=T[loc];
@@ -64,7 +64,7 @@ export default function InscriptionClient({ oauth }: { oauth: { google: boolean;
  const passwordStep=<div className="grid gap-4">
   <Field label="Mot de passe *"><span className="relative block"><input className="input mt-1 pe-11" type={show?"text":"password"} value={pw} onChange={e=>setPw(e.target.value)} autoComplete="new-password"/>
   <button type="button" aria-label={show?"Masquer le mot de passe":"Afficher le mot de passe"} onClick={()=>setShow(!show)} className="absolute end-1 top-1/2 -translate-y-1/2 w-10 h-10 grid place-items-center rounded-xl text-slate-400 hover:text-white">{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></span></Field>
-  <div aria-label={`Force du mot de passe ${strength} sur 5`} className="flex gap-1">{[1,2,3,4,5].map(i=><span key={i} className={`h-1.5 flex-1 rounded ${i<=strength?(strength<3?"bg-amber-500":"bg-emerald-500"):"bg-slate-200"}`}/>)}</div>
+  <div aria-label={`Force du mot de passe ${strength} sur 5`} className="flex gap-1">{[1,2,3,4,5].map(i=><span key={i} className={`h-1.5 flex-1 rounded ${i<=strength?(strength<3?"bg-amber-500":"bg-sky-500"):"bg-slate-200"}`}/>)}</div>
   <p className="text-xs text-slate-500">8 caractères minimum. Lettres, chiffres et symbole renforcent le mot de passe.</p>
   <Field label="Confirmer le mot de passe *"><input className="input mt-1" type={show?"text":"password"} value={pw2} onChange={e=>setPw2(e.target.value)} autoComplete="new-password"/></Field></div>;
  const reviewRows:[string,string][]=role==="company"
@@ -117,7 +117,7 @@ export default function InscriptionClient({ oauth }: { oauth: { google: boolean;
     <Field label="Disponibilité"><select className="input mt-1" value={s("availability")} onChange={e=>set("availability",e.target.value)}>{["Temps plein","Temps partiel","Flexible"].map(x=><option key={x}>{x}</option>)}</select></Field></div></div>;
   if(step===4)return passwordStep; return review;}
  if(done)return <div className="max-w-xl mx-auto px-4 py-10 sm:py-16"><div className="card auth-card p-5 sm:p-8 text-center">
-  <span className="mx-auto w-14 h-14 rounded-full bg-emerald-50 text-emerald-600 grid place-items-center"><Check size={28}/></span>
+  <span className="mx-auto w-14 h-14 rounded-full bg-sky-50 text-sky-600 grid place-items-center"><Check size={28}/></span>
   <h1 className="text-2xl font-extrabold mt-4">{role==="company"?t.welcomeCo:t.welcomeRep}</h1>
   <p className="text-slate-600 mt-2">{role==="company"?t.welcomeCoD:t.welcomeRepD}</p>
   <p className="text-sm bg-amber-50 border border-amber-200 rounded-xl p-3 mt-5 text-start">{t.verify}</p>
@@ -126,19 +126,19 @@ export default function InscriptionClient({ oauth }: { oauth: { google: boolean;
    <Link href="/parametres" className="btn btn-o">Compléter mon profil</Link></div></div></div>;
  return <div className="auth-shell"><div className="auth-grid">
   <aside className="auth-aside">
-   <div><p className="font-extrabold text-2xl">sel<span className="text-[#047857]">link</span></p>
+   <div><p className="font-extrabold text-2xl">sel<span className="text-[#2563EB]">link</span></p>
    <h1 className="text-4xl font-extrabold leading-tight mt-10">{t.headline}</h1><p className="text-blue-100 mt-4">{t.sub}</p>
    <ul className="mt-8 space-y-4 text-sm">
-    <li className="flex gap-3"><Users className="text-emerald-300 shrink-0" size={20}/>{t.b1}</li>
-    <li className="flex gap-3"><BadgePercent className="text-emerald-300 shrink-0" size={20}/>{t.b2}</li>
-    <li className="flex gap-3"><ShieldCheck className="text-emerald-300 shrink-0" size={20}/>{t.b3}</li></ul></div>
+    <li className="flex gap-3"><Users className="text-sky-300 shrink-0" size={20}/>{t.b1}</li>
+    <li className="flex gap-3"><BadgePercent className="text-sky-300 shrink-0" size={20}/>{t.b2}</li>
+    <li className="flex gap-3"><ShieldCheck className="text-sky-300 shrink-0" size={20}/>{t.b3}</li></ul></div>
    <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mt-10"><p className="font-semibold">{t.free}</p>
    <p className="text-sm text-blue-100 mt-2">Commission partagée après vente confirmée. Une vente confirmée = vente déclarée par le commercial, puis confirmée par l'entreprise.</p></div></aside>
   <section className="auth-panel auth-card" aria-label="Inscription">
-   <p className="lg:hidden font-extrabold text-xl mb-4">sel<span className="text-[#047857]">link</span></p>
+   <p className="lg:hidden font-extrabold text-xl mb-4">sel<span className="text-[#2563EB]">link</span></p>
    {role&&<div className="mb-6"><div className="flex justify-between text-xs text-slate-500 mb-2"><span>{t.step} {step+1} {t.of} {total}</span><span>{role==="company"?t.co:t.rep}</span></div>
    <div className="h-2 bg-slate-100 rounded-full overflow-hidden" role="progressbar" aria-valuenow={step+1} aria-valuemin={1} aria-valuemax={total}>
-   <div className="h-full bg-[#065F46] rounded-full transition-all motion-reduce:transition-none" style={{width:`${(step+1)/total*100}%`}}/></div></div>}
+   <div className="h-full bg-[#1D4ED8] rounded-full transition-all motion-reduce:transition-none" style={{width:`${(step+1)/total*100}%`}}/></div></div>}
    <h2 className="text-xl font-extrabold mb-5">{!role?t.free.split(".")[0]+".":step===total-1?t.review:""}</h2>
    {stepBody()}
    {(!role||step===0)&&<OAuthButtons role={role} requireRole initialConfigured={oauth}/>}
@@ -150,6 +150,6 @@ export default function InscriptionClient({ oauth }: { oauth: { google: boolean;
      ?<button type="button" className="btn btn-p" onClick={()=>{setTouched(true);if(!stepError()){setTouched(false);setStep(step+1);}}}>{t.next}<ArrowRight size={16} className="rtl:rotate-180"/></button>
      :<button type="button" disabled={busy} className="btn btn-p disabled:opacity-60" onClick={submit}>{busy?"…":role==="company"?t.createCo:t.createRep}</button>}
    </div>}
-   <p className="text-sm text-slate-500 mt-6"><Link className="text-[#A3E635] font-semibold" href="/connexion">{t.login}</Link></p>
+   <p className="text-sm text-slate-500 mt-6"><Link className="text-[#38BDF8] font-semibold" href="/connexion">{t.login}</Link></p>
   </section></div></div>;
 }

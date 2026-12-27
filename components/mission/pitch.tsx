@@ -7,7 +7,7 @@ export function WhatsAppPitch({ title, companyName, city, sector }: {
   title: string; companyName: string; city: string; sector: string;
 }) {
   const [copied, setCopied] = useState(false);
-  const pitch = `Salam, je suis commercial indépendant sur Sellink. Je vous propose de vendre pour ${companyName} à ${city} (secteur ${sector}) — mission « ${title} ». Vous ne payez que commission après vente confirmée (votre part pour moi, part Sellink), aucun salaire fixe, aucun risque si rien ne se vend. On en parle 5 minutes ?`;
+  const pitch = `Salam, je suis commercial indépendant sur Sellink. Je vous propose de vendre pour ${companyName} à ${city} (secteur ${sector}) — mission « ${title} ». Vous ne payez qu'une commission après vente confirmée (une part pour moi, une part pour Sellink), aucun salaire fixe, aucun risque si rien ne se vend. On en parle 5 minutes ?`;
   return (
     <div style={{ marginTop: "1.1rem", borderRadius: 16, padding: "1.15rem", border: "1px solid var(--mk-line)", background: "rgba(255,255,255,.03)" }}>
       <p style={{ fontWeight: 800, display: "flex", alignItems: "center", gap: ".5rem" }}>

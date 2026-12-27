@@ -23,9 +23,9 @@ export default function ResetForm({ token }: { token: string }) {
 
   return (
     <div className="container-x py-10 sm:py-16 max-w-xl">
-      <Link href="/connexion" className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-[#A3E635]"><ArrowLeft size={15} /> Retour à la connexion</Link>
+      <Link href="/connexion" className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-500 hover:text-[#38BDF8]"><ArrowLeft size={15} /> Retour à la connexion</Link>
       <div className="card p-6 sm:p-8 mt-5">
-        <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#A3E635] grid place-items-center"><KeyRound size={20} /></span>
+        <span className="w-11 h-11 rounded-2xl bg-blue-50 text-[#38BDF8] grid place-items-center"><KeyRound size={20} /></span>
         <h1 className="text-2xl sm:text-3xl font-extrabold mt-4">Nouveau mot de passe</h1>
         <p className="text-slate-600 mt-2 text-sm leading-relaxed">Choisissez un mot de passe de 8 caractères minimum. Le lien reçu par e-mail est valable une heure.</p>
 
@@ -34,9 +34,9 @@ export default function ResetForm({ token }: { token: string }) {
             Lien incomplet : ouvrez directement le lien reçu par e-mail, ou demandez-en un nouveau depuis la page de connexion.
           </p>
         ) : state === "done" ? (
-          <div className="mt-5 rounded-2xl bg-emerald-50 border border-emerald-200 p-4" role="status">
-            <p className="font-bold text-emerald-900 inline-flex items-center gap-2"><Check size={17} /> Mot de passe modifié</p>
-            <p className="text-sm text-emerald-800 mt-1">Vous pouvez vous connecter avec votre nouveau mot de passe.</p>
+          <div className="mt-5 rounded-2xl bg-sky-50 border border-sky-200 p-4" role="status">
+            <p className="font-bold text-sky-900 inline-flex items-center gap-2"><Check size={17} /> Mot de passe modifié</p>
+            <p className="text-sm text-sky-800 mt-1">Vous pouvez vous connecter avec votre nouveau mot de passe.</p>
             <Link href="/connexion" className="btn btn-p mt-4 !py-2.5 text-sm">Se connecter</Link>
           </div>
         ) : (

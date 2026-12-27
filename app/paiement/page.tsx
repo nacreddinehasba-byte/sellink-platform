@@ -111,7 +111,7 @@ export default function Page() {
               <p className="db-muted text-sm mt-1.5">{tr("pay.simSub")}</p>
             </div>
             <button onClick={copy} className="btn btn-o !py-2.5 text-sm" aria-live="polite">
-              {copied ? <><Check size={16} className="text-emerald-500" /> {tr("pay.copied")}</> : <><Copy size={16} /> {tr("pay.copy")}</>}
+              {copied ? <><Check size={16} className="text-sky-500" /> {tr("pay.copied")}</> : <><Copy size={16} /> {tr("pay.copy")}</>}
             </button>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 mt-6">
@@ -136,7 +136,7 @@ export default function Page() {
                 <div className="db-split-platform" style={{ width: "30%" }} />
               </div>
               <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between text-xs font-bold mt-2">
-                <span className="text-emerald-500">● {tr("pay.repLegend")} — {MAD(rep)}</span>
+                <span className="text-sky-500">● {tr("pay.repLegend")} — {MAD(rep)}</span>
                 <span>● Part Sellink — {MAD(platform)}</span>
               </div>
             </div>
@@ -156,7 +156,7 @@ export default function Page() {
                 ))}
               </dl>
               <p className="text-sm db-muted mt-3 flex items-start gap-2">
-                <ShieldCheck size={17} className="shrink-0 mt-0.5 text-emerald-500" />{tr("pay.simNote")}
+                <ShieldCheck size={17} className="shrink-0 mt-0.5 text-sky-500" />{tr("pay.simNote")}
               </p>
             </div>
           </div>
@@ -204,12 +204,12 @@ export default function Page() {
                 <div key={p.label} className="db-panel p-4 flex items-center gap-3">
                   <span className="w-10 h-10 rounded-xl grid place-items-center shrink-0 bg-white/5"><Icon size={19} /></span>
                   <div className="min-w-0"><p className="font-bold text-sm leading-snug">{tr(p.label)}</p><p className="text-xs db-muted">{tr(p.hint)}</p></div>
-                  <Check size={17} className="text-emerald-500 ms-auto shrink-0" />
+                  <Check size={17} className="text-sky-500 ms-auto shrink-0" />
                 </div>
               );
             })}
           </div>
-          <label htmlFor="proof" className="mt-4 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/20 bg-white/[0.03] px-4 py-7 text-center cursor-pointer hover:border-emerald-500/60 transition">
+          <label htmlFor="proof" className="mt-4 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/20 bg-white/[0.03] px-4 py-7 text-center cursor-pointer hover:border-sky-500/60 transition">
             <Upload size={22} />
             <span className="text-sm font-bold">{tr("pay.uploadTitle")}</span>
             <span className="text-xs db-muted">{tr("pay.uploadSub")}</span>
@@ -236,14 +236,14 @@ export default function Page() {
               <p>{tr("pay.invoiceIntro")}</p>
               <ul className="mt-2 space-y-1.5">
                 {INVOICE_FIELDS.map(f => (
-                  <li key={f} className="flex gap-2"><Check size={16} className="text-emerald-500 shrink-0 mt-0.5" />{tr(f)}</li>
+                  <li key={f} className="flex gap-2"><Check size={16} className="text-sky-500 shrink-0 mt-0.5" />{tr(f)}</li>
                 ))}
               </ul>
               <article className="db-panel p-5 mt-4" aria-label={tr("pay.invExampleAria")}>
                 <p className="text-xs font-extrabold uppercase tracking-wider db-muted">{tr("pay.invExample")}</p>
                 <dl className="mt-3 space-y-2 text-sm">
                   <div className="flex justify-between gap-3"><dt>{tr("pay.invBase")}</dt><dd className="font-bold whitespace-nowrap text-white">{MAD(a)}</dd></div>
-                  <div className="flex justify-between gap-3"><dt>{tr("pay.invRep")}</dt><dd className="font-bold whitespace-nowrap text-emerald-400">{MAD(rep)}</dd></div>
+                  <div className="flex justify-between gap-3"><dt>{tr("pay.invRep")}</dt><dd className="font-bold whitespace-nowrap text-sky-400">{MAD(rep)}</dd></div>
                   <div className="flex justify-between gap-3"><dt>{tr("pay.invSellink")}</dt><dd className="font-bold whitespace-nowrap text-white">{MAD(platform)}</dd></div>
                   <div className="flex justify-between gap-3 border-t border-white/10 pt-2"><dt className="font-bold text-white">{tr("pay.invTotal")}</dt><dd className="font-extrabold whitespace-nowrap text-white">{MAD(total)}</dd></div>
                 </dl>

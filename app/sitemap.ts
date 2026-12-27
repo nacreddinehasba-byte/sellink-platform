@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await dbReady();
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sellink-platform.vercel.app";
   const pages = ["", "/missions", "/agents", "/entreprises", "/comment-ca-marche", "/a-propos", "/faq",
-    "/contact", "/tarifs", "/guides", "/simulateur", "/paiement", "/inscription", "/conditions", "/confidentialite", "/cookies",
+    "/contact", "/aide-technique", "/tarifs", "/guides", "/simulateur", "/paiement", "/inscription", "/conditions", "/confidentialite", "/cookies",
     "/mentions-legales", "/remboursement"];
   const entries: MetadataRoute.Sitemap = pages.map(p => ({
     url: base + p,

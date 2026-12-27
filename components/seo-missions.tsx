@@ -17,8 +17,8 @@ export async function SeoMissions({ citySlug, sectorSlug }: { citySlug: string; 
   return (
     <div className="container-x py-10 lg:py-14">
       <nav aria-label="Fil d'Ariane" className="text-sm font-semibold text-slate-500 flex flex-wrap gap-1.5 items-center">
-        <Link href="/" className="hover:text-[#065F46]">Accueil</Link><span aria-hidden>/</span>
-        <Link href="/missions" className="hover:text-[#065F46]">Missions</Link><span aria-hidden>/</span>
+        <Link href="/" className="hover:text-[#60A5FA]">Accueil</Link><span aria-hidden>/</span>
+        <Link href="/missions" className="hover:text-[#60A5FA]">Missions</Link><span aria-hidden>/</span>
         <span className="text-slate-800">{city}{sector ? ` · ${sector}` : ""}</span>
       </nav>
       <header className="max-w-3xl mt-4">
@@ -48,7 +48,7 @@ export async function SeoMissions({ citySlug, sectorSlug }: { citySlug: string; 
               </div>
               <h2 className="font-extrabold mt-3 leading-snug">{m.title}</h2>
               <p className="text-sm text-slate-600 mt-1.5 leading-relaxed line-clamp-3 flex-1">{m.description}</p>
-              <p className="text-sm font-extrabold text-[#065F46] mt-3">commission après vente confirmée · votre part</p>
+              <p className="text-sm font-extrabold text-[#60A5FA] mt-3">commission après vente confirmée, partagée</p>
               <p className="text-xs text-slate-500 mt-1">{m.companyName}</p>
               <Link href={`/missions/${m.id}`} className="btn btn-o !py-2.5 text-sm mt-4">Voir la mission</Link>
             </article>
@@ -62,7 +62,7 @@ export async function SeoMissions({ citySlug, sectorSlug }: { citySlug: string; 
           <div className="flex flex-wrap gap-2 mt-3">
             {sectors.map(s => (
               <Link key={s} href={`/missions/ville/${slugify(city)}/${slugify(s)}`}
-                className="min-h-11 inline-flex items-center rounded-full border border-slate-200 bg-white px-4 text-sm font-bold hover:border-[#047857] hover:text-[#065F46] transition">
+                className="min-h-11 inline-flex items-center rounded-full border border-slate-200 bg-white px-4 text-sm font-bold hover:border-[#2563EB] hover:text-[#60A5FA] transition">
                 {s} à {city}
               </Link>
             ))}
@@ -75,7 +75,7 @@ export async function SeoMissions({ citySlug, sectorSlug }: { citySlug: string; 
           <div className="flex flex-wrap gap-2 mt-3">
             {cities.filter(c => slugify(c) !== citySlug).map(c => (
               <Link key={c} href={`/missions/ville/${slugify(c)}`}
-                className="min-h-11 inline-flex items-center rounded-full border border-slate-200 bg-white px-4 text-sm font-bold hover:border-[#047857] hover:text-[#065F46] transition">
+                className="min-h-11 inline-flex items-center rounded-full border border-slate-200 bg-white px-4 text-sm font-bold hover:border-[#2563EB] hover:text-[#60A5FA] transition">
                 {c}
               </Link>
             ))}

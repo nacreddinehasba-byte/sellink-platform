@@ -46,11 +46,11 @@ export async function sendEmail(mail: MailInput): Promise<MailResult> {
 
 /* ---------- Gabarits ---------- */
 function layout(title: string, intro: string, rows: string, cta?: { label: string; href: string }, footer = "Sellink — marketplace commerciale du Maroc. Sellink ne détient pas les fonds des ventes.") {
-  const button = cta ? `<p style="margin:26px 0"><a href="${cta.href}" style="background:#065F46;color:#fff;border-radius:999px;text-decoration:none;font-weight:700;padding:12px 20px;display:inline-block">${cta.label}</a></p>` : "";
+  const button = cta ? `<p style="margin:26px 0"><a href="${cta.href}" style="background:#60A5FA;color:#fff;border-radius:999px;text-decoration:none;font-weight:700;padding:12px 20px;display:inline-block">${cta.label}</a></p>` : "";
   return `<!doctype html><html lang="fr"><body style="margin:0;background:#F8FAFC;font-family:Inter,Arial,sans-serif;color:#0F172A">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border:1px solid #E5E7EB;border-radius:18px;overflow:hidden">
-<tr><td style="background:#0E3A34;padding:20px 24px;color:#fff"><span style="font-weight:800;font-size:18px">sel<span style="color:#047857">link</span></span></td></tr>
+<tr><td style="background:#0B1226;padding:20px 24px;color:#fff"><span style="font-weight:800;font-size:18px">sel<span style="color:#2563EB">link</span></span></td></tr>
 <tr><td style="padding:26px 24px">
 <h1 style="margin:0 0 12px;font-size:20px;line-height:1.3">${title}</h1>
 <p style="margin:0 0 16px;color:#334155;line-height:1.6">${intro}</p>
@@ -117,8 +117,8 @@ export function saleEmail(kind: "declared" | "confirmed" | "refused" | "disputed
   const link = data.link ?? `${siteUrl}/dashboard#paiements`;
   const rows: [string, string][] = [["Mission", esc(data.saleTitle)], ["Montant", data.amount]];
   if (data.commission) rows.push(["Commission", data.commission]);
-  if (data.repShare) rows.push(["Part commercial votre part", data.repShare]);
-  if (data.platformShare) rows.push(["Part Sellink la part Sellink", data.platformShare]);
+  if (data.repShare) rows.push(["Part du commercial", data.repShare]);
+  if (data.platformShare) rows.push(["Part Sellink", data.platformShare]);
 
   const map = {
     declared: {
