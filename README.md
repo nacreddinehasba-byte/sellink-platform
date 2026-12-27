@@ -47,7 +47,7 @@ de passe est aléatoire : crée simplement ton propre compte depuis
   conditions, confidentialité, mentions légales, remboursement, paiement
 - Liste des missions, des commerciaux et des entreprises, avec recherche et filtres
 - Page de chaque mission, chaque commercial, chaque entreprise
-- Inscription et connexion (entreprise ou commercial)
+- Inscription et connexion (entreprise ou commercial), passkeys, Google/GitHub (si configurés), **double authentification TOTP appliquée à la connexion** (mot de passe et OAuth exigent le code ; codes de récupération à usage unique ; Paramètres > Sécurité)
 - Tableau de bord entreprise : publier une mission, voir les candidatures, accepter/refuser
 - **Pilotage entreprise** : entonnoir de conversion, performance par mission
   (vues, candidatures, ventes, CA), taux de réponse, commissions dues

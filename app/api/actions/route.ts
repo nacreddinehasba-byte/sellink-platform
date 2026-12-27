@@ -4,7 +4,7 @@ import { db, persist, newId, now, notify, rateLimited, sessionUser, view, checkP
 import { sendEmail, saleEmail } from "@/lib/email";
 import { normalizeContact } from "@/lib/trust";
 import { sha } from "@/lib/server";
-import { passwordStrength, newTotpSecret, verifyTotp, newRecoveryCodes, hashRecovery, canUnlink } from "@/lib/security";
+import { passwordStrength, newTotpSecret, verifyTotp, totpStep, newRecoveryCodes, hashRecovery, recoveryIndex, canUnlink } from "@/lib/security";
 const str=(max:number)=>z.string().trim().min(1).max(max);
 const fmt=(n:number)=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Math.round(n))+" MAD";
 // Notification par e-mail (jamais bloquante : Resend en prod, outbox locale sinon).
@@ -50,6 +50,7 @@ const S=z.discriminatedUnion("type",[
  z.object({type:z.literal("totpEnroll")}),
  z.object({type:z.literal("totpConfirm"),code:str(10)}),
  z.object({type:z.literal("totpDisable"),password:str(200),code:str(20)}),
+ z.object({type:z.literal("totpRegenerateRecovery"),password:str(200),code:str(20)}),
  z.object({type:z.literal("unlinkProvider"),provider:str(30)}),
  z.object({type:z.literal("createOrder"),missionId:str(60),customerName:str(120),phone:str(30),city:str(80),address:str(300),qty:z.number().int().min(1).max(1000),amount:z.number().positive().max(1e9),note:z.string().max(500).default(""),repId:z.string().max(60).default(""),website:z.string().max(200).optional().default("")}),
  z.object({type:z.literal("orderStatus"),id:str(60),status:z.enum(["confirmée","en livraison","livrée payée","refusée","retour"])}),
@@ -225,17 +226,34 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
   case "revokeSession":{ if(!revokeSession(me.id,a.id)) return err("Session introuvable.",404); break; }
   case "logoutAll":{ revokeAllSessions(me); persist();
    return Response.json({ok:true},{headers:{"Set-Cookie":cookieHeader(null)}}); }
-  case "totpEnroll":{ me.totpSecret=newTotpSecret(); me.totpEnabled=false; persist();
-   return Response.json({ok:true,secret:me.totpSecret,otpauth:`otpauth://totp/Sellink:${encodeURIComponent(me.email)}?secret=${me.totpSecret}&issuer=Sellink`}); }
-  case "totpConfirm":{ if(!me.totpSecret||!verifyTotp(me.totpSecret,a.code)) return err("Code TOTP invalide.");
-   me.totpEnabled=true; const codes=newRecoveryCodes(); me.recoveryHashes=codes.map(hashRecovery);
-   persist(); return Response.json({ok:true,recoveryCodes:codes}); }
+  case "totpEnroll":{
+   // Déjà activée : jamais d'écrasement silencieux (une session volée ne doit
+   // pas pouvoir désactiver la 2FA). Désactiver d'abord (mot de passe + code).
+   if(me.totpEnabled) return err("Double authentification déjà activée. Désactivez-la d'abord pour changer d'application.",409);
+   if(me.demo) return err("Les comptes démo ne peuvent pas activer la double authentification.",403);
+   me.totpPendingSecret=newTotpSecret(); persist();
+   return Response.json({ok:true,secret:me.totpPendingSecret,otpauth:`otpauth://totp/Sellink:${encodeURIComponent(me.email)}?secret=${me.totpPendingSecret}&issuer=Sellink&digits=6&period=30`}); }
+  case "totpConfirm":{ const pending=me.totpPendingSecret;
+   const step=pending?totpStep(pending,a.code):null;
+   if(!pending||step===null) return err("Code TOTP invalide.");
+   me.totpSecret=pending; me.totpPendingSecret=undefined; me.totpEnabled=true;
+   me.totpLastStep=step; // le code de confirmation ne peut pas être rejoué à la connexion
+   const codes=newRecoveryCodes(); me.recoveryHashes=codes.map(hashRecovery);
+   notify(me.id,"Double authentification activée : un code sera exigé à chaque connexion (mot de passe et OAuth).","/parametres");
+   persist(); return Response.json({ok:true,recoveryCodes:codes,recoveryRemaining:codes.length}); }
   case "totpDisable":{ if(!(await checkPw(a.password,me.passwordHash))) return err("Mot de passe incorrect.",403);
    const codeOk=me.totpSecret&&verifyTotp(me.totpSecret,a.code);
-   const recIdx=(me.recoveryHashes??[]).indexOf(hashRecovery(a.code));
+   const recIdx=recoveryIndex(me.recoveryHashes,a.code);
    if(!codeOk&&recIdx<0) return err("Code invalide.");
-   if(recIdx>=0) me.recoveryHashes!.splice(recIdx,1);
-   me.totpEnabled=false; me.totpSecret=undefined; me.recoveryHashes=[]; break; }
+   me.totpEnabled=false; me.totpSecret=undefined; me.totpPendingSecret=undefined; me.totpLastStep=undefined; me.recoveryHashes=[];
+   d.totpChallenges=(d.totpChallenges??[]).filter(c=>c.userId!==me.id);
+   notify(me.id,"Double authentification désactivée.","/parametres"); break; }
+  case "totpRegenerateRecovery":{ if(!me.totpEnabled||!me.totpSecret) return err("Double authentification non activée.",409);
+   if(!(await checkPw(a.password,me.passwordHash))) return err("Mot de passe incorrect.",403);
+   if(!verifyTotp(me.totpSecret,a.code)) return err("Code TOTP invalide.");
+   const codes=newRecoveryCodes(); me.recoveryHashes=codes.map(hashRecovery);
+   notify(me.id,"Nouveaux codes de récupération générés : les anciens ne fonctionnent plus.","/parametres");
+   persist(); return Response.json({ok:true,recoveryCodes:codes,recoveryRemaining:codes.length}); }
   case "unlinkProvider":{ const methods=["password",...(me.oauthProviders??[]).map(x=>x.provider)];
    if(!canUnlink(methods,a.provider)) return err("Impossible de retirer le dernier moyen de connexion.",409);
    me.oauthProviders=(me.oauthProviders??[]).filter(x=>x.provider!==a.provider); break; }
@@ -248,7 +266,7 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
      if(x.companyId===me.id){ x.clientRef="Compte supprimé"; x.evidence=""; } });
    d.documents=(d.documents??[]).filter(x=>x.ownerId!==me.id);
    d.emailTokens=(d.emailTokens??[]).filter(x=>x.userId!==me.id);
-   d.sessions=(d.sessions??[]).filter(x=>x.userId!==me.id);
+   d.sessions=(d.sessions??[]).filter(x=>x.userId!==me.id); d.totpChallenges=(d.totpChallenges??[]).filter(x=>x.userId!==me.id);
    Object.keys(d.savedBy).forEach(k=>{ d.savedBy[k]=d.savedBy[k].filter(id=>id!==me.id); });
    if(d.savedMissionsBy) Object.keys(d.savedMissionsBy).forEach(k=>{ d.savedMissionsBy![k]=d.savedMissionsBy![k].filter(id=>!myMissionIds.includes(id)); });
    d.contact.forEach(c=>{ if(c.userId===me.id) c.userId=null; });

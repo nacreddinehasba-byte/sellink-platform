@@ -25,5 +25,6 @@ export async function POST(req:Request){
  notify(p.data.role==="company"?co.id:rep.id,"Démonstration : vente confirmée de 10 000 DH — commission 1 000 DH (700 commercial + 300 Sellink), paiement sous 15 jours.","/dashboard#paiements");
  persist();
  const me=p.data.role==="company"?co:rep;
+ if(me.totpEnabled) return Response.json({error:"Accès démo refusé."},{status:403}); // un compte démo ne contourne jamais la double authentification
  return Response.json(view(me),{headers:{"Set-Cookie":cookieHeader(me.id,req)}});
 }

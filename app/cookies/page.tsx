@@ -21,12 +21,12 @@ export default function Page() {
           body: (
             <>
               <p>
-                Un seul cookie est déposé : <code>sellink_session</code>. Il contient un identifiant de session signé,
+                Le cookie principal est <code>sellink-session</code>. Si la double authentification est activée, un second cookie temporaire <code>sellink_totp_pending</code> (signé, httpOnly, 5 minutes, limité aux routes d'authentification) relie l'étape mot de passe/OAuth à l'étape code, puis il est effacé. Il contient un identifiant de session signé,
                 <b> httpOnly</b> (inaccessible au JavaScript de la page), <b>SameSite=Lax</b> et <b>Secure</b> en production.
                 Il sert uniquement à vous garder connecté.
               </p>
               <p>
-                Durée : 30 jours, ou jusqu'à la déconnexion. Le supprimer vous déconnecte immédiatement, sans autre effet.
+                Durée : 7 jours, ou jusqu'à la déconnexion. Le supprimer vous déconnecte immédiatement, sans autre effet.
               </p>
               <p>
                 Base légale : intérêt légitime / exécution du service — ce cookie est <b>strictement nécessaire</b>, il ne

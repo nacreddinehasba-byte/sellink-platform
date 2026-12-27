@@ -17,10 +17,10 @@ const PAGES: [string, string][] = [
 
 type Item = { href: string; label: string; sub: string; kind: string };
 
-export function CommandPalette() {
+export function CommandPalette({ autoOpen = false }: { autoOpen?: boolean } = {}) {
   const { db } = useDB();
   const r = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(autoOpen);
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -72,7 +72,7 @@ export function CommandPalette() {
 
   return (
     <div className="cmdk-backdrop" role="presentation" onClick={() => setOpen(false)}>
-      <div className="cmdk" role="dialog" aria-modal="true" aria-label="Recherche rapide Sellink"
+      <div className="cmdk" role="dialog" aria-modal="true" aria-label="Recherche rapide Sellink" aria-describedby="cmdk-hint"
         onClick={(e) => e.stopPropagation()}>
         <div className="cmdk-search">
           <Search size={20} aria-hidden="true" />
@@ -102,7 +102,7 @@ export function CommandPalette() {
               </button>
             ))}
         </div>
-        <div className="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> naviguer</span><span><kbd>Entrée</kbd> ouvrir</span><span><kbd>⌘K</kbd> recherche</span></div>
+        <div className="cmdk-foot" id="cmdk-hint"><span><kbd>↑</kbd><kbd>↓</kbd> naviguer</span><span><kbd>Entrée</kbd> ouvrir</span><span><kbd>⌘K</kbd> recherche</span></div>
       </div>
     </div>
   );

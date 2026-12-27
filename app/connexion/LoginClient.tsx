@@ -8,10 +8,11 @@ import { Eye, EyeOff, ArrowRight, ShieldCheck, BadgePercent, Building2, UserRoun
 import { loginPasskey, passkeySupported } from "@/components/passkey";
 import { OAuthButtons } from "@/components/oauth-buttons";
 import { LampLogin } from "@/components/lamp-login";
+import { OtpInput } from "@/components/otp-input";
 import { useEffect } from "react";
 
 export default function LoginClient({ demoPassword, oauth }: { demoPassword: string; oauth: { google: boolean; github: boolean } }) {
-  const { auth } = useDB();
+  const { auth, authRaw } = useDB();
   const { loc } = useLocale();
   const tr = (k: Parameters<typeof t>[1]) => t(loc, k);
   const r = useRouter();
@@ -23,6 +24,7 @@ export default function LoginClient({ demoPassword, oauth }: { demoPassword: str
   const [email, setEmail] = useState("");
   const [oauthMsg, setOauthMsg] = useState("");
   useEffect(() => {
+    if (new URLSearchParams(location.search).get("totp") === "1") { setStep("totp"); return; }
     const code = new URLSearchParams(location.search).get("oauth") ?? "";
     if (!code) return;
     const label = code.replace("non-configure-", "");
@@ -42,15 +44,42 @@ export default function LoginClient({ demoPassword, oauth }: { demoPassword: str
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<"password" | "totp">("password");
+  const [otp, setOtp] = useState("");
+  const [otpState, setOtpState] = useState<"idle" | "error" | "ok">("idle");
+  const [useRecovery, setUseRecovery] = useState(false);
+  const [recoveryCode, setRecoveryCode] = useState("");
 
   const go = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    const x = await auth("/api/auth/login", { email, password: pw });
+    const res = await authRaw("/api/auth/login", { email, password: pw });
     setBusy(false);
-    if (x) { setErr(x); setMsg(""); return; }
+    if (!res.ok) {
+      if (res.data.totpRequired) { setStep("totp"); setOtp(""); setOtpState("idle"); setErr(""); setMsg(""); return; }
+      setErr(res.data.error ?? "Connexion impossible."); setMsg(""); return;
+    }
     r.push(nextPath()); r.refresh();
   };
+  const verifyTotp = async (code: string) => {
+    if (busy || !code) return;
+    setBusy(true);
+    const res = await authRaw("/api/auth/totp", { code });
+    setBusy(false);
+    if (!res.ok) {
+      setOtpState("error");
+      setErr(res.data.error ?? "Code incorrect.");
+      if (!res.data.totpRequired) { setStep("password"); setOtp(""); setRecoveryCode(""); }
+      return;
+    }
+    setOtpState("ok"); setErr("");
+    setTimeout(() => { r.push(nextPath()); r.refresh(); }, 450);
+  };
+  // Auto-submit dès les 6 chiffres saisis (pattern OTP moderne), une seule fois.
+  useEffect(() => {
+    if (step === "totp" && !useRecovery && otp.length === 6 && otpState === "idle") void verifyTotp(otp);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [otp, step, useRecovery]);
   const demo = async (role: "company" | "rep") => {
     setBusy(true);
     const x = await auth("/api/auth/demo", { role, password: demoPassword });
@@ -81,6 +110,43 @@ export default function LoginClient({ demoPassword, oauth }: { demoPassword: str
           <p className="text-sm text-slate-500 mt-1.5">{tr("auth.loginSub")}</p>
           <div className="auth-trust" aria-hidden="true"><span>0 MAD inscription</span><span>Commission après vente confirmée</span><span>Virement sous 15 jours</span></div>
 
+          {step === "totp" ? (
+            <div className="totp-step mt-6 space-y-4">
+              <div className="flex items-center gap-3">
+                <span className="totp-step-icon"><ShieldCheck size={20} /></span>
+                <div>
+                  <h2 className="font-extrabold">{tr("auth.totpTitle")}</h2>
+                  <p className="text-sm text-slate-500">{tr("auth.totpSub")}</p>
+                </div>
+              </div>
+              {!useRecovery ? (
+                <OtpInput value={otp} autoFocus label={tr("auth.totpCode")} state={otpState}
+                  onChange={(v) => { setOtp(v); setOtpState("idle"); setErr(""); }} />
+              ) : (
+                <div>
+                  <label htmlFor="recovery">{tr("auth.totpRecoveryLabel")}</label>
+                  <input id="recovery" className="input mt-1.5 tracking-widest font-bold" autoComplete="one-time-code"
+                    placeholder="XXXXX-XXXXX" value={recoveryCode}
+                    onChange={(e) => { setRecoveryCode(e.target.value.toUpperCase()); setErr(""); }} />
+                </div>
+              )}
+              {err && <p className="auth-error !mt-0" role="alert">{err}</p>}
+              <button type="button" className="btn btn-p w-full" disabled={busy || (useRecovery ? recoveryCode.trim().length < 6 : otp.length !== 6)}
+                onClick={() => void verifyTotp(useRecovery ? recoveryCode.trim() : otp)}>
+                {busy ? tr("auth.signingIn") : tr("auth.totpVerify")}<ArrowRight size={16} />
+              </button>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <button type="button" className="text-sm font-bold text-[#38BDF8]"
+                  onClick={() => { setUseRecovery(v => !v); setErr(""); setOtpState("idle"); }}>
+                  {useRecovery ? tr("auth.totpUseApp") : tr("auth.totpRecovery")}
+                </button>
+                <button type="button" className="text-sm font-bold text-slate-600 hover:text-[#38BDF8]"
+                  onClick={() => { setStep("password"); setOtp(""); setRecoveryCode(""); setErr(""); }}>
+                  {tr("auth.totpBack")}
+                </button>
+              </div>
+            </div>
+          ) : (<>
           <form className="mt-6 space-y-4" onSubmit={go}>
             <div><label htmlFor="email">{tr("auth.email")}</label>
               <input id="email" required type="email" autoComplete="email" className="input mt-1.5" value={email} onChange={e => setEmail(e.target.value)} placeholder="vous@entreprise.ma" /></div>
@@ -95,6 +161,7 @@ export default function LoginClient({ demoPassword, oauth }: { demoPassword: str
             {msg && <p className="text-sm font-semibold text-sky-700 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2">{msg}</p>}
             <button className="btn btn-p w-full" disabled={busy}>{busy ? tr("auth.signingIn") : tr("auth.signIn")}<ArrowRight size={16} /></button>
           </form>
+          </>)}
 
           {oauthMsg && <p role="status" className="text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 mt-4">{oauthMsg}</p>}
           <OAuthButtons initialConfigured={oauth} />

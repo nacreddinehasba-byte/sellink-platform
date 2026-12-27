@@ -1,6 +1,6 @@
 import { randomBytes } from "crypto";
 import { oauthConfig, validateOAuthCallback, type OAuthProvider } from "@/lib/security";
-import { db, dbReady, persist, newId, now, notify, rateLimited, cookieHeader, hashPw } from "@/lib/server";
+import { db, dbReady, persist, newId, now, notify, rateLimited, cookieHeader, hashPw, totpRequired, totpPendingCookie } from "@/lib/server";
 
 // Callback OAuth : validation state/redirect_uri, échange code→tokens (PKCE),
 // profil fournisseur vérifié côté serveur, liaison par (provider, sub) —
@@ -113,6 +113,12 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
     notify(user.id, "Bienvenue sur Sellink ! Complétez votre profil (ville, secteur, langues) pour recevoir des missions.", "/parametres");
   }
   persist();
+  // Double authentification : OAuth seul ne donne pas de session si activée.
+  if (totpRequired(user)) {
+    const headers = new Headers({ Location: `${origin}/connexion?totp=1` });
+    headers.append("Set-Cookie", totpPendingCookie(user.id));
+    return new Response(null, { status: 303, headers });
+  }
   const headers = new Headers({ Location: `${origin}/dashboard` });
   headers.append("Set-Cookie", cookieHeader(user.id, req));
   return new Response(null, { status: 303, headers });

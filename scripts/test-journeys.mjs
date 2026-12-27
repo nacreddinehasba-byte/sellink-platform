@@ -466,7 +466,7 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
   const cookiesBody = await cookies.text();
   const cookiesHtml = text(cookiesBody);
   ok("page /cookies 200", cookies.status === 200);
-  ok("page /cookies explique le cookie de session", cookiesHtml.includes("sellink_session"));
+  ok("page /cookies explique le cookie de session", cookiesHtml.includes("sellink-session"));
   ok("page /cookies liste le stockage local", cookiesHtml.includes("sellink-loc") && cookiesHtml.includes("sellink:chat:v2"));
   ok("page /cookies cite la loi 09-08 (CNDP)", cookiesHtml.includes("09-08") && cookiesHtml.includes("CNDP"));
   ok("page /cookies déclare le service tiers", cookiesHtml.includes("Google Fonts"));
@@ -782,5 +782,96 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
     home.includes("Rechercher") && cmdk.includes("sellink:cmdk") && cmdk.includes("ArrowDown") &&
     cmdk.includes("/missions/") && cmdk.includes("/agents/") && cmdk.includes("/entreprises/"));
 }
+
+// ---------- Perfection : TOTP appliqué à la connexion + motion ----------
+{
+  const { createHmac } = await import("node:crypto");
+  const B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const totpAt = (secret, atMs) => {
+    let bits = 0, val = 0; const bytes = [];
+    for (const ch of secret.toUpperCase().replace(/[^A-Z2-7]/g, "")) {
+      val = (val << 5) | B32.indexOf(ch); bits += 5;
+      if (bits >= 8) { bytes.push((val >>> (bits - 8)) & 255); bits -= 8; }
+    }
+    const msg = Buffer.alloc(8); msg.writeBigUInt64BE(BigInt(Math.floor(atMs / 30000)));
+    const mac = createHmac("sha1", Buffer.from(bytes)).update(msg).digest();
+    const off = mac[mac.length - 1] & 15;
+    return String((((mac[off] & 127) << 24) | (mac[off + 1] << 16) | (mac[off + 2] << 8) | mac[off + 3]) % 1_000_000).padStart(6, "0");
+  };
+  const IP = `10.99.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`;
+  const raw = async (path, body, cookie) => {
+    const r = await fetch(BASE + path, { method: "POST", headers: { "Content-Type": "application/json", "x-forwarded-for": IP, ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
+    const cookies = typeof r.headers.getSetCookie === "function" ? r.headers.getSetCookie() : [r.headers.get("set-cookie") ?? ""];
+    return { status: r.status, data: await r.json().catch(() => ({})), cookies: cookies.join(" | ") };
+  };
+  const email = `totp${stamp}@test.ma`, password = "Montagne7Riviere";
+  const reg = await raw("/api/auth/register", { role: "rep", name: "Test TOTP " + stamp, email, password, city: "Rabat", sector: "Cosmétiques", phone: "0612345678" });
+  const session = (reg.cookies.match(/sellink-session=[^;]+/) ?? [])[0];
+  ok("TOTP: inscription + session", reg.status === 200 && !!session);
+  const enroll = await raw("/api/actions", { type: "totpEnroll" }, session);
+  ok("TOTP: enroll renvoie secret + otpauth", enroll.status === 200 && !!enroll.data.secret && String(enroll.data.otpauth).startsWith("otpauth://totp/"));
+  const secret = enroll.data.secret;
+  const badConfirm = await raw("/api/actions", { type: "totpConfirm", code: totpAt(secret, Date.now()) === "000000" ? "111111" : "000000" }, session);
+  ok("TOTP: confirm mauvais code refusé", badConfirm.status === 400);
+  const confirmCode = totpAt(secret, Date.now());
+  const confirm = await raw("/api/actions", { type: "totpConfirm", code: confirmCode }, session);
+  const recovery = confirm.data.recoveryCodes ?? [];
+  ok("TOTP: confirm active + 8 codes de récupération", confirm.status === 200 && recovery.length === 8);
+  const reEnroll = await raw("/api/actions", { type: "totpEnroll" }, session);
+  ok("TOTP: ré-enroll refusé quand activée (409, pas d'écrasement)", reEnroll.status === 409);
+  // Mot de passe seul : AUCUNE session, défi en attente seulement.
+  const noCode = await raw("/api/auth/login", { email, password });
+  ok("TOTP: login mot de passe seul bloqué (401 totpRequired, pas de session)",
+    noCode.status === 401 && noCode.data.totpRequired === true && !/sellink-session=[^;]{8,}/.test(noCode.cookies) && noCode.cookies.includes("sellink_totp_pending="));
+  const pending = (noCode.cookies.match(/sellink_totp_pending=[^;]+/) ?? [])[0];
+  // Rejeu du code de confirmation : refusé.
+  const replay = await raw("/api/auth/totp", { code: confirmCode }, pending);
+  ok("TOTP: rejeu du code de confirmation refusé", replay.status === 401 && replay.data.totpRequired === true);
+  const wrong = await raw("/api/auth/totp", { code: totpAt(secret, Date.now()) === "000000" ? "111111" : "000000" }, pending);
+  ok("TOTP: mauvais code refusé, toujours pas de session", wrong.status === 401 && !/sellink-session=[^;]{8,}/.test(wrong.cookies));
+  // Code de la fenêtre suivante (frais, non rejoué) : accepté.
+  const fresh = totpAt(secret, Date.now() + 30000);
+  const good = fresh === confirmCode ? await raw("/api/auth/totp", { code: recovery[0] }, pending)
+    : await raw("/api/auth/totp", { code: fresh }, pending);
+  ok("TOTP: code frais accepté, session émise", good.status === 200 && /sellink-session=[^;]{8,}/.test(good.cookies) && !!good.data.session);
+  const session2 = (good.cookies.match(/sellink-session=[^;]+/) ?? [])[0];
+  const meView = good.data.users?.find(u => u.id === good.data.session);
+  ok("TOTP: état visible pour soi (totpEnabled + recoveryRemaining), secret jamais exposé",
+    meView?.totpEnabled === true && typeof meView?.recoveryRemaining === "number" && !JSON.stringify(good.data).includes(secret));
+  // Code de récupération : usage unique.
+  const login2 = await raw("/api/auth/login", { email, password });
+  const pending2 = (login2.cookies.match(/sellink_totp_pending=[^;]+/) ?? [])[0];
+  const recUse = await raw("/api/auth/totp", { code: recovery[1] }, pending2);
+  ok("TOTP: code de récupération accepté une fois", recUse.status === 200 && !!recUse.data.session);
+  const login3 = await raw("/api/auth/login", { email, password });
+  const pending3 = (login3.cookies.match(/sellink_totp_pending=[^;]+/) ?? [])[0];
+  const recReuse = await raw("/api/auth/totp", { code: recovery[1] }, pending3);
+  ok("TOTP: même code de récupération refusé la 2e fois", recReuse.status === 401);
+  // Sans défi en attente, /api/auth/totp ne vérifie rien.
+  const noPending = await raw("/api/auth/totp", { code: totpAt(secret, Date.now() + 60000) });
+  ok("TOTP: étape 2 sans défi refusée", noPending.status === 401 && !noPending.data.session);
+  // Désactivation exige mot de passe + code ; ensuite login direct.
+  const disBad = await raw("/api/actions", { type: "totpDisable", password: "wrong-password", code: recovery[2] }, session2);
+  ok("TOTP: désactivation mauvais mot de passe refusée", disBad.status === 403);
+  const dis = await raw("/api/actions", { type: "totpDisable", password, code: recovery[2] }, session2);
+  ok("TOTP: désactivation mot de passe + récupération OK", dis.status === 200);
+  const direct = await raw("/api/auth/login", { email, password });
+  ok("TOTP: après désactivation, login direct restauré", direct.status === 200 && !!direct.data.session);
+  // Motion / perfection layer (source + rendu)
+  const perf = rf2("app/perfection.css", "utf8"), tpl = rf2("app/template.tsx", "utf8");
+  const loginSrc = rf2("app/connexion/LoginClient.tsx", "utf8");
+  const home2 = text(await (await fetch(BASE + "/")).text());
+  ok("Perfection: template route-enter sur toutes les routes + progress",
+    tpl.includes("route-enter") && tpl.includes("route-progress") && home2.includes("route-enter"));
+  ok("Perfection: stagger/tabs/sidebar/checkout/chat/search + reduced-motion total",
+    perf.includes(".seg-tab") && perf.includes(".v22-rail") && perf.includes(".db-step.is-current") &&
+    perf.includes(".chat-panel") && perf.includes(".mk-search:focus-within::after") &&
+    perf.includes("prefers-reduced-motion") && perf.includes("forced-colors") && perf.includes("prefers-contrast"));
+  ok("Perfection: login étape TOTP (OTP + récupération + auto-submit)",
+    loginSrc.includes("totp-step") && loginSrc.includes("/api/auth/totp") && loginSrc.includes("auth.totpRecovery"));
+  ok("Perfection: palette ⌘K paresseuse (pas dans le rendu initial)",
+    rf2("app/layout.tsx", "utf8").includes("CommandPaletteLazy") && rf2("components/command-palette-lazy.tsx", "utf8").includes("dynamic"));
+}
+
 
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);
