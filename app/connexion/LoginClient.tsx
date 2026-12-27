@@ -6,6 +6,8 @@ import { useDB, useLocale } from "@/components/ui";
 import { t } from "@/lib/i18n";
 import { Eye, EyeOff, ArrowRight, ShieldCheck, BadgePercent, Building2, UserRound, Sparkles, KeyRound } from "lucide-react";
 import { loginPasskey, passkeySupported } from "@/components/passkey";
+import { OAuthButtons } from "@/components/oauth-buttons";
+import { useEffect } from "react";
 
 export default function LoginClient({ demoPassword }: { demoPassword: string }) {
   const { auth } = useDB();
@@ -13,6 +15,22 @@ export default function LoginClient({ demoPassword }: { demoPassword: string }) 
   const tr = (k: Parameters<typeof t>[1]) => t(loc, k);
   const r = useRouter();
   const [email, setEmail] = useState("");
+  const [oauthMsg, setOauthMsg] = useState("");
+  useEffect(() => {
+    const code = new URLSearchParams(location.search).get("oauth") ?? "";
+    if (!code) return;
+    const label = code.replace("non-configure-", "");
+    const messages: Record<string, string> = {
+      "compte-existant": "Un compte existe déjà avec cet e-mail : connectez-vous avec votre mot de passe ou votre passkey.",
+      "email-non-verifie": "L'e-mail de ce compte fournisseur n'est pas vérifié : vérifiez-le chez le fournisseur, puis réessayez.",
+      "retour-invalide": "Retour de connexion invalide ou expiré : réessayez.",
+      "echange-refuse": "Le fournisseur a refusé l'échange : réessayez dans un instant.",
+      "trop-de-tentatives": "Trop de tentatives : attendez une minute.",
+    };
+    setOauthMsg(messages[code] ?? (code.startsWith("non-configure-")
+      ? `Connexion ${label} bientôt disponible : identifiants fournisseur non encore configurés sur Sellink.`
+      : "Connexion externe interrompue : réessayez ou utilisez l'e-mail."));
+  }, []);
   const [pw, setPw] = useState("");
   const [show, setShow] = useState(false);
   const [err, setErr] = useState("");
@@ -71,6 +89,8 @@ export default function LoginClient({ demoPassword }: { demoPassword: string }) 
             <button className="btn btn-p w-full" disabled={busy}>{busy ? tr("auth.signingIn") : tr("auth.signIn")}<ArrowRight size={16} /></button>
           </form>
 
+          {oauthMsg && <p role="status" className="text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 mt-4">{oauthMsg}</p>}
+          <OAuthButtons />
           {passkeySupported() && (
             <button type="button" onClick={passkey} disabled={busy} className="btn btn-o w-full mt-3">
               <KeyRound size={15} />Se connecter avec une passkey

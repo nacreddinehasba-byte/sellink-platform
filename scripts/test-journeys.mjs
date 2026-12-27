@@ -682,4 +682,20 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
   ok("/aide redirige vers /faq (doublon supprimé)", [301, 302, 307, 308].includes(aide.status) && (aide.headers.get("location") || "").includes("/faq"));
 }
 
+
+// ---------- OAuth boutons honnêtes ----------
+{
+  const prov = await call("/api/auth/providers");
+  ok("providers OAuth exposés sans secret", prov.status === 200 && ["google","github","microsoft","apple"].every(p => typeof prov.data.providers[p] === "boolean"));
+  const start = await fetch(BASE + "/api/auth/oauth/google", { redirect: "manual" });
+  ok("OAuth non configuré : redirection claire, pas de 501 brut",
+    prov.data.providers.google
+      ? [302,303,307].includes(start.status)
+      : [302,303,307,308].includes(start.status) && (start.headers.get("location") || "").includes("oauth=non-configure-google"));
+  for (const route of ["/connexion", "/inscription"]) {
+    const html = text(await (await fetch(BASE + route)).text());
+    ok(`boutons OAuth sur ${route}`, html.includes("Google") && html.includes("GitHub") && html.includes("Microsoft") && html.includes("Apple"));
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);

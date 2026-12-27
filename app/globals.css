@@ -455,6 +455,9 @@ main [class*="text-[#FDBA74]"], main [class*="text-[#FB923C]"] { color: var(--co
 main .border-white\/10, main .border-white\/15 { border-color: var(--color-line); }
 main .hover\:text-white:hover { color: var(--color-ink); }
 /* Restore inside navy frames */
+main .hero-bg, main .panel-dark { color: #fff; }
+main .hero-bg .text-blue-100, main .panel-dark .text-blue-100 { color: #dbeafe; }
+main .hero-bg .text-blue-50\/90, main .panel-dark .text-blue-50\/90 { color: rgba(239, 246, 255, 0.9); }
 main .hero-bg .text-white, main .panel-dark .text-white,
 main .hero-bg .hover\:text-white:hover, main .panel-dark .hover\:text-white:hover { color: #fff; }
 main .hero-bg .text-slate-200, main .panel-dark .text-slate-200 { color: #e2e8f0; }
@@ -462,6 +465,14 @@ main .hero-bg .text-slate-300, main .panel-dark .text-slate-300 { color: #cbd5e1
 main .hero-bg .text-slate-400, main .panel-dark .text-slate-400 { color: #94a3b8; }
 main .hero-bg [class*="text-[#FDBA74]"], main .panel-dark [class*="text-[#FDBA74]"] { color: #fdba74; }
 main .hero-bg [class*="text-[#FB923C]"], main .panel-dark [class*="text-[#FB923C]"] { color: #fb923c; }
+/* Navy utility panels (bg-[#070D1F] / bg-[#0A1128]) restore light text too */
+main [class*="bg-[#070D1F]"], main [class*="bg-[#0A1128]"] { color: #fff; }
+main [class*="bg-[#070D1F]"] .text-white, main [class*="bg-[#0A1128]"] .text-white { color: #fff; }
+main [class*="bg-[#070D1F]"] .text-slate-200, main [class*="bg-[#0A1128]"] .text-slate-200 { color: #e2e8f0; }
+main [class*="bg-[#070D1F]"] .text-slate-300, main [class*="bg-[#0A1128]"] .text-slate-300 { color: #cbd5e1; }
+main [class*="bg-[#070D1F]"] .text-slate-400, main [class*="bg-[#0A1128]"] .text-slate-400 { color: #94a3b8; }
+main [class*="bg-[#070D1F]"] [class*="text-[#FDBA74]"], main [class*="bg-[#0A1128]"] [class*="text-[#FDBA74]"] { color: #fdba74; }
+main [class*="bg-[#070D1F]"] [class*="text-[#FB923C]"], main [class*="bg-[#0A1128]"] [class*="text-[#FB923C]"] { color: #fb923c; }
 main .hero-bg .border-white\/10, main .panel-dark .border-white\/10,
 main .hero-bg .border-white\/15, main .panel-dark .border-white\/15 { border-color: rgba(255, 255, 255, 0.12); }
 
