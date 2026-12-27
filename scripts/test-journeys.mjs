@@ -694,7 +694,7 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
       : [302,303,307,308].includes(start.status) && (start.headers.get("location") || "").includes("oauth=non-configure-google"));
   for (const route of ["/connexion", "/inscription"]) {
     const html = text(await (await fetch(BASE + route)).text());
-    ok(`boutons OAuth sur ${route}`, html.includes("Google") && html.includes("GitHub") && html.includes("Microsoft") && html.includes("Apple"));
+    ok(`boutons OAuth sur ${route}`, html.includes("Google") && html.includes("GitHub") && !html.includes("Microsoft") && !html.includes("Apple"));
   }
 }
 
