@@ -130,11 +130,11 @@ export default function Home() {
         <div className="absolute inset-0 hero-grid" aria-hidden="true" />
         <div className="container-x relative pt-12 pb-10 lg:pt-16 text-center">
           <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest bg-white/5 border border-white/15 rounded-full px-3.5 py-1.5">
-            <span className="pulse-dot w-2 h-2 rounded-full bg-[#FB923C]" aria-hidden="true" />{t.badge}
+            <span className="pulse-dot w-2 h-2 rounded-full bg-[#A3E635]" aria-hidden="true" />{t.badge}
           </p>
           <h1 className="text-[length:var(--text-display)] font-extrabold mt-6 max-w-4xl mx-auto">
             <WordReveal text={t.h1a} /><br />
-            <WordReveal text={t.h1b} delay={0.22} className="grad-anim bg-gradient-to-r from-[#FB923C] via-[#F97316] to-[#FDBA74] bg-clip-text text-transparent" />
+            <WordReveal text={t.h1b} delay={0.22} className="grad-anim bg-gradient-to-r from-[#A3E635] via-[#047857] to-[#BEF264] bg-clip-text text-transparent" />
           </h1>
           <p className="mt-5 text-slate-300 text-lg leading-relaxed max-w-2xl mx-auto">{t.sub}</p>
           <p className="mt-3 text-slate-400 leading-relaxed max-w-2xl mx-auto">{t.note}</p>
@@ -153,7 +153,7 @@ export default function Home() {
           {!db && !error && <div className="container-x" aria-busy="true" aria-label="Chargement de la marketplace"><div className="skeleton-dark h-56 rounded-3xl" /></div>}
           {db && wheelCards.length > 0 && <MarketplaceWheel cards={wheelCards} label="Missions et commerciaux sur la marketplace Sellink" />}
           {db && wheelCards.length === 0 && (
-            <p className="container-x text-center text-slate-300">Les premières missions arrivent bientôt. <Link href="/inscription?role=company" className="font-bold text-[#FDBA74] underline">Publiez la vôtre gratuitement.</Link></p>
+            <p className="container-x text-center text-slate-300">Les premières missions arrivent bientôt. <Link href="/inscription?role=company" className="font-bold text-[#BEF264] underline">Publiez la vôtre gratuitement.</Link></p>
           )}
           <dl className="container-x grid grid-cols-3 gap-2 max-w-xl mx-auto mt-6 text-center" aria-label="La plateforme en direct, hors exemples démo">
             {[
@@ -227,7 +227,7 @@ export default function Home() {
           <ol className="stagger journey mt-9">
             {STEPS.map(([n, title, d]) => (
               <li key={n} className="card-dark card-dark-hover p-6">
-                <p className="step-num text-4xl font-extrabold bg-gradient-to-br from-[#FB923C] via-[#EA580C] to-[#FDBA74] bg-clip-text text-transparent">{n}</p>
+                <p className="step-num text-4xl font-extrabold bg-gradient-to-br from-[#A3E635] via-[#065F46] to-[#BEF264] bg-clip-text text-transparent">{n}</p>
                 <h3 className="font-bold text-white mt-3 leading-snug">{title}</h3>
                 <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">{d}</p>
               </li>
@@ -267,7 +267,7 @@ export default function Home() {
                 "Nouvelles villes ouvertes sans ouvrir de poste",
                 "Chaque vente confirmée par vous, avec preuve",
                 "Vous payez après la vente, jamais avant",
-              ].map(x => <li key={x} className="flex gap-2.5"><Check className="text-[#FB923C] shrink-0 mt-0.5" size={18} />{x}</li>)}
+              ].map(x => <li key={x} className="flex gap-2.5"><Check className="text-[#A3E635] shrink-0 mt-0.5" size={18} />{x}</li>)}
             </ul>
             <div className="flex flex-wrap gap-3 mt-8">
               <Link href="/inscription?role=company" className="btn btn-p">{t.ctaPublish} <ArrowRight size={16} className="rtl:rotate-180" /></Link>
@@ -280,7 +280,7 @@ export default function Home() {
               <p className="text-xs text-slate-400 font-semibold mt-1">à l'inscription et à la publication</p>
             </div>
             <div className="card-dark p-5 text-center">
-              <p className="font-extrabold text-3xl text-[#FB923C]">10 %</p>
+              <p className="font-extrabold text-3xl text-[#A3E635]">10 %</p>
               <p className="text-xs text-slate-400 font-semibold mt-1">seulement après vente confirmée</p>
             </div>
           </div>
@@ -329,7 +329,7 @@ export default function Home() {
           <div className="panel-dark p-6 sm:p-8 mt-9 grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div>
               <label htmlFor="amount" className="label-dark flex items-center gap-2">
-                <Calculator size={16} className="text-[#FB923C]" />Montant d'une vente confirmée (MAD)
+                <Calculator size={16} className="text-[#A3E635]" />Montant d'une vente confirmée (MAD)
               </label>
               <input id="amount" type="number" min="0" max="10000000" step="100" value={amount}
                 onChange={e => setAmount(Number(e.target.value))}
@@ -347,8 +347,8 @@ export default function Home() {
               <div className="flex justify-between text-xs font-bold text-slate-500 mt-1"><span>0</span><span>100 000 MAD</span></div>
               <p className="text-sm text-slate-400 mt-4 leading-relaxed">
                 Exemple illustratif, pas un revenu garanti. L'entreprise paie la commission ; le prix payé par le client ne change pas, sauf mention contraire dans la mission.{" "}
-                <Link href="/paiement" className="text-[#FDBA74] font-bold">Comment le paiement fonctionne</Link> ·{" "}
-                <Link href="/tarifs" className="text-[#FDBA74] font-bold">Tarifs</Link>
+                <Link href="/paiement" className="text-[#BEF264] font-bold">Comment le paiement fonctionne</Link> ·{" "}
+                <Link href="/tarifs" className="text-[#BEF264] font-bold">Tarifs</Link>
               </p>
             </div>
             <div>
@@ -359,11 +359,11 @@ export default function Home() {
                 </div>
                 <div className="flex justify-between items-center">
                   <dt className="font-semibold text-slate-300">Commercial (7 %)</dt>
-                  <dd className="font-extrabold text-lg text-[#FB923C]">{fmtMAD(repShare)}</dd>
+                  <dd className="font-extrabold text-lg text-[#A3E635]">{fmtMAD(repShare)}</dd>
                 </div>
                 <div className="flex justify-between items-center">
                   <dt className="font-semibold text-slate-300">Sellink (3 %)</dt>
-                  <dd className="font-extrabold text-lg text-[#FDBA74]">{fmtMAD(platformShare)}</dd>
+                  <dd className="font-extrabold text-lg text-[#BEF264]">{fmtMAD(platformShare)}</dd>
                 </div>
                 <div className="flex justify-between items-center border-t border-white/10 pt-3.5">
                   <dt className="font-bold text-white">Commission totale (10 %)</dt>
@@ -371,12 +371,12 @@ export default function Home() {
                 </div>
               </dl>
               <div className="split-anim flex h-4 rounded-full overflow-hidden mt-6" aria-hidden="true">
-                <div className="bg-gradient-to-r from-[#EA580C] to-[#FB923C]" style={{ width: "70%" }} />
+                <div className="bg-gradient-to-r from-[#065F46] to-[#A3E635]" style={{ width: "70%" }} />
                 <div className="bg-[#475569]" style={{ width: "30%" }} />
               </div>
               <div className="flex justify-between text-xs font-bold mt-2">
-                <span className="text-[#FDBA74]">Commercial 7 %</span>
-                <span className="text-[#FDBA74]">Sellink 3 %</span>
+                <span className="text-[#BEF264]">Commercial 7 %</span>
+                <span className="text-[#BEF264]">Sellink 3 %</span>
               </div>
               <p className="flex items-center gap-2 text-xs font-bold text-slate-400 mt-5">
                 <TrendingUp size={14} className="text-emerald-400" aria-hidden="true" />
@@ -410,11 +410,11 @@ export default function Home() {
             ["/mentions-legales", "Mentions légales"],
             ["/faq", "FAQ"],
           ].map(([href, label]) => (
-            <Link key={href} href={href} className="rounded-md border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:border-orange-500 hover:text-[#C2410C] transition">{label}</Link>
+            <Link key={href} href={href} className="rounded-md border border-slate-300 bg-white px-4 py-2 text-slate-700 hover:border-emerald-500 hover:text-[#065F46] transition">{label}</Link>
           ))}
         </nav>
         <p className="flex items-center gap-2 text-sm text-slate-400 mt-6">
-          <Users size={15} className="text-[#FB923C]" aria-hidden="true" />
+          <Users size={15} className="text-[#A3E635]" aria-hidden="true" />
           Email, téléphone et identifiants d'entreprise ne sont jamais publics.
         </p>
       </section>
@@ -426,15 +426,24 @@ export default function Home() {
         <Reveal>
           <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-9">
             {TOOLS.map(([Icon, title, d, href]) => (
-              <Link key={title} href={href} className="card-dark card-dark-hover p-6 block group">
+              <Link key={title} href={href} className="card-dark card-dark-hover motion-card p-6 block group">
                 <span className="glass-icon glass-icon-accent w-11 h-11"><Icon size={21} /></span>
                 <h3 className="font-bold text-white mt-4">{title}</h3>
                 <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">{d}</p>
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#FB923C] mt-3.5">Ouvrir <ArrowRight size={14} className="rtl:rotate-180 group-hover:translate-x-0.5 transition" /></span>
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#A3E635] mt-3.5">Ouvrir <ArrowRight size={14} className="rtl:rotate-180 group-hover:translate-x-0.5 transition" /></span>
               </Link>
             ))}
           </div>
         </Reveal>
+      </section>
+
+      <section className="container-x section-pad" aria-labelledby="where-h">
+        <SectionHead dark eyebrow="Transparence" title="Où se vend, où se paie ?" sub="Le produit est commandé sur Sellink, livré par l'entreprise, payé à la livraison (COD) au livreur ou à l'entreprise. Sellink ne détient aucun fonds : pas d'escrow, pas de paiement en ligne." />
+        <div className="overflow-hidden mt-8 rounded-2xl motion-gradient text-white py-3" aria-hidden="true"><div className="motion-ticker font-bold text-sm">{["Commander (COD)","Entreprise confirme","Livraison","Paiement à la livraison","Commission après confirmation","Commander (COD)","Entreprise confirme","Livraison","Paiement à la livraison","Commission après confirmation"].map((x,i)=><span key={i}>{x} ✦</span>)}</div></div>
+        <div className="grid sm:grid-cols-3 gap-4 mt-6">
+          {[["1 · Commande","Le client commande depuis la mission, avec suivi public par référence."],["2 · Livraison COD","L'entreprise confirme, livre, et le client paie à la livraison."],["3 · Commission","Après livraison payée confirmée, la commission est suivie dans le tableau de bord."]].map(([t2,d])=>(
+            <div key={t2} className="card-dark motion-card p-6"><h3 className="font-bold text-white">{t2}</h3><p className="text-sm text-slate-300 mt-1.5">{d}</p></div>))}
+        </div>
       </section>
 
       {/* ============ I · FINAL CTA ============ */}
@@ -451,7 +460,7 @@ export default function Home() {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-9">
               <div className="card-dark p-6">
-                <p className="font-extrabold text-lg text-white flex items-center gap-2"><Building2 size={20} className="text-[#FB923C]" />Entreprise</p>
+                <p className="font-extrabold text-lg text-white flex items-center gap-2"><Building2 size={20} className="text-[#A3E635]" />Entreprise</p>
                 <p className="text-slate-300 text-sm mt-1.5">Publiez votre première mission et recevez des candidatures de commerciaux indépendants.</p>
                 <Link href="/inscription?role=company" className="btn btn-p mt-5">{t.ctaPublish}</Link>
               </div>

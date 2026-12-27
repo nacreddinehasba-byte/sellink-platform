@@ -33,7 +33,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: "cover",
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#070D1F" }, { media: "(prefers-color-scheme: dark)", color: "#070D1F" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#0B2E2A" }, { media: "(prefers-color-scheme: dark)", color: "#0B2E2A" }],
 };
 
 const jsonLd = {

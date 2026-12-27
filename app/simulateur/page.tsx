@@ -56,19 +56,19 @@ export default function Page() {
           {mode === "company" && num(t.charges, charges, setCharges)}
         </section>
 
-        <section className="card p-6 !bg-[#070D1F] !border-[#070D1F] text-white" aria-live="polite">
+        <section className="card p-6 !bg-[#0B2E2A] !border-[#0B2E2A] text-white" aria-live="polite">
           <p className="text-sm font-bold text-slate-300">{t.ca} : {fmtMAD(ca)}</p>
           {mode === "rep" ? (
             <>
               <p className="text-sm text-slate-300 mt-4">{t.gain}</p>
-              <p className="text-4xl sm:text-5xl font-extrabold text-[#FDBA74] mt-1">{fmtMAD(c.rep)}</p>
+              <p className="text-4xl sm:text-5xl font-extrabold text-[#BEF264] mt-1">{fmtMAD(c.rep)}</p>
               <p className="text-sm text-slate-300 mt-3">7 % × {fmtMAD(ca)} · l&apos;entreprise paie {fmtMAD(sellinkCost)} au total (10 % + TVA sur les 3 % Sellink).</p>
               <Link href="/missions" className="btn btn-p mt-6">{t.ctaRep} <ArrowRight size={15} /></Link>
             </>
           ) : (
             <>
               <p className="text-sm text-slate-300 mt-4">{t.sellink}</p>
-              <p className="text-4xl sm:text-5xl font-extrabold text-[#FDBA74] mt-1">{fmtMAD(sellinkCost)}</p>
+              <p className="text-4xl sm:text-5xl font-extrabold text-[#BEF264] mt-1">{fmtMAD(sellinkCost)}</p>
               <p className="text-sm text-slate-300 mt-3">{t.fixed} : <b className="text-white">{fmtMAD(fixedCost)}</b> — payé même sans aucune vente.</p>
               <p className="text-sm text-slate-300 mt-2">Avec Sellink : 0 MAD si rien ne se vend, {fmtMAD(c.rep)} pour le commercial et {fmtMAD(c.platform)} (+ TVA) pour Sellink quand ça vend.</p>
               <Link href="/dashboard#publier" className="btn btn-p mt-6">{t.ctaCo} <ArrowRight size={15} /></Link>

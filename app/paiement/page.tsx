@@ -209,7 +209,7 @@ export default function Page() {
               );
             })}
           </div>
-          <label htmlFor="proof" className="mt-4 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/20 bg-white/[0.03] px-4 py-7 text-center cursor-pointer hover:border-orange-500/60 transition">
+          <label htmlFor="proof" className="mt-4 flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/20 bg-white/[0.03] px-4 py-7 text-center cursor-pointer hover:border-emerald-500/60 transition">
             <Upload size={22} />
             <span className="text-sm font-bold">{tr("pay.uploadTitle")}</span>
             <span className="text-xs db-muted">{tr("pay.uploadSub")}</span>

@@ -22,7 +22,7 @@ const uid = () => randomBytes(8).toString("hex");
 export const now = () => new Date().toISOString();
 const demoPw = () => process.env.SELLINK_DEMO_PASSWORD || randomBytes(12).toString("hex");
 function seed(): ServerDB { const pw=hashPwSync(demoPw()); return {
-  savedBy:{}, savedMissionsBy:{}, sessions:[], contact:[], applications:[], messages:[], sales:[], notifications:[], prospects:[], documents:[], emailTokens:[],
+  savedBy:{}, savedMissionsBy:{}, sessions:[], contact:[], applications:[], messages:[], sales:[], notifications:[], prospects:[], orders:[], documents:[], emailTokens:[],
   users:[
    {id:"demo-co1",name:"Entreprise démo — Cosmétiques",email:"demo-entreprise@sellink.local",passwordHash:pw,role:"company",city:"Casablanca",sector:"Cosmétiques",bio:"Profil de démonstration. Remplacez-le par votre vraie entreprise après inscription.",skills:"",languages:"Français, Darija",experience:"",demo:true,emailVerified:true},
    {id:"demo-co2",name:"Entreprise démo — Agroalimentaire",email:"demo-agro@sellink.local",passwordHash:pw,role:"company",city:"Agadir",sector:"Agroalimentaire",bio:"Profil de démonstration.",skills:"",languages:"Français, Arabe",experience:"",demo:true,emailVerified:true},
@@ -53,7 +53,7 @@ export function dbReady(): Promise<void> {
       if (!remote.documents) remote.documents = [];
       if (!remote.emailTokens) remote.emailTokens = [];
       if (!remote.sessions) remote.sessions = [];
-      if (!remote.prospects) remote.prospects = [];
+      if (!remote.prospects) remote.prospects = []; if (!remote.orders) remote.orders = [];
       cache = remote;
       saveState(cache);
     }
@@ -67,7 +67,7 @@ export function dbReady(): Promise<void> {
 
 export function db(): ServerDB { if(cache) return cache;
   const stored = loadState<ServerDB>();
-  if(stored){ if(!stored.documents) stored.documents=[]; if(!stored.emailTokens) stored.emailTokens=[]; if(!stored.sessions) stored.sessions=[]; if(!stored.prospects) stored.prospects=[];
+  if(stored){ if(!stored.documents) stored.documents=[]; if(!stored.emailTokens) stored.emailTokens=[]; if(!stored.sessions) stored.sessions=[]; if(!stored.prospects) stored.prospects=[]; if(!stored.orders) stored.orders=[];
     cache=stored; if(prune(cache)) persist(); return cache; }
   cache=seed(); persist(); return cache; }
 
@@ -194,6 +194,7 @@ export function view(me:ServerUser|null): DB { const d=db();
     sales: me? d.sales.filter(s=>s.companyId===me.id||s.repId===me.id) : [],
     notifications: me? d.notifications.filter(n=>n.userId===me.id).slice(0,50) : [],
     prospects: me? (d.prospects??[]).filter(p=>p.repId===me.id).map(p=>({...p,duplicate:(d.prospects??[]).some(x=>x.repId!==me.id&&x.contactHash===p.contactHash&&x.stage!=="perdu")})) : [],
+    orders: me? (d.orders??[]).filter(o=>o.companyId===me.id||o.repId===me.id) : [],
     admin: (me&&isAdminUser(me))
      ? { users:d.users.map(publicUser), missions:d.missions, applications:d.applications, sales:d.sales,
          contact:d.contact.map(c=>({id:c.id,name:c.name,email:c.email,phone:c.phone,subject:c.subject,message:c.message,status:c.status,at:c.at})),

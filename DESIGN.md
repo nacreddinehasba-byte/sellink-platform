@@ -6,7 +6,7 @@ navy + orange, Link-S logo, no blue brand colour, no fake numbers.
 ## Logo
 - **Link-S**: two interlocking link halves forming an S — white upper, orange
   lower. Wordmark **sel|link** lowercase, Inter ExtraBold, tight tracking;
-  "sel" white (navy on light), "link" orange `#F97316`.
+  "sel" white (navy on light), "link" orange `#047857`.
 - Files: `public/brand/sellink-logo-{dark,light,mono-navy,mono-white}.svg`,
   `sellink-symbol{,-dark}.svg`; favicon/app icon = Link-S on navy rounded tile
   (`public/favicon.svg`, `app/icon.svg`). In-app: `Logo`/`LogoMark` in
@@ -16,12 +16,12 @@ navy + orange, Link-S logo, no blue brand colour, no fake numbers.
 ## Tokens
 | Token | Value | Use |
 |---|---|---|
-| `--color-navy` | `#070D1F` | Page background, header, footer, tabbar |
-| `--color-navy-2/-3` | `#0A1128` / `#101A36` | Raised bands, menus |
+| `--color-navy` | `#0B2E2A` | Page background, header, footer, tabbar |
+| `--color-navy-2/-3` | `#0E3A34` / `#101A36` | Raised bands, menus |
 | `--color-surface/-2/-3` | `#0B1222` / `#0F1830` / `#16223F` | Cards, panels, inputs |
-| `--color-accent` | `#F97316` | Primary CTA fill, active state, focus ring, figures |
-| `--color-accent-dark` | `#C2410C` | Orange text on light / white-text fills (5.18:1 AA) |
-| `--color-accent-soft` | `#FDBA74` | Eyebrows, soft highlights on navy |
+| `--color-accent` | `#047857` | Primary CTA fill, active state, focus ring, figures |
+| `--color-accent-dark` | `#065F46` | Orange text on light / white-text fills (5.18:1 AA) |
+| `--color-accent-soft` | `#BEF264` | Eyebrows, soft highlights on navy |
 | Text on navy | `#F4F7FC` / `#A9B7CC` / `#8A9AB2` | Three tiers (all ≥ 5.7:1 on navy) |
 | Line | `rgba(148,163,184,.16)` | Borders (steel, not blue) |
 | Radius | card `1.125rem`, panel `1.5rem`, buttons pill | |
@@ -37,7 +37,7 @@ hidden in print). No thermal, no stars, no heavy assets.
 
 ## Rules
 1. **Orange is the single accent.** Primary CTA = orange pill, navy text
-   (`#160B02` on `#F97316` = 6.9:1 AA). White text only on `#C2410C` or darker.
+   (`#160B02` on `#047857` = 6.9:1 AA). White text only on `#065F46` or darker.
    Blue survives only as neutral steel tints (badges, avatar variety).
 2. **Honest content.** "Inscription gratuite" (never "Entrée 0"). Commission
    **10 % = 7 % commercial + 3 % Sellink** after a confirmed sale, transfer
@@ -60,9 +60,9 @@ hidden in print). No thermal, no stars, no heavy assets.
 ## Refero Brex adaptation (2026-12-27)
 Source: https://styles.refero.design/ — chosen style Brex, "White concrete,
 single ember" (adaptation only; no Brex logo, assets or fonts copied).
-- Light paper body `#F6F8FC`, white cards, navy `#070D1F` frame
-  (header, footer, hero, navy panels), single orange accent `#F97316`,
-  orange text on light `#C2410C` (AA). One primary action per region.
+- Light paper body `#FAF7F0`, white cards, navy `#0B2E2A` frame
+  (header, footer, hero, navy panels), single orange accent `#047857`,
+  orange text on light `#065F46` (AA). One primary action per region.
 - Flat 12px radius (buttons/inputs/cards), 6px chips/badges, hairline
   1px borders `#E5E9F2`, minimal/no shadows, no glow orbs, no film noise,
   no glass blur outside the navy header.

@@ -107,7 +107,7 @@ export function MarketplaceWheel({ cards, label }: { cards: WheelCard[]; label: 
               }}
             >
               <span className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-widest">
-                <span className={c.kind === "mission" ? "text-[#FB923C]" : "text-emerald-400"}>
+                <span className={c.kind === "mission" ? "text-[#A3E635]" : "text-emerald-400"}>
                   {c.kind === "mission" ? "Mission" : "Commercial"}
                 </span>
                 {c.demo && <span className="badge badge-amber !text-[10px]">démo</span>}
@@ -124,7 +124,7 @@ export function MarketplaceWheel({ cards, label }: { cards: WheelCard[]; label: 
                 <span className="block font-extrabold text-white leading-snug mt-3">{c.title}</span>
               )}
               <span className="block text-xs text-slate-400 mt-2 leading-relaxed">{c.meta}</span>
-              <span className="block text-sm font-extrabold text-[#FDBA74] mt-3">{c.accent}</span>
+              <span className="block text-sm font-extrabold text-[#BEF264] mt-3">{c.accent}</span>
             </Link>
           );
         })}

@@ -48,7 +48,7 @@ export default function Page() {
 
           {inv.sales.length === 0 ? (
             <p className="text-slate-500 py-8 text-center font-semibold">
-              Aucune vente confirmée en {month}. <Link href="/dashboard" className="text-[#C2410C] font-bold">Ouvrir le tableau de bord</Link>
+              Aucune vente confirmée en {month}. <Link href="/dashboard" className="text-[#065F46] font-bold">Ouvrir le tableau de bord</Link>
             </p>
           ) : (
             <>
@@ -83,7 +83,7 @@ export default function Page() {
                 <div className="flex justify-between"><dt className="text-slate-500">TVA 20 % sur la part Sellink</dt><dd className="font-bold">{fmtMAD(inv.vatAmount)}</dd></div>
                 <div className="flex justify-between border-t border-slate-100 pt-2.5 text-base">
                   <dt className="font-extrabold">{isCompany ? "Total à verser" : "Total généré (dont votre part ci-dessus)"}</dt>
-                  <dd className="font-extrabold text-[#C2410C]">{fmtMAD(inv.totalDue)}</dd>
+                  <dd className="font-extrabold text-[#065F46]">{fmtMAD(inv.totalDue)}</dd>
                 </div>
               </dl>
             </>

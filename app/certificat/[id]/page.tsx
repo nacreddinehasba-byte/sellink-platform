@@ -34,24 +34,24 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   return (
     <div className="container-x py-10 lg:py-14">
       <div className="max-w-2xl mx-auto">
-        <section className="card p-7 sm:p-10 text-center !bg-[#070D1F] !border-[#070D1F] text-white relative overflow-hidden" aria-label="Certificat Sellink">
-          <span className="w-16 h-16 rounded-3xl bg-[#F97316] grid place-items-center mx-auto"><Award size={30} /></span>
-          <p className="eyebrow mt-5 !text-[#FB923C]">Certificat Sellink vérifiable</p>
+        <section className="card p-7 sm:p-10 text-center !bg-[#0B2E2A] !border-[#0B2E2A] text-white relative overflow-hidden" aria-label="Certificat Sellink">
+          <span className="w-16 h-16 rounded-3xl bg-[#047857] grid place-items-center mx-auto"><Award size={30} /></span>
+          <p className="eyebrow mt-5 !text-[#A3E635]">Certificat Sellink vérifiable</p>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2">{agent.name}</h1>
           <p className="text-slate-300 mt-1.5">{agent.title || "Agent commercial indépendant"} · {agent.city} · {agent.sector}</p>
           {agent.demo && <p className="mt-3 inline-block rounded-full bg-amber-400/15 text-amber-300 text-xs font-extrabold px-3 py-1">Profil de démonstration</p>}
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-8 text-start">
             <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-              <p className="text-3xl font-extrabold text-[#FB923C]">{trust.confirmed}</p>
+              <p className="text-3xl font-extrabold text-[#A3E635]">{trust.confirmed}</p>
               <p className="text-xs font-bold text-slate-300 mt-1">Vente(s) confirmée(s) sur Sellink</p>
             </div>
             <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-              <p className="text-3xl font-extrabold text-[#FB923C]">{trust.confirmationRate !== null ? `${trust.confirmationRate} %` : "—"}</p>
+              <p className="text-3xl font-extrabold text-[#A3E635]">{trust.confirmationRate !== null ? `${trust.confirmationRate} %` : "—"}</p>
               <p className="text-xs font-bold text-slate-300 mt-1">Taux de confirmation{trust.decided ? ` (${trust.decided} décision(s))` : " (pas encore de décision)"}</p>
             </div>
             <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-              <p className="text-3xl font-extrabold text-[#FB923C]">{trust.avgPaymentDays !== null ? `${trust.avgPaymentDays} j` : "—"}</p>
+              <p className="text-3xl font-extrabold text-[#A3E635]">{trust.avgPaymentDays !== null ? `${trust.avgPaymentDays} j` : "—"}</p>
               <p className="text-xs font-bold text-slate-300 mt-1">Délai moyen de paiement reçu</p>
             </div>
           </div>

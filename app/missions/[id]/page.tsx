@@ -68,7 +68,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     { icon: MapPin, label: "Zone", value: m.city },
     { icon: Users, label: "Mode de travail", value: m.mode || "À préciser avec l'entreprise" },
     { icon: Building2, label: "Secteur", value: m.sector },
-    { icon: TrendingUp, label: "Rémunération", value: "10 % après vente confirmée" },
+    { icon: TrendingUp, label: "Rémunération", value: "Après vente confirmée" },
     { icon: Clock, label: "Publiée le", value: fmtDate(m.createdAt) },
   ];
 
@@ -240,6 +240,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                   : "Cette mission n'accepte plus de candidatures."}
               </p>
               <ApplyForm missionId={m.id} open={open} checklist={checklist} />
+              {open && <Link href={`/commande/nouvelle?mission=${m.id}`} className="btn btn-p w-full mt-3 min-h-[44px] motion-pulse">Commander (COD) — payer à la livraison</Link>}
               <WhatsAppPitch title={m.title} companyName={m.companyName} city={m.city} sector={m.sector} />
             </section>
 

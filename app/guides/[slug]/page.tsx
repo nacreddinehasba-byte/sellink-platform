@@ -23,7 +23,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   return (
     <div className="container-x py-10 lg:py-14">
       <article className="max-w-3xl mx-auto">
-        <Link href="/guides" className="text-sm font-bold text-[#C2410C] inline-flex items-center gap-1.5 min-h-11"><ArrowLeft size={15} /> Tous les guides</Link>
+        <Link href="/guides" className="text-sm font-bold text-[#065F46] inline-flex items-center gap-1.5 min-h-11"><ArrowLeft size={15} /> Tous les guides</Link>
         <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mt-2 leading-tight">{g.title}</h1>
         <p className="text-slate-600 mt-3 leading-relaxed text-lg">{g.description}</p>
         {g.sections.map(s => (
@@ -32,7 +32,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             {s.p.map(p => <p key={p.slice(0, 40)} className="text-slate-600 mt-3 leading-relaxed">{p}</p>)}
           </section>
         ))}
-        <div className="card p-6 mt-10 flex flex-wrap items-center gap-4 !bg-[#070D1F] !border-[#070D1F] text-white">
+        <div className="card p-6 mt-10 flex flex-wrap items-center gap-4 !bg-[#0B2E2A] !border-[#0B2E2A] text-white">
           <p className="font-bold flex-1 min-w-56">10 % après vente confirmée : 7 % pour le commercial, 3 % pour Sellink.</p>
           <Link href="/inscription" className="btn btn-p !py-2.5 text-sm">Inscription gratuite <ArrowRight size={14} /></Link>
         </div>
