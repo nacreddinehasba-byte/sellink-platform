@@ -6,6 +6,7 @@ import { profileCompletion, MOROCCAN_CITIES, SECTORS } from "@/lib/store";
 import "@/components/dashboard.css";
 import { User, Lock, Database, AlertTriangle, Download, Eraser, Save, CheckCircle2, Circle, ShieldCheck, Mail, MapPin, Building2, KeyRound, Trash2 } from "lucide-react";
 import { registerPasskey, listPasskeys, deletePasskey, passkeySupported } from "@/components/passkey";
+import { OtpInput } from "@/components/otp-input";
 
 type Tab = "profil" | "securite" | "donnees";
 
@@ -25,6 +26,31 @@ export default function Page() {
   const [passkeys, setPasskeys] = useState<{ id: string; name: string; createdAt: string; lastUsedAt: string | null }[]>([]);
   const [pkName, setPkName] = useState("");
   const [pkPw, setPkPw] = useState("");
+  const [totpSecret, setTotpSecret] = useState("");
+  const [totpCode, setTotpCode] = useState("");
+  const [totpState, setTotpState] = useState<"idle" | "error" | "ok">("idle");
+  const [recovery, setRecovery] = useState<string[]>([]);
+  const totpCall = async (payload: Record<string, unknown>) => {
+    const r = await fetch("/api/actions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const d = await r.json().catch(() => ({}));
+    return { ok: r.ok, d };
+  };
+  const totpEnroll = async () => {
+    setBusy(true);
+    const { ok, d } = await totpCall({ type: "totpEnroll" });
+    setBusy(false);
+    if (!ok) { setErr(d.error ?? "Activation impossible."); return; }
+    setTotpSecret(d.secret ?? ""); setTotpCode(""); setTotpState("idle"); setRecovery([]); setErr("");
+  };
+  const totpConfirm = async () => {
+    if (totpCode.length !== 6) return;
+    setBusy(true);
+    const { ok, d } = await totpCall({ type: "totpConfirm", code: totpCode });
+    setBusy(false);
+    if (!ok) { setTotpState("error"); setErr(d.error ?? "Code invalide."); return; }
+    setTotpState("ok"); setRecovery(d.recoveryCodes ?? d.codes ?? []); setErr("");
+    setOk("Double authentification activée. Conservez vos codes de récupération.");
+  };
   const refreshPasskeys = async () => { try { setPasskeys((await listPasskeys()).passkeys ?? []); } catch { /* session */ } };
   useEffect(() => { if (tab === "securite") refreshPasskeys(); }, [tab]);
   const addPasskey = async () => {
@@ -222,6 +248,34 @@ export default function Page() {
                   ) : <p className="text-xs text-slate-500 mt-3">Ce navigateur ne prend pas en charge les passkeys.</p>}
                   {passkeys.length > 0 && (
                     <input aria-label="Mot de passe pour suppression" type="password" autoComplete="current-password" className="input mt-3" placeholder="Mot de passe (requis pour supprimer)" value={pkPw} onChange={e => setPkPw(e.target.value)} />
+                  )}
+                </div>
+                <div className="mt-6 max-w-md">
+                  <h3 className="font-bold flex items-center gap-2"><ShieldCheck size={16} />Double authentification (OTP)</h3>
+                  <p className="text-xs text-slate-500 mt-1">Code à 6 chiffres généré par votre application d'authentification (Google Authenticator, Aegis…). Ajoutez la clé secrète, puis confirmez avec le code affiché.</p>
+                  {!totpSecret && totpState !== "ok" && (
+                    <button type="button" onClick={totpEnroll} disabled={busy} className="btn btn-o mt-3"><ShieldCheck size={15} />Activer la double authentification</button>
+                  )}
+                  {totpSecret && totpState !== "ok" && (
+                    <div className="mt-3 space-y-3">
+                      <p className="text-xs font-bold text-slate-500">Clé secrète (à saisir dans l'application) :</p>
+                      <code className="block break-all rounded-xl bg-slate-50 border border-slate-100 px-3 py-2 text-sm font-bold tracking-wider">{totpSecret}</code>
+                      <OtpInput value={totpCode} onChange={(v) => { setTotpCode(v); setTotpState("idle"); }} state={totpState} label="Code de vérification" />
+                      <button type="button" onClick={totpConfirm} disabled={busy || totpCode.length !== 6} className="btn btn-p">
+                        {busy ? "Vérification…" : "Vérifier et activer"}
+                      </button>
+                    </div>
+                  )}
+                  {totpState === "ok" && (
+                    <div className="mt-3 space-y-3">
+                      <OtpInput value={totpCode} onChange={setTotpCode} state="ok" label="Code de vérification" />
+                      {recovery.length > 0 && (
+                        <div>
+                          <p className="text-xs font-bold text-slate-500">Codes de récupération (usage unique — conservez-les hors ligne) :</p>
+                          <ul className="mt-2 grid grid-cols-2 gap-1.5">{recovery.map((c) => <li key={c}><code className="block rounded-lg bg-slate-50 border border-slate-100 px-2 py-1 text-xs font-bold">{c}</code></li>)}</ul>
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
                 <form className="mt-6 max-w-md space-y-4" onSubmit={changePw}>
