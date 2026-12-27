@@ -117,11 +117,11 @@ export default function Home() {
         <div className="container-x relative pt-14 pb-16 lg:pt-20 lg:pb-24 grid grid-cols-1 lg:grid-cols-[1.05fr_.95fr] gap-12 items-center">
           <div className="anim-fade-up">
             <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest bg-white/5 border border-white/15 rounded-full px-3.5 py-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#FB923C]" aria-hidden="true" />{t.badge}
+              <span className="pulse-dot w-2 h-2 rounded-full bg-[#FB923C]" aria-hidden="true" />{t.badge}
             </p>
             <h1 className="text-[length:var(--text-display)] font-extrabold mt-6">
               <WordReveal text={t.h1a} /><br />
-              <WordReveal text={t.h1b} delay={0.22} className="bg-gradient-to-r from-[#FB923C] to-[#F97316] bg-clip-text text-transparent" />
+              <WordReveal text={t.h1b} delay={0.22} className="grad-anim bg-gradient-to-r from-[#FB923C] via-[#F97316] to-[#FDBA74] bg-clip-text text-transparent" />
             </h1>
             <p className="mt-5 text-slate-300 text-lg leading-relaxed max-w-xl">{t.sub}</p>
             <p className="mt-3 text-slate-400 leading-relaxed max-w-xl">{t.note}</p>
@@ -140,7 +140,9 @@ export default function Home() {
           {/* Marketplace visual: one mission, one agent, the split, live counts */}
           <div className="relative anim-fade-up" style={{ animationDelay: ".12s" }} aria-label="Aperçu de la marketplace Sellink">
             <div className="absolute -inset-6 bg-gradient-to-tr from-slate-500/15 to-orange-500/15 blur-3xl rounded-full" aria-hidden="true" />
-            <div className="relative panel-dark p-5 sm:p-6">
+            <div className="hero-panel relative panel-dark p-5 sm:p-6">
+              <span className="float-chip hidden sm:inline-flex absolute -top-4 -inset-inline-start-3 z-10 badge badge-accent-dark shadow-lg" aria-hidden="true">7 % commercial</span>
+              <span className="float-chip float-chip-d hidden sm:inline-flex absolute -bottom-4 -inset-inline-end-3 z-10 badge badge-green shadow-lg" aria-hidden="true">Virement 15 jours</span>
               <div className="flex items-center justify-between gap-3">
                 <p className="font-extrabold text-white">Marketplace Sellink</p>
                 <span className="badge badge-accent-dark">Inscription gratuite</span>
@@ -189,7 +191,7 @@ export default function Home() {
                   <p className="font-bold text-slate-200">Commission après vente confirmée</p>
                   <p className="text-xs text-slate-400">exemple : {fmtMAD(10000)}</p>
                 </div>
-                <div className="flex h-3 rounded-full overflow-hidden mt-3" aria-hidden="true">
+                <div className="split-anim flex h-3 rounded-full overflow-hidden mt-3" aria-hidden="true">
                   <div className="bg-gradient-to-r from-[#EA580C] to-[#FB923C]" style={{ width: "70%" }} />
                   <div className="bg-[#475569]" style={{ width: "30%" }} />
                 </div>
@@ -216,10 +218,14 @@ export default function Home() {
         </div>
         {/* Coverage strip (cities, not partner logos) */}
         <div className="relative border-t border-white/10">
-          <div className="container-x py-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-bold text-slate-400" aria-label="Villes couvertes">
-            <span className="text-slate-500 uppercase tracking-widest text-xs">Partout au Maroc</span>
-            {MOROCCAN_CITIES.slice(0, 7).map(c => <span key={c}>{c}</span>)}
-            <span className="text-slate-500">+ {MOROCCAN_CITIES.length - 7} villes</span>
+          <div className="container-x py-4 flex items-center gap-6 text-sm font-bold text-slate-400" aria-label="Villes couvertes">
+            <span className="text-slate-500 uppercase tracking-widest text-xs shrink-0">Partout au Maroc</span>
+            <div className="marquee flex-1" aria-hidden="true">
+              <div className="marquee-track">
+                {[...MOROCCAN_CITIES, ...MOROCCAN_CITIES].map((c, i) => <span key={`${c}-${i}`} className="shrink-0">{c} <span className="text-[#FB923C] ms-8">·</span></span>)}
+              </div>
+            </div>
+            <span className="sr-only">{MOROCCAN_CITIES.join(", ")}</span>
           </div>
         </div>
       </section>
@@ -228,7 +234,7 @@ export default function Home() {
       <section className="container-x section-pad" aria-labelledby="value-h">
         <SectionHead dark eyebrow="La proposition" title={t.value} sub="Un modèle basé sur la performance, pensé pour les entreprises qui veulent vendre plus sans alourdir leur structure — et pour les commerciaux qui veulent plus d'opportunités." />
         <Reveal>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-9">
+          <div className="stagger grid grid-cols-1 md:grid-cols-3 gap-4 mt-9">
             {VALUE.map(([Icon, title, d]) => (
               <article key={title} className="card-dark card-dark-hover spotlight p-6 sm:p-7">
                 <span className="glass-icon glass-icon-accent w-12 h-12"><Icon size={23} /></span>
@@ -291,10 +297,10 @@ export default function Home() {
         <SectionHead dark eyebrow="Processus" title={t.how}
           action={<Link href="/comment-ca-marche" className="btn btn-o-dark">Le détail complet <ArrowRight size={16} className="rtl:rotate-180" /></Link>} />
         <Reveal>
-          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-9">
+          <ol className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-9">
             {STEPS.map(([n, title, d]) => (
               <li key={n} className="card-dark card-dark-hover p-6">
-                <p className="text-4xl font-extrabold bg-gradient-to-br from-[#FB923C] to-[#EA580C] bg-clip-text text-transparent">{n}</p>
+                <p className="step-num text-4xl font-extrabold bg-gradient-to-br from-[#FB923C] via-[#EA580C] to-[#FDBA74] bg-clip-text text-transparent">{n}</p>
                 <h3 className="font-bold text-white mt-3 leading-snug">{title}</h3>
                 <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">{d}</p>
               </li>
@@ -421,7 +427,7 @@ export default function Home() {
                   <dd className="font-extrabold text-lg text-white">{fmtMAD(repShare + platformShare)}</dd>
                 </div>
               </dl>
-              <div className="flex h-4 rounded-full overflow-hidden mt-6" aria-hidden="true">
+              <div className="split-anim flex h-4 rounded-full overflow-hidden mt-6" aria-hidden="true">
                 <div className="bg-gradient-to-r from-[#EA580C] to-[#FB923C]" style={{ width: "70%" }} />
                 <div className="bg-[#475569]" style={{ width: "30%" }} />
               </div>
@@ -443,7 +449,7 @@ export default function Home() {
         <SectionHead dark eyebrow="Transparence" title={t.trust}
           sub="Sellink démarre : aucun avis inventé, aucun témoignage fictif. À la place, des règles écrites que vous pouvez vérifier avant de vous inscrire." />
         <Reveal>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-9">
+          <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-9">
             {TRUST.map(([Icon, title, d]) => (
               <article key={title} className="card-dark card-dark-hover p-6">
                 <span className="glass-icon glass-icon-dark w-11 h-11"><Icon size={21} /></span>
@@ -478,6 +484,11 @@ export default function Home() {
           <div className="relative">
             <h2 id="final-h" className="text-[length:var(--text-title)] font-extrabold text-white leading-tight max-w-2xl">{t.final}</h2>
             <p className="mt-3 text-slate-300 max-w-xl">{t.finalSub}</p>
+            <p className="flex flex-wrap gap-2 mt-5" aria-hidden="true">
+              <span className="float-chip badge badge-accent-dark">7 % commercial</span>
+              <span className="float-chip float-chip-d badge badge-accent-dark">3 % Sellink</span>
+              <span className="float-chip badge badge-green">15 jours virement</span>
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-9">
               <div className="card-dark p-6">
                 <p className="font-extrabold text-lg text-white flex items-center gap-2"><Building2 size={20} className="text-[#FB923C]" />Entreprise</p>
