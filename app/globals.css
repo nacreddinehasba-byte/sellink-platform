@@ -920,3 +920,74 @@ body .border-slate-100, body .border-slate-200, body .border-slate-300 { border-
 body .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(148,163,184,.18); }
 body .hover\:bg-blue-50:hover, body .hover\:bg-sky-50:hover, body .hover\:bg-slate-50:hover { background-color: rgba(37,99,235,.16); }
 body .hover\:bg-blue-100:hover, body .hover\:bg-sky-100:hover { background-color: rgba(37,99,235,.24); }
+
+/* ============================================================
+   Animated hero stage — CSS only (orb/beams, dashboard rise +
+   chart grow, floating cards, orbit, COD phone, AI prompt,
+   kinetic cities). Base state visible; global reduced-motion
+   rule above removes every animation. RTL via logical insets.
+   ============================================================ */
+.ha-stage{position:relative;max-width:72rem;margin:2.75rem auto 0;padding:2.5rem 1rem 0;display:flex;flex-direction:column;align-items:center;overflow:visible}
+.ha-orb{position:absolute;top:-3rem;inset-inline-start:50%;width:26rem;height:26rem;margin-inline-start:-13rem;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(125,211,252,.5),rgba(37,99,235,.32) 45%,transparent 70%);filter:blur(6px);animation:haOrb 9s ease-in-out infinite alternate;pointer-events:none}
+@keyframes haOrb{from{transform:translateY(0) scale(1)}to{transform:translateY(2.2rem) scale(1.12)}}
+.ha-beam{position:absolute;top:0;width:1px;height:22rem;background:linear-gradient(180deg,transparent,rgba(56,189,248,.75),transparent);animation:haBeam 5s ease-in-out infinite alternate;pointer-events:none}
+.ha-beam-a{inset-inline-start:18%}.ha-beam-b{inset-inline-end:18%;animation-delay:1.6s}
+@keyframes haBeam{from{opacity:.25;transform:translateY(-1.5rem)}to{opacity:.9;transform:translateY(1.5rem)}}
+.ha-orbit{position:absolute;top:1.2rem;inset-inline-end:6%;width:7.5rem;height:7.5rem;animation:haSpin 26s linear infinite;pointer-events:none}
+.ha-orbit-ring{position:absolute;inset:0;border:1px dashed rgba(56,189,248,.4);border-radius:50%}
+.ha-orbit-item{position:absolute;width:2.3rem;height:2.3rem;display:grid;place-items:center;border-radius:50%;background:rgba(11,18,38,.85);border:1px solid rgba(56,189,248,.5);color:#7DD3FC;animation:haSpinRev 26s linear infinite}
+.ha-orbit-0{top:-1.15rem;left:50%;margin-left:-1.15rem}.ha-orbit-1{top:50%;right:-1.15rem;margin-top:-1.15rem}
+.ha-orbit-2{bottom:-1.15rem;left:50%;margin-left:-1.15rem}.ha-orbit-3{top:50%;left:-1.15rem;margin-top:-1.15rem}
+@keyframes haSpin{to{transform:rotate(360deg)}}@keyframes haSpinRev{to{transform:rotate(-360deg)}}
+[dir="rtl"] .ha-orbit{animation-direction:reverse}[dir="rtl"] .ha-orbit-item{animation-direction:reverse}
+.ha-dash{position:relative;z-index:2;width:min(40rem,94vw);background:linear-gradient(165deg,rgba(37,99,235,.22),rgba(11,18,38,.88) 55%);border:1px solid rgba(56,189,248,.45);border-radius:1.4rem;padding:1.1rem 1.25rem 1rem;box-shadow:0 2rem 4rem rgba(0,0,0,.5),0 0 3rem rgba(37,99,235,.25);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:haRise 1s cubic-bezier(.22,.61,.36,1) both;text-align:start}
+@keyframes haRise{from{opacity:0;transform:translateY(3.2rem) scale(.97)}to{opacity:1;transform:none}}
+.ha-dash-head{display:flex;align-items:center;gap:.7rem;color:#fff;font-weight:800}
+.ha-dash-head p{display:flex;align-items:center;gap:.45rem;margin:0}
+.ha-dots{display:flex;gap:.32rem}.ha-dots i{width:.6rem;height:.6rem;border-radius:50%;background:rgba(125,211,252,.65)}
+.ha-demo{margin-inline-start:auto;font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#7DD3FC;border:1px solid rgba(56,189,248,.55);border-radius:999px;padding:.18rem .55rem;white-space:nowrap}
+.ha-kpis{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
+.ha-kpis span{display:inline-flex;align-items:center;gap:.4rem;font-size:.78rem;font-weight:700;color:#c3cfe2;background:rgba(255,255,255,.05);border:1px solid rgba(148,163,184,.25);border-radius:999px;padding:.35rem .7rem}
+.ha-chart{position:relative;display:flex;align-items:flex-end;gap:.55rem;height:7.5rem;margin-top:1rem;padding:0 .4rem;border-bottom:1px solid rgba(148,163,184,.3)}
+.ha-bar{flex:1;border-radius:.45rem .45rem 0 0;background:linear-gradient(180deg,#38BDF8,#2563EB);transform-origin:bottom;animation:haGrow .9s cubic-bezier(.22,.61,.36,1) both}
+@keyframes haGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.ha-chart-line{position:absolute;top:.2rem;inset-inline-end:.4rem;color:#7DD3FC;animation:floaty 3.2s ease-in-out infinite}
+.ha-dash-note{margin:.7rem 0 0;font-size:.78rem;color:#9fb0c9}
+.ha-float{position:absolute;z-index:3;width:15.5rem;background:rgba(11,18,38,.88);border:1px solid rgba(56,189,248,.45);border-radius:1.1rem;padding:.85rem 1rem;box-shadow:0 1.2rem 2.6rem rgba(0,0,0,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-align:start}
+.ha-match{top:4.2rem;inset-inline-start:1%;animation:haFloatA 5.5s ease-in-out infinite}
+.ha-notifs{top:12.5rem;inset-inline-end:1%;display:grid;gap:.55rem;animation:haFloatB 6.5s ease-in-out infinite}
+@keyframes haFloatA{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-.8rem) rotate(.6deg)}}
+@keyframes haFloatB{0%,100%{transform:translateY(0) rotate(1deg)}50%{transform:translateY(.8rem) rotate(-.6deg)}}
+.ha-float-title{display:flex;align-items:center;gap:.45rem;margin:0;font-weight:800;color:#fff;font-size:.9rem}
+.ha-float-title .ha-demo{margin-inline-start:auto}
+.ha-float-body{margin:.5rem 0 0;color:#e2e8f0;font-size:.86rem;line-height:1.45}
+.ha-float-meta{display:flex;align-items:center;gap:.35rem;margin:.55rem 0 0;color:#7DD3FC;font-size:.78rem;font-weight:700}
+.ha-notifs p{display:flex;align-items:center;gap:.5rem;margin:0;color:#e2e8f0;font-size:.83rem;font-weight:700;background:rgba(37,99,235,.14);border:1px solid rgba(56,189,248,.3);border-radius:.7rem;padding:.5rem .65rem}
+.ha-notifs svg{color:#38BDF8;flex-shrink:0}
+.ha-phone{position:absolute;z-index:3;bottom:5.2rem;inset-inline-start:2%;width:9.5rem;background:linear-gradient(170deg,#0B1226,#05070D);border:1px solid rgba(56,189,248,.55);border-radius:1.6rem;padding:.95rem .85rem;box-shadow:0 1.4rem 3rem rgba(0,0,0,.55);animation:haFloatB 7s ease-in-out infinite;text-align:start}
+.ha-phone-title{margin:0;font-weight:800;color:#fff;font-size:.85rem}
+.ha-phone ol{list-style:none;margin:.7rem 0 0;padding:0;display:grid;gap:.45rem}
+.ha-phone li{font-size:.76rem;font-weight:700;color:#9fb0c9;border-inline-start:2px solid rgba(148,163,184,.35);padding-inline-start:.55rem}
+.ha-phone li.done{color:#c3cfe2;border-color:#2563EB}
+.ha-phone li.live{color:#7DD3FC;border-color:#38BDF8}
+.ha-phone-note{margin:.7rem 0 0;font-size:.7rem;color:#9fb0c9}
+.ha-prompt{position:relative;z-index:2;display:flex;align-items:center;gap:.7rem;width:min(40rem,94vw);margin-top:1.4rem;background:rgba(11,18,38,.9);border:1px solid rgba(56,189,248,.5);border-radius:999px;padding:.85rem 1.2rem;color:#e2e8f0;font-weight:700;font-size:.92rem;text-align:start;box-shadow:0 0 2rem rgba(37,99,235,.25);transition:border-color .2s,transform .2s}
+.ha-prompt:hover{border-color:#38BDF8;transform:translateY(-2px);color:#fff}
+.ha-prompt svg{color:#38BDF8;flex-shrink:0}
+.ha-prompt-go{margin-inline-start:auto;color:#38BDF8;font-size:1.1rem}
+[dir="rtl"] .ha-prompt-go{transform:scaleX(-1)}
+.ha-cities{width:100%;margin-top:2rem;overflow:hidden;mask-image:linear-gradient(90deg,transparent,black 12%,black 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,black 12%,black 88%,transparent)}
+.ha-cities-track{display:flex;width:max-content;animation:haCities 30s linear infinite}
+.ha-cities-row{display:flex;gap:2.6rem;padding-inline-end:2.6rem;font-weight:800;font-size:1.05rem;color:rgba(226,232,240,.75);white-space:nowrap}
+.ha-cities-row i{font-style:normal;color:#38BDF8;margin-inline-start:2.6rem}
+@keyframes haCities{to{transform:translateX(-50%)}}
+[dir="rtl"] .ha-cities-track{animation-direction:reverse}
+@media (max-width:1100px){.ha-match{inset-inline-start:0}.ha-notifs{inset-inline-end:0}.ha-phone{display:none}.ha-orbit{display:none}}
+@media (max-width:767px){
+  .ha-stage{padding-top:1.6rem;margin-top:2rem}
+  .ha-float{position:relative;inset:auto;width:min(24rem,94vw);margin-top:1rem}
+  .ha-beam{display:none}
+  .ha-chart{height:6rem}
+  .ha-prompt{border-radius:1.2rem;font-size:.86rem}
+}
+@media (prefers-reduced-motion:reduce){.ha-dash,.ha-bar,.ha-orb,.ha-beam,.ha-orbit,.ha-orbit-item,.ha-match,.ha-notifs,.ha-phone,.ha-cities-track,.ha-chart-line{animation:none!important;opacity:1!important;transform:none!important}}

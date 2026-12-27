@@ -8,6 +8,7 @@ import type { LucideIcon } from "lucide-react";
 import { WordReveal, Reveal } from "@/components/cinematic";
 import { MarketplaceWheel, type WheelCard } from "@/components/wheel";
 import SalesMachine from "@/components/sales-machine";
+import HeroAnimated from "@/components/hero-animated";
 import {
   ArrowRight, BadgeCheck, Building2, Calculator, Check, FileText, MapPin,
   Scale, ShieldCheck, Target, TrendingUp, UserRound, Users, Wallet, KanbanSquare, Award, BookOpen,
@@ -190,9 +191,7 @@ export default function Home() {
               </div>
             ))}
           </dl>
-          <p className="container-x text-center text-sm font-bold text-slate-400 mt-6" aria-label="Villes couvertes">
-            Partout au Maroc — {MOROCCAN_CITIES.slice(0, 8).join(" · ")}
-          </p>
+          <HeroAnimated cities={MOROCCAN_CITIES.slice(0, 10)} />
         </div>
       </section>
 
