@@ -73,3 +73,16 @@ single ember" (adaptation only; no Brex logo, assets or fonts copied).
   `btn-o-dark`, `surface-dark`) now render light outside navy frames.
 - Preserved: Link-S logo, demo labelling, 10 % = 7 % + 3 %, footer
   minimal, FR/EN/AR RTL, passkeys/auth, tap targets ≥ 44px, AA contrast.
+
+## Dashboard V22 (2026-12-27)
+Video-frame adaptation for entreprise / commercial / admin dashboards:
+slim icon rail (76px desktop, horizontal scroll mobile, labels + count
+badges, 56px targets), glass cards (blur 14px, blue hairline, black+blue
+only `#05070D`/`#2563EB`/`#38BDF8`), hero banner with real counts, stats,
+calendar with real deadlines (confirmation 7d / payment 15d / return /
+prospect relances), notifications, members/team, focus donut + impact bars.
+All figures from account/admin data; demo accounts/members labelled « démo »,
+real accounts labelled « Données réelles ». lucide-react icons (already in
+repo), CSS motion only — no framer-motion, no new dependency. Components:
+`components/dashboard-v22.tsx`, styles scoped `.v22*` in
+`components/dashboard.css`. Admin defaults dark, light toggle kept.

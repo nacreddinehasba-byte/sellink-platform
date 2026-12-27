@@ -10,7 +10,8 @@ import { profileCompletion, profileMissing, SECTORS, MOROCCAN_CITIES } from "@/l
 import { ProspectKanban } from "@/components/prospects";
 import { repTrust, companyTrust } from "@/lib/trust";
 import "@/components/dashboard.css";
-import { Bell, PlusCircle, Briefcase, Users, Search, TrendingUp, Wallet, MessageSquare, Download, Copy, Eye, CheckCircle2, Circle, ArrowRight, FileText, ShieldCheck } from "lucide-react";
+import { Bell, PlusCircle, Briefcase, Users, Search, TrendingUp, Wallet, MessageSquare, Download, Copy, Eye, CheckCircle2, Circle, ArrowRight, FileText, ShieldCheck, LayoutDashboard, Compass, Settings, LifeBuoy, PackageCheck } from "lucide-react";
+import { V22Hero, V22Calendar, V22Members, V22Notifications, V22FocusImpact } from "@/components/dashboard-v22";
 
 const TEMPLATES = [
   { name: "Vente terrain", mode: "Terrain" as const, title: "Vendre [produit] aux boutiques — [ville]", description: "Mission de prospection terrain : présenter le produit, ouvrir des points de vente et assurer le suivi. Commission après vente confirmée (commission partagée).", hint: "Idéal pour distribution et retail." },
@@ -160,39 +161,72 @@ export default function Page() {
     ...db.sales.map(s => [s.missionTitle, s.repName, s.clientRef, String(s.amount), s.status, s.paymentStatus, String(s.commissionTotal), String(s.repShare), String(s.platformShare)]),
   ]);
 
-  const navItems: [string, string][] = [
-    ["#apercu", "Aperçu"], ["#notifications", "Notifications"],
-    ...(isCompany ? [["#publier", "Publier une mission"], ["#mes-missions", "Mes missions"], ["#candidatures", "Candidatures reçues"], ["/agents", "Trouver le bon agent"]] as [string, string][] : [["#candidatures", "Mes candidatures"], ["#prospects", "Pipeline prospects"], ["#vente", "Déclarer une vente"], ["/missions", "Découvrir des missions"]] as [string, string][]),
-    ["#ventes", "Ventes"], ["#paiements", "Paiements"], ["/messages", "Messages"], ["/parametres", "Profil et paramètres"],
-    ...(db.admin ? [["/admin", "Administration"]] as [string, string][] : []),
+  /* --- Dashboard V22 : données réelles du compte (démo étiquetée) --- */
+  const navItems = [
+    { href: "#apercu", label: "Aperçu", icon: LayoutDashboard },
+    { href: "#notifications", label: "Alertes", icon: Bell, count: db.notifications.filter(n => !n.read).length },
+    ...(isCompany
+      ? [{ href: "#publier", label: "Publier", icon: PlusCircle },
+         { href: "#mes-missions", label: "Missions", icon: Briefcase },
+         { href: "#candidatures", label: "Candidats", icon: Users, count: pendingApps },
+         { href: "/agents", label: "Agents", icon: Compass }]
+      : [{ href: "#candidatures", label: "Candidatures", icon: Briefcase },
+         { href: "#prospects", label: "Prospects", icon: TrendingUp },
+         { href: "#vente", label: "Vente", icon: PlusCircle },
+         { href: "/missions", label: "Missions", icon: Compass }]),
+    { href: "#ventes", label: "Ventes", icon: PackageCheck },
+    { href: "#paiements", label: "Paiements", icon: Wallet },
+    { href: "/messages", label: "Messages", icon: MessageSquare, count: unread },
+    { href: "/parametres", label: "Profil", icon: Settings },
+    { href: "/aide-technique", label: "Aide", icon: LifeBuoy },
+    ...(db.admin ? [{ href: "/admin", label: "Admin", icon: ShieldCheck }] : []),
   ];
+  const teamMembers = (isCompany
+    ? [...new Map(received.map(a => [a.repId, a])).values()].map(a => {
+        const u = db.users.find(x => x.id === a.repId);
+        return { id: a.repId, name: a.repName, demo: u?.demo, href: u ? `/agents/${u.id}` : undefined,
+          sub: `${a.status === "acceptée" ? "Agent sélectionné" : "Candidature " + a.status}${u ? ` · ${u.city} · ${u.sector}` : ""}` };
+      })
+    : [...new Map(accepted.map(a => [a.missionId, a])).values()].map(a => {
+        const m = db.missions.find(x => x.id === a.missionId);
+        const u = m ? db.users.find(x => x.id === m.companyId) : undefined;
+        return { id: a.missionId, name: m?.companyName ?? "Entreprise", demo: u?.demo ?? m?.demo,
+          href: m ? `/missions/${m.id}` : undefined, sub: `Mission acceptée · ${m?.city ?? ""} · ${m?.sector ?? ""}` };
+      })
+  ).slice(0, 6);
+  const calendarEvents = [
+    ...db.sales.flatMap(x => [
+      ...(x.confirmDeadline && x.status === "déclarée" ? [{ date: x.confirmDeadline, label: `Confirmer : ${x.missionTitle}` }] : []),
+      ...(x.transferDeadline && x.status === "confirmée" && x.paymentStatus === "à payer" ? [{ date: x.transferDeadline, label: `Paiement dû : ${x.missionTitle}` }] : []),
+      ...(x.returnDeadline && x.status === "confirmée" && !x.returnedAt ? [{ date: x.returnDeadline, label: `Fin retour client : ${x.missionTitle}` }] : []),
+    ]),
+    ...(!isCompany ? (db.prospects ?? []).filter(x => x.relanceAt).map(x => ({ date: x.relanceAt as string, label: `Relance prospect : ${x.name}` })) : []),
+  ];
+  const focusPct = Math.round((checklist.filter(([, done]) => done).length / checklist.length) * 100);
+  const impact = isCompany
+    ? [{ label: "Missions", value: myMissions.length }, { label: "Candidatures", value: received.length },
+       { label: "Ventes conf.", value: confirmed.length }, { label: "Payées", value: payDone.length }]
+    : [{ label: "Candidatures", value: mine.length }, { label: "Acceptées", value: accepted.length },
+       { label: "Ventes conf.", value: confirmed.length }, { label: "Payées", value: payDone.length }];
 
   return (
-    <div className="db-shell"><div className="container-x py-8 lg:py-10 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)] gap-7 items-start">
+    <div className="db-shell v22"><div className="container-x py-6 lg:py-8 v22-layout">
       <Toast msg={ok || err} kind={err ? "err" : "ok"} />
-      {/* Sidebar */}
-      <aside className="card p-3 sm:p-4 lg:sticky lg:top-24 min-w-0 max-w-full" aria-label="Sections du tableau de bord">
-        <div className="hidden lg:flex items-center gap-3 px-1">
-          <Avatar name={me.name} size={42} />
-          <div className="min-w-0"><p className="font-extrabold truncate">{me.name.split("—")[0].trim()}</p><p className="text-xs text-slate-500">{isCompany ? "Espace entreprise" : "Espace agent"}</p></div>
-        </div>
-        <nav className="flex lg:flex-col gap-1 lg:mt-4 -mx-1 px-1 text-sm font-semibold overflow-x-auto no-scrollbar scroll-row">
-          {navItems.map(([h, label]) => (
-            <Link key={h + label} href={h} className="px-3.5 py-2.5 rounded-xl hover:bg-blue-50 hover:text-[#38BDF8] whitespace-nowrap transition flex items-center gap-2">
-              {label}
-              {label === "Notifications" && unread > 0 && <span className="badge badge-red ms-auto">{unread}</span>}
-              {label === "Candidatures reçues" && pendingApps > 0 && <span className="badge badge-amber ms-auto">{pendingApps}</span>}
+      {/* Sidebar V22 : rail d'icônes fin */}
+      <aside className="v22-rail" aria-label="Sections du tableau de bord">
+        <span className="v22-rail-avatar"><Avatar name={me.name} size={44} /></span>
+        <nav className="contents" aria-label="Navigation du tableau de bord">
+          {navItems.map(({ href, label, icon: Icon, count }) => (
+            <Link key={href + label} href={href} className="v22-rail-link" aria-label={label} title={label}>
+              <Icon size={20} aria-hidden="true" />
+              <span>{label}</span>
+              {!!count && <span className="v22-rail-count" aria-label={`${count} en attente`}>{count}</span>}
             </Link>
           ))}
         </nav>
-        <div className="hidden lg:block border-t border-slate-100 mt-4 pt-4 px-1">
-          <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Aide</p>
-          <Link href="/faq" className="block text-sm font-semibold text-slate-600 hover:text-[#38BDF8] mt-2">FAQ & règles</Link>
-          <Link href="/contact" className="block text-sm font-semibold text-slate-600 hover:text-[#38BDF8] mt-1.5">Contacter Sellink</Link>
-        </div>
       </aside>
 
-      <div id="apercu" className="min-w-0">
+      <div id="apercu" className="v22-main scroll-mt-24">
         {/* En-tête */}
         <div className="flex flex-wrap items-center gap-4">
           <div className="min-w-0">
@@ -204,6 +238,19 @@ export default function Page() {
             <button onClick={exportSales} className="btn btn-o !py-2 text-sm"><Download size={15} /> Ventes CSV</button>
           </div>
         </div>
+
+        <V22Hero
+          eyebrow={isCompany ? "Espace entreprise · Dashboard V22" : "Espace commercial · Dashboard V22"}
+          badge={me.demo ? "Compte démo" : "Données réelles"}
+          title={isCompany ? "Vos missions, vos agents, vos ventes — en un coup d'œil." : "Vos missions, vos ventes, vos commissions — en clair."}
+          subtitle={isCompany
+            ? `${myMissions.length} mission(s) publiée(s) · ${pendingApps} candidature(s) en attente · ${confirmed.length} vente(s) confirmée(s). Commission seulement après vente confirmée.`
+            : `${mine.length} candidature(s) · ${accepted.length} acceptée(s) · ${confirmed.length} vente(s) confirmée(s). Vous êtes payé après confirmation de la vente.`}
+          ctaLabel={isCompany ? "Publier une mission" : accepted.length ? "Déclarer une vente" : "Découvrir des missions"}
+          ctaHref={isCompany ? "#publier" : accepted.length ? "#vente" : "/missions"}
+          secondaryLabel={isCompany ? "Trouver le bon agent" : "Simulateur de revenu"}
+          secondaryHref={isCompany ? "/agents" : "/simulateur"}
+        />
 
         <div className="card p-5 mt-5 max-w-xl">
           <div className="flex justify-between text-sm font-bold"><span>{tr("dash.profileComplete")}</span><span className="text-[#38BDF8]">{profileCompletion(me)}%</span></div>
@@ -254,13 +301,32 @@ export default function Page() {
             { icon: Eye, label: "Vues des missions", value: String(isCompany ? totalViews : db.missions.filter(m => db.savedMissions.includes(m.id)).length), sub: isCompany ? "Sur vos missions" : "Missions sauvegardées", tint: "bg-violet-50 text-violet-600" },
             { icon: Wallet, label: isCompany ? "Commissions dues" : "Commissions gagnées ", value: fmtMAD(confirmed.reduce((s, x) => s + (isCompany ? x.commissionTotal : x.repShare), 0)), sub: `${confirmed.length} vente(s) confirmée(s)`, tint: "bg-amber-50 text-amber-600" },
           ].map(({ icon: Icon, label, value, sub, tint }) => (
-            <div key={label} className="card card-hover p-5">
+            <div key={label} className="card card-hover v22-stat p-5">
               <span className={`w-10 h-10 rounded-2xl grid place-items-center ${tint}`}><Icon size={19} /></span>
               <p className="text-sm text-slate-500 font-semibold mt-3">{label}</p>
               <p className="text-2xl font-extrabold mt-1 truncate">{value}</p>
               <p className="text-xs text-slate-500 font-semibold mt-0.5">{sub}</p>
             </div>
           ))}
+        </div>
+
+        {/* V22 : calendrier · notifications · équipe · focus/impact */}
+        <div className="v22-grid">
+          <V22Calendar title="Calendrier & échéances" events={calendarEvents}
+            note="Aucune échéance à venir. Les délais de confirmation (7 jours), de paiement (15 jours) et de retour client apparaîtront ici." />
+          <div id="notifications" className="scroll-mt-24 min-w-0">
+            <V22Notifications title={tr("dash.notifications")}
+              items={db.notifications.map(n => ({ id: n.id, text: n.text, link: n.link, read: n.read, at: n.at }))}
+              empty={tr("dash.noNotifications")}
+              action={db.notifications.some(n => !n.read)
+                ? <button className="btn btn-o !py-2 text-sm" onClick={() => run("markNotificationsRead")}>{tr("dash.markAllRead")}</button>
+                : undefined} />
+          </div>
+          <V22Members title={isCompany ? "Équipe & candidats" : "Entreprises partenaires"} members={teamMembers}
+            empty={isCompany ? "Aucun candidat pour le moment. Publiez une mission ou invitez des agents." : "Aucune mission acceptée pour le moment. Postulez pour rejoindre une équipe de vente."}
+            ctaLabel={isCompany ? "Trouver le bon agent" : "Voir les missions"} ctaHref={isCompany ? "/agents" : "/missions"} />
+          <V22FocusImpact focusPct={focusPct} focusLabel="Parcours Sellink complété" impact={impact}
+            note={me.demo ? "Compte démo : ces chiffres illustrent le tableau de bord, ils ne sont pas de vraies ventes." : "Chiffres calculés depuis vos données réelles : missions, candidatures, ventes confirmées et paiements reçus."} />
         </div>
 
         {/* Analytics entreprise */}
@@ -303,18 +369,6 @@ export default function Page() {
             </div>
           </section>
         )}
-
-        {/* Notifications */}
-        <section id="notifications" className="card p-6 mt-8">
-          <div className="flex justify-between items-center gap-3 flex-wrap">
-            <h2 className="font-extrabold text-xl flex items-center gap-2"><Bell size={19} className="text-[#38BDF8]" />{tr("dash.notifications")}</h2>
-            {db.notifications.some(n => !n.read) && <button className="btn btn-o !py-2 text-sm" onClick={() => run("markNotificationsRead")}>{tr("dash.markAllRead")}</button>}
-          </div>
-          <div className="space-y-2 mt-4">
-            {db.notifications.slice(0, 10).map(n => <Link key={n.id} href={n.link} className={`block rounded-2xl px-4 py-3 text-sm transition hover:shadow-sm ${n.read ? "bg-slate-50 text-slate-600" : "bg-blue-50 font-bold text-slate-800 border border-blue-100"}`}>{n.text}</Link>)}
-            {db.notifications.length === 0 && <p className="text-slate-500 text-sm">{tr("dash.noNotifications")}</p>}
-          </div>
-        </section>
 
         {!isCompany && <ProspectKanban prospects={db.prospects ?? []} act={act} />}
         {/* Publier (entreprise) */}
