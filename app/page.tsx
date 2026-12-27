@@ -7,6 +7,7 @@ import { commission } from "@/lib/commission";
 import type { LucideIcon } from "lucide-react";
 import { WordReveal, Reveal } from "@/components/cinematic";
 import { MarketplaceWheel, type WheelCard } from "@/components/wheel";
+import SalesMachine from "@/components/sales-machine";
 import {
   ArrowRight, BadgeCheck, Building2, Calculator, Check, FileText, MapPin,
   Scale, ShieldCheck, Target, TrendingUp, UserRound, Users, Wallet, KanbanSquare, Award, BookOpen,
@@ -67,7 +68,7 @@ const T = {
 
 const VALUE: [LucideIcon, string, string][] = [
   [Wallet, "Zéro coût fixe", "Pas de salaire, pas de poste à ouvrir. L'inscription et la publication de missions sont gratuites, pour les entreprises comme pour les commerciaux."],
-  [Target, "Payez au résultat", "La commission de 10 % n'existe qu'après une vente confirmée avec preuve : 7 % pour le commercial, 3 % pour Sellink. Pas de vente, pas de commission."],
+  [Target, "Payez au résultat", "La commission n'existe qu'après une vente confirmée avec preuve : partagée entre le commercial et Sellink. Pas de vente, pas de commission."],
   [MapPin, "Un réseau par ville et secteur", "Des commerciaux indépendants partout au Maroc, filtrés par ville, secteur et mode de travail : terrain, à distance ou hybride."],
 ];
 
@@ -75,7 +76,7 @@ const STEPS = [
   ["01", "L'entreprise publie une mission", "Produit ou service, ville, client cible et conditions de commission. Publication gratuite."],
   ["02", "Les commerciaux postulent", "Ils filtrent par ville et secteur, lisent les conditions, puis postulent. L'entreprise choisit."],
   ["03", "La vente est réalisée", "Le commercial vend, puis déclare la vente avec une preuve : facture, bon de commande ou paiement."],
-  ["04", "Vente confirmée, commission calculée", "L'entreprise confirme sous 7 jours. 7 % pour le commercial, 3 % pour Sellink, virement sous 15 jours."],
+  ["04", "Vente confirmée, commission calculée", "L'entreprise confirme sous 7 jours. Commission partagée entre le commercial et Sellink, virement sous 15 jours."],
 ];
 
 const TRUST: [LucideIcon, string, string][] = [
@@ -88,8 +89,8 @@ const TRUST: [LucideIcon, string, string][] = [
 const TOOLS: [LucideIcon, string, string, string][] = [
   [KanbanSquare, "Pipeline prospects + anti-doublon", "Kanban Nouveau → Gagné, dates de relance, et alerte si un autre commercial suit déjà votre prospect (contact hashé, identité jamais révélée).", "/dashboard#prospects"],
   [Award, "Certificat vérifiable", "Vos ventes confirmées, taux de confirmation et délai de paiement réels, sur un lien public avec code de vérification. Nouveau = « nouveau », aucun score inventé.", "/agents"],
-  [Calculator, "Simulateur revenu / coût", "Commercial : vos 7 %. Entreprise : 10 % après vente contre le coût fixe d'un recrutement, hypothèses étiquetées.", "/simulateur"],
-  [BookOpen, "Guides Maroc", "Statut d'agent indépendant, commission 7 % + 3 %, vente en paiement à la livraison (COD) : les règles, sans zones grises.", "/guides"],
+  [Calculator, "Simulateur revenu / coût", "Commercial : votre part par vente. Entreprise : commission après vente contre le coût fixe d'un recrutement, hypothèses étiquetées.", "/simulateur"],
+  [BookOpen, "Guides Maroc", "Statut d'agent indépendant, commission partagée, vente en paiement à la livraison (COD) : les règles, sans zones grises.", "/guides"],
 ];
 
 const PRESETS = [5000, 10000, 25000, 50000];
@@ -100,7 +101,7 @@ export default function Home() {
   const t = T[loc];
   const [amount, setAmount] = useState(10000);
   const a = Math.max(0, Math.round(amount) || 0);
-  // Same commission logic as /paiement: rounded 7% rep + 3% Sellink.
+  // Same commission logic as /paiement (see lib/commission).
   const { rep: repShare, platform: platformShare } = commission(a);
 
   const published = (db?.missions ?? []).filter(m => (m.status ?? "publiée") === "publiée");
@@ -120,7 +121,7 @@ export default function Home() {
       meta: m.sector, city: m.city, demo: m.demo, accent: m.commission });
     const ag = wheelAgents[i];
     if (ag) wheelCards.push({ id: "a" + ag.id, href: `/agents/${ag.id}`, kind: "agent", title: ag.name,
-      meta: ag.sector, city: ag.city, demo: ag.demo, accent: "7 % / vente confirmée" });
+      meta: ag.sector, city: ag.city, demo: ag.demo, accent: "Commission / vente confirmée" });
   });
 
   return (
@@ -236,6 +237,13 @@ export default function Home() {
         </Reveal>
       </section>
 
+      {/* ============ D2 · LA MACHINE À VENTES (créatif interactif) ============ */}
+      <section className="container-x section-pad" aria-labelledby="machine-h">
+        <SectionHead dark eyebrow="En mouvement" title="La machine à ventes"
+          sub="Tirez le levier : une mission entre, une vente confirmée sort, la commission se partage. Simulation illustrative, montants en dirhams." />
+        <div className="mt-9"><SalesMachine /></div>
+      </section>
+
       {/* ============ B · VALUE ============ */}
       <section className="container-x section-pad" aria-labelledby="value-h">
         <SectionHead dark eyebrow="La proposition" title={t.value} sub="Un modèle basé sur la performance, pensé pour les entreprises qui veulent vendre plus sans alourdir leur structure — et pour les commerciaux qui veulent plus d'opportunités." />
@@ -280,8 +288,8 @@ export default function Home() {
               <p className="text-xs text-slate-400 font-semibold mt-1">à l'inscription et à la publication</p>
             </div>
             <div className="card-dark p-5 text-center">
-              <p className="font-extrabold text-3xl text-[#A3E635]">10 %</p>
-              <p className="text-xs text-slate-400 font-semibold mt-1">seulement après vente confirmée</p>
+              <p className="font-extrabold text-3xl text-[#A3E635]">Après vente</p>
+              <p className="text-xs text-slate-400 font-semibold mt-1">commission seulement si vente confirmée</p>
             </div>
           </div>
         </article>
@@ -301,7 +309,7 @@ export default function Home() {
                 "Plusieurs entreprises, plusieurs secteurs",
                 "Un profil professionnel qui vous représente",
                 "Ventes déclarées avec preuve, suivi sur la plateforme",
-                "7 % sur chaque vente confirmée éligible",
+                "Votre part sur chaque vente confirmée éligible",
               ].map(x => <li key={x} className="flex gap-2.5"><Check className="text-emerald-400 shrink-0 mt-0.5" size={18} />{x}</li>)}
             </ul>
             <div className="flex flex-wrap gap-3 mt-8">
@@ -311,8 +319,8 @@ export default function Home() {
           </div>
           <div className="relative grid grid-cols-2 lg:grid-cols-1 gap-3">
             <div className="card-dark p-5 text-center">
-              <p className="font-extrabold text-3xl text-emerald-400">7 %</p>
-              <p className="text-xs text-slate-400 font-semibold mt-1">pour vous, par vente confirmée</p>
+              <p className="font-extrabold text-3xl text-emerald-400">Votre part</p>
+              <p className="text-xs text-slate-400 font-semibold mt-1">par vente confirmée, en MAD</p>
             </div>
             <div className="card-dark p-5 text-center">
               <p className="font-extrabold text-3xl text-white">15 jours</p>
@@ -358,15 +366,15 @@ export default function Home() {
                   <dd className="font-extrabold text-lg text-white">{fmtMAD(a)}</dd>
                 </div>
                 <div className="flex justify-between items-center">
-                  <dt className="font-semibold text-slate-300">Commercial (7 %)</dt>
+                  <dt className="font-semibold text-slate-300">Part du commercial</dt>
                   <dd className="font-extrabold text-lg text-[#A3E635]">{fmtMAD(repShare)}</dd>
                 </div>
                 <div className="flex justify-between items-center">
-                  <dt className="font-semibold text-slate-300">Sellink (3 %)</dt>
+                  <dt className="font-semibold text-slate-300">Part Sellink</dt>
                   <dd className="font-extrabold text-lg text-[#BEF264]">{fmtMAD(platformShare)}</dd>
                 </div>
                 <div className="flex justify-between items-center border-t border-white/10 pt-3.5">
-                  <dt className="font-bold text-white">Commission totale (10 %)</dt>
+                  <dt className="font-bold text-white">Commission totale</dt>
                   <dd className="font-extrabold text-lg text-white">{fmtMAD(repShare + platformShare)}</dd>
                 </div>
               </dl>
@@ -375,8 +383,8 @@ export default function Home() {
                 <div className="bg-[#475569]" style={{ width: "30%" }} />
               </div>
               <div className="flex justify-between text-xs font-bold mt-2">
-                <span className="text-[#BEF264]">Commercial 7 %</span>
-                <span className="text-[#BEF264]">Sellink 3 %</span>
+                <span className="text-[#BEF264]">Commercial</span>
+                <span className="text-[#BEF264]">Sellink</span>
               </div>
               <p className="flex items-center gap-2 text-xs font-bold text-slate-400 mt-5">
                 <TrendingUp size={14} className="text-emerald-400" aria-hidden="true" />
@@ -454,8 +462,8 @@ export default function Home() {
             <h2 id="final-h" className="text-[length:var(--text-title)] font-extrabold text-white leading-tight max-w-2xl">{t.final}</h2>
             <p className="mt-3 text-slate-300 max-w-xl">{t.finalSub}</p>
             <p className="flex flex-wrap gap-2 mt-5" aria-hidden="true">
-              <span className="float-chip badge badge-accent-dark">7 % commercial</span>
-              <span className="float-chip float-chip-d badge badge-accent-dark">3 % Sellink</span>
+              <span className="float-chip badge badge-accent-dark">Commission partagée</span>
+              <span className="float-chip float-chip-d badge badge-accent-dark">Après vente confirmée</span>
               <span className="float-chip badge badge-green">15 jours virement</span>
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-9">

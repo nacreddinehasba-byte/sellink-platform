@@ -10,7 +10,7 @@ import { Search, SlidersHorizontal, X, MapPin, RotateCcw, Sparkles, ArrowRight, 
 
 const PER = 9;
 const MODES: [string, "list.modeTerrain" | "list.modeRemote" | "list.modeHybrid"][] = [["Terrain", "list.modeTerrain"], ["À distance", "list.modeRemote"], ["Hybride", "list.modeHybrid"]]; // valeur DB inchangée, libellé traduit
-/** Taux lu dans le texte de commission publié (ex. « 10% après vente » → 10). */
+/** Taux lu dans le texte de commission publié (ex. « la commission après vente » → 10). */
 const rateOf = (commission: string) => {
   const m = commission.replace(",", ".").match(/(\d+(?:\.\d+)?)\s*%/);
   return m ? Number(m[1]) : 0;
@@ -143,10 +143,10 @@ export default function Page() {
         <header>
           <p className="mk-eyebrow">{tr("list.missionsEyebrow")}</p>
           <h1 className="mk-title">{tr("list.missionsTitle")}</h1>
-          <p className="mk-subtitle">{tr("list.missionsSubtitle")} <b>7 %</b></p>
+          <p className="mk-subtitle">{tr("list.missionsSubtitle")}</p>
           <div className="mk-hero-stats">
             <span className="mk-stat"><span className="mk-dot" /><b>{db ? all.length : "…"}</b> {tr("list.resultsMissions")}</span>
-            <span className="mk-stat"><b>10 %</b> {tr("list.afterConfirmed")} · <b>7 %</b> {tr("list.agentShare")} · <b>3 %</b> Sellink</span>
+            <span className="mk-stat"><b>Commission</b> {tr("list.afterConfirmed")} · <b>partagée</b> {tr("list.agentShare")}</span>
             <span className="mk-stat">{tr("list.freeSignup")}</span>
           </div>
         </header>

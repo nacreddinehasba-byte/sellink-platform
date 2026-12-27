@@ -27,7 +27,7 @@ export default async function Image() {
             <div>Recrutez zéro.</div>
           </div>
           <div style={{ display: "flex", marginTop: 22, fontSize: 28, lineHeight: 1.4, color: "#CBD5E1", maxWidth: 940 }}>
-            Inscription et publication gratuites. 10 % de commission seulement après une vente confirmée — 7 % au commercial, 3 % à Sellink.
+            Inscription et publication gratuites. commission seulement après une vente confirmée  au commercial, une part à Sellink.
           </div>
         </div>
 

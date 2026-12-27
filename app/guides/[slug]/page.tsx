@@ -33,7 +33,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </section>
         ))}
         <div className="card p-6 mt-10 flex flex-wrap items-center gap-4 !bg-[#0B2E2A] !border-[#0B2E2A] text-white">
-          <p className="font-bold flex-1 min-w-56">10 % après vente confirmée : 7 % pour le commercial, 3 % pour Sellink.</p>
+          <p className="font-bold flex-1 min-w-56">commission après vente confirmée : partagée entre le commercial et Sellink.</p>
           <Link href="/inscription" className="btn btn-p !py-2.5 text-sm">Inscription gratuite <ArrowRight size={14} /></Link>
         </div>
         <nav aria-label="Autres guides" className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">

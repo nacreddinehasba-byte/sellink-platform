@@ -1,4 +1,4 @@
-// Guides FR Sellink — contenu éditorial, règles Sellink exactes (10 % = 7 + 3).
+// Guides FR Sellink — contenu éditorial, règles Sellink exactes (la commission = 7 + 3).
 export interface Guide { slug: string; title: string; description: string; sections: { h: string; p: string[] }[] }
 
 export const GUIDES: Guide[] = [
@@ -8,7 +8,7 @@ export const GUIDES: Guide[] = [
     description: "Auto-entrepreneur, patente ou société : comment vendre en indépendant au Maroc, en toute légalité, sans salaire fixe.",
     sections: [
       { h: "Indépendant, pas salarié", p: [
-        "Sur Sellink, le commercial est un indépendant : il choisit ses missions, organise son temps et est payé à la commission après chaque vente confirmée (7 % du montant). Il n'y a ni salaire fixe, ni lien de subordination, ni exclusivité sauf territoire protégé écrit sur la mission.",
+        "Sur Sellink, le commercial est un indépendant : il choisit ses missions, organise son temps et est payé à la commission après chaque vente confirmée (une part du montant). Il n'y a ni salaire fixe, ni lien de subordination, ni exclusivité sauf territoire protégé écrit sur la mission.",
         "Ce statut convient si vous voulez tester la vente, compléter un revenu ou construire un portefeuille de clients dans votre ville.",
       ]},
       { h: "Les formes d'activité les plus simples", p: [
@@ -23,11 +23,11 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "commission-7-plus-3",
-    title: "Commission 10 % = 7 % commercial + 3 % Sellink, expliquée",
+    title: "Commission = commission partagée, expliquée",
     description: "Qui paie quoi, quand, et ce qui se passe en cas de retour client : les règles d'argent Sellink sans surprise.",
     sections: [
       { h: "Le principe", p: [
-        "L'inscription et la publication de missions sont gratuites. Sellink ne gagne que lorsqu'une vente est confirmée par l'entreprise : 10 % du montant confirmé, dont 7 % pour le commercial et 3 % pour Sellink. La TVA de 20 % s'applique uniquement sur la part Sellink (les 3 %), jamais sur vos 7 %.",
+        "L'inscription et la publication de missions sont gratuites. Sellink ne gagne que lorsqu'une vente est confirmée par l'entreprise : commission sur le montant confirmé, dont une part pour le commercial et une part pour Sellink. La TVA de 20 % s'applique uniquement sur la part Sellink (la part Sellink), jamais sur votre part.",
         "Exemple : vente confirmée de 10 000 MAD → 700 MAD pour le commercial, 300 MAD pour Sellink (+ 60 MAD de TVA sur les 300). Total payé par l'entreprise : 1 060 MAD.",
       ]},
       { h: "Les délais qui protègent les deux côtés", p: [

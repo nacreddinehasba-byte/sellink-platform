@@ -76,7 +76,7 @@ export default function Page() {
         <dl className="grid grid-cols-3 gap-2 sm:gap-3 mt-7 max-w-2xl">
           {[
             { k: "0 MAD", v: tr("pay.stat0") },
-            { k: "10 %", v: tr("pay.stat10") },
+            { k: "Après vente", v: tr("pay.stat10") },
             { k: tr("pay.stat15k"), v: tr("pay.stat15") },
           ].map(x => (
             <div key={x.k} className="db-panel px-3 sm:px-4 py-3 min-w-0">
@@ -137,7 +137,7 @@ export default function Page() {
               </div>
               <div className="flex flex-col gap-0.5 sm:flex-row sm:justify-between text-xs font-bold mt-2">
                 <span className="text-emerald-500">● {tr("pay.repLegend")} — {MAD(rep)}</span>
-                <span>● Sellink 3 % — {MAD(platform)}</span>
+                <span>● Part Sellink — {MAD(platform)}</span>
               </div>
             </div>
             <div className="min-w-0" aria-live="polite">

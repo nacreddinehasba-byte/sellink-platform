@@ -28,12 +28,12 @@ export async function SeoMissions({ citySlug, sectorSlug }: { citySlug: string; 
         </h1>
         <p className="text-slate-600 mt-3 leading-relaxed">
           {missions.length > 0
-            ? `${missions.length} mission(s) ouverte(s) ${sector ? `en ${sector} ` : ""}à ${city}. Inscription gratuite, 7 % pour le commercial après chaque vente confirmée, virement sous 15 jours.`
+            ? `${missions.length} mission(s) ouverte(s) ${sector ? `en ${sector} ` : ""}à ${city}. Inscription gratuite, une part pour le commercial après chaque vente confirmée, virement sous 15 jours.`
             : `Aucune mission ouverte ${sector ? `en ${sector} ` : ""}à ${city} pour le moment. Créez un compte gratuit : vous serez alerté dès qu'une mission de votre ville ou de votre secteur est publiée.`}
         </p>
         <div className="flex flex-wrap gap-2 mt-5">
           <Link href="/inscription?role=rep" className="btn btn-p min-h-11">Créer mon compte commercial</Link>
-          <Link href="/simulateur" className="btn btn-o min-h-11">Simuler mon revenu (7 %)</Link>
+          <Link href="/simulateur" className="btn btn-o min-h-11">Simuler mon revenu </Link>
         </div>
       </header>
 
@@ -48,7 +48,7 @@ export async function SeoMissions({ citySlug, sectorSlug }: { citySlug: string; 
               </div>
               <h2 className="font-extrabold mt-3 leading-snug">{m.title}</h2>
               <p className="text-sm text-slate-600 mt-1.5 leading-relaxed line-clamp-3 flex-1">{m.description}</p>
-              <p className="text-sm font-extrabold text-[#065F46] mt-3">10 % après vente confirmée · 7 % pour vous</p>
+              <p className="text-sm font-extrabold text-[#065F46] mt-3">commission après vente confirmée · votre part</p>
               <p className="text-xs text-slate-500 mt-1">{m.companyName}</p>
               <Link href={`/missions/${m.id}`} className="btn btn-o !py-2.5 text-sm mt-4">Voir la mission</Link>
             </article>
@@ -94,7 +94,7 @@ export async function seoMeta(citySlug: string, sectorSlug?: string) {
   const sector = sectorSlug ? (m?.sector ?? sectorSlug.replace(/-/g, " ")) : null;
   return {
     title: `Missions commerciales à ${city}${sector ? ` — ${sector}` : ""}`,
-    description: `Missions de vente en indépendant à ${city}${sector ? ` dans le secteur ${sector}` : ""} : inscription gratuite, 7 % de commission après vente confirmée sur Sellink.`,
+    description: `Missions de vente en indépendant à ${city}${sector ? ` dans le secteur ${sector}` : ""} : inscription gratuite, votre part de commission après vente confirmée sur Sellink.`,
     alternates: { canonical: `/missions/ville/${citySlug}${sectorSlug ? `/${sectorSlug}` : ""}` },
   };
 }

@@ -13,9 +13,9 @@ import "@/components/dashboard.css";
 import { Bell, PlusCircle, Briefcase, Users, Search, TrendingUp, Wallet, MessageSquare, Download, Copy, Eye, CheckCircle2, Circle, ArrowRight, FileText, ShieldCheck } from "lucide-react";
 
 const TEMPLATES = [
-  { name: "Vente terrain", mode: "Terrain" as const, title: "Vendre [produit] aux boutiques — [ville]", description: "Mission de prospection terrain : présenter le produit, ouvrir des points de vente et assurer le suivi. Commission 10 % après vente confirmée (7 % commercial, 3 % Sellink).", hint: "Idéal pour distribution et retail." },
-  { name: "Prospection B2B", mode: "Hybride" as const, title: "Développer un portefeuille B2B — [secteur]", description: "Identifier et qualifier des prospects B2B, prendre rendez-vous et accompagner la négociation. Commission 10 % après vente confirmée (7 % commercial, 3 % Sellink).", hint: "Idéal pour services aux entreprises." },
-  { name: "Vente à distance", mode: "À distance" as const, title: "Vendre [produit] à distance — [ville]", description: "Vente par téléphone et digital : prospection, présentation, closing et suivi client. Commission 10 % après vente confirmée (7 % commercial, 3 % Sellink).", hint: "Idéal pour e-commerce et télévente." },
+  { name: "Vente terrain", mode: "Terrain" as const, title: "Vendre [produit] aux boutiques — [ville]", description: "Mission de prospection terrain : présenter le produit, ouvrir des points de vente et assurer le suivi. Commission après vente confirmée (commission partagée).", hint: "Idéal pour distribution et retail." },
+  { name: "Prospection B2B", mode: "Hybride" as const, title: "Développer un portefeuille B2B — [secteur]", description: "Identifier et qualifier des prospects B2B, prendre rendez-vous et accompagner la négociation. Commission après vente confirmée (commission partagée).", hint: "Idéal pour services aux entreprises." },
+  { name: "Vente à distance", mode: "À distance" as const, title: "Vendre [produit] à distance — [ville]", description: "Vente par téléphone et digital : prospection, présentation, closing et suivi client. Commission après vente confirmée (commission partagée).", hint: "Idéal pour e-commerce et télévente." },
 ];
 
 /* Suivi visuel d'une vente : Déclarée → Confirmée → Paiement déclaré → Payée.
@@ -152,7 +152,7 @@ export default function Page() {
     ...received.map(a => [db.missions.find(m => m.id === a.missionId)?.title ?? "", a.repName, a.status, a.createdAt.slice(0, 10), a.experience ?? "", a.skills ?? "", a.message]),
   ]);
   const exportSales = () => downloadCSV("sellink-ventes.csv", [
-    ["Mission", "Commercial", "Client", "Montant (MAD)", "Statut", "Paiement", "Commission 10%", "Part commercial 7%", "Part Sellink 3%"],
+    ["Mission", "Commercial", "Client", "Montant (MAD)", "Statut", "Paiement", "Commission", "Part commercial votre part", "Part Sellink la part Sellink"],
     ...db.sales.map(s => [s.missionTitle, s.repName, s.clientRef, String(s.amount), s.status, s.paymentStatus, String(s.commissionTotal), String(s.repShare), String(s.platformShare)]),
   ]);
 
@@ -248,7 +248,7 @@ export default function Page() {
             { icon: Briefcase, label: isCompany ? "Missions publiées" : "Candidatures", value: String(isCompany ? myMissions.length : mine.length), sub: isCompany ? `${myMissions.filter(m => (m.status ?? "publiée") === "publiée").length} active(s)` : `${accepted.length} acceptée(s)`, tint: "bg-blue-50 text-[#A3E635]" },
             { icon: Users, label: isCompany ? "Candidatures reçues" : "Messages non lus", value: String(isCompany ? received.length : unread), sub: isCompany ? `${pendingApps} en attente` : "Ouvrez vos messages", tint: "bg-emerald-50 text-emerald-600" },
             { icon: Eye, label: "Vues des missions", value: String(isCompany ? totalViews : db.missions.filter(m => db.savedMissions.includes(m.id)).length), sub: isCompany ? "Sur vos missions" : "Missions sauvegardées", tint: "bg-violet-50 text-violet-600" },
-            { icon: Wallet, label: isCompany ? "Commissions dues" : "Commissions gagnées (7%)", value: fmtMAD(confirmed.reduce((s, x) => s + (isCompany ? x.commissionTotal : x.repShare), 0)), sub: `${confirmed.length} vente(s) confirmée(s)`, tint: "bg-amber-50 text-amber-600" },
+            { icon: Wallet, label: isCompany ? "Commissions dues" : "Commissions gagnées ", value: fmtMAD(confirmed.reduce((s, x) => s + (isCompany ? x.commissionTotal : x.repShare), 0)), sub: `${confirmed.length} vente(s) confirmée(s)`, tint: "bg-amber-50 text-amber-600" },
           ].map(({ icon: Icon, label, value, sub, tint }) => (
             <div key={label} className="card card-hover p-5">
               <span className={`w-10 h-10 rounded-2xl grid place-items-center ${tint}`}><Icon size={19} /></span>
@@ -339,8 +339,8 @@ export default function Page() {
                     </select></label></div>
                   <div className="sm:col-span-2"><label>Description<textarea required rows={4} className="input mt-1.5" value={f.description} onChange={e => setF({ ...f, description: e.target.value })} placeholder="Produit, client cible, zone, objectifs, conditions…" /></label>
                     <p className="hint">{f.description.length}/3000 caractères. Soyez précis : les agents postulent mieux avec des conditions claires.</p></div>
-                  <div><label>Qui paie la commission de 10% ?<select className="input mt-1.5" value={f.commissionPayer} onChange={e => setF({ ...f, commissionPayer: e.target.value })}>
-                    <option value="entreprise">L'entreprise (10% : 7% commercial + 3% Sellink)</option>
+                  <div><label>Qui paie la commission ?<select className="input mt-1.5" value={f.commissionPayer} onChange={e => setF({ ...f, commissionPayer: e.target.value })}>
+                    <option value="entreprise">L'entreprise (la commission : commission partagée)</option>
                     <option value="partagée">Partagée selon contrat (détail dans la description)</option></select></label></div>
                   <div><label>Mode de travail<select className="input mt-1.5" value={f.mode} onChange={e => setF({ ...f, mode: e.target.value })}><option>Terrain</option><option>À distance</option><option>Hybride</option></select></label></div>
                   <details className="sm:col-span-2 rounded-2xl border border-slate-200 p-4">
@@ -373,7 +373,7 @@ export default function Page() {
                   <div className="card p-4 mt-3">
                     <label htmlFor="sim" className="text-xs font-extrabold uppercase tracking-wide text-slate-500">Simulateur commission</label>
                     <div className="flex items-center gap-2 mt-2"><input id="sim" type="number" min="0" step="100" value={simAmount} onChange={e => setSimAmount(Number(e.target.value))} className="input !py-2 text-sm font-bold" /><span className="text-sm font-bold text-slate-500">MAD</span></div>
-                    <p className="text-sm mt-2.5">Agent 7% : <b className="text-emerald-600">{fmtMAD(commission(simAmount).rep)}</b> · Sellink 3% : <b>{fmtMAD(commission(simAmount).platform)}</b></p>
+                    <p className="text-sm mt-2.5">Agent votre part : <b className="text-emerald-600">{fmtMAD(commission(simAmount).rep)}</b> · Sellink la part Sellink : <b>{fmtMAD(commission(simAmount).platform)}</b></p>
                   </div>
                 </div>
               </div>
@@ -489,7 +489,7 @@ export default function Page() {
             </div> : <div className="mt-4"><Empty text="Aucune recommandation pour le moment. Complétez votre profil (secteur, ville, compétences, langues) ou parcourez toutes les missions." cta="Voir les missions" href="/missions" /></div>}
             <section id="vente" className="card p-6 mt-8">
               <h2 className="font-extrabold text-xl">{tr("dash.declareSale")}</h2>
-              <p className="text-sm text-slate-500 mt-1.5">Après une candidature acceptée. L'entreprise confirme, puis la commission est calculée : 7% pour vous, 3% pour Sellink.</p>
+              <p className="text-sm text-slate-500 mt-1.5">Après une candidature acceptée. L'entreprise confirme, puis la commission est calculée : partagée entre vous et Sellink.</p>
               {accepted.length === 0 ? <p className="text-sm mt-3">Aucune mission acceptée pour le moment.</p> :
                 <form className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4" onSubmit={async e => {
                   e.preventDefault();
@@ -548,7 +548,7 @@ export default function Page() {
                 <Link href={`/facture/${s.id}`} className="underline hover:text-[#A3E635]">Reçu imprimable</Link>
               </p>
               <p className="mt-2.5 text-sm">Vente : <b>{fmtMAD(s.amount)}</b></p>
-              <p className="text-sm">Commission 10% : <b>{fmtMAD(s.commissionTotal)}</b> — commercial 7% : {fmtMAD(s.repShare)} · Sellink 3% : {fmtMAD(s.platformShare)} · Payeur : {s.commissionPayer}</p>
+              <p className="text-sm">Commission : <b>{fmtMAD(s.commissionTotal)}</b> — commercial votre part : {fmtMAD(s.repShare)} · Sellink la part Sellink : {fmtMAD(s.platformShare)} · Payeur : {s.commissionPayer}</p>
               <p className="text-xs font-semibold text-slate-500 mt-1 flex flex-wrap gap-x-3 gap-y-1">
                 {s.status === "déclarée" && s.confirmDeadline && <span>{tr("sale.confirmBy")} {fmtDate(s.confirmDeadline)}</span>}
                 {s.status === "confirmée" && s.transferDeadline && <span>{tr("sale.transferBy")} {fmtDate(s.transferDeadline)}</span>}
@@ -600,7 +600,7 @@ export default function Page() {
             <h2 className="font-extrabold text-xl">{tr("dash.payments")}</h2>
             <Link href="/paiement" className="btn btn-o !py-2 text-xs sm:text-sm">Comment ça marche <ArrowRight size={14} /></Link>
           </div>
-          <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">Règle Sellink : après confirmation de la vente, l'entreprise paie par virement sous <b>15 jours</b> — 7% au commercial, 3% à Sellink. Sellink ne détient pas les fonds. « Payée » seulement après confirmation de réception par le commercial.</p>
+          <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">Règle Sellink : après confirmation de la vente, l'entreprise paie par virement sous <b>15 jours</b>  au commercial, une part à Sellink. Sellink ne détient pas les fonds. « Payée » seulement après confirmation de réception par le commercial.</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
             <div className="card p-5"><p className="text-sm text-slate-500 font-semibold">À payer (confirmées)</p><p className="text-2xl font-extrabold mt-1">{fmtMAD(payDue.reduce((t, x) => t + myShare(x), 0))}</p><p className="text-xs text-slate-500 font-semibold">{payDue.length} vente(s)</p></div>
             <div className="card p-5"><p className="text-sm text-slate-500 font-semibold">Déclaré, en attente de réception</p><p className="text-2xl font-extrabold mt-1">{fmtMAD(payDeclared.reduce((t, x) => t + myShare(x), 0))}</p><p className="text-xs text-slate-500 font-semibold">{payDeclared.length} vente(s)</p></div>
@@ -610,7 +610,7 @@ export default function Page() {
             {db.sales.filter(x => x.status === "confirmée" || x.paymentStatus !== "à payer").map(s => (
               <div key={s.id} className="border border-slate-200 rounded-2xl p-5">
                 <p className="font-bold text-sm">{s.missionTitle} — vente {fmtMAD(s.amount)}</p>
-                <p className="text-sm mt-1.5">Commercial 7% : <b>{fmtMAD(s.repShare)}</b> · Sellink 3% : <b>{fmtMAD(s.platformShare)}</b> · Total 10% : <b>{fmtMAD(s.commissionTotal)}</b></p>
+                <p className="text-sm mt-1.5">Commercial votre part : <b>{fmtMAD(s.repShare)}</b> · Sellink la part Sellink : <b>{fmtMAD(s.platformShare)}</b> · Total : <b>{fmtMAD(s.commissionTotal)}</b></p>
                 <p className="text-sm text-slate-500 mt-1">Statut paiement : <b>{s.paymentStatus}</b>{s.paymentStatus === "à payer" && <> · échéance (confirmation + 15 jours) : <b>{deadline(s)}</b></>}{s.paidAt && <> · reçu le {s.paidAt.slice(0, 10)}</>}</p>
                 <div className="flex gap-2 mt-3 flex-wrap">
                   {isCompany && s.status === "confirmée" && s.paymentStatus === "à payer" && <button className="btn btn-p !py-2 text-sm" onClick={() => run("declarePayment", { id: s.id }, "Paiement déclaré. Le commercial confirme la réception.")}>J'ai payé par virement</button>}

@@ -245,7 +245,7 @@ export function Footer() {
         <div className="col-span-2 lg:col-span-1 min-w-0">
           <p><Logo size={32} wordClass="text-xl" /></p>
           <p className="mt-3 font-bold text-white text-base">Développez vos ventes. Sans recrutement fixe.</p>
-          <p className="mt-2 leading-relaxed max-w-sm">Inscription gratuite · 10 % après vente confirmée.</p>
+          <p className="mt-2 leading-relaxed max-w-sm">Inscription gratuite · commission après vente confirmée.</p>
         </div>
         {groups.map(([title, links]) => (
           <nav key={title} className={col} aria-label={title}><p className={h}>{title}</p>

@@ -95,7 +95,7 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
   case "publishMission":{ if(me.role!=="company") return err("Seules les entreprises publient des missions.",403);
    const missionId=newId();
    d.missions.unshift({id:missionId,companyId:me.id,companyName:me.name,title:a.title,sector:a.sector,city:a.city,description:a.description,
-    commission:"10% après vente confirmée",contract:"Indépendant",commissionPayer:a.commissionPayer,mode:a.mode,status:"publiée",createdAt:now().slice(0,10),views:0,
+    commission:"commission après vente confirmée",contract:"Indépendant",commissionPayer:a.commissionPayer,mode:a.mode,status:"publiée",createdAt:now().slice(0,10),views:0,
     kitText:a.kitText||undefined,kitLinks:a.kitLinks||undefined,kitChecklist:a.kitChecklist||undefined,
     territoryCity:a.territoryCity||undefined,territorySector:a.territorySector||undefined,territoryDays:a.territoryDays||undefined});
    // Alertes matching : commerciaux même ville ou même secteur (plafond 100).
@@ -161,7 +161,7 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    const allowed:Record<string,string[]>={"déclarée":["confirmée","refusée","litige"],"confirmée":["litige"],"refusée":[],"litige":[]};
    if(!allowed[s.status].includes(a.status)) return err(`Transition impossible : vente ${s.status} → ${a.status}.`,409);
    if(a.status==="litige"&&s.paymentStatus!=="à payer") return err("Paiement déjà déclaré : litige impossible, contactez le support.",409);
-   s.status=a.status; if(a.status==="confirmée"){ s.confirmedAt=now(); s.transferDeadline=transferDeadline(s.confirmedAt); s.returnDeadline=returnDeadline(s.confirmedAt); } notify(s.repId,`Vente ${a.status} : ${s.amount} DH. Commission 10% = ${s.commissionTotal} DH (votre part 7% = ${s.repShare} DH).`,"/dashboard");
+   s.status=a.status; if(a.status==="confirmée"){ s.confirmedAt=now(); s.transferDeadline=transferDeadline(s.confirmedAt); s.returnDeadline=returnDeadline(s.confirmedAt); } notify(s.repId,`Vente ${a.status} : ${s.amount} DH. Commission = ${s.commissionTotal} DH (votre part du commercial = ${s.repShare} DH).`,"/dashboard");
    mailTo(s.repId,a.status==="confirmée"?"confirmed":a.status==="refusée"?"refused":"disputed",{saleTitle:s.missionTitle,amount:fmt(s.amount),commission:fmt(s.commissionTotal),repShare:fmt(s.repShare),platformShare:fmt(s.platformShare)}); break; }
   case "disputeSale":{ const s=d.sales.find(x=>x.id===a.id); if(!s) return err("Vente introuvable.",404);
    if(s.repId!==me.id) return err("Seul le commercial de la vente peut ouvrir un litige.",403);

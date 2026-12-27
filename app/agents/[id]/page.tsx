@@ -174,7 +174,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <p className="mk-aside-label">Collaboration</p>
               <p className="mk-aside-big">0 MAD <span>à l&apos;avance</span></p>
               <p className="mk-aside-sub">
-                Vous ne payez qu&apos;une commission de 10 % après une vente confirmée : 7 % à l&apos;agent, 3 % à Sellink.
+                Vous ne payez qu&apos;une commission après une vente confirmée : partagée entre l&apos;agent et Sellink.
               </p>
               <div className="mk-split" aria-hidden="true">
                 <div className="mk-split-agent" />

@@ -138,7 +138,7 @@ export default function Page() {
           <div className="mk-hero-stats">
             <span className="mk-stat"><span className="mk-dot" /><b>{db ? all.length : "…"}</b> {tr("list.resultsAgents")}</span>
             <span className="mk-stat"><ShieldCheck size={14} /> {tr("list.contactsNeverPublic")}</span>
-            <span className="mk-stat"><b>10 %</b> {tr("list.afterConfirmed")} · <b>7 %</b> {tr("list.agentShare")} · <b>3 %</b> Sellink</span>
+            <span className="mk-stat"><b>Commission</b> {tr("list.afterConfirmed")} · <b>partagée</b> {tr("list.agentShare")}</span>
           </div>
         </header>
 

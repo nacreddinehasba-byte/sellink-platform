@@ -197,9 +197,9 @@ ok("manifest PWA joignable", (await fetch(BASE + "/manifest.webmanifest")).statu
 const manifest = await (await fetch(BASE + "/manifest.webmanifest")).json();
 ok("manifest Sellink standalone", manifest.short_name === "Sellink" && manifest.display === "standalone" && Array.isArray(manifest.shortcuts));
 ok("barre d'onglets mobile accessible", homeHtml.includes('aria-label="Accès rapides"'));
-ok("page paiement : simulateur + parcours + statuts", paiementHtml.includes("10 %") && paiementHtml.includes("7 %"));
+ok("page paiement : simulateur + parcours + statuts", paiementHtml.includes("Après vente") && !paiementHtml.includes("10 %"));
 ok("page paiement : facture + preuves + délais", paiementHtml.includes("15 jours") || paiementHtml.includes("virement"));
-ok("page paiement : 7 % / 3 % / 10 %", paiementHtml.includes("Commercial — 7 %") && paiementHtml.includes("Sellink — 3 %") && paiementHtml.includes("Commission totale — 10 %"));
+ok("page paiement : répartition sans % répétés", paiementHtml.includes("Commission totale") && paiementHtml.includes("Part Sellink"));
 
 // Chatbot assistant Sellink (FAQ-based, no fake AI)
 ok("chatbot widget site-wide + honest label",homeHtml.includes("Assistant Sellink"));
@@ -335,7 +335,7 @@ ok("page de réinitialisation servie", resetPage.includes("Nouveau mot de passe"
 // Moteur de l'assistant exposé côté serveur : vérifie intentions, calculs, tolérance aux fautes.
 const ask = async (q) => (await call("/api/chat", { method: "POST", body: { q } })).data;
 const a1 = await ask("comment fonctionne la commission ?");
-ok("chat : commission 7 % / 3 %", a1.intent === "commission" && a1.answer.includes("7%") && a1.answer.includes("3%"));
+ok("chat : commission partagée sans %", a1.intent === "commission" && a1.answer.includes("700 MAD") && !a1.answer.includes("%"));
 const a2 = await ask("et pour 20k ?");
 ok("chat : calcul d'un montant abrégé (20k)", a2.intent === "calcul" && a2.answer.includes("1 400") && a2.answer.includes("600"));
 const a3 = await ask("20 000");
@@ -671,7 +671,7 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
   ok("prospect d'autrui protégé (403)", steal.status === 403);
   const coProspect = await call("/api/actions", { method: "POST", cookie: co2.cookie, body: { type: "addProspect", name: "X", contact: "0611111111" } });
   ok("entreprise sans pipeline prospects (403)", coProspect.status === 403);
-  for (const [route, needle] of [["/guides", "Guides Sellink"], ["/guides/commission-7-plus-3", "7 %"],
+  for (const [route, needle] of [["/guides", "Guides Sellink"], ["/guides/commission-7-plus-3", "commission"],
       ["/simulateur", "Simulateur"], ["/missions/ville/casablanca", "Casablanca"],
       ["/missions/ville/casablanca/cosmetiques", "Cosmétiques"], ["/certificat/" + repA.data.session, "SLK-CERT-"]]) {
     const r = await fetch(BASE + route);

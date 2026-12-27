@@ -43,7 +43,7 @@ export function ApplyForm({ missionId, open, checklist = [] }: { missionId: stri
     <div style={{ ...notice, display: "flex", flexWrap: "wrap", alignItems: "center", gap: ".8rem" }}>
       <p style={{ fontSize: ".92rem", fontWeight: 600, flex: 1, minWidth: "13rem", lineHeight: 1.55 }}>
         Créez un compte commercial gratuit pour envoyer votre candidature.
-        <span style={{ display: "block", color: "var(--mk-faint)", fontWeight: 600, fontSize: ".82rem", marginTop: ".2rem" }}>Inscription gratuite · 7 % pour vous après chaque vente confirmée.</span>
+        <span style={{ display: "block", color: "var(--mk-faint)", fontWeight: 600, fontSize: ".82rem", marginTop: ".2rem" }}>Inscription gratuite · votre part après chaque vente confirmée.</span>
       </p>
       <Link href="/connexion" className="mk-btn mk-btn-ghost mk-btn-sm">Se connecter</Link>
       <Link href="/inscription?role=rep" className="mk-btn mk-btn-primary mk-btn-sm">Créer mon compte</Link>

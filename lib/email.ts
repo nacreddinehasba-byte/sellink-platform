@@ -72,12 +72,12 @@ export function welcomeEmail(u: User) {
     html: layout(
       `Bienvenue ${esc(u.name.split("—")[0].trim())} 👋`,
       u.role === "company"
-        ? "Votre compte entreprise est prêt. Publiez une mission gratuitement : vous ne payez la commission de 10 % qu'après une vente confirmée (7 % commercial, 3 % Sellink)."
-        : "Votre profil commercial est prêt. Postulez gratuitement aux missions : vous touchez 7 % du montant confirmé après chaque vente.",
-      lines([["Inscription", "0 MAD"], ["Publication / candidature", "0 MAD"], ["Commission", "10 % après vente confirmée"]]),
+        ? "Votre compte entreprise est prêt. Publiez une mission gratuitement : vous ne payez la commission qu'après une vente confirmée (commission partagée)."
+        : "Votre profil commercial est prêt. Postulez gratuitement aux missions : vous touchez votre part du montant confirmé après chaque vente.",
+      lines([["Inscription", "0 MAD"], ["Publication / candidature", "0 MAD"], ["Commission", "commission après vente confirmée"]]),
       { label: action, href },
     ),
-    text: plain(`Bienvenue ${u.name}`, [["Inscription", "0 MAD"], ["Commission", "10 % après vente confirmée"]], href),
+    text: plain(`Bienvenue ${u.name}`, [["Inscription", "0 MAD"], ["Commission", "commission après vente confirmée"]], href),
     tag: "bienvenue",
   };
 }
@@ -116,9 +116,9 @@ export function resetEmail(u: User, token: string) {
 export function saleEmail(kind: "declared" | "confirmed" | "refused" | "disputed" | "payment-declared" | "paid", data: { to: string; saleTitle: string; amount: string; commission?: string; repShare?: string; platformShare?: string; link?: string }) {
   const link = data.link ?? `${siteUrl}/dashboard#paiements`;
   const rows: [string, string][] = [["Mission", esc(data.saleTitle)], ["Montant", data.amount]];
-  if (data.commission) rows.push(["Commission 10 %", data.commission]);
-  if (data.repShare) rows.push(["Part commercial 7 %", data.repShare]);
-  if (data.platformShare) rows.push(["Part Sellink 3 %", data.platformShare]);
+  if (data.commission) rows.push(["Commission", data.commission]);
+  if (data.repShare) rows.push(["Part commercial votre part", data.repShare]);
+  if (data.platformShare) rows.push(["Part Sellink la part Sellink", data.platformShare]);
 
   const map = {
     declared: {
@@ -130,7 +130,7 @@ export function saleEmail(kind: "declared" | "confirmed" | "refused" | "disputed
     confirmed: {
       subject: `Vente confirmée — ${data.amount}`,
       title: "Votre vente est confirmée 🎉",
-      intro: "L'entreprise a confirmé la vente. La commission de 10 % est due sous 15 jours : votre part de 7 % vous est versée par virement, Sellink perçoit 3 %.",
+      intro: "L'entreprise a confirmé la vente. La commission est due sous 15 jours : votre part vous est versée par virement, Sellink perçoit la part Sellink.",
       cta: "Voir le suivi",
     },
     refused: {

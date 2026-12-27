@@ -73,7 +73,7 @@ export default function LoginClient({ demoPassword, oauth }: { demoPassword: str
           <p className="eyebrow">{tr("auth.login")}</p>
           <h1 className="text-2xl sm:text-3xl font-extrabold mt-2">{tr("auth.welcomeBack")}</h1>
           <p className="text-sm text-slate-500 mt-1.5">{tr("auth.loginSub")}</p>
-          <div className="auth-trust" aria-hidden="true"><span>0 MAD inscription</span><span>10 % après vente confirmée</span><span>7 % agent · 3 % Sellink</span></div>
+          <div className="auth-trust" aria-hidden="true"><span>0 MAD inscription</span><span>Commission après vente confirmée</span><span>Virement sous 15 jours</span></div>
 
           <form className="mt-6 space-y-4" onSubmit={go}>
             <div><label htmlFor="email">{tr("auth.email")}</label>
@@ -126,12 +126,12 @@ export default function LoginClient({ demoPassword, oauth }: { demoPassword: str
             <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#BEF264]"><Sparkles size={14} />{tr("auth.marketplace")}</p>
             <h2 className="text-2xl sm:text-3xl font-extrabold mt-4 leading-tight">{tr("auth.sellMore")}</h2>
             <ul className="mt-6 space-y-3.5 text-sm text-blue-50/90">
-              <li className="flex gap-3"><BadgePercent size={18} className="text-emerald-300 shrink-0 mt-0.5" /><span><b className="text-white">0 MAD</b> à l'inscription et à la publication. Commission de 10 % seulement après une vente confirmée.</span></li>
+              <li className="flex gap-3"><BadgePercent size={18} className="text-emerald-300 shrink-0 mt-0.5" /><span><b className="text-white">0 MAD</b> à l'inscription et à la publication. Commission seulement après une vente confirmée.</span></li>
               <li className="flex gap-3"><ShieldCheck size={18} className="text-emerald-300 shrink-0 mt-0.5" /><span><b className="text-white">Conditions écrites</b> avant de postuler : commission, zone, délais.</span></li>
-              <li className="flex gap-3"><ArrowRight size={18} className="text-emerald-300 shrink-0 mt-0.5" /><span><b className="text-white">7 % pour l'agent</b>, 3 % pour Sellink, virement sous 15 jours.</span></li>
+              <li className="flex gap-3"><ArrowRight size={18} className="text-emerald-300 shrink-0 mt-0.5" /><span><b className="text-white">Commission partagée</b> entre l'agent et Sellink, virement sous 15 jours.</span></li>
             </ul>
             <div className="mt-8 grid grid-cols-3 gap-3 text-center">
-              {[["0 MAD", "inscription"], ["10 %", "après vente"], ["15 j", "délai paiement"]].map(([v, l]) => (
+              {[["0 MAD", "inscription"], ["0 MAD", "avant vente"], ["15 j", "délai paiement"]].map(([v, l]) => (
                 <div key={l} className="auth-stat"><p className="font-extrabold text-lg">{v}</p><p className="text-[11px] font-semibold text-blue-200">{l}</p></div>
               ))}
             </div>
