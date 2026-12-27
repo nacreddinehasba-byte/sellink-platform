@@ -77,7 +77,7 @@ export function OAuthButtons({ role, requireRole = false }: { role?: "company" |
         <span className="text-xs font-extrabold uppercase tracking-wider text-slate-400">{t.or}</span>
         <span className="h-px flex-1 bg-slate-200" />
       </div>
-      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2.5 mt-4">
+      <div className="oauth-grid">
         {PROVIDERS.map(({ key, label }) => {
           const ready = !!configured?.[key];
           return (
@@ -87,16 +87,17 @@ export function OAuthButtons({ role, requireRole = false }: { role?: "company" |
               onClick={() => click(key, label)}
               aria-disabled={!ready}
               title={ready ? t.with(label) : t.notConfigured(label)}
-              className={`btn btn-o min-h-11 !py-2.5 !px-2 text-[12.5px] justify-center whitespace-nowrap ${ready ? "" : "opacity-75"}`}
+              aria-label={t.with(label)}
+              className={`oauth-btn ${ready ? "" : "opacity-80"}`}
             >
               <Mark provider={key} />
-              <span>{t.with(label)}</span>
-              {!ready && <span className="badge badge-amber ms-0.5 !px-1.5 !text-[10px]">{t.soon}</span>}
+              <span className="oauth-name">{label}</span>
+              {!ready && <span className="oauth-soon">{t.soon}</span>}
             </button>
           );
         })}
       </div>
-      {msg && <p role="status" className="text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 mt-3">{msg}</p>}
+      {msg && <p role="status" className="oauth-msg">{msg}</p>}
     </div>
   );
 }

@@ -119,7 +119,7 @@ Next.js (App Router) + TypeScript + Tailwind CSS + Lucide (icônes) + Zod.
 Traductions dans `lib/i18n.ts`. Types et helpers de formatage dans `lib/store.ts`,
 serveur et auth dans `lib/server.ts`, API dans `app/api/`. Règles RLS Supabase dans `supabase/rls.sql`.
 
-**Design system** : `app/globals.css` définit les jetons visuels (navy `#0A1128`,
+**Design system** : `app/globals.css` définit les jetons visuels (navy `#0E3A34`,
 bleu `#2563EB`, émeraude pour les montants gagnés), les classes `container-x`,
 `card`, `card-hover`, `btn` (`btn-p`, `btn-o`, `btn-ghost`, `btn-white`,
 `btn-dark`, `btn-danger`), `input`, `badge-*`, `chip-toggle`, `table-sellink`,

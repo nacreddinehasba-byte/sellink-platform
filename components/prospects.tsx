@@ -112,7 +112,7 @@ export function ProspectKanban({ prospects, act }: {
                           type="button"
                           disabled={busy}
                           onClick={() => void run("moveProspect", { id: p.id, stage: s.key })}
-                          className="min-h-11 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:border-[#F97316] hover:text-[#C2410C] transition"
+                          className="min-h-11 px-2.5 rounded-lg border border-slate-200 bg-white text-xs font-bold hover:border-[#047857] hover:text-[#065F46] transition"
                           aria-label={`Déplacer ${p.name} vers ${s.label}`}
                         >
                           → {s.label}

@@ -67,7 +67,7 @@ export default async function Page({ params }: { params: Promise<{ saleId: strin
       <article className="card p-7 sm:p-10 mt-4 print:border-0 print:shadow-none">
         <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
           <div>
-            <p className="text-2xl font-extrabold tracking-tight text-[#0A1128]">Sellink</p>
+            <p className="text-2xl font-extrabold tracking-tight text-[#0E3A34]">Sellink</p>
             <p className="text-xs font-semibold text-slate-500 mt-1">Marketplace commerciale — Maroc</p>
           </div>
           <div className="text-end">
@@ -102,7 +102,7 @@ export default async function Page({ params }: { params: Promise<{ saleId: strin
             {sale.totalDue !== undefined && <div className="flex justify-between"><span className="text-slate-600">Total commission à transférer</span><b className="tabular-nums">{fmtMAD(sale.totalDue)}</b></div>}
             <div className="flex justify-between border-t border-slate-200 pt-2 mt-2">
               <span className="font-bold">{iAmCompany ? "À verser au commercial" : "À recevoir"}</span>
-              <b className="tabular-nums text-[#FB923C]">{fmtMAD(sale.repShare)}</b>
+              <b className="tabular-nums text-[#A3E635]">{fmtMAD(sale.repShare)}</b>
             </div>
           </div>
           <p className="text-xs text-slate-500 mt-3">

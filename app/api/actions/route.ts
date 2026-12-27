@@ -51,6 +51,8 @@ const S=z.discriminatedUnion("type",[
  z.object({type:z.literal("totpConfirm"),code:str(10)}),
  z.object({type:z.literal("totpDisable"),password:str(200),code:str(20)}),
  z.object({type:z.literal("unlinkProvider"),provider:str(30)}),
+ z.object({type:z.literal("createOrder"),missionId:str(60),customerName:str(120),phone:str(30),city:str(80),address:str(300),qty:z.number().int().min(1).max(1000),amount:z.number().positive().max(1e9),note:z.string().max(500).default(""),repId:z.string().max(60).default(""),website:z.string().max(200).optional().default("")}),
+ z.object({type:z.literal("orderStatus"),id:str(60),status:z.enum(["confirmée","en livraison","livrée payée","refusée","retour"])}),
  z.object({type:z.literal("contact"),name:str(120),email:z.string().trim().toLowerCase().email(),message:str(3000),
   phone:z.string().trim().max(30).optional().default(""),accountType:z.enum(["entreprise","commercial","partenaire","autre"]).optional().default("autre"),
   subject:z.string().trim().max(80).optional().default("Information générale"),consent:z.boolean().optional().default(false),
@@ -68,6 +70,16 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
   d.contact.push({id:reference,name:a.name,email:a.email,phone:a.phone,accountType:a.accountType,subject:a.subject,
    message:a.message,consent:true,status:"nouvelle",userId:sessionUser(req)?.id??null,at:now()});
   persist(); return Response.json({ok:true,reference}); }
+ if(a.type==="createOrder"){ if(rateLimited(req,"order",10)) return err("Trop de commandes. Réessayez dans une minute.",429);
+  if(a.website) return err("Demande rejetée.",400);
+  if(!/^(\+212|0)([5-7]\d{8})$/.test(a.phone.replace(/[\s-]/g,""))) return err("Numéro de téléphone marocain invalide (+212...).");
+  const m=d.missions.find(x=>x.id===a.missionId); if(!m||(m.status??"publiée")!=="publiée") return err("Mission introuvable ou fermée.",404);
+  const rep=a.repId? d.users.find(u=>u.id===a.repId&&u.role==="rep"&&d.applications.some(x=>x.missionId===m.id&&x.repId===u.id&&x.status==="acceptée")):undefined;
+  d.orders??=[]; const oid=newId(); const ref="CMD-"+oid.slice(0,8).toUpperCase();
+  d.orders.unshift({id:oid,ref,missionId:m.id,missionTitle:m.title,companyId:m.companyId,repId:rep?.id,repName:rep?.name,customerName:a.customerName,phone:a.phone,city:a.city,address:a.address,qty:a.qty,amount:a.amount,note:a.note||undefined,status:"nouvelle",createdAt:now(),updatedAt:now()});
+  notify(m.companyId,`Nouvelle commande COD ${ref} : ${a.amount} DH (${a.city}).`,`/dashboard#commandes`);
+  if(rep) notify(rep.id,`Commande COD ${ref} attribuée : ${a.amount} DH.`,`/dashboard#commandes`);
+  persist(); return Response.json({ok:true,reference:ref}); }
  const me=sessionUser(req); if(!me) return err("Connectez-vous d'abord.",401);
  // Enforcement délais (à chaque action authentifiée, pas de cron requis) :
  // vente déclarée sans décision sous 7 jours -> litige (revue), jamais
@@ -173,6 +185,16 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    if(!canReturn(s)) return err("Retour impossible : fenêtre de 14 jours après confirmation dépassée, vente non confirmée ou déjà payée. Contactez le support.",409);
    s.returnedAt=now(); s.returnReason=a.reason; s.commissionCancelled=true;
    notify(s.repId,`Retour client sous 14 jours : commission annulée pour la vente de ${s.amount} DH.`,"/dashboard");
+   break; }
+  case "orderStatus":{ const o=(d.orders??[]).find(x=>x.id===a.id); if(!o) return err("Commande introuvable.",404);
+   if(o.companyId!==me.id) return err("Seule l'entreprise gère ses commandes.",403);
+   const allowed:Record<string,string[]>={"nouvelle":["confirmée","refusée"],"confirmée":["en livraison","refusée"],"en livraison":["livrée payée","retour"],"livrée payée":["retour"],"refusée":[],"retour":[]};
+   if(!allowed[o.status].includes(a.status)) return err(`Transition impossible : ${o.status} → ${a.status}.`,409);
+   o.status=a.status; o.updatedAt=now();
+   if(a.status==="livrée payée"&&o.repId&&!o.saleId){ const money=saleMoney(o.amount); const saleId=newId();
+     d.sales.unshift({id:saleId,missionId:o.missionId,missionTitle:o.missionTitle,companyId:o.companyId,repId:o.repId,repName:o.repName??"",amount:o.amount,clientRef:o.ref,evidence:"Commande COD livrée et payée ("+o.ref+")",status:"confirmée",paymentStatus:"à payer",commissionPayer:"entreprise",...money,createdAt:now(),confirmedAt:now(),transferDeadline:transferDeadline(now()),returnDeadline:returnDeadline(now()),ref:"SLK-"+new Date().getFullYear()+"-"+saleId.slice(0,8).toUpperCase()});
+     o.saleId=saleId; notify(o.repId,`Commande ${o.ref} livrée payée : vente confirmée ${o.amount} DH.`,"/dashboard"); }
+   if(a.status==="retour"&&o.saleId){ const sale=d.sales.find(x=>x.id===o.saleId); if(sale&&sale.paymentStatus!=="payée"){ sale.returnedAt=now(); sale.commissionCancelled=true; } }
    break; }
   case "inviteRep":{ if(me.role!=="company") return err("Seules les entreprises invitent des commerciaux.",403);
    const m=d.missions.find(x=>x.id===a.missionId&&x.companyId===me.id); if(!m) return err("Mission introuvable ou pas à vous.",404);
