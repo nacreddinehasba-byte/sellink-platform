@@ -117,7 +117,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                 <div className="mk-state">
                   <span className="mk-state-icon"><Search size={24} /></span>
                   <h2>Aucune mission publiée pour le moment</h2>
-                  <p>Parcourez les autres missions ouvertes sur Sellink — inscription gratuite, 7 % pour vous après chaque vente confirmée.</p>
+                  <p>Parcourez les autres missions ouvertes sur Sellink — inscription gratuite, votre part après chaque vente confirmée.</p>
                   <div className="mk-state-actions">
                     <Link href="/missions" className="mk-btn mk-btn-primary">Voir toutes les missions</Link>
                   </div>
@@ -131,7 +131,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <p className="mk-h2" style={{ fontSize: "1.05rem" }}><Briefcase size={18} />Recruter vos commerciaux ?</p>
               <p className="mk-aside-sub">
                 Publiez gratuitement vos missions et recevez des candidatures d&apos;agents de votre secteur.
-                Vous payez 10 % seulement après une vente confirmée : 7 % à l&apos;agent, 3 % à Sellink.
+                Vous payez commission seulement après une vente confirmée : partagée entre l&apos;agent et Sellink.
               </p>
               <Link href="/inscription?role=company" className="mk-btn mk-btn-primary mk-btn-block" style={{ marginTop: "1.1rem" }}>
                 Créer un compte entreprise

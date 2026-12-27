@@ -133,7 +133,7 @@ export default function InscriptionClient({ oauth }: { oauth: { google: boolean;
     <li className="flex gap-3"><BadgePercent className="text-emerald-300 shrink-0" size={20}/>{t.b2}</li>
     <li className="flex gap-3"><ShieldCheck className="text-emerald-300 shrink-0" size={20}/>{t.b3}</li></ul></div>
    <div className="bg-white/5 border border-white/10 rounded-2xl p-5 mt-10"><p className="font-semibold">{t.free}</p>
-   <p className="text-sm text-blue-100 mt-2">7% commercial · 3% Sellink. Une vente confirmée = vente déclarée par le commercial, puis confirmée par l'entreprise.</p></div></aside>
+   <p className="text-sm text-blue-100 mt-2">Commission partagée après vente confirmée. Une vente confirmée = vente déclarée par le commercial, puis confirmée par l'entreprise.</p></div></aside>
   <section className="auth-panel auth-card" aria-label="Inscription">
    <p className="lg:hidden font-extrabold text-xl mb-4">sel<span className="text-[#047857]">link</span></p>
    {role&&<div className="mb-6"><div className="flex justify-between text-xs text-slate-500 mb-2"><span>{t.step} {step+1} {t.of} {total}</span><span>{role==="company"?t.co:t.rep}</span></div>

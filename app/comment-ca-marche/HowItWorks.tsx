@@ -13,7 +13,7 @@ const steps=[
  {icon:Megaphone,t:"01 — L'entreprise publie une mission",d:"Elle crée un compte gratuit, présente son produit ou service, la ville ou la zone visée, le client cible et les conditions de commission. La publication est gratuite. Plus la mission est précise, plus les candidatures sont pertinentes."},
  {icon:Send,t:"02 — Les commerciaux postulent",d:"Les commerciaux indépendants filtrent les missions par ville et secteur, lisent les conditions, puis postulent. L'entreprise compare les profils et choisit avec qui elle veut travailler. Aucun salaire fixe n'est engagé."},
  {icon:BadgeCheck,t:"03 — La vente est réalisée et confirmée",d:"Le commercial vend selon les conditions de la mission, puis déclare la vente avec une preuve (facture, bon de commande ou preuve de paiement). L'entreprise confirme ou refuse avec un motif, sous 7 jours."},
- {icon:Percent,t:"04 — La commission est calculée",d:"Sur le montant confirmé : 7 % pour le commercial, 3 % pour Sellink, soit 10 % au total, payés par l'entreprise. Le prix payé par le client ne change pas, sauf si la mission le précise. Pas de vente confirmée, pas de commission."},
+ {icon:Percent,t:"04 — La commission est calculée",d:"Sur le montant confirmé : partagée entre le commercial et Sellink, soit commission totale, payés par l'entreprise. Le prix payé par le client ne change pas, sauf si la mission le précise. Pas de vente confirmée, pas de commission."},
 ];
 const journeys=[
  {icon:Building2,role:"company",title:"Pour les entreprises",head:"Développez vos ventes sans recruter une équipe commerciale permanente.",items:["Créez un compte gratuit","Complétez le profil de votre entreprise","Publiez votre première mission","Définissez commission et conditions","Recevez des candidatures","Choisissez vos commerciaux","Suivez les ventes déclarées","Confirmez les transactions"],benefits:["Pas de salaire fixe avant la première vente","Accès à des commerciaux indépendants","Expansion géographique sans ouvrir de poste","Réseau flexible, selon vos besoins","Coût lié au résultat confirmé"],cta:"Créer mon compte entreprise"},
@@ -27,7 +27,7 @@ const lifecycle:[string,string,boolean][]=[
  ["Activité commerciale","Prospection et vente sur le terrain ou en ligne.",true],
  ["Vente déclarée","Le commercial enregistre la vente avec une preuve.",true],
  ["Vente confirmée","L'entreprise confirme sous 7 jours, ou refuse avec motif.",true],
- ["Commission calculée","7 % commercial + 3 % Sellink, sur le montant confirmé.",true],
+ ["Commission calculée","commission partagée, sur le montant confirmé.",true],
  ["Paiement","Virement par l'entreprise sous 15 jours après confirmation. Sellink ne détient pas les fonds.",false],
 ];
 const trust:[LucideIcon,string,string][]=[
@@ -39,24 +39,24 @@ const trust:[LucideIcon,string,string][]=[
 const faq:[string,string][]=[
  ["L'inscription sur Sellink est-elle gratuite ?","Oui, pour les entreprises comme pour les commerciaux. Aucun frais d'inscription."],
  ["La publication des missions est-elle gratuite ?","Oui. Publier une mission ne coûte rien."],
- ["Comment fonctionne la commission de 10 % ?","Elle s'applique uniquement sur une vente confirmée, hors frais de livraison et taxes sauf mention contraire dans la mission. L'entreprise paie 10 % au total : 7 % au commercial, 3 % à Sellink. Le prix pour le client ne change pas."],
- ["Pourquoi le commercial reçoit-il 7 % ?","C'est sa rémunération pour la prospection et la vente réalisée. Le taux est annoncé dans la mission avant qu'il postule."],
- ["Pourquoi Sellink prend-elle 3 % ?","Pour la plateforme, la mise en relation, le suivi des ventes et la médiation en cas de désaccord."],
+ ["Comment fonctionne la commission ?","Elle s'applique uniquement sur une vente confirmée, hors frais de livraison et taxes sauf mention contraire dans la mission. L'entreprise paie commission totale : partagée entre le commercial et Sellink. Le prix pour le client ne change pas."],
+ ["Pourquoi le commercial reçoit-il votre part ?","C'est sa rémunération pour la prospection et la vente réalisée. Le taux est annoncé dans la mission avant qu'il postule."],
+ ["Pourquoi Sellink prend-elle la part Sellink ?","Pour la plateforme, la mise en relation, le suivi des ventes et la médiation en cas de désaccord."],
  ["Quand une vente est-elle considérée comme confirmée ?","Quand le client a payé l'entreprise — ou signé la commande avec premier paiement en B2B, selon la mission — et que l'entreprise confirme sur Sellink, sous 7 jours après la déclaration avec preuve."],
  ["Comment une entreprise choisit-elle un commercial ?","Elle compare les profils et les candidatures reçues sur sa mission, échange par messagerie, puis accepte le ou les profils retenus."],
  ["Un commercial peut-il postuler à plusieurs missions ?","Oui, sans limite annoncée, tant qu'il peut réellement assurer chaque mission acceptée."],
  ["Peut-on travailler avec plusieurs entreprises ?","Oui. C'est le principe du statut indépendant, sauf exclusivité écrite dans une mission précise."],
  ["Existe-t-il un contrat entre les deux parties ?","Les conditions de la mission sont écrites sur la plateforme. Un accord écrit entre les parties est recommandé ; sa forme juridique définitive reste à valider avec un conseil au Maroc — Sellink ne certifie pas de conformité légale."],
  ["Comment sont traités les désaccords sur une vente ?","Chaque partie fournit ses preuves. Sellink médie sous 10 jours ouvrés et enregistre la décision. Une fraude avérée entraîne la suspension du compte."],
- ["Comment fonctionne le paiement des commissions ?","L'entreprise paie par virement, sous 15 jours après confirmation : 7 % au commercial, 3 % à Sellink. Sellink ne détient pas les fonds et ne propose pas de séquestre tant qu'un prestataire de paiement n'est pas validé."],
+ ["Comment fonctionne le paiement des commissions ?","L'entreprise paie par virement, sous 15 jours après confirmation : partagée entre le commercial et Sellink. Sellink ne détient pas les fonds et ne propose pas de séquestre tant qu'un prestataire de paiement n'est pas validé."],
  ["Que se passe-t-il si le client annule ou retourne le produit ?","Annulation ou retour sous 14 jours après confirmation : la commission est annulée ou déduite du paiement suivant. Au-delà, le cas est traité en litige, preuves à l'appui."],
  ["Quels secteurs sont disponibles ?","Tous les secteurs de vente peuvent publier une mission : cosmétiques, e-commerce, télécoms, immobilier, agroalimentaire, éducation et autres."],
  ["Sellink est-elle disponible partout au Maroc, et comment contacter l'équipe ?","Oui, l'inscription est ouverte dans toutes les villes du Maroc. Pour nous écrire, passez par la page Contact."],
 ];
 const T={
- fr:{hero:"Une nouvelle façon de développer vos ventes.",sub:"Sellink connecte les entreprises aux commerciaux indépendants pour transformer les opportunités commerciales en ventes réelles.",note:"Publiez vos missions gratuitement. Trouvez les bons profils. Ne payez une commission qu'après une vente confirmée.",co:"Je suis une entreprise",rep:"Je suis commercial",calc:"Combien pouvez-vous gagner avec Sellink ?",calcD:"Montant d'une vente confirmée, en dirhams. Exemple illustratif, pas un revenu garanti.",sale:"Vente confirmée",total:"Commission totale (10 %)",life:"Le parcours d'une mission",now:"Actuel",planned:"Selon accord",trust:"Confiance et transparence",why:"Pourquoi Sellink ?",faq:"Questions fréquentes",final:"Votre prochaine opportunité commerciale commence ici.",finalD:"Rejoignez Sellink et découvrez une nouvelle manière de développer votre activité commerciale."},
- en:{hero:"A new way to grow your sales.",sub:"Sellink connects companies with independent sales representatives to turn commercial opportunities into real sales.",note:"Publish missions for free. Find the right profiles. Pay commission only after a confirmed sale.",co:"I am a company",rep:"I am a sales rep",calc:"How much can you earn with Sellink?",calcD:"Confirmed sale amount in dirhams. Illustrative example, not guaranteed income.",sale:"Confirmed sale",total:"Total commission (10%)",life:"The life of a mission",now:"Current",planned:"By agreement",trust:"Trust and transparency",why:"Why Sellink?",faq:"Frequently asked questions",final:"Your next commercial opportunity starts here.",finalD:"Join Sellink and discover a new way to grow your commercial activity."},
- ar:{hero:"طريقة جديدة لتطوير مبيعاتك.",sub:"تربط Sellink الشركات بالمندوبين التجاريين المستقلين لتحويل الفرص التجارية إلى مبيعات حقيقية.",note:"انشر مهامك مجانًا. اعثر على الملفات المناسبة. ادفع العمولة فقط بعد بيع مؤكد.",co:"أنا شركة",rep:"أنا مندوب تجاري",calc:"كم يمكنك أن تربح مع Sellink؟",calcD:"مبلغ بيع مؤكد بالدرهم. مثال توضيحي، وليس دخلًا مضمونًا.",sale:"بيع مؤكد",total:"العمولة الإجمالية (10%)",life:"مسار المهمة",now:"حالي",planned:"حسب الاتفاق",trust:"الثقة والشفافية",why:"لماذا Sellink؟",faq:"الأسئلة الشائعة",final:"فرصتك التجارية القادمة تبدأ هنا.",finalD:"انضم إلى Sellink واكتشف طريقة جديدة لتطوير نشاطك التجاري."},
+ fr:{hero:"Une nouvelle façon de développer vos ventes.",sub:"Sellink connecte les entreprises aux commerciaux indépendants pour transformer les opportunités commerciales en ventes réelles.",note:"Publiez vos missions gratuitement. Trouvez les bons profils. Ne payez une commission qu'après une vente confirmée.",co:"Je suis une entreprise",rep:"Je suis commercial",calc:"Combien pouvez-vous gagner avec Sellink ?",calcD:"Montant d'une vente confirmée, en dirhams. Exemple illustratif, pas un revenu garanti.",sale:"Vente confirmée",total:"Commission totale ",life:"Le parcours d'une mission",now:"Actuel",planned:"Selon accord",trust:"Confiance et transparence",why:"Pourquoi Sellink ?",faq:"Questions fréquentes",final:"Votre prochaine opportunité commerciale commence ici.",finalD:"Rejoignez Sellink et découvrez une nouvelle manière de développer votre activité commerciale."},
+ en:{hero:"A new way to grow your sales.",sub:"Sellink connects companies with independent sales representatives to turn commercial opportunities into real sales.",note:"Publish missions for free. Find the right profiles. Pay commission only after a confirmed sale.",co:"I am a company",rep:"I am a sales rep",calc:"How much can you earn with Sellink?",calcD:"Confirmed sale amount in dirhams. Illustrative example, not guaranteed income.",sale:"Confirmed sale",total:"Total commission ",life:"The life of a mission",now:"Current",planned:"By agreement",trust:"Trust and transparency",why:"Why Sellink?",faq:"Frequently asked questions",final:"Your next commercial opportunity starts here.",finalD:"Join Sellink and discover a new way to grow your commercial activity."},
+ ar:{hero:"طريقة جديدة لتطوير مبيعاتك.",sub:"تربط Sellink الشركات بالمندوبين التجاريين المستقلين لتحويل الفرص التجارية إلى مبيعات حقيقية.",note:"انشر مهامك مجانًا. اعثر على الملفات المناسبة. ادفع العمولة فقط بعد بيع مؤكد.",co:"أنا شركة",rep:"أنا مندوب تجاري",calc:"كم يمكنك أن تربح مع Sellink؟",calcD:"مبلغ بيع مؤكد بالدرهم. مثال توضيحي، وليس دخلًا مضمونًا.",sale:"بيع مؤكد",total:"العمولة الإجمالية ",life:"مسار المهمة",now:"حالي",planned:"حسب الاتفاق",trust:"الثقة والشفافية",why:"لماذا Sellink؟",faq:"الأسئلة الشائعة",final:"فرصتك التجارية القادمة تبدأ هنا.",finalD:"انضم إلى Sellink واكتشف طريقة جديدة لتطوير نشاطك التجاري."},
 } as const;
 
 export default function HowItWorks(){
@@ -70,7 +70,7 @@ export default function HowItWorks(){
     <div className="flex flex-wrap gap-3 mt-8">
      <Link href="/inscription?role=company" className="btn btn-p">{t.co}<ArrowRight className="w-4 h-4 rtl:rotate-180"/></Link>
      <Link href="/inscription?role=rep" className="btn bg-white text-[#0E3A34] hover:bg-slate-100">{t.rep}<ArrowRight className="w-4 h-4 rtl:rotate-180"/></Link></div>
-    <p className="text-sm text-slate-500 mt-5">Inscription gratuite · Publication gratuite · 10 % seulement après vente confirmée</p>
+    <p className="text-sm text-slate-500 mt-5">Inscription gratuite · Publication gratuite · commission seulement après vente confirmée</p>
     <Link href="/paiement" className="inline-flex items-center gap-1.5 text-sm font-bold text-[#BEF264] hover:text-white mt-2 underline underline-offset-4">Voir le détail du paiement et des commissions <ArrowRight className="w-4 h-4"/></Link></div>
    <div className="card !bg-white/5 !border-white/10 p-6" aria-hidden="true">
     <div className="grid grid-cols-3 gap-3 text-center text-sm">
@@ -93,14 +93,14 @@ export default function HowItWorks(){
 
   <section className="container-x py-16 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
    <div><Calculator className="w-9 h-9 text-[#A3E635]"/><h2 className="text-3xl font-extrabold mt-3">{t.calc}</h2><p className="text-slate-600 mt-3">{t.calcD}</p>
-    <p className="text-slate-600 mt-3 text-sm">Entreprise : vous payez 10 % seulement quand la vente est confirmée. Commercial : vous touchez 7 % du montant confirmé, selon les conditions de la mission.</p></div>
+    <p className="text-slate-600 mt-3 text-sm">Entreprise : vous payez la commission seulement quand la vente est confirmée. Commercial : vous touchez votre part du montant confirmé, selon les conditions de la mission.</p></div>
    <div className="card p-7"><label htmlFor="calc-amount">{t.sale} (MAD)</label>
     <input id="calc-amount" data-testid="calc-input" type="number" min={0} max={10000000} step={100} value={amount}
      onChange={e=>setAmount(Math.min(10000000,Math.max(0,Number(e.target.value)||0)))} className="input mt-2 text-2xl font-extrabold"/>
     <input aria-label={t.sale} type="range" min={0} max={100000} step={500} value={Math.min(amount,100000)} onChange={e=>setAmount(Number(e.target.value))} className="w-full mt-4 accent-[#A3E635]"/>
     <dl className="mt-6 space-y-3 text-sm">
-     <div className="flex justify-between"><dt>Commercial — 7 %</dt><dd data-testid="calc-rep" className="font-extrabold text-[#059669]">{fmt(c.rep)}</dd></div>
-     <div className="flex justify-between"><dt>Sellink — 3 %</dt><dd data-testid="calc-sellink" className="font-extrabold text-[#A3E635]">{fmt(c.sellink)}</dd></div>
+     <div className="flex justify-between"><dt>Commercial </dt><dd data-testid="calc-rep" className="font-extrabold text-[#059669]">{fmt(c.rep)}</dd></div>
+     <div className="flex justify-between"><dt>Sellink </dt><dd data-testid="calc-sellink" className="font-extrabold text-[#A3E635]">{fmt(c.sellink)}</dd></div>
      <div className="flex justify-between border-t pt-3"><dt className="font-semibold">{t.total}</dt><dd data-testid="calc-total" className="font-extrabold">{fmt(c.total)}</dd></div></dl></div>
   </section>
 

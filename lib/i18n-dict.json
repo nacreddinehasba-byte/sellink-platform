@@ -1,7 +1,7 @@
 {
-", 3 % pour Sellink, virement sous 15 jours.": [
-", 3% for Sellink, bank transfer within 15 days.",
-"، 3% لـ Sellink، التحويل البنكي خلال 15 يوماً."
+", une part pour Sellink, virement sous 15 jours.": [
+", la part Sellink for Sellink, bank transfer within 15 days.",
+"، la part Sellink لـ Sellink، التحويل البنكي خلال 15 يوماً."
 ],
 ", aucune mesure n'est envoyée.": [
 ", no metric is sent.",
@@ -219,9 +219,9 @@
 "After sale confirmation by the company, then bank transfer payment within 15 days. A sale that is only declared does not trigger any payment.",
 "بعد تأكيد البيع من طرف الشركة، ثم الدفع عن طريق التحويل البنكي خلال 15 يوماً. البيع المُصرح به فقط لا يؤدي إلى أي دفع."
 ],
-"Après confirmation, l'entreprise paie par virement sous 15 jours : 7% à l'agent et 3% à Sellink. Sellink ne détient pas les fonds et ne promet pas de paiement automatique. Le statut ne passe à « payée » qu'après confirmation de réception par l'agent.": [
-"After confirmation, the company pays by bank transfer within 15 days: 7% to the agent and 3% to Sellink. Sellink does not hold funds and does not promise automatic payment. Status only changes to « paid » after receipt confirmation by the agent.",
-"بعد التأكيد، تدفع الشركة عبر التحويل البنكي خلال 15 يوماً: 7% للوكيل و 3% لـ Sellink. لا تحتفظ Sellink بالاموال ولا تعد بالدفع التلقائي. لا تتغير الحالة إلى «مدفوعة» إلا بعد تأكيد الاستلام من قبل الوكيل."
+"Après confirmation, l'entreprise paie par virement sous 15 jours : une part à l'agent et une part à Sellink. Sellink ne détient pas les fonds et ne promet pas de paiement automatique. Le statut ne passe à « payée » qu'après confirmation de réception par l'agent.": [
+"After confirmation, the company pays by bank transfer within 15 days: votre part to the agent and la part Sellink to Sellink. Sellink does not hold funds and does not promise automatic payment. Status only changes to « paid » after receipt confirmation by the agent.",
+"بعد التأكيد، تدفع الشركة عبر التحويل البنكي خلال 15 يوماً: votre part للوكيل و la part Sellink لـ Sellink. لا تحتفظ Sellink بالاموال ولا تعد بالدفع التلقائي. لا تتغير الحالة إلى «مدفوعة» إلا بعد تأكيد الاستلام من قبل الوكيل."
 ],
 "Aucune interruption en cours.": [
 "No ongoing interruptions.",
@@ -383,9 +383,9 @@
 "Change my password",
 "تغيير كلمة المرور الخاصة بي"
 ],
-"Chaque mission affiche le modèle : 10% après vente confirmée, dont 7% pour vous. Lisez les conditions de la mission avant de postuler.": [
-"Each mission displays the model: 10% after confirmed sale, of which 7% is for you. Read the mission terms before applying.",
-"تعرض كل مهمة النموذج: 10% بعد تأكيد البيع، منها 7% لك. اقرأ شروط المهمة قبل التقديم."
+"Chaque mission affiche le modèle : commission après vente confirmée, dont votre part. Lisez les conditions de la mission avant de postuler.": [
+"Each mission displays the model: la commission after confirmed sale, of which votre part is for you. Read the mission terms before applying.",
+"تعرض كل مهمة النموذج: la commission بعد تأكيد البيع، منها votre part لك. اقرأ شروط المهمة قبل التقديم."
 ],
 "Chaque mission affiche produit, zone, client cible et commission avant toute candidature. Rien n'est négocié après coup.": [
 "Each mission displays product, area, target client, and commission before any application. Nothing is negotiated afterwards.",
@@ -411,9 +411,9 @@
 "Each sale confirmed by you, with proof",
 "كل عملية بيع مؤكدة من طرفك، مع الإثبات"
 ],
-"Chaque vente déclarée apparaît dans les tableaux de bord avec montant, part 7%, part 3%, statut de confirmation et statut de paiement. Un paiement n'est marqué payé qu'après confirmation de réception par le commercial.": [
-"Each declared sale appears in the dashboards with amount, 7% share, 3% share, confirmation status and payment status. A payment is only marked paid after receipt confirmation by the sales rep.",
-"كل عملية بيع مصرح بها تظهر في لوحات القيادة مع المبلغ، حصة 7%، حصة 3%، حالة التأكيد وحالة الدفع. لا يتم تمييز الدفع كمدفوع إلا بعد تأكيد الاستلام من طرف الممثل التجاري."
+"Chaque vente déclarée apparaît dans les tableaux de bord avec montant, part du commercial, part Sellink, statut de confirmation et statut de paiement. Un paiement n'est marqué payé qu'après confirmation de réception par le commercial.": [
+"Each declared sale appears in the dashboards with amount, votre part share, la part Sellink share, confirmation status and payment status. A payment is only marked paid after receipt confirmation by the sales rep.",
+"كل عملية بيع مصرح بها تظهر في لوحات القيادة مع المبلغ، حصة votre part، حصة la part Sellink، حالة التأكيد وحالة الدفع. لا يتم تمييز الدفع كمدفوع إلا بعد تأكيد الاستلام من طرف الممثل التجاري."
 ],
 "Chargement de l'aperçu": [
 "Loading preview",
@@ -519,13 +519,13 @@
 "How is the commission calculated?",
 "كيف يتم حساب العُمولة؟"
 ],
-"Comment fonctionne la commission de 10 % ?": [
-"How does the 10 % commission work?",
-"كيف تعمل عمولة 10 %؟"
+"Comment fonctionne la commission ?": [
+"How does the la commission work?",
+"كيف تعمل عمولة la commission؟"
 ],
-"Comment fonctionne la commission de 10% ?": [
-"How does the 10% commission work?",
-"كيف تعمل عمولة 10%؟"
+"Comment fonctionne la commission ?": [
+"How does the la commission work?",
+"كيف تعمل عمولة la commission؟"
 ],
 "Comment fonctionne la plateforme ?": [
 "How does the platform work?",
@@ -647,13 +647,13 @@
 "Sales Representative",
 "مندوب مبيعات"
 ],
-"Commercial 7 %": [
-"Sales rep 7 %",
-"مكون تجاري 7 %"
+"Commercial votre part": [
+"Sales rep votre part",
+"مكون تجاري votre part"
 ],
-"Commercial 7% :": [
-"Sales rep 7% :",
-"مكون تجاري 7% :"
+"Commercial votre part :": [
+"Sales rep votre part :",
+"مكون تجاري votre part :"
 ],
 "Commercial 700 MAD": [
 "Sales rep 700 MAD",
@@ -679,9 +679,9 @@
 "B2B field sales rep…",
 "مكون تجاري ميداني B2B…"
 ],
-"Commercial — 7 %": [
-"Sales rep — 7 %",
-"مكون تجاري — 7 %"
+"Commercial ": [
+"Sales rep ",
+"مكون تجاري "
 ],
 "Commerciale démo — Rabat": [
 "Demo sales rep — Rabat",
@@ -699,21 +699,21 @@
 "Independent sales reps, by city and sector",
 "الوكلاء التجاريون المستقلون، حسب المدينة والقطاع"
 ],
-"Commission 10%": [
-"Commission 10%",
-"عمولة 10%"
+"Commission": [
+"Commission",
+"عمولة la commission"
 ],
-"Commission 10% :": [
-"Commission 10% :",
-"عمولة 10% :"
+"Commission :": [
+"Commission :",
+"عمولة la commission :"
 ],
-"Commission 7% + 3%": [
-"Commission 7% + 3%",
-"عمولة 7% + 3%"
+"Commission partagée": [
+"Commission partagée",
+"عمولة commission partagée"
 ],
-"Commission 7% / 3%": [
-"Commission 7% / 3%",
-"عمولة 7% / 3%"
+"Commission répartition de la commission": [
+"Commission répartition de la commission",
+"عمولة répartition de la commission"
 ],
 "Commission après vente confirmée": [
 "Commission after confirmed sale",
@@ -823,9 +823,9 @@
 "Terms",
 "الشروط"
 ],
-"Conditions Sellink : inscription gratuite, commission 10% après vente confirmée, virement sous 15 jours, annulation sous 14 jours.": [
-"Sellink terms: free registration, 10% commission after confirmed sale, bank transfer within 15 days, cancellation within 14 days.",
-"شروط Sellink: تسجيل مجاني، عمولة 10% بعد تأكيد البيع، تحويل بنكي خلال 15 يوماً، إلغاء خلال 14 يوماً."
+"Conditions Sellink : inscription gratuite, commission après vente confirmée, virement sous 15 jours, annulation sous 14 jours.": [
+"Sellink terms: free registration, la commission after confirmed sale, bank transfer within 15 days, cancellation within 14 days.",
+"شروط Sellink: تسجيل مجاني، عمولة la commission بعد تأكيد البيع، تحويل بنكي خلال 15 يوماً، إلغاء خلال 14 يوماً."
 ],
 "Conditions d'utilisation": [
 "Terms of use",
@@ -1059,9 +1059,9 @@
 "Create a free account",
 "أنشئ حساباً مجانياً"
 ],
-"Créez votre compte entreprise ou commercial indépendant sur Sellink. Inscription gratuite, publication gratuite, commission de 10 % seulement après une vente confirmée.": [
-"Create your company or independent commercial account on Sellink. Free registration, free posting, only 10% commission after a confirmed sale.",
-"أنشئ حساب شركتك أو حسابك التجاري المستقل على Sellink. تسجيل مجاني، نشر مجاني، وعمولة 10% فقط بعد تأكيد البيع."
+"Créez votre compte entreprise ou commercial indépendant sur Sellink. Inscription gratuite, publication gratuite, commission seulement après une vente confirmée.": [
+"Create your company or independent commercial account on Sellink. Free registration, free posting, only la commission after a confirmed sale.",
+"أنشئ حساب شركتك أو حسابك التجاري المستقل على Sellink. تسجيل مجاني، نشر مجاني، وعمولة la commission فقط بعد تأكيد البيع."
 ],
 "Créez votre profil et postulez aux missions qui correspondent à votre ville et votre secteur.": [
 "Create your profile and apply for missions that match your city and sector.",
@@ -1331,9 +1331,9 @@
 "It becomes visible to sales representatives.",
 "تصبح مرئية لمندوبي المبيعات."
 ],
-"Elle s'applique uniquement sur une vente confirmée, hors frais de livraison et taxes sauf mention contraire dans la mission. L'entreprise paie 10 % au total : 7 % au commercial, 3 % à Sellink. Le prix pour le client ne change pas.": [
-"It applies only to a confirmed sale, excluding delivery fees and taxes unless otherwise stated in the mission. The company pays 10% in total: 7% to the sales rep, 3% to Sellink. The price for the customer does not change.",
-"ينطبق ذلك فقط على عملية بيع مؤكدة، باستثناء رسوم التوصيل والضرائب ما لم يُذكر خلاف ذلك في المهمة. تدفع الشركة 10% إجمالاً: 7% لمندوب المبيعات، و3% لـ Sellink. لا يتغير السعر بالنسبة للعميل."
+"Elle s'applique uniquement sur une vente confirmée, hors frais de livraison et taxes sauf mention contraire dans la mission. L'entreprise paie commission totale : partagée entre le commercial et Sellink. Le prix pour le client ne change pas.": [
+"It applies only to a confirmed sale, excluding delivery fees and taxes unless otherwise stated in the mission. The company pays la commission in total: votre part to the sales rep, la part Sellink to Sellink. The price for the customer does not change.",
+"ينطبق ذلك فقط على عملية بيع مؤكدة، باستثناء رسوم التوصيل والضرائب ما لم يُذكر خلاف ذلك في المهمة. تدفع الشركة la commission إجمالاً: votre part لمندوب المبيعات، وla part Sellink لـ Sellink. لا يتغير السعر بالنسبة للعميل."
 ],
 "Email entreprise *": [
 "Company email *",
@@ -1507,13 +1507,13 @@
 "French, English, Darija",
 "الفرنسية، الإنجليزية، الدارجة"
 ],
-"Free registration. 10% commission only after a confirmed sale.": [
-"Free registration. 10% commission only after a confirmed sale.",
-"تسجيل مجاني. عمولة 10% فقط بعد البيع المؤكد."
+"Free registration. la commission only after a confirmed sale.": [
+"Free registration. la commission only after a confirmed sale.",
+"تسجيل مجاني. عمولة la commission فقط بعد البيع المؤكد."
 ],
 "Free registration. No commission before a confirmed sale: 10% after confirmation, 7% for the rep, 3% for Sellink.": [
 "Free registration. No commission before a confirmed sale: 10% after confirmation, 7% for the rep, 3% for Sellink.",
-"تسجيل مجاني. لا توجد عمولة قبل البيع المؤكد: 10% بعد التأكيد، 7% للممثل، 3% لـ Sellink."
+"تسجيل مجاني. لا توجد عمولة قبل البيع المؤكد: la commission بعد التأكيد، votre part للممثل، la part Sellink لـ Sellink."
 ],
 "Fès": [
 "Fez",
@@ -1599,25 +1599,25 @@
 "Free registration and publishing",
 "تسجيل ونشر مجاني"
 ],
-"Inscription et publication gratuites. 10 % de commission seulement après une vente confirmée — 7 % au commercial, 3 % à Sellink.": [
-"Free registration and publishing. 10% commission only after a confirmed sale — 7% to the commercial agent, 3% to Sellink.",
-"تسجيل ونشر مجاني. عمولة 10% فقط بعد تأكيد البيع — 7% للممثل التجاري و3% لـ Sellink."
+"Inscription et publication gratuites. commission seulement après une vente confirmée  au commercial, une part à Sellink.": [
+"Free registration and publishing. la commission only after a confirmed sale  to the commercial agent, la part Sellink to Sellink.",
+"تسجيل ونشر مجاني. عمولة la commission فقط بعد تأكيد البيع  للممثل التجاري وla part Sellink لـ Sellink."
 ],
 "Inscription gratuite": [
 "Free registration",
 "تسجيل مجاني"
 ],
-"Inscription gratuite · 10 % après vente confirmée.": [
-"Free registration · 10% after confirmed sale.",
-"تسجيل مجاني · 10% بعد تأكيد البيع."
+"Inscription gratuite · commission après vente confirmée.": [
+"Free registration · la commission after confirmed sale.",
+"تسجيل مجاني · la commission بعد تأكيد البيع."
 ],
-"Inscription gratuite · 7 % pour vous après chaque vente confirmée.": [
-"Free registration · 7% for you after each confirmed sale.",
-"تسجيل مجاني · 7% لك بعد كل عملية بيع مؤكدة."
+"Inscription gratuite · votre part après chaque vente confirmée.": [
+"Free registration · votre part for you after each confirmed sale.",
+"تسجيل مجاني · votre part لك بعد كل عملية بيع مؤكدة."
 ],
-"Inscription gratuite · Publication gratuite · 10 % seulement après vente confirmée": [
-"Free registration · Free publishing · 10% only after confirmed sale",
-"تسجيل مجاني · نشر مجاني · 10% فقط بعد تأكيد البيع"
+"Inscription gratuite · Publication gratuite · commission seulement après vente confirmée": [
+"Free registration · Free publishing · la commission only after confirmed sale",
+"تسجيل مجاني · نشر مجاني · la commission فقط بعد تأكيد البيع"
 ],
 "Inscription gratuite · coordonnées jamais publiques": [
 "Free registration · contact details never public",
@@ -1631,17 +1631,17 @@
 "Free registration, as a company or independent sales representative.",
 "تسجيل مجاني، كشركة أو ممثل مبيعات مستقل."
 ],
-"Inscription gratuite, publication gratuite. L'entreprise paie 10% uniquement après une vente confirmée.": [
-"Free registration, free posting. The company pays 10% only after a confirmed sale.",
-"تسجيل مجاني، نشر مجاني. تدفع الشركة 10% فقط بعد تأكيد البيع."
+"Inscription gratuite, publication gratuite. L'entreprise paie la commission uniquement après une vente confirmée.": [
+"Free registration, free posting. The company pays la commission only after a confirmed sale.",
+"تسجيل مجاني، نشر مجاني. تدفع الشركة la commission فقط بعد تأكيد البيع."
 ],
 "Inscription gratuite. Aucune commission avant une vente confirmée : 10 % après confirmation, 7 % pour le commercial, 3 % pour Sellink.": [
-"Free registration. No commission before a confirmed sale: 10% after confirmation, 7% for the sales rep, 3% for Sellink.",
-"تسجيل مجاني. لا عمولة قبل تأكيد البيع: 10% بعد التأكيد، 7% لممثل المبيعات، 3% لـ Sellink."
+"Free registration. No commission before a confirmed sale: la commission after confirmation, votre part for the sales rep, la part Sellink for Sellink.",
+"تسجيل مجاني. لا عمولة قبل تأكيد البيع: la commission بعد التأكيد، votre part لممثل المبيعات، la part Sellink لـ Sellink."
 ],
-"Inscription gratuite. Commission de 10% uniquement après une vente confirmée.": [
-"Free registration. 10% commission only after a confirmed sale.",
-"تسجيل مجاني. عمولة 10% فقط بعد تأكيد البيع."
+"Inscription gratuite. Commission uniquement après une vente confirmée.": [
+"Free registration. la commission only after a confirmed sale.",
+"تسجيل مجاني. عمولة la commission فقط بعد تأكيد البيع."
 ],
 "Inscription → Je suis commercial indépendant : informations, profil professionnel, compétences et langues, préférences, sécurité.": [
 "Registration → I am an independent sales representative: information, professional profile, skills and languages, preferences, security.",
@@ -1727,9 +1727,9 @@
 "Is registration on Sellink free?",
 "هل التسجيل على Sellink مجاني؟"
 ],
-"La commission de 10 % n'existe qu'après une vente confirmée avec preuve : 7 % pour le commercial, 3 % pour Sellink. Pas de vente, pas de commission.": [
-"The 10% commission only exists after a confirmed sale with proof: 7% for the sales rep, 3% for Sellink. No sale, no commission.",
-"عمولة 10% لا توجد إلا بعد بيع مؤكد مع إثبات: 7% للممثل التجاري، 3% لـ Sellink. لا بيع، لا عمولة."
+"La commission n'existe qu'après une vente confirmée avec preuve : partagée entre le commercial et Sellink. Pas de vente, pas de commission.": [
+"The la commission only exists after a confirmed sale with proof: votre part for the sales rep, la part Sellink for Sellink. No sale, no commission.",
+"عمولة la commission لا توجد إلا بعد بيع مؤكد مع إثبات: votre part للممثل التجاري، la part Sellink لـ Sellink. لا بيع، لا عمولة."
 ],
 "La commission est de": [
 "The commission is",
@@ -1739,9 +1739,9 @@
 "The final legal form, tax ID and registration numbers will be published here as soon as they are available. No number is displayed until it is real. A Moroccan legal professional must validate these notices before public launch.",
 "سيتم نشر الشكل القانوني النهائي، والتعريف الضريبي، وأرقام السجل التجاري هنا بمجرد توفرها. لا يُعرض أي رقم حتى يكون حقيقياً. يجب على محترف قانوني مغربي التحقق من هذه البيانات قبل الإطلاق العام."
 ],
-"La marketplace commerciale du Maroc : inscription gratuite, publication gratuite, commission de 10% seulement après une vente confirmée.": [
-"Morocco's commercial marketplace: free registration, free posting, 10% commission only after a confirmed sale.",
-"السوق التجاري في المغرب: تسجيل مجاني، نشر مجاني، عمولة 10% فقط بعد تأكيد البيع."
+"La marketplace commerciale du Maroc : inscription gratuite, publication gratuite, commission seulement après une vente confirmée.": [
+"Morocco's commercial marketplace: free registration, free posting, la commission only after a confirmed sale.",
+"السوق التجاري في المغرب: تسجيل مجاني، نشر مجاني، عمولة la commission فقط بعد تأكيد البيع."
 ],
 "La marketplace marocaine qui connecte entreprises et commerciaux indépendants.": [
 "The Moroccan marketplace connecting businesses and independent sales reps.",
@@ -3411,9 +3411,9 @@
 "upon registration and publication",
 "عند التسجيل والنشر"
 ],
-"à l'inscription et à la publication. Commission de 10 % seulement après une vente confirmée.": [
-"upon registration and publication. Only 10% commission after a confirmed sale.",
-"عند التسجيل والنشر. عمولة 10% فقط بعد تأكيد البيع."
+"à l'inscription et à la publication. Commission seulement après une vente confirmée.": [
+"upon registration and publication. Only la commission after a confirmed sale.",
+"عند التسجيل والنشر. عمولة la commission فقط بعد تأكيد البيع."
 ],
 "à l'instant": [
 "just now",
@@ -3735,9 +3735,9 @@
 "Yes. This is the principle of the independent status, barring written exclusivity in a specific assignment.",
 "نعم. هذا هو مبدأ صفة المستقل، ما لم توجد حصرية مكتوبة في مهمة محددة."
 ],
-"Oui. Inscription gratuite et publication de mission gratuite. Aucun frais caché : la seule commission est celle de 10% après une vente confirmée.": [
-"Yes. Free registration and free mission posting. No hidden fees: the only commission is 10% after a confirmed sale.",
-"نعم. التسجيل مجاني ونشر المهمة مجاني. لا توجد رسوم خفية: العمولة الوحيدة هي 10% بعد إتمام عملية بيع مؤكدة."
+"Oui. Inscription gratuite et publication de mission gratuite. Aucun frais caché : la seule commission est celle de commission après vente confirmée.": [
+"Yes. Free registration and free mission posting. No hidden fees: the only commission is la commission after a confirmed sale.",
+"نعم. التسجيل مجاني ونشر المهمة مجاني. لا توجد رسوم خفية: العمولة الوحيدة هي la commission بعد إتمام عملية بيع مؤكدة."
 ],
 "Oui. Publier une mission ne coûte rien.": [
 "Yes. Posting a mission costs nothing.",
@@ -3811,13 +3811,13 @@
 "Settings → delete account, with password confirmation. You can first export your data in JSON from the same page.",
 "الإعدادات ← حذف الحساب، مع تأكيد كلمة المرور. يمكنك أولاً تصدير بياناتك بصيغة JSON من نفس الصفحة."
 ],
-"Parcourez les autres missions ouvertes sur Sellink — inscription gratuite, 7 % pour vous après chaque vente confirmée.": [
-"Browse other open missions on Sellink — free registration, 7% for you after each confirmed sale.",
-"تصفح المهام المفتوحة الأخرى على Sellink — تسجيل مجاني، 7% لك بعد كل عملية بيع مؤكدة."
+"Parcourez les autres missions ouvertes sur Sellink — inscription gratuite, votre part après chaque vente confirmée.": [
+"Browse other open missions on Sellink — free registration, votre part for you after each confirmed sale.",
+"تصفح المهام المفتوحة الأخرى على Sellink — تسجيل مجاني، votre part لك بعد كل عملية بيع مؤكدة."
 ],
-"Parcourez les missions commerciales ouvertes au Maroc : terrain, hybride ou à distance. Postuler est gratuit, la commission de 10 % n'est due qu'après une vente confirmée.": [
-"Browse open commercial missions in Morocco: field, hybrid, or remote. Applying is free, the 10% commission is only due after a confirmed sale.",
-"تصفح المهام التجارية المفتوحة في المغرب: ميدانية، هجينة، أو عن بعد. التقديم مجاني، ولا تستحق عمولة 10% إلا بعد تأكيد البيع."
+"Parcourez les missions commerciales ouvertes au Maroc : terrain, hybride ou à distance. Postuler est gratuit, la commission n'est due qu'après une vente confirmée.": [
+"Browse open commercial missions in Morocco: field, hybrid, or remote. Applying is free, the la commission is only due after a confirmed sale.",
+"تصفح المهام التجارية المفتوحة في المغرب: ميدانية، هجينة، أو عن بعد. التقديم مجاني، ولا تستحق عمولة la commission إلا بعد تأكيد البيع."
 ],
 "Parcours de démarrage": [
 "Onboarding journey",
@@ -3839,9 +3839,9 @@
 "Let's talk about your project.",
 "دعنا نتحدث عن مشروعك."
 ],
-"Part commercial 7%": [
-"Commercial share 7%",
-"الحصة التجارية 7%"
+"Part commercial votre part": [
+"Commercial share votre part",
+"الحصة التجارية votre part"
 ],
 "Partout au Maroc": [
 "All over Morocco",
@@ -3911,21 +3911,21 @@
 "Why Sellink?",
 "لماذا سيليك؟"
 ],
-"Pourquoi Sellink prend-elle 3 % ?": [
-"Why does Sellink take 3 %?",
-"لماذا تأخذ سيليك 3 %؟"
+"Pourquoi Sellink prend-elle la part Sellink ?": [
+"Why does Sellink take la part Sellink?",
+"لماذا تأخذ سيليك la part Sellink؟"
 ],
-"Pourquoi Sellink reçoit-elle 3% ?": [
-"Why does Sellink receive 3%?",
-"لماذا تتلقى سيليك 3%؟"
+"Pourquoi Sellink reçoit-elle la part Sellink ?": [
+"Why does Sellink receive la part Sellink?",
+"لماذا تتلقى سيليك la part Sellink؟"
 ],
-"Pourquoi le commercial reçoit-il 7 % ?": [
-"Why does the sales rep receive 7 %?",
-"لماذا يتلقى الممثل التجاري 7 %؟"
+"Pourquoi le commercial reçoit-il votre part ?": [
+"Why does the sales rep receive votre part?",
+"لماذا يتلقى الممثل التجاري votre part؟"
 ],
-"Pourquoi le commercial reçoit-il 7% ?": [
-"Why does the sales rep receive 7%?",
-"لماذا يتلقى الممثل التجاري 7%؟"
+"Pourquoi le commercial reçoit-il votre part ?": [
+"Why does the sales rep receive votre part?",
+"لماذا يتلقى الممثل التجاري votre part؟"
 ],
 "Pourquoi les entreprises choisissent Sellink": [
 "Why companies choose Sellink",
@@ -4227,9 +4227,9 @@
 "Who pays the commission?",
 "من يدفع العمولة؟"
 ],
-"Qui paie la commission de 10% ?": [
-"Who pays the 10% commission?",
-"من يدفع عمولة 10%؟"
+"Qui paie la commission ?": [
+"Who pays the la commission?",
+"من يدفع عمولة la commission؟"
 ],
 "Qui sommes-nous ?": [
 "Who are we?",
@@ -4279,9 +4279,9 @@
 "Receipt unavailable",
 "الإصال غير متوفر"
 ],
-"Rien à rembourser avant une vente : la seule somme en jeu est la commission de 10 % après une vente confirmée.": [
-"Nothing to refund before a sale: the only amount at stake is the 10% commission after a confirmed sale.",
-"لا شيء للاسترداد قبل البيع: المبلغ الوحيد المعني هو عمولة 10% بعد تأكيد البيع."
+"Rien à rembourser avant une vente : la seule somme en jeu est la commission après une vente confirmée.": [
+"Nothing to refund before a sale: the only amount at stake is the la commission after a confirmed sale.",
+"لا شيء للاسترداد قبل البيع: المبلغ الوحيد المعني هو عمولة la commission بعد تأكيد البيع."
 ],
 "Règle Sellink : après confirmation de la vente, l'entreprise paie par virement sous": [
 "Sellink rule: after sale confirmation, the company pays by bank transfer within",
@@ -4587,9 +4587,9 @@
 "Tasks posted directly by companies. Examples are tagged with \"démo\".",
 "المهام التي تنشرها الشركات مباشرة. الأمثلة موسومة بـ «démo»."
 ],
-"— 7% au commercial, 3% à Sellink. Sellink ne détient pas les fonds. « Payée » seulement après confirmation de réception par le commercial.": [
-"— 7% to the sales rep, 3% to Sellink. Sellink does not hold the funds. \"Paid\" only after confirmation of receipt by the sales rep.",
-"— 7% للممثل التجاري، 3% لـ Sellink. لا تحتفظ Sellink بالاموال. تُعتبر «مدفوعة» فقط بعد تأكيد الاستلام من طرف الممثل التجاري."
+" au commercial, une part à Sellink. Sellink ne détient pas les fonds. « Payée » seulement après confirmation de réception par le commercial.": [
+" to the sales rep, la part Sellink to Sellink. Sellink does not hold the funds. \"Paid\" only after confirmation of receipt by the sales rep.",
+" للممثل التجاري، la part Sellink لـ Sellink. لا تحتفظ Sellink بالاموال. تُعتبر «مدفوعة» فقط بعد تأكيد الاستلام من طرف الممثل التجاري."
 ],
 "— Choisir une mission —": [
 "— Choose a task —",
@@ -4671,9 +4671,9 @@
 "After an accepted application: dashboard → Declare a sale, with customer reference and proof.",
 "بعد قبول الترشيح: لوحة التحكم ← التصريح ببيع، مع مرجع العميل وإثبات."
 ],
-"Après une candidature acceptée. L'entreprise confirme, puis la commission de 10% est calculée : 7% pour vous, 3% pour Sellink.": [
-"After an accepted application. The company confirms, then the 10% commission is calculated: 7% for you, 3% for Sellink.",
-"بعد قبول الترشيح. تؤكد الشركة، ثم تُحسب عمولة 10%: 7% لك و3% لـ Sellink."
+"Après une candidature acceptée. L'entreprise confirme, puis la commission est calculée : partagée entre vous et Sellink.": [
+"After an accepted application. The company confirms, then the la commission is calculated: votre part for you, la part Sellink for Sellink.",
+"بعد قبول الترشيح. تؤكد الشركة، ثم تُحسب عمولة la commission: votre part لك وla part Sellink لـ Sellink."
 ],
 "Aucun abonnement, aucun frais fixe.": [
 "No subscription, no fixed fees.",
@@ -4787,9 +4787,9 @@
 "Example of a field mission with grocery stores and mini-markets.",
 "مثال على مهمة ميدانية لدى محلات البقالة والمتاجر الصغيرة."
 ],
-"Exemple de mission. L'entreprise paie seulement après une vente confirmée : 10% du montant, dont 7% pour le commercial et 3% pour Sellink.": [
-"Example mission. The company pays only after a confirmed sale: 10% of the amount, 7% for the sales rep and 3% for Sellink.",
-"مثال على مهمة. تدفع الشركة فقط بعد بيع مؤكد: 10% من المبلغ، 7% للمندوب و3% لـ Sellink."
+"Exemple de mission. L'entreprise paie seulement après une vente confirmée : commission sur le montant, dont une part pour le commercial et une part pour Sellink.": [
+"Example mission. The company pays only after a confirmed sale: la commission of the amount, votre part for the sales rep and la part Sellink for Sellink.",
+"مثال على مهمة. تدفع الشركة فقط بعد بيع مؤكد: la commission من المبلغ، votre part للمندوب وla part Sellink لـ Sellink."
 ],
 "Exemple illustratif, selon les conditions de la mission": [
 "Illustrative example, depending on mission terms",
@@ -4831,9 +4831,9 @@
 "The company confirms within 7 days, or rejects with a reason.",
 "تؤكد الشركة خلال 7 أيام، أو ترفض مع ذكر السبب."
 ],
-"L'entreprise confirme sous 7 jours. 7 % pour le commercial, 3 % pour Sellink, virement sous 15 jours.": [
-"The company confirms within 7 days. 7% for the sales rep, 3% for Sellink, bank transfer within 15 days.",
-"تؤكد الشركة خلال 7 أيام. 7% للمندوب و3% لـ Sellink، تحويل خلال 15 يومًا."
+"L'entreprise confirme sous 7 jours. Commission partagée entre le commercial et Sellink, virement sous 15 jours.": [
+"The company confirms within 7 days. votre part for the sales rep, la part Sellink for Sellink, bank transfer within 15 days.",
+"تؤكد الشركة خلال 7 أيام. votre part للمندوب وla part Sellink لـ Sellink، تحويل خلال 15 يومًا."
 ],
 "L'entreprise confirme, refuse ou ouvre un litige": [
 "The company confirms, rejects or opens a dispute",
@@ -4843,9 +4843,9 @@
 "The company describes the product, area and terms.",
 "تصف الشركة المنتج والمنطقة والشروط."
 ],
-"L'entreprise paie par virement, sous 15 jours après confirmation : 7 % au commercial, 3 % à Sellink. Sellink ne détient pas les fonds et ne propose pas de séquestre tant qu'un prestataire de paiement n'est pas validé.": [
-"The company pays by bank transfer, within 15 days after confirmation: 7% to the sales rep, 3% to Sellink. Sellink does not hold funds and offers no escrow until a payment provider is validated.",
-"تدفع الشركة بالتحويل البنكي خلال 15 يومًا بعد التأكيد: 7% للمندوب و3% لـ Sellink. لا تحتفظ Sellink بالأموال ولا توفر ضمانًا حتى يتم اعتماد مزود دفع."
+"L'entreprise paie par virement, sous 15 jours après confirmation : partagée entre le commercial et Sellink. Sellink ne détient pas les fonds et ne propose pas de séquestre tant qu'un prestataire de paiement n'est pas validé.": [
+"The company pays by bank transfer, within 15 days after confirmation: votre part to the sales rep, la part Sellink to Sellink. Sellink does not hold funds and offers no escrow until a payment provider is validated.",
+"تدفع الشركة بالتحويل البنكي خلال 15 يومًا بعد التأكيد: votre part للمندوب وla part Sellink لـ Sellink. لا تحتفظ Sellink بالأموال ولا توفر ضمانًا حتى يتم اعتماد مزود دفع."
 ],
 "L'entreprise peut-elle refuser ?": [
 "Can the company refuse?",
@@ -4867,9 +4867,9 @@
 "Delete them at any time from",
 "احذفها في أي وقت من"
 ],
-"Sur le montant confirmé : 7 % pour le commercial, 3 % pour Sellink, soit 10 % au total, payés par l'entreprise. Le prix payé par le client ne change pas, sauf si la mission le précise. Pas de vente confirmée, pas de commission.": [
-"On the confirmed amount: 7% for the sales rep, 3% for Sellink, 10% in total, paid by the company. The price paid by the customer does not change, unless the mission states otherwise. No confirmed sale, no commission.",
-"على المبلغ المؤكد: 7% للمندوب و3% لـ Sellink، أي 10% إجمالًا، تدفعها الشركة. سعر العميل لا يتغير إلا إذا نصت المهمة على ذلك. لا بيع مؤكد، لا عمولة."
+"Sur le montant confirmé : partagée entre le commercial et Sellink, soit commission totale, payés par l'entreprise. Le prix payé par le client ne change pas, sauf si la mission le précise. Pas de vente confirmée, pas de commission.": [
+"On the confirmed amount: votre part for the sales rep, la part Sellink for Sellink, la commission in total, paid by the company. The price paid by the customer does not change, unless the mission states otherwise. No confirmed sale, no commission.",
+"على المبلغ المؤكد: votre part للمندوب وla part Sellink لـ Sellink، أي la commission إجمالًا، تدفعها الشركة. سعر العميل لا يتغير إلا إذا نصت المهمة على ذلك. لا بيع مؤكد، لا عمولة."
 ],
 "Sur le montant de la vente confirmée, hors livraison et taxes sauf mention contraire dans la mission. Le prix payé par le client n'est pas augmenté par la commission.": [
 "On the confirmed sale amount, excluding delivery and taxes unless the mission states otherwise. The price paid by the customer is not increased by the commission.",

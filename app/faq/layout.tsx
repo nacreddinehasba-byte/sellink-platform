@@ -6,7 +6,7 @@ import { FAQ } from "@/lib/faq";
 // composant client : le layout serveur porte le SEO et le balisage schema.org).
 export const metadata: Metadata = {
   title: "FAQ — 36 réponses sur la commission, les missions et les paiements",
-  description: "Toutes les réponses Sellink : gratuité de l'inscription, commission de 10 % (7 % commercial / 3 % Sellink), confirmation d'une vente sous 7 jours, paiement sous 15 jours, litiges, données personnelles.",
+  description: "Toutes les réponses Sellink : gratuité de l'inscription, commission (part du commercial / part Sellink), confirmation d'une vente sous 7 jours, paiement sous 15 jours, litiges, données personnelles.",
   alternates: { canonical: "/faq" },
 };
 

@@ -67,7 +67,7 @@ export interface MonthlyInvoice {
   commissionTotal: number;
   repShare: number;
   platformShare: number;
-  vatAmount: number; // TVA 20 % sur la part Sellink (3 %) uniquement
+  vatAmount: number; // TVA 20 % sur la part Sellink  uniquement
   totalDue: number;
 }
 

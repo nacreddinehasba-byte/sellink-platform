@@ -11,7 +11,7 @@ import { I18nDom } from "@/components/i18n-dom";
 export const metadata: Metadata = {
   metadataBase: new URL("https://sellink-platform.vercel.app"),
   title: { default: "Sellink — Développez vos ventes. Sans recrutement fixe.", template: "%s · Sellink" },
-  description: "Sellink connecte les entreprises marocaines aux commerciaux indépendants. Publiez vos missions gratuitement, trouvez le bon agent par ville et secteur, payez 10% seulement après une vente confirmée (7% commercial, 3% Sellink).",
+  description: "Sellink connecte les entreprises marocaines aux commerciaux indépendants. Publiez vos missions gratuitement, trouvez le bon agent par ville et secteur, payez commission seulement après une vente confirmée (commission partagée).",
   keywords: ["marketplace commerciale Maroc", "agents commerciaux indépendants", "missions commerciales", "commission après vente", "Casablanca", "Rabat"],
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
   manifest: "/manifest.webmanifest",
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
   openGraph: {
     title: "Sellink — Développez vos ventes. Sans recrutement fixe.",
-    description: "La marketplace commerciale du Maroc : inscription gratuite, publication gratuite, commission de 10% seulement après une vente confirmée.",
+    description: "La marketplace commerciale du Maroc : inscription gratuite, publication gratuite, commission seulement après une vente confirmée.",
     type: "website", locale: "fr_MA", alternateLocale: ["en_US", "ar_MA"], siteName: "Sellink",
   },
   twitter: { card: "summary_large_image", title: "Sellink — Développez vos ventes. Sans recrutement fixe.", description: "Connectez votre entreprise aux commerciaux indépendants. Payez seulement après une vente confirmée." },

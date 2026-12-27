@@ -5,7 +5,7 @@ import { GUIDES } from "@/lib/guides";
 export const metadata = {
   alternates: { canonical: "/guides" },
   title: "Guides — agent commercial au Maroc",
-  description: "Statut d'agent indépendant au Maroc, commission 7 % + 3 %, vente en paiement à la livraison (COD) : les guides Sellink.",
+  description: "Statut d'agent indépendant au Maroc, commission partagée, vente en paiement à la livraison (COD) : les guides Sellink.",
 };
 
 export default function Page() {

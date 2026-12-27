@@ -6,7 +6,7 @@ ar:{h:"كيف يمكننا مساعدتك؟",s:"كل المعلومات اللا
 export default function Page(){ const {loc}=useLocale(); const t=T[loc];
  const [q,setQ]=useState(""); const [cat,setCat]=useState("Toutes"); const [fb,setFb]=useState<Record<string,string>>({});
  const items=useMemo(()=>searchFaq(q,cat),[q,cat]);
- const popular=["L'inscription est-elle gratuite ?","Comment fonctionne la commission de 10% ?","Comment publier une mission ?","Comment postuler ?"];
+ const popular=["L'inscription est-elle gratuite ?","Comment fonctionne la commission ?","Comment publier une mission ?","Comment postuler ?"];
  return <div className="container-x py-12">
   <section className="hero-bg text-white rounded-[1.75rem] p-8 sm:p-12 text-center relative overflow-hidden">
    <p className="text-xs font-extrabold uppercase tracking-[.18em] text-emerald-300">Centre d'aide</p>

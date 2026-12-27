@@ -8,10 +8,10 @@ export default function Page() {
     <LegalShell
       eyebrow="Paiements"
       title="Annulation et remboursement"
-      description="Rien à rembourser avant une vente : la seule somme en jeu est la commission de 10 % après une vente confirmée."
+      description="Rien à rembourser avant une vente : la seule somme en jeu est la commission après une vente confirmée."
       sections={[
         { id: "principe", heading: "Le principe", body: <>
-          <p>L'inscription et la publication de missions sont gratuites : il n'y a donc rien à rembourser avant une vente. La seule somme en jeu est la commission de <b>10 %</b> après une vente confirmée (7 % commercial, 3 % Sellink).</p>
+          <p>L'inscription et la publication de missions sont gratuites : il n'y a donc rien à rembourser avant une vente. La seule somme en jeu est la commission après une vente confirmée, partagée entre le commercial et Sellink.</p>
         </> },
         { id: "quatorze-jours", heading: "Annulation ou retour sous 14 jours", body: <>
           <p>Si le client annule ou retourne le produit sous <b>14 jours</b> après la confirmation de la vente, la commission est <b>annulée</b>. Si elle a déjà été versée, elle est déduite du paiement suivant.</p>

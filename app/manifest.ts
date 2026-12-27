@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Sellink — Marketplace commerciale du Maroc",
     short_name: "Sellink",
     description:
-      "Connectez votre entreprise aux commerciaux indépendants au Maroc. Inscription gratuite, commission de 10 % seulement après une vente confirmée.",
+      "Connectez votre entreprise aux commerciaux indépendants au Maroc. Inscription gratuite, commission seulement après une vente confirmée.",
     start_url: "/",
     scope: "/",
     display: "standalone",

@@ -211,17 +211,17 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <div className="mk-split-legend">
                 <div className="mk-split-cell is-agent">
                   <p className="mk-aside-label">Part agent</p>
-                  <p className="mk-split-pct">7 %</p>
+                  <p className="mk-split-pct">Votre part</p>
                   <p className="mk-aside-sub">du montant confirmé, pour vous</p>
                 </div>
                 <div className="mk-split-cell is-sellink">
                   <p className="mk-aside-label">Part Sellink</p>
-                  <p className="mk-split-pct">3 %</p>
+                  <p className="mk-split-pct">Part Sellink</p>
                   <p className="mk-aside-sub">service et médiation</p>
                 </div>
                 <div className="mk-split-cell">
                   <p className="mk-aside-label">Total payé par l&apos;entreprise</p>
-                  <p className="mk-split-pct">10 %</p>
+                  <p className="mk-split-pct">Commission</p>
                   <p className="mk-aside-sub">virement sous 15 jours</p>
                 </div>
               </div>
@@ -260,8 +260,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <aside className="mk-aside">
             <div className="mk-aside-card is-accent">
               <p className="mk-aside-label">Rémunération</p>
-              <p className="mk-aside-big">10 % <span>après vente confirmée</span></p>
-              <p className="mk-aside-sub">7 % pour vous · 3 % Sellink · 0 MAD pour postuler</p>
+              <p className="mk-aside-big">Commission <span>après vente confirmée</span></p>
+              <p className="mk-aside-sub">partagée commercial / Sellink · 0 MAD pour postuler</p>
               <div className="mk-example">
                 Exemple : {fmtMAD(10000)} de vente → {fmtMAD(700)} pour vous
               </div>
@@ -317,7 +317,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <div style={{ minWidth: 0 }}>
             <p className="mk-aside-label">Rémunération</p>
             <p style={{ fontSize: ".9rem", fontWeight: 800, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              10 % · 7 % pour vous
+              la commission · votre part
             </p>
           </div>
           <a href="#postuler" className="mk-btn mk-btn-primary mk-btn-sm">Postuler</a>

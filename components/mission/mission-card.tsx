@@ -38,7 +38,7 @@ export function MkDemoBadge() {
  * Carte mission marketplace (dark premium). Purement présentationnelle :
  * utilisable côté serveur (fiches) comme côté client (liste).
  * Aucune donnée inventée : commission affichée telle que publiée,
- * rappel 7 % agent / 10 % total après vente confirmée.
+ * rappel part de l'agent / la commission total après vente confirmée.
  */
 export function MkMissionCard({ m }: { m: Mission }) {
   const open = (m.status ?? "publiée") === "publiée";
@@ -71,7 +71,7 @@ export function MkMissionCard({ m }: { m: Mission }) {
       <div className="mk-card-foot">
         <div className="mk-commission">
           <span className="mk-commission-main">{m.commission}</span>
-          <span className="mk-commission-sub">7 % pour l&apos;agent<br />10 % au total, après vente</span>
+          <span className="mk-commission-sub">votre part pour l&apos;agent<br />commission totale, après vente</span>
         </div>
         <div className="mk-card-actions">
           <Link href={`/missions/${m.id}`} className="mk-btn mk-btn-ghost mk-btn-sm">Voir la mission</Link>

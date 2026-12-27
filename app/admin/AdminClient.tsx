@@ -156,7 +156,7 @@ export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(
   <div className="space-y-3 mt-3">{a.sales.filter(s=>match(s.missionTitle+s.repName+s.status)).map(s=>
    <div key={s.id} className="card p-4 flex flex-wrap items-center gap-3">
     <div className="grow min-w-56"><p className="font-bold">{s.missionTitle}</p>
-    <p className="text-xs text-slate-500">{s.repName} · vente {s.amount} MAD · commission {s.commissionTotal} MAD (7 % {s.repShare} / 3 % {s.platformShare})</p></div>
+    <p className="text-xs text-slate-500">{s.repName} · vente {s.amount} MAD · commission {s.commissionTotal} MAD (votre part {s.repShare} / la part Sellink {s.platformShare})</p></div>
     <StatusBadge status={s.status}/><StatusBadge status={s.paymentStatus}/>
     {s.status==="litige"&&<><button className="btn btn-p !py-1.5 text-sm" onClick={()=>run("adminResolveSale",{id:s.id,status:"confirmée"})}>Trancher : confirmée</button>
     <button className="btn btn-o !py-1.5 text-sm" onClick={()=>run("adminResolveSale",{id:s.id,status:"refusée"})}>Trancher : refusée</button></>}

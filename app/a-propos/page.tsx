@@ -3,7 +3,7 @@ const H={fr:{h:"Réinventer la collaboration commerciale.",s:"Sellink ambitionne
 en:{h:"Reinventing commercial collaboration.",s:"Sellink brings businesses and independent sales talent together in an ecosystem built on opportunity, performance and collaboration.",note:"Detailed content below is currently in French."},
 ar:{h:"إعادة ابتكار التعاون التجاري.",s:"تجمع Sellink بين الشركات والمواهب التجارية المستقلة في منظومة مبنية على الفرص والأداء والتعاون.",note:"المحتوى المفصل بالفرنسية حاليا."}};
 const values:[string,string][]=[["Transparence","Conditions de commission et attentes écrites avant de commencer."],["Collaboration","Entreprises et commerciaux travaillent vers un objectif commercial commun."],["Accessibilité","Des opportunités pour les entreprises comme pour les indépendants, sans frais d'entrée."],["Performance","Le modèle se paie sur des ventes confirmées, pas sur des promesses."],["Confiance","Communication claire, accords documentés et interactions responsables."]];
-const eco=["Entreprises","Commerciaux indépendants","Produits et services","Missions commerciales","Clients","Suivi des ventes","Commission 7% + 3%"];
+const eco=["Entreprises","Commerciaux indépendants","Produits et services","Missions commerciales","Clients","Suivi des ventes","Commission partagée"];
 export default function Page(){ const {loc}=useLocale(); const t=H[loc];
  return <div className="container-x py-12">
  <section className="hero-bg text-white rounded-[1.75rem] p-8 sm:p-14 relative overflow-hidden">
@@ -34,9 +34,9 @@ export default function Page(){ const {loc}=useLocale(); const t=H[loc];
  <section className="card p-8 mt-12"><h2 className="text-2xl font-extrabold">Un modèle basé sur la vente confirmée</h2>
   <p className="text-slate-600 mt-3">Inscription gratuite, publication gratuite. L'entreprise paie uniquement après une vente confirmée.</p>
   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 text-center">
-   <div className="bg-[#F8FAFC] rounded-2xl p-6"><p className="text-4xl font-extrabold text-[#A3E635]">7%</p><p className="font-semibold mt-1">Commercial</p><p className="text-sm text-slate-500">700 MAD sur 10 000 MAD</p></div>
-   <div className="bg-[#F8FAFC] rounded-2xl p-6"><p className="text-4xl font-extrabold text-emerald-600">3%</p><p className="font-semibold mt-1">Sellink</p><p className="text-sm text-slate-500">300 MAD sur 10 000 MAD</p></div>
-   <div className="bg-[#0E3A34] text-white rounded-2xl p-6"><p className="text-4xl font-extrabold">10%</p><p className="font-semibold mt-1">Total</p><p className="text-sm text-slate-300">Exemple illustratif, selon les conditions de la mission</p></div>
+   <div className="bg-[#F8FAFC] rounded-2xl p-6"><p className="text-4xl font-extrabold text-[#A3E635]">700 MAD</p><p className="font-semibold mt-1">Commercial</p><p className="text-sm text-slate-500">700 MAD sur 10 000 MAD</p></div>
+   <div className="bg-[#F8FAFC] rounded-2xl p-6"><p className="text-4xl font-extrabold text-emerald-600">300 MAD</p><p className="font-semibold mt-1">Sellink</p><p className="text-sm text-slate-500">300 MAD sur 10 000 MAD</p></div>
+   <div className="bg-[#0E3A34] text-white rounded-2xl p-6"><p className="text-4xl font-extrabold">1 000 MAD</p><p className="font-semibold mt-1">Total sur 10 000 MAD</p><p className="text-sm text-slate-300">Exemple illustratif, selon les conditions de la mission</p></div>
   </div></section>
  <section className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-10">
   <article className="card p-7"><h2 className="font-extrabold text-xl">Pourquoi Sellink ?</h2>
