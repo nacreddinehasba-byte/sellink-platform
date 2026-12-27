@@ -55,8 +55,23 @@ export function totpCode(secret: string, atMs = Date.now()): string {
   return String(code % 1_000_000).padStart(6, "0");
 }
 export function verifyTotp(secret: string, code: string, atMs = Date.now()): boolean {
-  if (!/^\d{6}$/.test(code)) return false;
-  return [-30000, 0, 30000].some((d) => timingEqual(totpCode(secret, atMs + d), code));
+  return totpStep(secret, code, atMs) !== null;
+}
+/** Étape TOTP (fenêtre ±30 s) ayant produit le code, ou null.
+ *  Sert à l'anti-rejeu : un code déjà accepté (étape <= dernière) est refusé. */
+export function totpStep(secret: string, code: string, atMs = Date.now()): number | null {
+  if (!/^\d{6}$/.test(code)) return null;
+  for (const d of [-30000, 0, 30000]) {
+    if (timingEqual(totpCode(secret, atMs + d), code)) return Math.floor((atMs + d) / 30000);
+  }
+  return null;
+}
+/** Vérifie un code en refusant tout rejeu d'une étape déjà consommée. */
+export function verifyTotpFresh(secret: string, code: string, lastStep: number | undefined, atMs = Date.now()): number | null {
+  const step = totpStep(secret, code, atMs);
+  if (step === null) return null;
+  if (lastStep !== undefined && step <= lastStep) return null;
+  return step;
 }
 export function newRecoveryCodes(n = 8): string[] {
   return Array.from({ length: n }, () =>
@@ -64,6 +79,15 @@ export function newRecoveryCodes(n = 8): string[] {
 }
 export const hashRecovery = (code: string) =>
   createHash("sha256").update(code.toUpperCase().replace(/[^A-Z0-9]/g, "")).digest("hex");
+/** Index du code de récupération correspondant (comparaison constante), ou -1.
+ *  L'appelant DOIT retirer ce hash : usage unique strict. */
+export function recoveryIndex(hashes: string[] | undefined, code: string): number {
+  if (!hashes?.length || !code) return -1;
+  const h = hashRecovery(code);
+  let found = -1;
+  hashes.forEach((x, i) => { if (timingEqual(x, h)) found = i; });
+  return found;
+}
 
 /* ---------- OAuth 2.0 / OIDC framework (env-gated) ---------- */
 export type OAuthProvider = "google" | "github" | "microsoft" | "apple";

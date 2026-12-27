@@ -1,0 +1,161 @@
+/* ============================================================
+   Sellink PERFECTION layer (2026-12-27) — original patterns,
+   black #05070D + blue #2563EB/#38BDF8 liquid glass.
+   Every route: entrance choreography (app/template.tsx remounts
+   per navigation), staggered cards/lists, tab/sidebar/checkout/
+   AI-chat/search micro-interactions, a11y + performance guards.
+   No dependency, transform/opacity only (compositor-friendly).
+   ============================================================ */
+
+/* ---------- route entrance: every page, every navigation ---------- */
+.route-enter{animation:routeIn .5s cubic-bezier(.22,.61,.36,1) both}
+@keyframes routeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.route-enter h1{animation:routeTitle .65s cubic-bezier(.22,.61,.36,1) both}
+@keyframes routeTitle{from{opacity:0;transform:translateY(10px);letter-spacing:.01em}to{opacity:1;transform:none;letter-spacing:normal}}
+/* staggered children of grids/lists everywhere (cards, missions, agents…) */
+.route-enter .grid>*{animation:staggerUp .55s cubic-bezier(.22,.61,.36,1) both}
+.route-enter .grid>*:nth-child(2){animation-delay:.05s}
+.route-enter .grid>*:nth-child(3){animation-delay:.1s}
+.route-enter .grid>*:nth-child(4){animation-delay:.15s}
+.route-enter .grid>*:nth-child(5){animation-delay:.2s}
+.route-enter .grid>*:nth-child(6){animation-delay:.25s}
+.route-enter .grid>*:nth-child(n+7){animation-delay:.3s}
+@keyframes staggerUp{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+.route-enter li{animation:staggerUp .45s cubic-bezier(.22,.61,.36,1) both}
+.route-enter li:nth-child(2){animation-delay:.04s}
+.route-enter li:nth-child(3){animation-delay:.08s}
+.route-enter li:nth-child(4){animation-delay:.12s}
+.route-enter li:nth-child(5){animation-delay:.16s}
+.route-enter li:nth-child(n+6){animation-delay:.2s}
+/* route progress sheen under the nav */
+.route-progress{position:fixed;inset:0 auto auto 0;height:2px;width:100%;z-index:80;pointer-events:none;
+  background:linear-gradient(90deg,transparent,#38BDF8,#2563EB,transparent);
+  transform-origin:left;animation:routeProgress .7s cubic-bezier(.22,.61,.36,1) both}
+[dir="rtl"] .route-progress{transform-origin:right}
+@keyframes routeProgress{from{transform:scaleX(0);opacity:1}70%{transform:scaleX(1);opacity:1}to{transform:scaleX(1);opacity:0}}
+
+/* ---------- view transitions (progressive enhancement) ---------- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vtOut .22s ease both}
+::view-transition-new(root){animation:vtIn .34s cubic-bezier(.22,.61,.36,1) both}
+@keyframes vtOut{to{opacity:0;transform:translateY(-8px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(12px)}}
+
+/* ---------- tabs / segmented (Paramètres, simulateur, filtres) ---------- */
+.seg-tabs{position:relative}
+.seg-tab{position:relative;transition:color .25s,background .35s cubic-bezier(.34,1.56,.64,1),transform .3s cubic-bezier(.34,1.56,.64,1)}
+.seg-tab:hover{transform:translateY(-1px)}
+.seg-tab:active{transform:scale(.96)}
+.seg-tab[aria-selected="true"]{background:linear-gradient(135deg,#38BDF8,#2563EB)!important;color:#fff!important;
+  box-shadow:0 12px 26px -12px rgba(37,99,235,.9),inset 0 1px 0 rgba(255,255,255,.4)}
+.seg-tab[aria-selected="true"]::after{content:"";position:absolute;inset:auto 18% 4px;height:2px;border-radius:99px;
+  background:rgba(255,255,255,.85);animation:tabInk .4s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes tabInk{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tab-panel{animation:tabPanel .45s cubic-bezier(.22,.61,.36,1) both}
+@keyframes tabPanel{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- sidebar / icon rail (dashboard + admin) ---------- */
+.v22-rail a,.v22-rail button{position:relative;transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .25s,color .2s}
+.v22-rail a:hover,.v22-rail button:hover{transform:translateY(-2px) scale(1.06)}
+.v22-rail a:active,.v22-rail button:active{transform:scale(.92)}
+.v22-rail a[aria-current="page"],.v22-rail .is-active{
+  background:linear-gradient(150deg,rgba(56,189,248,.45),rgba(37,99,235,.5))!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 12px 26px -12px rgba(37,99,235,.95)}
+.v22-rail a[aria-current="page"]::before{content:"";position:absolute;inset-inline-start:-6px;top:22%;height:56%;width:3px;
+  border-radius:99px;background:#38BDF8;box-shadow:0 0 12px rgba(56,189,248,.9);animation:railInk .45s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes railInk{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+/* ---------- checkout / COD steps ---------- */
+.db-step-dot{transition:transform .4s cubic-bezier(.34,1.56,.64,1),background .3s,box-shadow .3s}
+.db-step:hover .db-step-dot{transform:scale(1.18)}
+.db-step.is-current .db-step-dot{animation:stepPulse 1.8s ease-in-out infinite}
+@keyframes stepPulse{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,.45)}50%{box-shadow:0 0 0 9px rgba(56,189,248,0)}}
+.db-step::before{transition:background .5s}
+.motion-pulse{animation:ctaGlow 2.2s ease-in-out infinite}
+@keyframes ctaGlow{0%,100%{box-shadow:0 16px 34px -14px rgba(37,99,235,.85)}50%{box-shadow:0 16px 44px -10px rgba(56,189,248,.95)}}
+.motion-card{animation:successPop .6s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes successPop{from{opacity:0;transform:scale(.94) translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---------- AI chat ---------- */
+.chat-fab{transition:transform .35s cubic-bezier(.34,1.56,.64,1),background .25s,box-shadow .3s}
+.chat-fab:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 22px 44px -18px rgba(37,99,235,.95)}
+.chat-fab:active{transform:scale(.94)}
+.chat-panel{animation:chatIn .45s cubic-bezier(.34,1.4,.64,1) both;transform-origin:bottom right;
+  background:linear-gradient(165deg,rgba(125,211,252,.13),rgba(5,7,13,.96) 42%)!important;
+  backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%)}
+[dir="rtl"] .chat-panel{transform-origin:bottom left}
+@keyframes chatIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+.chat-bubble{animation:bubbleIn .4s cubic-bezier(.34,1.4,.64,1) both}
+.chat-bubble-user{transform-origin:bottom right}
+.chat-bubble-bot{transform-origin:bottom left}
+[dir="rtl"] .chat-bubble-user{transform-origin:bottom left}
+[dir="rtl"] .chat-bubble-bot{transform-origin:bottom right}
+@keyframes bubbleIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.chat-send{transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .2s}
+.chat-send:not(:disabled):hover{transform:translateY(-2px) rotate(-8deg) scale(1.08)}
+.chat-send:not(:disabled):active{transform:scale(.9)}
+
+/* ---------- search animation (marketplace + palette) ---------- */
+.mk-search{position:relative}
+.mk-search::after{content:"";position:absolute;inset:auto 12% 0;height:2px;border-radius:99px;
+  background:linear-gradient(90deg,transparent,#38BDF8,#2563EB,transparent);
+  transform:scaleX(0);transition:transform .5s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.mk-search:focus-within::after{transform:scaleX(1)}
+.mk-search input{transition:letter-spacing .3s}
+.mk-search:focus-within input{letter-spacing:.01em}
+.cmdk-item{animation:staggerUp .35s cubic-bezier(.22,.61,.36,1) both}
+.cmdk-item:nth-child(2){animation-delay:.03s}.cmdk-item:nth-child(3){animation-delay:.06s}
+.cmdk-item:nth-child(4){animation-delay:.09s}.cmdk-item:nth-child(n+5){animation-delay:.12s}
+
+/* ---------- TOTP step ---------- */
+.totp-step{animation:tabPanel .5s cubic-bezier(.22,.61,.36,1) both}
+.totp-step-icon{width:3rem;height:3rem;flex:none;display:grid;place-items:center;border-radius:1rem;color:#fff;
+  background:linear-gradient(145deg,#38BDF8,#2563EB);box-shadow:0 16px 32px -14px rgba(37,99,235,.95),inset 0 1px 0 rgba(255,255,255,.45);
+  animation:successPop .55s cubic-bezier(.34,1.56,.64,1) both}
+
+/* ---------- generic micro-interactions ---------- */
+details>summary{cursor:pointer;transition:color .2s}
+details>summary:hover{color:#7DD3FC}
+details[open]>*:not(summary){animation:tabPanel .4s cubic-bezier(.22,.61,.36,1) both}
+input[type="range"]{transition:filter .2s}
+input[type="range"]:hover{filter:brightness(1.25)}
+::placeholder{transition:opacity .25s,transform .25s}
+:focus::placeholder{opacity:.45}
+a:not(.btn){text-underline-offset:3px}
+img{transition:transform .5s cubic-bezier(.22,.61,.36,1),filter .4s}
+.card:hover img,.mk-card:hover img{transform:scale(1.03)}
+
+/* ---------- contrast: muted text on black stays AA ---------- */
+body .text-slate-500{color:#a8b8d0!important}
+body .text-slate-400{color:#93a7c4!important}
+body .text-slate-600{color:#b9c7dc!important}
+body .text-slate-700{color:#d3deee!important}
+body .hint,body .db-step-meta{color:#a8b8d0!important}
+@media (prefers-contrast:more){
+  body .text-slate-500,body .text-slate-400,body .text-slate-600{color:#e2eaf6!important}
+  body .card,body .mk-card,body .v22-glass{border-color:rgba(186,230,253,.65)!important}
+  :focus-visible{outline-width:3px!important}
+}
+@media (forced-colors:active){
+  .route-progress,.mk-search::after,.seg-tab[aria-selected="true"]::after{display:none}
+  body .card,body .btn,body .input{border:1px solid CanvasText!important;backdrop-filter:none}
+}
+
+/* ---------- performance guards ---------- */
+footer{content-visibility:auto;contain-intrinsic-size:auto 320px}
+.route-enter section{contain:layout style}
+@media (max-width:640px){
+  /* backdrop blur is the main GPU cost on low-end phones: soften it */
+  body .card,body .mk-card,body .v22-glass{backdrop-filter:blur(10px) saturate(140%);-webkit-backdrop-filter:blur(10px) saturate(140%)}
+  body::before,body::after{filter:blur(46px)}
+}
+
+/* ---------- reduced motion: kill ALL of it, keep state changes ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .route-enter,.route-enter h1,.route-enter .grid>*,.route-enter li,.tab-panel,.chat-panel,
+  .chat-bubble,.totp-step,.motion-card,.cmdk-item{animation:none!important;opacity:1!important;transform:none!important}
+  .route-progress{display:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+}

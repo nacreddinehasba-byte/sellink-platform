@@ -30,6 +30,9 @@ export default function Page() {
   const [totpCode, setTotpCode] = useState("");
   const [totpState, setTotpState] = useState<"idle" | "error" | "ok">("idle");
   const [recovery, setRecovery] = useState<string[]>([]);
+  const [totpPw, setTotpPw] = useState("");
+  const [totpManageCode, setTotpManageCode] = useState("");
+  const [recoveryRemaining, setRecoveryRemaining] = useState<number | null>(null);
   const totpCall = async (payload: Record<string, unknown>) => {
     const r = await fetch("/api/actions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     const d = await r.json().catch(() => ({}));
@@ -48,8 +51,26 @@ export default function Page() {
     const { ok, d } = await totpCall({ type: "totpConfirm", code: totpCode });
     setBusy(false);
     if (!ok) { setTotpState("error"); setErr(d.error ?? "Code invalide."); return; }
-    setTotpState("ok"); setRecovery(d.recoveryCodes ?? d.codes ?? []); setErr("");
+    setTotpState("ok"); setRecovery(d.recoveryCodes ?? d.codes ?? []); setRecoveryRemaining(d.recoveryRemaining ?? null); setErr("");
     setOk("Double authentification activée. Conservez vos codes de récupération.");
+  };
+  const totpDisable = async () => {
+    setBusy(true);
+    const { ok, d } = await totpCall({ type: "totpDisable", password: totpPw, code: totpManageCode.trim() });
+    setBusy(false);
+    if (!ok) { setErr(d.error ?? "Désactivation impossible."); return; }
+    setTotpState("idle"); setTotpSecret(""); setRecovery([]); setTotpPw(""); setTotpManageCode("");
+    setErr(""); setOk("Double authentification désactivée.");
+    window.location.reload();
+  };
+  const totpRegenerate = async () => {
+    setBusy(true);
+    const { ok, d } = await totpCall({ type: "totpRegenerateRecovery", password: totpPw, code: totpManageCode.trim() });
+    setBusy(false);
+    if (!ok) { setErr(d.error ?? "Régénération impossible."); return; }
+    setRecovery(d.recoveryCodes ?? []); setRecoveryRemaining(d.recoveryRemaining ?? null);
+    setTotpPw(""); setTotpManageCode(""); setErr("");
+    setOk("Nouveaux codes de récupération : les anciens ne fonctionnent plus.");
   };
   const refreshPasskeys = async () => { try { setPasskeys((await listPasskeys()).passkeys ?? []); } catch { /* session */ } };
   useEffect(() => { if (tab === "securite") refreshPasskeys(); }, [tab]);
@@ -149,10 +170,10 @@ export default function Page() {
 
         <div className="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-7 mt-7 items-start">
           <aside className="card p-3 lg:sticky lg:top-24">
-            <nav className="grid grid-cols-3 lg:flex lg:flex-col gap-1" aria-label="Sections des paramètres">
+            <nav className="seg-tabs grid grid-cols-3 lg:flex lg:flex-col gap-1" role="tablist" aria-label="Sections des paramètres" onKeyDown={(e) => { if (e.key !== "ArrowDown" && e.key !== "ArrowRight" && e.key !== "ArrowUp" && e.key !== "ArrowLeft") return; e.preventDefault(); const idx = tabs.findIndex(([k]) => k === tab); const dir = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1; const next = tabs[(idx + dir + tabs.length) % tabs.length][0]; setTab(next); document.getElementById(`tab-${next}`)?.focus(); }}>
               {tabs.map(([k, label, Icon]) => (
-                <button key={k} onClick={() => { setTab(k); setErr(""); setOk(""); }} aria-current={tab === k ? "page" : undefined}
-                  className={`px-2 lg:px-3.5 py-2.5 rounded-xl text-[0.8rem] sm:text-sm font-bold inline-flex items-center justify-center lg:justify-start gap-1.5 lg:gap-2 transition text-center ${tab === k ? "bg-[#1D4ED8] text-white" : "hover:bg-blue-50 hover:text-[#38BDF8]"}`}>
+                <button key={k} id={`tab-${k}`} role="tab" aria-selected={tab === k} tabIndex={tab === k ? 0 : -1} onClick={() => { setTab(k); setErr(""); setOk(""); }}
+                  className={`seg-tab px-2 lg:px-3.5 py-2.5 rounded-xl text-[0.8rem] sm:text-sm font-bold inline-flex items-center justify-center lg:justify-start gap-1.5 lg:gap-2 transition text-center ${tab === k ? "bg-[#1D4ED8] text-white" : "hover:bg-blue-50 hover:text-[#38BDF8]"}`}>
                   <Icon size={15} /><span className="leading-tight">{label}</span>
                 </button>
               ))}
@@ -162,7 +183,7 @@ export default function Page() {
             </div>
           </aside>
 
-          <div className="min-w-0">
+          <div className="min-w-0 tab-panel" key={tab} role="tabpanel">
             {tab === "profil" && (
               <section className="card p-6 sm:p-8">
                 <h2 className="font-extrabold text-xl">Profil public</h2>
@@ -253,7 +274,22 @@ export default function Page() {
                 <div className="mt-6 max-w-md">
                   <h3 className="font-bold flex items-center gap-2"><ShieldCheck size={16} />Double authentification (OTP)</h3>
                   <p className="text-xs text-slate-500 mt-1">Code à 6 chiffres généré par votre application d'authentification (Google Authenticator, Aegis…). Ajoutez la clé secrète, puis confirmez avec le code affiché.</p>
-                  {!totpSecret && totpState !== "ok" && (
+                  {me.totpEnabled && totpState !== "ok" && (
+                    <div className="mt-3 space-y-3">
+                      <p className="text-sm font-bold text-emerald-300 flex items-center gap-2"><ShieldCheck size={16} />Activée — un code est exigé à chaque connexion (mot de passe et Google/GitHub). La passkey reste acceptée seule (empreinte/visage).</p>
+                      <p className="text-xs text-slate-500">Codes de récupération restants : <b>{recoveryRemaining ?? me.recoveryRemaining ?? "—"}</b> (usage unique chacun).</p>
+                      {recovery.length > 0 && (
+                        <ul className="grid grid-cols-2 gap-1.5">{recovery.map((c) => <li key={c}><code className="block rounded-lg bg-slate-50 border border-slate-100 px-2 py-1 text-xs font-bold">{c}</code></li>)}</ul>
+                      )}
+                      <input aria-label="Mot de passe pour gérer la double authentification" type="password" autoComplete="current-password" className="input" placeholder="Mot de passe" value={totpPw} onChange={(e) => setTotpPw(e.target.value)} />
+                      <input aria-label="Code actuel ou code de récupération" className="input tracking-widest font-bold" autoComplete="one-time-code" placeholder="Code actuel (6 chiffres) ou de récupération" value={totpManageCode} onChange={(e) => setTotpManageCode(e.target.value)} />
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" onClick={totpRegenerate} disabled={busy || !totpPw || totpManageCode.trim().length !== 6} className="btn btn-o">Régénérer les codes de récupération</button>
+                        <button type="button" onClick={totpDisable} disabled={busy || !totpPw || totpManageCode.trim().length < 6} className="btn btn-danger">Désactiver</button>
+                      </div>
+                    </div>
+                  )}
+                  {!me.totpEnabled && !totpSecret && totpState !== "ok" && (
                     <button type="button" onClick={totpEnroll} disabled={busy} className="btn btn-o mt-3"><ShieldCheck size={15} />Activer la double authentification</button>
                   )}
                   {totpSecret && totpState !== "ok" && (
@@ -281,8 +317,8 @@ export default function Page() {
                 <form className="mt-6 max-w-md space-y-4" onSubmit={changePw}>
                   <h3 className="font-bold">Changer de mot de passe</h3>
                   <div><label htmlFor="cur">Mot de passe actuel</label><input id="cur" required type="password" autoComplete="current-password" className="input mt-1.5" value={pw.current} onChange={e => setPw({ ...pw, current: e.target.value })} /></div>
-                  <div><label htmlFor="nw">Nouveau mot de passe</label><input id="nw" required minLength={8} type="password" autoComplete="new-password" className="input mt-1.5" value={pw.next} onChange={e => setPw({ ...pw, next: e.target.value })} /><p className="hint">8 caractères minimum. Un gestionnaire de mots de passe est recommandé.</p></div>
-                  <div><label htmlFor="cf">Confirmer</label><input id="cf" required minLength={8} type="password" autoComplete="new-password" className="input mt-1.5" value={pw.confirm} onChange={e => setPw({ ...pw, confirm: e.target.value })} /></div>
+                  <div><label htmlFor="nw">Nouveau mot de passe</label><input id="nw" required minLength={10} type="password" autoComplete="new-password" className="input mt-1.5" value={pw.next} onChange={e => setPw({ ...pw, next: e.target.value })} /><p className="hint">10 caractères minimum, majuscule, minuscule et chiffre. Un gestionnaire de mots de passe est recommandé.</p></div>
+                  <div><label htmlFor="cf">Confirmer</label><input id="cf" required minLength={10} type="password" autoComplete="new-password" className="input mt-1.5" value={pw.confirm} onChange={e => setPw({ ...pw, confirm: e.target.value })} /></div>
                   <button className="btn btn-p" disabled={busy}><Lock size={15} />{busy ? "Mise à jour…" : "Mettre à jour le mot de passe"}</button>
                 </form>
               </section>

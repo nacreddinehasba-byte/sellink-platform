@@ -86,3 +86,23 @@ real accounts labelled « Données réelles ». lucide-react icons (already in
 repo), CSS motion only — no framer-motion, no new dependency. Components:
 `components/dashboard-v22.tsx`, styles scoped `.v22*` in
 `components/dashboard.css`. Admin defaults dark, light toggle kept.
+
+## Liquid glass + Perfection (2026-12-27, PR #36 + suite)
+Black `#05070D` + blue `#2563EB`/`#38BDF8` liquid glass site-wide
+(`app/liquid.css`): nav pill, cards, marketplace, dashboard/admin, auth
+(Orbis curved split + spheres + lamp), OTP V2 liquid boxes, ⌘K palette.
+Perfection layer (`app/perfection.css` + `app/template.tsx`): every route
+gets an entrance (template remounts per navigation) with staggered
+grids/lists and a progress sheen; view-transitions as progressive
+enhancement; tab ink, sidebar rail indicator, checkout step pulse, AI-chat
+bubble/panel spring, search underline sweep. Transform/opacity only.
+Accessibility: total `prefers-reduced-motion` kill, `prefers-contrast`,
+`forced-colors`, AA muted text on black, focus-visible rings, tablist
+keyboard arrows. Performance: ⌘K palette and chatbot load on demand,
+mobile backdrop-blur softened, footer `content-visibility`.
+Security: TOTP is enforced at login — password and OAuth alone never emit
+a session when 2FA is on (signed 5-minute pending challenge, 5 attempts,
+anti-replay step, single-use recovery codes, regenerate/disable gated by
+password + code). Passkey login stays single-step because WebAuthn
+requires user verification (possession + biometric/PIN). Demo accounts
+can never enable or bypass 2FA.

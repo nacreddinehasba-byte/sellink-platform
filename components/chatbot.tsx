@@ -23,8 +23,8 @@ function welcome(): Msg {
 
 const time = (ms: number) => new Date(ms).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
-export function Chatbot() {
-  const [open, setOpen] = useState(false);
+export function Chatbot({ autoOpen = false }: { autoOpen?: boolean } = {}) {
+  const [open, setOpen] = useState(autoOpen);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([welcome()]);
@@ -79,7 +79,7 @@ export function Chatbot() {
     return () => { clearTimeout(t); document.body.style.overflow = ""; };
   }, [open]);
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [msgs, typing, open]);
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }); }, [msgs, typing, open]);
   useEffect(() => () => { timers.current.forEach(clearTimeout); }, []);
 
   const ask = useCallback((raw: string) => {
@@ -134,14 +134,14 @@ export function Chatbot() {
     {/* Bouton flottant (desktop / tablette ; sur mobile la barre d'onglets l'ouvre) */}
     <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="sellink-chat-panel"
       aria-label={open ? "Fermer l'assistant Sellink" : "Ouvrir l'assistant Sellink"}
-      className="hidden md:flex fixed bottom-5 right-5 z-50 items-center gap-2.5 rounded-full bg-[#0B1226] text-white ps-4 pe-4 py-3 shadow-xl shadow-slate-900/20 hover:bg-[#1D4ED8] focus-ring transition motion-reduce:transition-none">
+      className="chat-fab hidden md:flex fixed bottom-5 right-5 z-50 items-center gap-2.5 rounded-full bg-[#0B1226] text-white ps-4 pe-4 py-3 shadow-xl shadow-slate-900/20 hover:bg-[#1D4ED8] focus-ring transition motion-reduce:transition-none">
       {open ? <X size={19} /> : <><MessageCircle size={19} /><span className="text-sm font-bold">Assistant Sellink</span><span className="w-1.5 h-1.5 rounded-full bg-sky-400" aria-hidden /></>}
     </button>
 
     {open && <>
       <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[2px] md:hidden" onClick={() => setOpen(false)} aria-hidden />
       <section id="sellink-chat-panel" role="dialog" aria-modal="true" aria-label="Assistant Sellink"
-        className="fixed z-50 inset-0 md:inset-auto md:bottom-20 md:right-5 md:w-[24rem] md:max-h-[min(36rem,calc(100dvh-7rem))] bg-[#05070D] md:rounded-3xl md:border md:border-[#38BDF8]/30 md:shadow-2xl flex flex-col overflow-hidden">
+        className="chat-panel fixed z-50 inset-0 md:inset-auto md:bottom-20 md:right-5 md:w-[24rem] md:max-h-[min(36rem,calc(100dvh-7rem))] bg-[#05070D] md:rounded-3xl md:border md:border-[#38BDF8]/30 md:shadow-2xl flex flex-col overflow-hidden">
 
         <header className="bg-[#0B1226] text-white px-4 pt-[max(0.9rem,env(safe-area-inset-top))] pb-3.5 flex items-start gap-3 shrink-0">
           <span className="w-10 h-10 rounded-2xl bg-white/10 grid place-items-center shrink-0"><Sparkles size={18} className="text-[#7DD3FC]" /></span>
@@ -165,7 +165,7 @@ export function Chatbot() {
                 {m.from === "user" ? <UserRound size={14} /> : <Bot size={14} />}
               </span>
               <div className={`min-w-0 max-w-[85%] ${m.from === "user" ? "text-right" : ""}`}>
-                <div className={`inline-block text-left rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${m.from === "user" ? "bg-[#1D4ED8] text-white rounded-tr-md" : "bg-[#0B1226] text-slate-100 border border-white/10 rounded-tl-md shadow-sm"}`}>
+                <div className={`chat-bubble ${m.from === "user" ? "chat-bubble-user" : "chat-bubble-bot"} inline-block text-left rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${m.from === "user" ? "bg-[#1D4ED8] text-white rounded-tr-md" : "bg-[#0B1226] text-slate-100 border border-white/10 rounded-tl-md shadow-sm"}`}>
                   {m.text}
                 </div>
                 {m.links && m.links.length > 0 && (
@@ -255,7 +255,7 @@ export function Chatbot() {
               placeholder="Votre question…" autoComplete="off" maxLength={300}
               className="flex-1 min-w-0 rounded-xl border border-slate-200 px-3.5 py-2.5 text-base sm:text-sm text-slate-900 outline-none focus:border-[#38BDF8] focus:ring-2 focus:ring-blue-100" />
             <button type="submit" aria-label="Envoyer la question" disabled={!input.trim()}
-              className="rounded-xl bg-[#1D4ED8] text-white px-3.5 py-2.5 hover:bg-[#1D4ED8] disabled:bg-slate-300 disabled:cursor-not-allowed focus-ring shrink-0">
+              className="chat-send rounded-xl bg-[#1D4ED8] text-white px-3.5 py-2.5 hover:bg-[#1D4ED8] disabled:bg-slate-300 disabled:cursor-not-allowed focus-ring shrink-0">
               <Send size={18} />
             </button>
           </form>

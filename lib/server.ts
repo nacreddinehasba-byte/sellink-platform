@@ -1,5 +1,6 @@
 import { randomBytes, timingSafeEqual, createHmac, createHash } from "crypto";
 import { hashPwSync } from "./password";
+import { verifyTotpFresh, recoveryIndex } from "./security";
 import type { PasskeyCredential } from "./webauthn";
 export { hashPw, checkPw, needsRehash } from "./password";
 import type { DB, User } from "./store";
@@ -12,12 +13,12 @@ import { backfillSale, moneyPhase } from "./money";
 // - sur Vercel : /tmp (éphémère — brancher Supabase pour la production réelle,
 //   voir docs/INTEGRATIONS.md et supabase/rls.sql)
 export interface ServerUser extends User { passwordHash:string; resetHash?:string; resetExp?:number;
-  sessionVersion?:number; totpSecret?:string; totpEnabled?:boolean; recoveryHashes?:string[];
+  sessionVersion?:number; totpSecret?:string; totpPendingSecret?:string; totpEnabled?:boolean; totpLastStep?:number; recoveryHashes?:string[];
   oauthProviders?:{provider:string;sub:string;linkedAt:string}[]; passkeys?:PasskeyCredential[] }
 export interface SessionRecord { id:string; userId:string; createdAt:string; lastSeenAt:string; uaHash:string; revokedAt?:string }
 export interface StoredDocument { id:string; ownerId:string; name:string; mime:string; size:number; sha256:string; at:string; saleId?:string }
 export interface EmailToken { id:string; userId:string; type:"verify"|"reset"; hash:string; exp:number; usedAt?:string }
-export interface ServerDB extends Omit<DB,"users"|"session"|"saved"|"savedMissions"> { users:ServerUser[]; savedBy:Record<string,string[]>; savedMissionsBy?:Record<string,string[]>; contact:{id?:string;name:string;email:string;phone?:string;accountType?:string;subject?:string;message:string;consent?:boolean;status?:string;userId?:string|null;at:string}[]; documents?:StoredDocument[]; emailTokens?:EmailToken[]; sessions?:SessionRecord[]; webauthnChallenges?:{id:string;userId:string|null;challenge:string;purpose:"register"|"login";exp:number;usedAt?:string}[] }
+export interface ServerDB extends Omit<DB,"users"|"session"|"saved"|"savedMissions"> { users:ServerUser[]; savedBy:Record<string,string[]>; savedMissionsBy?:Record<string,string[]>; contact:{id?:string;name:string;email:string;phone?:string;accountType?:string;subject?:string;message:string;consent?:boolean;status?:string;userId?:string|null;at:string}[]; documents?:StoredDocument[]; emailTokens?:EmailToken[]; sessions?:SessionRecord[]; webauthnChallenges?:{id:string;userId:string|null;challenge:string;purpose:"register"|"login";exp:number;usedAt?:string}[]; totpChallenges?:{id:string;userId:string;exp:number;attempts:number;usedAt?:string}[] }
 const uid = () => randomBytes(8).toString("hex");
 export const now = () => new Date().toISOString();
 const demoPw = () => process.env.SELLINK_DEMO_PASSWORD || randomBytes(12).toString("hex");
@@ -185,8 +186,8 @@ export function rateLimited(req:Request,key:string,max=20,windowMs=60000){ const
   const k=key+":"+ip, t=Date.now(), arr=(hits.get(k)??[]).filter(x=>t-x<windowMs); arr.push(t); hits.set(k,arr);
   return arr.length>max; }
 /** Profil destiné au navigateur : retire identifiants de connexion ET coordonnées privées. */
-export function publicProfile(u:ServerUser): User { const {passwordHash,resetHash,resetExp,sessionVersion,totpSecret,totpEnabled,recoveryHashes,oauthProviders,passkeys,email,phone,ice,rc,...rest}=u; void passwordHash; void resetHash; void resetExp; void sessionVersion; void totpSecret; void totpEnabled; void recoveryHashes; void oauthProviders; void passkeys; void email; void phone; void ice; void rc; return rest as User; }
-export function publicUser(u:ServerUser): User { const {passwordHash,resetHash,resetExp,sessionVersion,totpSecret,recoveryHashes,passkeys,...rest}=u; void passwordHash; void resetHash; void resetExp; void sessionVersion; void totpSecret; void recoveryHashes; void passkeys; return rest; }
+export function publicProfile(u:ServerUser): User { const {passwordHash,resetHash,resetExp,sessionVersion,totpSecret,totpPendingSecret,totpLastStep,totpEnabled,recoveryHashes,oauthProviders,passkeys,email,phone,ice,rc,...rest}=u; void passwordHash; void resetHash; void resetExp; void sessionVersion; void totpSecret; void totpPendingSecret; void totpLastStep; void totpEnabled; void recoveryHashes; void oauthProviders; void passkeys; void email; void phone; void ice; void rc; return rest as User; }
+export function publicUser(u:ServerUser): User { const {passwordHash,resetHash,resetExp,sessionVersion,totpSecret,totpPendingSecret,totpLastStep,recoveryHashes,passkeys,...rest}=u; void passwordHash; void resetHash; void resetExp; void sessionVersion; void totpSecret; void totpPendingSecret; void totpLastStep; void recoveryHashes; void passkeys; return rest; }
 export function view(me:ServerUser|null): DB { const d=db();
   // Délais argent : backfill + bascule litige après 7 jours sans décision
   // (silence = revue de litige, jamais confirmation automatique).
@@ -199,7 +200,7 @@ export function view(me:ServerUser|null): DB { const d=db();
   const myMissionIds = me? d.missions.filter(m=>m.companyId===me.id).map(m=>m.id):[];
   // Vie privée : email/téléphone/ICE/RC seulement pour soi-même.
   const users=d.users.map(u=>{ const pub=publicUser(u);
-    return me&&u.id===me.id? pub : {...pub,email:"",phone:undefined,ice:undefined,rc:undefined,contactName:undefined,marketingConsent:undefined,preferences:undefined,isAdmin:undefined,oauthProviders:undefined,totpEnabled:undefined}; });
+    return me&&u.id===me.id? {...pub,recoveryRemaining:(u.recoveryHashes??[]).length} : {...pub,email:"",phone:undefined,ice:undefined,rc:undefined,contactName:undefined,marketingConsent:undefined,preferences:undefined,isAdmin:undefined,oauthProviders:undefined,totpEnabled:undefined,recoveryRemaining:undefined}; });
   const missions=d.missions.filter(m=>(m.status??"publiée")==="publiée"||(me&&m.companyId===me.id));
   return { users, missions, session:me?.id??null,
     saved: me? d.savedBy[me.id]??[] : [], savedMissions: me? d.savedMissionsBy?.[me.id]??[] : [],
@@ -213,6 +214,71 @@ export function view(me:ServerUser|null): DB { const d=db();
      ? { users:d.users.map(publicUser), missions:d.missions, applications:d.applications, sales:d.sales,
          contact:d.contact.map(c=>({id:c.id,name:c.name,email:c.email,phone:c.phone,subject:c.subject,message:c.message,status:c.status,at:c.at})),
          traffic: pageViewSummary() } : undefined }; }
+
+/* ---------- Double authentification (TOTP) : application stricte ----------
+ * Mot de passe ou OAuth corrects ne suffisent JAMAIS si totpEnabled :
+ * aucun cookie de session n'est émis avant le code. Le défi en attente est
+ * un cookie httpOnly signé (5 min, 5 essais, usage unique côté serveur).
+ * Passkey : exemptée car WebAuthn exige UV (empreinte/visage/PIN) — facteur
+ * possession + vérification utilisateur, équivalent MFA (voir passkey route).
+ * Comptes démo : totpEnabled jamais vrai (bloqué dans les routes démo/login). */
+export const TOTP_COOKIE = "sellink_totp_pending";
+export const totpRequired = (u: ServerUser) => Boolean(u.totpEnabled && u.totpSecret && !u.demo);
+export function makeTotpPending(userId: string): string {
+  const d = db(); d.totpChallenges = (d.totpChallenges ?? []).filter(c => c.exp > Date.now() && !c.usedAt);
+  const id = randomBytes(16).toString("hex"); const exp = Date.now() + 5 * 60000;
+  d.totpChallenges.push({ id, userId, exp, attempts: 0 });
+  const body = `${userId}.${id}.${exp}`;
+  return body + "." + createHmac("sha256", secret).update("totp:" + body).digest("hex");
+}
+export function totpPendingCookie(userId: string | null): string {
+  const v = userId ? makeTotpPending(userId) : "";
+  if (userId) persist();
+  return `${TOTP_COOKIE}=${encodeURIComponent(v)}; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=${userId ? 300 : 0}${process.env.NODE_ENV === "production" || process.env.VERCEL ? "; Secure" : ""}`;
+}
+export function readTotpPending(req: Request): { user: ServerUser; challengeId: string } | null {
+  const c = req.headers.get("cookie") ?? "";
+  const m = c.split(";").map(x => x.trim()).find(x => x.startsWith(TOTP_COOKIE + "="));
+  if (!m) return null;
+  const parts = decodeURIComponent(m.slice(TOTP_COOKIE.length + 1)).split(".");
+  if (parts.length !== 4) return null;
+  const [userId, id, exp, sig] = parts;
+  if (Number(exp) < Date.now()) return null;
+  const good = createHmac("sha256", secret).update(`totp:${userId}.${id}.${exp}`).digest("hex");
+  if (sig.length !== good.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return null;
+  const rec = (db().totpChallenges ?? []).find(x => x.id === id && x.userId === userId && !x.usedAt && x.exp > Date.now());
+  if (!rec || rec.attempts >= 5) return null;
+  const user = db().users.find(u => u.id === userId);
+  return user && totpRequired(user) ? { user, challengeId: id } : null;
+}
+export function bumpTotpAttempt(challengeId: string): number {
+  const rec = (db().totpChallenges ?? []).find(x => x.id === challengeId);
+  if (!rec) return 99;
+  rec.attempts += 1;
+  if (rec.attempts >= 5) rec.usedAt = now();
+  persist();
+  return rec.attempts;
+}
+export function consumeTotpPending(challengeId: string) {
+  const rec = (db().totpChallenges ?? []).find(x => x.id === challengeId);
+  if (rec) rec.usedAt = now();
+}
+/** Vérifie code TOTP (anti-rejeu) ou code de récupération (usage unique).
+ *  Mute l'utilisateur (totpLastStep / retrait du hash) ; appeler persist(). */
+export function verifySecondFactor(u: ServerUser, code: string): "totp" | "recovery" | null {
+  const clean = (code ?? "").trim();
+  if (!clean || !u.totpSecret) return null;
+  if (/^\d{6}$/.test(clean)) {
+    const step = verifyTotpFresh(u.totpSecret, clean, u.totpLastStep);
+    if (step === null) return null;
+    u.totpLastStep = step;
+    return "totp";
+  }
+  const idx = recoveryIndex(u.recoveryHashes, clean);
+  if (idx < 0) return null;
+  u.recoveryHashes!.splice(idx, 1);
+  return "recovery";
+}
 export function crossOrigin(req:Request){ const o=req.headers.get("origin"); if(!o) return false;
   try{ return new URL(o).host!==new URL(req.url).host; }catch{ return true; } }
 export const isAdminUser=(u:ServerUser)=>!!(process.env.SELLINK_ADMIN_EMAIL&&!u.demo&&u.emailVerified&&u.email===process.env.SELLINK_ADMIN_EMAIL.toLowerCase());

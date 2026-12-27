@@ -132,7 +132,7 @@ test("fmtMAD : format marocain, arrondi, sans décimale", () => {
   assert.equal(plain(fmtMAD(20000)), "20 000 MAD");
 });
 
-import { jsonLdSafe, passwordStrength, newTotpSecret, totpCode, verifyTotp, validateOAuthCallback, canUnlink, oauthConfig } from "../.unit-build/lib/security.js";
+import { jsonLdSafe, passwordStrength, newTotpSecret, totpCode, verifyTotp, totpStep, verifyTotpFresh, newRecoveryCodes, hashRecovery, recoveryIndex, validateOAuthCallback, canUnlink, oauthConfig } from "../.unit-build/lib/security.js";
 test("security: JSON-LD escape bloque </script>", () => {
   assert.ok(!jsonLdSafe({ name: "</script><script>alert(1)" }).includes("</script>"));
 });
@@ -145,6 +145,28 @@ test("security: TOTP enrol/verify + mauvais code rejeté", () => {
   const secret = newTotpSecret(); const code = totpCode(secret);
   assert.equal(verifyTotp(secret, code), true);
   assert.equal(verifyTotp(secret, "000000" === code ? "111111" : "000000"), false);
+});
+test("security: TOTP anti-rejeu — même code refusé la 2e fois", () => {
+  const secret = newTotpSecret(); const now = Date.now(); const code = totpCode(secret, now);
+  const step = verifyTotpFresh(secret, code, undefined, now);
+  assert.equal(typeof step, "number");
+  assert.equal(verifyTotpFresh(secret, code, step, now), null); // rejeu
+  assert.equal(verifyTotpFresh(secret, code, step - 1, now), step); // étape plus récente OK
+  assert.equal(totpStep(secret, "12345", now), null); // format
+  assert.equal(totpStep(secret, "abcdef", now), null);
+});
+test("security: codes de récupération — hash, index, usage unique", () => {
+  const codes = newRecoveryCodes(8);
+  assert.equal(codes.length, 8);
+  assert.equal(new Set(codes).size, 8);
+  const hashes = codes.map(hashRecovery);
+  assert.ok(!hashes.join("").includes(codes[0].replace("-", ""))); // jamais en clair
+  const idx = recoveryIndex(hashes, codes[3].toLowerCase()); // casse/tiret tolérés
+  assert.equal(idx, 3);
+  hashes.splice(idx, 1); // consommation
+  assert.equal(recoveryIndex(hashes, codes[3]), -1); // réutilisation refusée
+  assert.equal(recoveryIndex(hashes, "XXXXX-XXXXX"), -1);
+  assert.equal(recoveryIndex(undefined, codes[0]), -1);
 });
 test("security: OAuth state/nonce/redirect invalides rejetés", () => {
   const base = { state: "a", expectedState: "a", redirectUri: "https://x/cb", expectedRedirectUri: "https://x/cb", nonce: "n", expectedNonce: "n", oidc: true };

@@ -24,14 +24,17 @@ export function useDB() {
     if (d.users) setDb(d);
     return "";
   };
-  const auth = async (path: string, payload: Record<string, unknown>): Promise<string> => {
+  const authRaw = async (path: string, payload: Record<string, unknown>) => {
     const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) return d.error ?? "Une erreur est survenue.";
-    if (d.users) setDb(d);
-    return "";
+    if (r.ok && d.users) setDb(d);
+    return { ok: r.ok, status: r.status, data: d as Record<string, unknown> & { error?: string; totpRequired?: boolean } };
   };
-  return { db, act, auth, setDb, error, retry: load };
+  const auth = async (path: string, payload: Record<string, unknown>): Promise<string> => {
+    const r = await authRaw(path, payload);
+    return r.ok ? "" : r.data.error ?? "Une erreur est survenue.";
+  };
+  return { db, act, auth, authRaw, setDb, error, retry: load };
 }
 
 // Langue partagée par toute la page : un seul état global, sinon le sélecteur de la

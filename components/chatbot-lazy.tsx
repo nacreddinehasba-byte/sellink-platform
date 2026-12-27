@@ -25,7 +25,12 @@ export function Chatbot() {
       setReady(true);
       setPendingOpen(true);
     };
-    const warm = () => setReady(true);
+    // Ne pas précharger sur le pointerdown du bouton lui-même : le placeholder
+    // serait remplacé avant le click, qui ne serait jamais reçu (1er clic perdu).
+    const warm = (e?: Event) => {
+      if (e?.target instanceof Element && e.target.closest(".chat-fab")) return;
+      setReady(true);
+    };
 
     window.addEventListener("sellink:chat", open);
     window.addEventListener("pointerdown", warm, { once: true, passive: true });
@@ -40,16 +45,11 @@ export function Chatbot() {
     };
   }, []);
 
-  // Si l'ouverture a été demandée avant le montage réel, on la rejoue une fois
-  // que le panneau a enregistré son écouteur.
-  useEffect(() => {
-    if (!ready || !pendingOpen) return;
-    setPendingOpen(false);
-    const t = window.setTimeout(() => window.dispatchEvent(new Event("sellink:chat")), 0);
-    return () => clearTimeout(t);
-  }, [ready, pendingOpen]);
-
-  if (ready) return <ChatbotInner />;
+  // Ouverture demandée avant le montage réel : passée en prop (autoOpen).
+  // L'ancien rejeu d'évènement à 0 ms partait avant l'enregistrement de
+  // l'écouteur du panneau chargé en différé : le premier clic ne faisait
+  // que charger, il fallait cliquer une deuxième fois.
+  if (ready) return <ChatbotInner autoOpen={pendingOpen} />;
 
   return (
     <button
@@ -59,7 +59,7 @@ export function Chatbot() {
         setPendingOpen(true);
       }}
       aria-label="Ouvrir l'assistant Sellink"
-      className="hidden md:flex fixed bottom-5 right-5 z-50 items-center gap-2.5 rounded-full bg-[#0B1226] text-white ps-4 pe-4 py-3 shadow-xl shadow-slate-900/20 hover:bg-[#1D4ED8] focus-ring transition motion-reduce:transition-none"
+      className="chat-fab hidden md:flex fixed bottom-5 right-5 z-50 items-center gap-2.5 rounded-full bg-[#0B1226] text-white ps-4 pe-4 py-3 shadow-xl shadow-slate-900/20 hover:bg-[#1D4ED8] focus-ring transition motion-reduce:transition-none"
     >
       <MessageCircle size={19} />
       <span className="text-sm font-bold">Assistant Sellink</span>

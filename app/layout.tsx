@@ -3,12 +3,13 @@ import { headers } from "next/headers";
 import { jsonLdSafe } from "@/lib/security";
 import "./globals.css";
 import "./liquid.css";
+import "./perfection.css";
 import { Nav, Footer } from "@/components/ui";
 import { Chatbot } from "@/components/chatbot-lazy";
 import { SitePolish } from "@/components/cinematic";
 import { PageTracker } from "@/components/page-tracker";
 import { I18nDom } from "@/components/i18n-dom";
-import { CommandPalette } from "@/components/command-palette";
+import { CommandPaletteLazy } from "@/components/command-palette-lazy";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://sellink-platform.vercel.app"),
@@ -85,7 +86,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="contenu" className="min-h-[70vh]">{children}</main>
         <Footer />
         <Chatbot />
-        <CommandPalette />
+        <CommandPaletteLazy />
         <SitePolish />
         <PageTracker />
       </body>
