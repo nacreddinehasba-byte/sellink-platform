@@ -758,4 +758,29 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
     css.includes('[dir="rtl"] .ha-cities-track') && css.includes("prefers-reduced-motion"));
 }
 
+// ---------- Liquid glass site-wide + OTP V2 + lamp + cmdk ----------
+{
+  const home = text(await (await fetch(BASE + "/")).text());
+  const liquid = rf2("app/liquid.css", "utf8");
+  const otp = rf2("components/otp-input.tsx", "utf8");
+  const lamp = rf2("components/lamp-login.tsx", "utf8");
+  const cmdk = rf2("components/command-palette.tsx", "utf8");
+  const params = rf2("app/parametres/page.tsx", "utf8");
+  ok("Liquid glass partout : nav/cartes/marketplace/dashboard/auth/search",
+    liquid.includes(".pill-nav-inner") && liquid.includes(".mk-card") && liquid.includes(".v22-glass") &&
+    liquid.includes(".auth-panel") && liquid.includes(".mk-search:focus-within") && liquid.includes("backdrop-filter:blur(18px)"));
+  ok("Liquid glass noir+bleu, mouvement réduit, mobile trigger masqué",
+    liquid.includes("#2563EB") && liquid.includes("prefers-reduced-motion") && liquid.includes("max-width:1279px"));
+  ok("OTP V2 liquide : 6 cases, paste, autofill, shake, succès",
+    otp.includes("otp-liquid") && otp.includes("one-time-code") && otp.includes("onPaste") &&
+    liquid.includes("lgShake") && otp.includes("Vérifié avec succès"));
+  ok("OTP câblé TOTP réel dans Paramètres > Sécurité",
+    params.includes("totpEnroll") && params.includes("totpConfirm") && params.includes("OtpInput") && params.includes("recoveryCodes"));
+  ok("Lamp login : corde interactive accessible",
+    lamp.includes("lamp-cord") && lamp.includes("aria-pressed") && liquid.includes(".lamp-cone"));
+  ok("Command palette cmdk : missions/commerciaux/entreprises/pages, clavier",
+    home.includes("Rechercher") && cmdk.includes("sellink:cmdk") && cmdk.includes("ArrowDown") &&
+    cmdk.includes("/missions/") && cmdk.includes("/agents/") && cmdk.includes("/entreprises/"));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);

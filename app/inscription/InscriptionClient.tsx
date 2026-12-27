@@ -125,7 +125,7 @@ export default function InscriptionClient({ oauth }: { oauth: { google: boolean;
    <Link href={role==="company"?"/dashboard":"/missions"} className="btn btn-p">{role==="company"?t.goCo:t.goRep}</Link>
    <Link href="/parametres" className="btn btn-o">Compléter mon profil</Link></div></div></div>;
  return <div className="auth-shell"><div className="auth-grid">
-  <aside className="auth-aside">
+  <aside className="auth-aside"><div className="orbis-spheres" aria-hidden="true"><i/><i/><i/><i/><i/></div>
    <div><p className="font-extrabold text-2xl">sel<span className="text-[#2563EB]">link</span></p>
    <h1 className="text-4xl font-extrabold leading-tight mt-10">{t.headline}</h1><p className="text-blue-100 mt-4">{t.sub}</p>
    <ul className="mt-8 space-y-4 text-sm">

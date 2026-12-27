@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n";
 import { Eye, EyeOff, ArrowRight, ShieldCheck, BadgePercent, Building2, UserRound, Sparkles, KeyRound } from "lucide-react";
 import { loginPasskey, passkeySupported } from "@/components/passkey";
 import { OAuthButtons } from "@/components/oauth-buttons";
+import { LampLogin } from "@/components/lamp-login";
 import { useEffect } from "react";
 
 export default function LoginClient({ demoPassword, oauth }: { demoPassword: string; oauth: { google: boolean; github: boolean } }) {
@@ -125,7 +126,7 @@ export default function LoginClient({ demoPassword, oauth }: { demoPassword: str
         </div>
 
         {/* Panneau valeur */}
-        <div className="auth-aside">
+        <div className="auth-aside"><div className="orbis-spheres" aria-hidden="true"><i/><i/><i/><i/><i/></div>
           <div className="absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#1D4ED8]/30 blur-3xl" aria-hidden="true" />
           <div className="relative">
             <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#7DD3FC]"><Sparkles size={14} />{tr("auth.marketplace")}</p>
@@ -135,6 +136,7 @@ export default function LoginClient({ demoPassword, oauth }: { demoPassword: str
               <li className="flex gap-3"><ShieldCheck size={18} className="text-sky-300 shrink-0 mt-0.5" /><span><b className="text-white">Conditions écrites</b> avant de postuler : commission, zone, délais.</span></li>
               <li className="flex gap-3"><ArrowRight size={18} className="text-sky-300 shrink-0 mt-0.5" /><span><b className="text-white">Commission partagée</b> entre l'agent et Sellink, virement sous 15 jours.</span></li>
             </ul>
+            <LampLogin />
             <div className="mt-8 grid grid-cols-3 gap-3 text-center">
               {[["0 MAD", "inscription"], ["0 MAD", "avant vente"], ["15 j", "délai paiement"]].map(([v, l]) => (
                 <div key={l} className="auth-stat"><p className="font-extrabold text-lg">{v}</p><p className="text-[11px] font-semibold text-blue-200">{l}</p></div>

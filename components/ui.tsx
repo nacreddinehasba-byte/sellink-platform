@@ -153,6 +153,7 @@ export function Nav() {
           ))}
         </nav>
         <div className="ms-auto flex items-center gap-1 sm:gap-2 min-w-0">
+          <button type="button" className="cmdk-trigger hidden xl:inline-flex" aria-label="Ouvrir la recherche rapide (Ctrl+K)" onClick={() => window.dispatchEvent(new Event("sellink:cmdk"))}><Search size={15} /> Rechercher <kbd>⌘K</kbd></button>
           <select aria-label={t(loc, "nav.language")} value={loc} onChange={e => set(e.target.value as Locale)} className="border border-white/15 rounded-xl px-1.5 sm:px-2 py-2 text-xs sm:text-sm font-semibold bg-white/5 text-slate-200 hover:border-[#2563EB] cursor-pointer max-w-[4.6rem] sm:max-w-none [&>option]:text-slate-900">
             <option value="fr">FR</option><option value="en">EN</option><option value="ar">عربي</option>
           </select>
