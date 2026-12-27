@@ -140,8 +140,8 @@ export function Nav() {
 
   return (
     <>
-    <header className={`sticky top-0 z-40 border-b transition-shadow ${scrolled ? "glass-dark border-white/10 shadow-[0_18px_40px_-28px_rgba(2,6,23,.9)]" : "bg-[#070D1F] border-white/5"}`}>
-      <div className="container-x h-16 sm:h-[68px] flex items-center gap-1.5 sm:gap-3">
+    <header className="pill-nav">
+      <div className={`pill-nav-inner h-16 sm:h-[68px] flex items-center gap-1.5 sm:gap-3 px-4 sm:px-6 ${scrolled ? "shadow-[0_18px_40px_-28px_rgba(2,6,23,.9)]" : ""}`}>
         <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0" aria-label={t(loc, "nav.homeAria")} aria-current={path === "/" ? "page" : undefined}>
           <Logo size={30} wordClass="text-lg sm:text-[1.35rem]" />
         </Link>
