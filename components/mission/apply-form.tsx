@@ -12,7 +12,7 @@ const notice = {
   border: "1px solid var(--mk-line)", background: "rgba(255,255,255,.03)",
 } as const;
 
-export function ApplyForm({ missionId, open }: { missionId: string; open: boolean }) {
+export function ApplyForm({ missionId, open, checklist = [] }: { missionId: string; open: boolean; checklist?: string[] }) {
   const { db, act } = useDB();
   const [exp, setExp] = useState("");
   const [skills, setSkills] = useState("");
@@ -20,6 +20,8 @@ export function ApplyForm({ missionId, open }: { missionId: string; open: boolea
   const [err, setErr] = useState("");
   const [ok, setOk] = useState("");
   const [busy, setBusy] = useState(false);
+  const [checked, setChecked] = useState<boolean[]>([]);
+  const allChecked = checklist.every((_, i) => checked[i]);
 
   const me = db?.users.find(u => u.id === db.session);
   const state: ApplyState = !db ? "loading"
@@ -105,9 +107,23 @@ export function ApplyForm({ missionId, open }: { missionId: string; open: boolea
           <textarea id="msg" required rows={5} className="mk-field" style={{ marginTop: ".4rem", resize: "vertical" }} value={msg} onChange={e => setMsg(e.target.value)} placeholder="Votre expérience, votre zone, vos références, quand vous pouvez commencer…" />
           <p className="hint">Les candidatures avec un message concret reçoivent bien plus de réponses.</p>
         </div>
+        {checklist.length > 0 && (
+          <fieldset style={{ border: "1px solid var(--mk-line)", borderRadius: 16, padding: "1rem 1.15rem" }}>
+            <legend style={{ fontWeight: 800, padding: "0 .4rem" }}>Avant de postuler — onboarding de la mission</legend>
+            <div style={{ display: "grid", gap: ".4rem" }}>
+              {checklist.map((item, i) => (
+                <label key={item} style={{ display: "flex", gap: ".6rem", alignItems: "center", minHeight: 44, cursor: "pointer", fontSize: ".92rem" }}>
+                  <input type="checkbox" checked={!!checked[i]} onChange={e => setChecked(c => { const n = [...c]; n[i] = e.target.checked; return n; })} style={{ width: 20, height: 20 }} />
+                  {item}
+                </label>
+              ))}
+            </div>
+            {!allChecked && <p className="hint">Cochez chaque étape pour activer l&apos;envoi de la candidature.</p>}
+          </fieldset>
+        )}
         {err && <p role="alert" style={{ fontSize: ".9rem", fontWeight: 700, color: "var(--mk-red)" }}>{err}</p>}
         <div style={{ display: "flex", flexWrap: "wrap", gap: ".8rem", alignItems: "center" }}>
-          <button className="mk-btn mk-btn-primary" disabled={busy}>{busy ? "Envoi…" : <>Envoyer ma candidature <Send size={15} /></>}</button>
+          <button className="mk-btn mk-btn-primary" disabled={busy || !allChecked}>{busy ? "Envoi…" : <>Envoyer ma candidature <Send size={15} /></>}</button>
           <span style={{ fontSize: ".78rem", fontWeight: 700, color: "var(--mk-faint)", display: "inline-flex", alignItems: "center", gap: ".35rem" }}>
             <ShieldCheck size={13} />Vos coordonnées restent privées
           </span>

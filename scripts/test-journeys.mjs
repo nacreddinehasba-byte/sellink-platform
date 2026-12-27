@@ -634,10 +634,52 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
   ok("config Prettier présente", existsSync(".prettierrc.json"));
   const ci = rf2(".github/workflows/ci.yml", "utf8");
   ok("CI exécute le lint", ci.includes("npm run lint"));
-  for (const route of ["/aide", "/conditions", "/contact", "/a-propos", "/remboursement"]) {
+  for (const route of ["/guides", "/simulateur", "/conditions", "/contact", "/a-propos", "/remboursement"]) {
     const html = await (await fetch(BASE + route)).text();
     ok(`canonical sur ${route}`, html.includes(`rel="canonical" href="https://sellink-platform.vercel.app${route}"`));
   }
+}
+
+
+// ---------- Batch1 + valeur ajoutée : prospects, kit, SEO, certificat ----------
+{
+  const stamp2 = Date.now();
+  const co2 = await call("/api/auth/register", { method: "POST", body: { role: "company", name: "Kit Co " + stamp2,
+    email: `kit${stamp2}@test.ma`, password: "Montagne7Riviere", city: "Casablanca", sector: "Cosmétiques", languages: "Français" } });
+  const repA = await call("/api/auth/register", { method: "POST", body: { role: "rep", name: "Rep A " + stamp2,
+    email: `repa${stamp2}@test.ma`, password: "Montagne7Riviere", city: "Casablanca", sector: "Cosmétiques", languages: "Darija" } });
+  const repB = await call("/api/auth/register", { method: "POST", body: { role: "rep", name: "Rep B " + stamp2,
+    email: `repb${stamp2}@test.ma`, password: "Montagne7Riviere", city: "Rabat", sector: "Tourisme", languages: "Français" } });
+  const pub2 = await call("/api/actions", { method: "POST", cookie: co2.cookie, body: { type: "publishMission",
+    title: "Mission kit " + stamp2, sector: "Cosmétiques", city: "Casablanca", description: "Vendre aux boutiques.",
+    kitText: "Argumentaire test", kitChecklist: "Lire le kit\nConnaître les prix",
+    territoryCity: "Casablanca", territorySector: "Cosmétiques", territoryDays: 90 } });
+  const m2 = pub2.data.missions?.find(m => m.title.includes(String(stamp2)));
+  ok("mission avec kit + territoire publiée", pub2.status === 200 && m2?.kitText === "Argumentaire test" && m2?.territoryDays === 90);
+  const repAView = await call("/api/data", { cookie: repA.cookie });
+  ok("alerte matching ville/secteur reçue", repAView.data.notifications.some(n => n.text.includes("Nouvelle mission pour vous")));
+  const mHtml = text(await (await fetch(BASE + "/missions/" + m2.id)).text());
+  ok("kit + territoire + pitch WhatsApp sur la mission", mHtml.includes("Kit de vente") && mHtml.includes("Territoire protégé") && mHtml.includes("Pitch WhatsApp"));
+  const add1 = await call("/api/actions", { method: "POST", cookie: repA.cookie, body: { type: "addProspect", name: "Boutique Atlas", contact: "+212612345678", relanceAt: "2026-12-28" } });
+  ok("prospect ajouté (hash, pas de contact en clair)", add1.status === 200 && add1.data.prospects.length === 1 && !JSON.stringify(add1.data.prospects).includes("612345678"));
+  const pid = add1.data.prospects[0].id;
+  const mv = await call("/api/actions", { method: "POST", cookie: repA.cookie, body: { type: "moveProspect", id: pid, stage: "qualifie" } });
+  ok("prospect déplacé dans le pipeline", mv.data.prospects[0].stage === "qualifie");
+  const add2 = await call("/api/actions", { method: "POST", cookie: repB.cookie, body: { type: "addProspect", name: "Atlas", contact: "0612345678" } });
+  ok("anti-doublon : doublon signalé sans révéler qui", add2.status === 200 && add2.data.prospects[0].duplicate === true);
+  const steal = await call("/api/actions", { method: "POST", cookie: repB.cookie, body: { type: "moveProspect", id: pid, stage: "gagne" } });
+  ok("prospect d'autrui protégé (403)", steal.status === 403);
+  const coProspect = await call("/api/actions", { method: "POST", cookie: co2.cookie, body: { type: "addProspect", name: "X", contact: "0611111111" } });
+  ok("entreprise sans pipeline prospects (403)", coProspect.status === 403);
+  for (const [route, needle] of [["/guides", "Guides Sellink"], ["/guides/commission-7-plus-3", "7 %"],
+      ["/simulateur", "Simulateur"], ["/missions/ville/casablanca", "Casablanca"],
+      ["/missions/ville/casablanca/cosmetiques", "Cosmétiques"], ["/certificat/" + repA.data.session, "SLK-CERT-"]]) {
+    const r = await fetch(BASE + route);
+    const html = text(await r.text());
+    ok(`page ${route} 200 + contenu`, r.status === 200 && html.includes(needle));
+  }
+  const aide = await fetch(BASE + "/aide", { redirect: "manual" });
+  ok("/aide redirige vers /faq (doublon supprimé)", [301, 302, 307, 308].includes(aide.status) && (aide.headers.get("location") || "").includes("/faq"));
 }
 
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);

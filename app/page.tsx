@@ -9,7 +9,7 @@ import { WordReveal, Reveal } from "@/components/cinematic";
 import { MarketplaceWheel, type WheelCard } from "@/components/wheel";
 import {
   ArrowRight, BadgeCheck, Building2, Calculator, Check, FileText, MapPin,
-  Scale, ShieldCheck, Target, TrendingUp, UserRound, Users, Wallet,
+  Scale, ShieldCheck, Target, TrendingUp, UserRound, Users, Wallet, KanbanSquare, Award, BookOpen,
 } from "lucide-react";
 
 /* Homepage v2 — hierarchy A→I (J = footer, in layout):
@@ -83,6 +83,13 @@ const TRUST: [LucideIcon, string, string][] = [
   [BadgeCheck, "Vente confirmée, avec preuve", "Déclaration avec facture ou preuve de paiement, confirmation de l'entreprise sous 7 jours. Sans réponse : revue de litige, pas de confirmation automatique."],
   [ShieldCheck, "Paiement clair, sans séquestre promis", "Virement sous 15 jours après confirmation. Sellink ne détient pas les fonds et ne collecte pas l'argent du paiement à la livraison (COD)."],
   [Scale, "Désaccords traités", "Preuves des deux parties, médiation Sellink sous 10 jours ouvrés, décision enregistrée. Annulation ou retour sous 14 jours : la commission tombe."],
+];
+
+const TOOLS: [LucideIcon, string, string, string][] = [
+  [KanbanSquare, "Pipeline prospects + anti-doublon", "Kanban Nouveau → Gagné, dates de relance, et alerte si un autre commercial suit déjà votre prospect (contact hashé, identité jamais révélée).", "/dashboard#prospects"],
+  [Award, "Certificat vérifiable", "Vos ventes confirmées, taux de confirmation et délai de paiement réels, sur un lien public avec code de vérification. Nouveau = « nouveau », aucun score inventé.", "/agents"],
+  [Calculator, "Simulateur revenu / coût", "Commercial : vos 7 %. Entreprise : 10 % après vente contre le coût fixe d'un recrutement, hypothèses étiquetées.", "/simulateur"],
+  [BookOpen, "Guides Maroc", "Statut d'agent indépendant, commission 7 % + 3 %, vente en paiement à la livraison (COD) : les règles, sans zones grises.", "/guides"],
 ];
 
 const PRESETS = [5000, 10000, 25000, 50000];
@@ -410,6 +417,24 @@ export default function Home() {
           <Users size={15} className="text-[#FB923C]" aria-hidden="true" />
           Email, téléphone et identifiants d'entreprise ne sont jamais publics.
         </p>
+      </section>
+
+      {/* ============ H2 · OUTILS (valeur ajoutée) ============ */}
+      <section className="container-x section-pad" aria-labelledby="tools-h">
+        <SectionHead dark eyebrow="Outils inclus, gratuits" title="Plus qu'une marketplace : vos outils de vente"
+          sub="Pipeline, anti-doublon, certificat vérifiable, simulateur et guides — inclus dans le compte gratuit, calculés sur des données réelles." />
+        <Reveal>
+          <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-9">
+            {TOOLS.map(([Icon, title, d, href]) => (
+              <Link key={title} href={href} className="card-dark card-dark-hover p-6 block group">
+                <span className="glass-icon glass-icon-accent w-11 h-11"><Icon size={21} /></span>
+                <h3 className="font-bold text-white mt-4">{title}</h3>
+                <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">{d}</p>
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#FB923C] mt-3.5">Ouvrir <ArrowRight size={14} className="rtl:rotate-180 group-hover:translate-x-0.5 transition" /></span>
+              </Link>
+            ))}
+          </div>
+        </Reveal>
       </section>
 
       {/* ============ I · FINAL CTA ============ */}

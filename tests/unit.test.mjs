@@ -334,3 +334,59 @@ test("money: invalid calendar date never rolls over into a deadline", () => {
   assert.equal(addDays("2026-12-01T10:00:00.000Z", 7), "2026-12-08T10:00:00.000Z");
   assert.equal(addDays("2024-02-28T00:00:00.000Z", 1), "2024-02-29T00:00:00.000Z");
 });
+
+import { repTrust, companyTrust, normalizeContact, slugify, monthlyInvoice, certCode } from "../.unit-build/lib/trust.js";
+import { GUIDES } from "../.unit-build/lib/guides.js";
+
+const sale = (over = {}) => ({
+  id: "s1", missionId: "m1", missionTitle: "Mission", companyId: "c1", repId: "r1", repName: "Rep",
+  amount: 10000, clientRef: "X", evidence: "e", status: "confirmée", paymentStatus: "payée",
+  commissionPayer: "entreprise", commissionTotal: 1000, repShare: 700, platformShare: 300,
+  createdAt: "2026-12-01T00:00:00.000Z", confirmedAt: "2026-12-03T00:00:00.000Z",
+  paidAt: "2026-12-10T00:00:00.000Z", ...over,
+});
+
+test("trust: new rep has no invented score", () => {
+  const t = repTrust([], "r1");
+  assert.equal(t.label, "nouveau");
+  assert.equal(t.confirmed, 0);
+  assert.equal(t.confirmationRate, null);
+  assert.equal(t.avgPaymentDays, null);
+});
+
+test("trust: rep/company computed from real sales only", () => {
+  const sales = [sale(), sale({ id: "s2", status: "refusée", paymentStatus: "à payer", paidAt: undefined }),
+    sale({ id: "s3", commissionCancelled: true })];
+  const t = repTrust(sales, "r1");
+  assert.equal(t.confirmed, 1);
+  assert.equal(t.confirmationRate, 50);
+  assert.equal(t.avgPaymentDays, 7);
+  const c = companyTrust(sales, "c1");
+  assert.equal(c.paysOnTime, true);
+  assert.equal(companyTrust([sale({ paidAt: "2026-12-25T00:00:00.000Z" })], "c1").paysOnTime, false);
+  assert.equal(companyTrust([], "c1").paysOnTime, false);
+});
+
+test("anti-doublon: contact normalization phone/email", () => {
+  assert.equal(normalizeContact("+212 612-345-678"), "0612345678");
+  assert.equal(normalizeContact("0612345678"), "0612345678");
+  assert.equal(normalizeContact(" Client@Example.COM "), "client@example.com");
+});
+
+test("seo slug + guides + cert code deterministic", () => {
+  assert.equal(slugify("Fès"), "fes");
+  assert.equal(slugify("Services aux entreprises"), "services-aux-entreprises");
+  assert.equal(GUIDES.length, 3);
+  assert.equal(certCode("r1", 2), certCode("r1", 2));
+  assert.notEqual(certCode("r1", 2), certCode("r1", 3));
+});
+
+test("monthly invoice: TVA 20% on 3% only, month filter, cancelled excluded", () => {
+  const inv = monthlyInvoice([sale(), sale({ id: "s2", confirmedAt: "2026-11-03T00:00:00.000Z" }),
+    sale({ id: "s3", commissionCancelled: true })], "2026-12");
+  assert.equal(inv.sales.length, 1);
+  assert.equal(inv.repShare, 700);
+  assert.equal(inv.platformShare, 300);
+  assert.equal(inv.vatAmount, 60);
+  assert.equal(inv.totalDue, 1060);
+});

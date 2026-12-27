@@ -292,7 +292,7 @@ export default function Page() {
           <div className="card p-5 mt-4 flex flex-wrap items-center gap-3">
             <p className="text-sm db-muted flex-1 min-w-56">{tr("pay.contactQ")}</p>
             <Link href="/contact" className="btn btn-o !py-2.5 text-sm">{tr("pay.contactBtn")}</Link>
-            <Link href="/aide" className="btn btn-p !py-2.5 text-sm">{tr("pay.helpBtn")}</Link>
+            <Link href="/faq" className="btn btn-p !py-2.5 text-sm">{tr("pay.helpBtn")}</Link>
           </div>
         </section>
 

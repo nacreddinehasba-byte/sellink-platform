@@ -20,6 +20,8 @@
     "lib/dates.ts",
     "lib/i18n.ts",
     "lib/password.ts",
-    "lib/webauthn.ts"
+    "lib/webauthn.ts",
+    "lib/trust.ts",
+    "lib/guides.ts"
   ]
 }

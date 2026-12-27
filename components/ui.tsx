@@ -236,7 +236,7 @@ export function Footer() {
   const linkCls = "hover:text-[#FDBA74] transition break-safe w-fit max-w-full";
   const groups: [string, [string, string][]][] = [
     ["Plateforme", [["/missions", "Missions"], ["/agents", "Agents"], ["/entreprises", "Entreprises"]]],
-    ["Aide", [["/paiement", "Paiement & commissions"], ["/faq", "FAQ"], ["/contact", "Contact"]]],
+    ["Aide", [["/paiement", "Paiement & commissions"], ["/guides", "Guides"], ["/simulateur", "Simulateur"], ["/faq", "FAQ"], ["/contact", "Contact"]]],
     ["Légal", [["/conditions", "Conditions"], ["/confidentialite", "Confidentialité"], ["/mentions-legales", "Mentions légales"]]],
   ];
   return (

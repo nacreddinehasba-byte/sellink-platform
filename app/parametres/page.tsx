@@ -15,7 +15,7 @@ export default function Page() {
   const [localCleared, setLocalCleared] = useState(false);
   const { db, act } = useDB();
   const [tab, setTab] = useState<Tab>("profil");
-  const [f, setF] = useState({ name: "", city: "", sector: "", bio: "", skills: "", languages: "", experience: "", phone: "", ice: "", rc: "" });
+  const [f, setF] = useState({ name: "", city: "", sector: "", bio: "", skills: "", languages: "", experience: "", phone: "", ice: "", rc: "", cvUrl: "" });
   const [pw, setPw] = useState({ current: "", next: "", confirm: "" });
   const [err, setErr] = useState("");
   const [ok, setOk] = useState("");
@@ -57,7 +57,7 @@ export default function Page() {
   };
 
   useEffect(() => {
-    if (me) setF({ name: me.name, city: me.city, sector: me.sector, bio: me.bio, skills: me.skills, languages: me.languages, experience: me.experience, phone: me.phone ?? "", ice: me.ice ?? "", rc: me.rc ?? "" });
+    if (me) setF({ name: me.name, city: me.city, sector: me.sector, bio: me.bio, skills: me.skills, languages: me.languages, experience: me.experience, phone: me.phone ?? "", ice: me.ice ?? "", rc: me.rc ?? "", cvUrl: me.cvUrl ?? "" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me?.id]);
 
@@ -103,7 +103,7 @@ export default function Page() {
   const checks: [string, boolean][] = [
     ["Nom", !!f.name], ["Ville", !!f.city], ["Secteur", !!f.sector], ["Présentation", f.bio.length > 40],
     ["Langues", !!f.languages], ["Téléphone", !!f.phone],
-    ...(isCompany ? [["ICE", !!f.ice], ["RC", !!f.rc]] as [string, boolean][] : [["Compétences", !!f.skills], ["Expérience", !!f.experience]] as [string, boolean][]),
+    ...(isCompany ? [["ICE", !!f.ice], ["RC", !!f.rc]] as [string, boolean][] : [["Compétences", !!f.skills], ["Expérience", !!f.experience], ["Lien CV", !!f.cvUrl]] as [string, boolean][]),
   ];
 
   const tabs: [Tab, string, React.ComponentType<{ size?: number }>][] = [["profil", "Profil public", User], ["securite", "Sécurité", Lock], ["donnees", "Mes données", Database]];
@@ -168,6 +168,7 @@ export default function Page() {
                         {["", "Débutant", "Moins d'1 an", "1–3 ans", "3–5 ans", "Plus de 5 ans"].map(x => <option key={x || "none"} value={x}>{x || "— Choisir —"}</option>)}
                       </select></div>
                   </>}
+                  {!isCompany && <div className="sm:col-span-2"><label htmlFor="cv">Lien CV (https, PDF public)</label><input id="cv" type="url" className="input mt-1.5" value={f.cvUrl} onChange={e => setF({ ...f, cvUrl: e.target.value })} placeholder="https://…/mon-cv.pdf" /><p className="hint">Affiché sur votre profil public et votre certificat. Hébergez le PDF où vous voulez (Drive, etc.).</p></div>}
                   <div><label htmlFor="langs">Langues</label><input id="langs" className="input mt-1.5" value={f.languages} onChange={e => setF({ ...f, languages: e.target.value })} placeholder="Darija, Français, Anglais" /></div>
                   <div><label htmlFor="phone">Téléphone (+212)</label><input id="phone" inputMode="tel" className="input mt-1.5" value={f.phone} onChange={e => setF({ ...f, phone: e.target.value })} placeholder="+2126…" /><p className="hint">Privé : partagé seulement après accord.</p></div>
                   <div className="sm:col-span-2 flex flex-wrap gap-3 items-center">

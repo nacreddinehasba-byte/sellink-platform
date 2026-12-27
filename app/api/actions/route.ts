@@ -2,6 +2,8 @@ import { z } from "zod";
 import { saleMoney, confirmDeadline, transferDeadline, returnDeadline, canReturn, moneyPhase, backfillSale } from "@/lib/money";
 import { db, persist, newId, now, notify, rateLimited, sessionUser, view, checkPw, hashPw, cookieHeader, publicUser, crossOrigin, isAdminUser, dbReady, revokeAllSessions, revokeSession, listSessions, currentSessionId } from "@/lib/server";
 import { sendEmail, saleEmail } from "@/lib/email";
+import { normalizeContact } from "@/lib/trust";
+import { sha } from "@/lib/server";
 import { passwordStrength, newTotpSecret, verifyTotp, newRecoveryCodes, hashRecovery, canUnlink } from "@/lib/security";
 const str=(max:number)=>z.string().trim().min(1).max(max);
 const fmt=(n:number)=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0}).format(Math.round(n))+" MAD";
@@ -10,7 +12,7 @@ function mailTo(userId:string,kind:"declared"|"confirmed"|"refused"|"disputed"|"
   const u=db().users.find(x=>x.id===userId); if(!u?.email||u.demo) return;
   void sendEmail({...saleEmail(kind,{to:u.email,...data}),to:u.email}).catch(()=>{}); }
 const S=z.discriminatedUnion("type",[
- z.object({type:z.literal("publishMission"),title:str(160),sector:str(80),city:str(80),description:str(3000),commissionPayer:z.enum(["entreprise","partagée"]).default("entreprise"),mode:z.enum(["Terrain","À distance","Hybride"]).default("Terrain")}),
+ z.object({type:z.literal("publishMission"),title:str(160),sector:str(80),city:str(80),description:str(3000),commissionPayer:z.enum(["entreprise","partagée"]).default("entreprise"),mode:z.enum(["Terrain","À distance","Hybride"]).default("Terrain"),kitText:z.string().max(4000).default(""),kitLinks:z.string().max(2000).default(""),kitChecklist:z.string().max(2000).default(""),territoryCity:z.string().max(80).default(""),territorySector:z.string().max(80).default(""),territoryDays:z.number().int().min(0).max(730).default(0)}),
  z.object({type:z.literal("apply"),missionId:str(60),message:str(2000),experience:z.string().max(1000).default(""),skills:z.string().max(500).default("")}),
  z.object({type:z.literal("withdrawApplication"),id:str(60)}),
  z.object({type:z.literal("adminMissionStatus"),id:str(60),status:z.enum(["publiée","en pause","fermée","archivée"])}),
@@ -21,7 +23,7 @@ const S=z.discriminatedUnion("type",[
  z.object({type:z.literal("toggleSaved"),userId:str(60)}),
  z.object({type:z.literal("updateProfile"),name:str(120),city:str(80),sector:str(80),bio:z.string().max(2000),skills:z.string().max(500),languages:z.string().max(200),experience:z.string().max(80),
   phone:z.string().trim().regex(/^(\+212|0)([5-7]\d{8})$/).optional().or(z.literal("")),
-  ice:z.string().trim().regex(/^\d{15}$/).optional().or(z.literal("")),rc:z.string().trim().max(30).optional().or(z.literal(""))}),
+  ice:z.string().trim().regex(/^\d{15}$/).optional().or(z.literal("")),rc:z.string().trim().max(30).optional().or(z.literal("")),cvUrl:z.string().trim().max(500).regex(/^https:\/\/\S+$/).optional().or(z.literal("")).default("")}),
  z.object({type:z.literal("declareSale"),missionId:str(60),amount:z.number().positive().max(1e9),clientRef:str(120),evidence:str(2000),documentId:str(60).optional()}),
  z.object({type:z.literal("decideSale"),id:str(60),status:z.enum(["confirmée","refusée","litige"])}),
  z.object({type:z.literal("disputeSale"),id:str(60)}),
@@ -29,9 +31,13 @@ const S=z.discriminatedUnion("type",[
  z.object({type:z.literal("confirmPayment"),id:str(60)}),
  z.object({type:z.literal("returnSale"),id:str(60),reason:z.string().trim().max(500).default("")}),
  z.object({type:z.literal("markNotificationsRead")}),
+ z.object({type:z.literal("addProspect"),name:str(120),contact:str(160),stage:z.enum(["nouveau","contacte","qualifie","gagne","perdu"]).default("nouveau"),relanceAt:z.string().max(10).default(""),note:z.string().max(1000).default(""),missionId:z.string().max(60).default("")}),
+ z.object({type:z.literal("moveProspect"),id:str(60),stage:z.enum(["nouveau","contacte","qualifie","gagne","perdu"])}),
+ z.object({type:z.literal("updateProspect"),id:str(60),relanceAt:z.string().max(10).default(""),note:z.string().max(1000).default("")}),
+ z.object({type:z.literal("deleteProspect"),id:str(60)}),
  z.object({type:z.literal("inviteRep"),repId:str(60),missionId:str(60)}),
  z.object({type:z.literal("missionStatus"),id:str(60),status:z.enum(["publiée","en pause","fermée","archivée"])}),
- z.object({type:z.literal("editMission"),id:str(60),title:str(160),sector:str(80),city:str(80),description:str(3000)}),
+ z.object({type:z.literal("editMission"),id:str(60),title:str(160),sector:str(80),city:str(80),description:str(3000),kitText:z.string().max(4000).default(""),kitLinks:z.string().max(2000).default(""),kitChecklist:z.string().max(2000).default(""),territoryCity:z.string().max(80).default(""),territorySector:z.string().max(80).default(""),territoryDays:z.number().int().min(0).max(730).default(0)}),
  z.object({type:z.literal("duplicateMission"),id:str(60)}),
  z.object({type:z.literal("trackView"),missionId:str(60)}),
  z.object({type:z.literal("toggleSavedMission"),missionId:str(60)}),
@@ -75,8 +81,16 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
  if(swept) persist();
  switch(a.type){
   case "publishMission":{ if(me.role!=="company") return err("Seules les entreprises publient des missions.",403);
-   d.missions.unshift({id:newId(),companyId:me.id,companyName:me.name,title:a.title,sector:a.sector,city:a.city,description:a.description,
-    commission:"10% après vente confirmée",contract:"Indépendant",commissionPayer:a.commissionPayer,mode:a.mode,status:"publiée",createdAt:now().slice(0,10),views:0}); break; }
+   const missionId=newId();
+   d.missions.unshift({id:missionId,companyId:me.id,companyName:me.name,title:a.title,sector:a.sector,city:a.city,description:a.description,
+    commission:"10% après vente confirmée",contract:"Indépendant",commissionPayer:a.commissionPayer,mode:a.mode,status:"publiée",createdAt:now().slice(0,10),views:0,
+    kitText:a.kitText||undefined,kitLinks:a.kitLinks||undefined,kitChecklist:a.kitChecklist||undefined,
+    territoryCity:a.territoryCity||undefined,territorySector:a.territorySector||undefined,territoryDays:a.territoryDays||undefined});
+   // Alertes matching : commerciaux même ville ou même secteur (plafond 100).
+   const eq=(x:string,y:string)=>x.trim().toLowerCase()===y.trim().toLowerCase();
+   d.users.filter(u=>u.role==="rep"&&(eq(u.city,a.city)||eq(u.sector,a.sector))).slice(0,100)
+     .forEach(u=>notify(u.id,`Nouvelle mission pour vous : « ${a.title} » (${a.city} · ${a.sector}).`,`/missions/${missionId}`));
+   break; }
   case "apply":{ if(me.role!=="rep") return err("Seuls les commerciaux postulent.",403);
    const m=d.missions.find(x=>x.id===a.missionId); if(!m) return err("Mission introuvable.",404);
    if((m.status??"publiée")!=="publiée") return err("Cette mission n'accepte plus de candidatures.",409);
@@ -107,7 +121,7 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
   case "markRead":{ d.messages.forEach(m=>{ if(m.fromId===a.toId&&m.toId===me.id) m.read=true; }); break; }
   case "toggleSaved":{ if(!d.users.some(u=>u.id===a.userId)) return err("Profil introuvable.",404); if(a.userId===me.id) return err("Vous ne pouvez pas vous sauvegarder.");
    const cur=d.savedBy[me.id]??[]; d.savedBy[me.id]=cur.includes(a.userId)?cur.filter(s=>s!==a.userId):[...cur,a.userId]; break; }
-  case "updateProfile":{ Object.assign(me,{name:a.name,city:a.city,sector:a.sector,bio:a.bio,skills:a.skills,languages:a.languages,experience:a.experience,phone:a.phone,ice:a.ice,rc:a.rc});
+  case "updateProfile":{ Object.assign(me,{name:a.name,city:a.city,sector:a.sector,bio:a.bio,skills:a.skills,languages:a.languages,experience:a.experience,phone:a.phone,ice:a.ice,rc:a.rc,cvUrl:a.cvUrl||undefined});
    d.missions.forEach(m=>{ if(m.companyId===me.id) m.companyName=me.name; }); d.applications.forEach(x=>{ if(x.repId===me.id) x.repName=me.name; }); d.sales.forEach(x=>{ if(x.repId===me.id) x.repName=me.name; }); break; }
   case "declareSale":{ if(me.role!=="rep") return err("Seuls les commerciaux déclarent une vente.",403);
    const m=d.missions.find(x=>x.id===a.missionId); if(!m) return err("Mission introuvable.",404);
@@ -168,7 +182,7 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    if(m.companyId!==me.id) return err("Vous ne gérez que vos missions.",403); m.status=a.status; break; }
   case "editMission":{ const m=d.missions.find(x=>x.id===a.id); if(!m) return err("Mission introuvable.",404);
    if(m.companyId!==me.id) return err("Vous ne modifiez que vos missions.",403);
-   Object.assign(m,{title:a.title,sector:a.sector,city:a.city,description:a.description}); break; }
+   Object.assign(m,{title:a.title,sector:a.sector,city:a.city,description:a.description,kitText:a.kitText||undefined,kitLinks:a.kitLinks||undefined,kitChecklist:a.kitChecklist||undefined,territoryCity:a.territoryCity||undefined,territorySector:a.territorySector||undefined,territoryDays:a.territoryDays||undefined}); break; }
   case "duplicateMission":{ const m=d.missions.find(x=>x.id===a.id); if(!m) return err("Mission introuvable.",404);
    if(m.companyId!==me.id) return err("Vous ne dupliquez que vos missions.",403);
    d.missions.unshift({...m,id:newId(),title:m.title+" (copie)",status:"publiée",createdAt:now().slice(0,10),views:0}); break; }
@@ -180,7 +194,7 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    missions:d.missions.filter(m=>m.companyId===me.id),
    applications:d.applications.filter(x=>x.repId===me.id),
    sales:d.sales.filter(s=>s.companyId===me.id||s.repId===me.id),
-   messages:d.messages.filter(m=>m.fromId===me.id||m.toId===me.id)}); }
+   messages:d.messages.filter(m=>m.fromId===me.id||m.toId===me.id),prospects:(d.prospects??[]).filter(x=>x.repId===me.id)}); }
   case "changePassword":{ if(!(await checkPw(a.current,me.passwordHash))) return err("Mot de passe actuel incorrect.");
    if(!passwordStrength(a.next).ok) return err("Mot de passe trop faible : 10 caractères, majuscule, minuscule et chiffre.");
    me.passwordHash=await hashPw(a.next); revokeAllSessions(me); notify(me.id,"Mot de passe mis à jour. Toutes les sessions ont été fermées.","/parametres");
@@ -217,9 +231,24 @@ export async function POST(req:Request){ await dbReady(); if(crossOrigin(req)) r
    if(d.savedMissionsBy) Object.keys(d.savedMissionsBy).forEach(k=>{ d.savedMissionsBy![k]=d.savedMissionsBy![k].filter(id=>!myMissionIds.includes(id)); });
    d.contact.forEach(c=>{ if(c.userId===me.id) c.userId=null; });
    d.messages=d.messages.filter(m=>m.fromId!==me.id&&m.toId!==me.id);
-   d.notifications=d.notifications.filter(n=>n.userId!==me.id);
+   d.notifications=d.notifications.filter(n=>n.userId!==me.id); d.prospects=(d.prospects??[]).filter(x=>x.repId!==me.id);
    delete d.savedBy[me.id]; if(d.savedMissionsBy) delete d.savedMissionsBy[me.id];
    persist(); return Response.json({ok:true,deleted:true},{headers:{"Set-Cookie":cookieHeader(null)}}); }
+  case "addProspect":{ if(me.role!=="rep") return err("Seuls les commerciaux gèrent un pipeline de prospects.",403);
+   const contactHash=sha("prospect:"+normalizeContact(a.contact));
+   if(!normalizeContact(a.contact)) return err("Contact invalide (téléphone ou e-mail).");
+   d.prospects??=[];
+   if(d.prospects.some(x=>x.repId===me.id&&x.contactHash===contactHash&&x.stage!=="perdu")) return err("Ce prospect est déjà dans votre pipeline.",409);
+   d.prospects.unshift({id:newId(),repId:me.id,name:a.name,contactHash,stage:a.stage,relanceAt:a.relanceAt||undefined,note:a.note||undefined,missionId:a.missionId||undefined,createdAt:now(),updatedAt:now()});
+   break; }
+  case "moveProspect":{ const pr=(d.prospects??[]).find(x=>x.id===a.id); if(!pr) return err("Prospect introuvable.",404);
+   if(pr.repId!==me.id) return err("Vous ne gérez que vos prospects.",403); pr.stage=a.stage; pr.updatedAt=now(); break; }
+  case "updateProspect":{ const pr=(d.prospects??[]).find(x=>x.id===a.id); if(!pr) return err("Prospect introuvable.",404);
+   if(pr.repId!==me.id) return err("Vous ne gérez que vos prospects.",403);
+   pr.relanceAt=a.relanceAt||undefined; pr.note=a.note||undefined; pr.updatedAt=now(); break; }
+  case "deleteProspect":{ const pr=(d.prospects??[]).find(x=>x.id===a.id); if(!pr) return err("Prospect introuvable.",404);
+   if(pr.repId!==me.id) return err("Vous ne gérez que vos prospects.",403);
+   d.prospects=(d.prospects??[]).filter(x=>x.id!==a.id); break; }
   case "markNotificationsRead":{ d.notifications.forEach(n=>{ if(n.userId===me.id) n.read=true; }); break; }
  }
  persist(); return Response.json(view(me)); }

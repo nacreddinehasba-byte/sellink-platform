@@ -30,7 +30,7 @@ export default function Page() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-8">
         {[
           [HelpCircle, "Questions générales", "Modèle, inscription, fonctionnement", "/faq"],
-          [LifeBuoy, "Support technique", "Compte, accès, problème sur la plateforme", "/aide"],
+          [LifeBuoy, "Support technique", "Compte, accès, problème sur la plateforme", "/faq"],
           [Building2, "Entreprises", "Missions, candidatures, commissions", "/comment-ca-marche"],
           [Handshake, "Partenariats", "Collaboration avec Sellink", "/a-propos"],
         ].map(([Icon, a, b, h]) => {
