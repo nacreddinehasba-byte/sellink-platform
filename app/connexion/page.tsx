@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LoginClient from "./LoginClient";
+import { oauthConfigured } from "@/lib/security";
 
 // Page de connexion : le mot de passe de démonstration n'est affiché que s'il est
 // réellement configuré sur cet environnement (SELLINK_DEMO_PASSWORD).
@@ -13,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <LoginClient demoPassword={process.env.SELLINK_DEMO_PASSWORD ?? ""} />;
+  return <LoginClient demoPassword={process.env.SELLINK_DEMO_PASSWORD ?? ""} oauth={oauthConfigured()} />;
 }

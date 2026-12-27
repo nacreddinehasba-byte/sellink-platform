@@ -43,10 +43,10 @@ function Mark({ provider }: { provider: Provider }) {
 
 /** Boutons OAuth honnêtes : actif seulement si le fournisseur est réellement
  *  configuré côté serveur (/api/auth/providers), sinon « Bientôt » + message clair. */
-export function OAuthButtons({ role, requireRole = false }: { role?: "company" | "rep" | null; requireRole?: boolean }) {
+export function OAuthButtons({ role, requireRole = false, initialConfigured }: { role?: "company" | "rep" | null; requireRole?: boolean; initialConfigured?: Record<Provider, boolean> }) {
   const { loc } = useLocale();
   const t = T[loc];
-  const [configured, setConfigured] = useState<Record<Provider, boolean> | null>(null);
+  const [configured, setConfigured] = useState<Record<Provider, boolean> | null>(initialConfigured ?? null);
   const [msg, setMsg] = useState("");
 
   useEffect(() => {
