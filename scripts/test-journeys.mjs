@@ -722,4 +722,24 @@ ok("zod ≥ 4 (advisory corrigé)", Number(String(pkg.dependencies.zod).replace(
   ok("WOW /admin anonyme -> connexion?next=/admin", (adminAnon.headers.get("location") || "").includes("next=") || adminBody.includes("/connexion?next=%2Fadmin"));
 }
 
+// ---------- Dashboard V22 ----------
+{
+  const dash = rf2("app/dashboard/page.tsx", "utf8");
+  const adm = rf2("app/admin/AdminClient.tsx", "utf8");
+  const v22 = rf2("components/dashboard-v22.tsx", "utf8");
+  const css = rf2("components/dashboard.css", "utf8");
+  ok("V22 dashboard entreprise/commercial : rail icônes + hero + widgets",
+    dash.includes("v22-rail") && dash.includes("V22Hero") && dash.includes("V22Calendar") &&
+    dash.includes("V22Members") && dash.includes("V22Notifications") && dash.includes("V22FocusImpact"));
+  ok("V22 admin : rail icônes + hero + widgets, sombre par défaut",
+    adm.includes("v22-rail") && adm.includes("V22Hero") && adm.includes("V22Calendar") &&
+    adm.includes("V22Members") && adm.includes('useState<"light"|"dark">("dark")'));
+  ok("V22 réel/démo étiqueté, aucun chiffre inventé",
+    dash.includes("Compte démo") && dash.includes("Données réelles") && adm.includes("compte(s) démo étiqueté(s)") &&
+    v22.includes("démo"));
+  ok("V22 glass noir+bleu, mouvement réduit respecté",
+    css.includes(".v22-glass") && css.includes("backdrop-filter:blur(14px)") &&
+    css.includes("#2563EB") && css.includes("prefers-reduced-motion"));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail?1:0);

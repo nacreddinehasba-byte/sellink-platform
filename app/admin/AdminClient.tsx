@@ -5,6 +5,8 @@ import { useEffect, useState } from "react"; import Link from "next/link";
 import { useDB, Empty, Skeleton, StatusBadge, Demo, fmtDate } from "@/components/ui";
 import { ShieldCheck, Search, Users, Briefcase, Wallet, LifeBuoy, TrendingUp, LayoutDashboard, Globe2, Moon, Sun, Filter, MapPin, Activity, BarChart3 } from "lucide-react";
 import "./admin.css";
+import "@/components/dashboard.css";
+import { V22Hero, V22Calendar, V22Members, V22Notifications, V22FocusImpact } from "@/components/dashboard-v22";
 
 const dayKey=(d:Date)=>d.toISOString().slice(0,10);
 function buckets(dates:(string|undefined)[],days=14){const out=new Array(days).fill(0);const now=new Date();
@@ -17,7 +19,7 @@ function Spark({data,label}:{data:number[];label:string}){const max=Math.max(1,.
   <polyline points={pts} fill="none" stroke="#2563EB" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round"/></svg>;}
 
 export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(""); const [msg,setMsg]=useState("");
- const [theme,setTheme]=useState<"light"|"dark">("light");
+ const [theme,setTheme]=useState<"light"|"dark">("dark");
  useEffect(()=>{const t=localStorage.getItem("sellink-admin-theme");if(t==="dark"||t==="light")setTheme(t);},[]);
  const toggle=()=>{const t=theme==="light"?"dark":"light";setTheme(t);localStorage.setItem("sellink-admin-theme",t);};
  if(!db) return <Skeleton/>;
@@ -51,27 +53,52 @@ export default function Page(){ const {db,act}=useDB(); const [q,setQ]=useState(
  const sales14=buckets(a.sales.map(s=>s.createdAt));const salesMax=Math.max(1,...sales14);
  const heat=trafficDays.slice(-30);const heatMax=Math.max(1,...heat.map(d=>d.count));
  const run=async(type:string,payload:Record<string,unknown>)=>{ const x=await act(type,payload); setMsg(x||"Action enregistrée."); };
- const nav:[string,string,React.ReactNode][]=[["#apercu","Aperçu",<LayoutDashboard key="i" size={17}/>],
-  ["#trafic","Trafic",<TrendingUp key="i" size={17}/>],["#utilisateurs","Utilisateurs",<Users key="i" size={17}/>],
-  ["#missions","Missions",<Briefcase key="i" size={17}/>],["#ventes","Ventes et litiges",<Wallet key="i" size={17}/>],
-  ["#support","Demandes support",<LifeBuoy key="i" size={17}/>]];
- return <div className="adm-shell" data-theme={theme}><div className="container-x py-8"><div className="adm-layout">
-  <aside className="adm-side">
-   <p className="font-extrabold inline-flex items-center gap-2"><ShieldCheck size={18} className="text-[#38BDF8]"/>Administration</p>
-   <p className="text-xs mt-1" style={{color:"#93a5c4"}}>Sellink · Maroc</p>
-   <nav aria-label="Administration">{nav.map(([h,l,icon])=><a key={h} href={h}>{icon}{l}</a>)}
-    <Link href="/dashboard"><LayoutDashboard size={17}/>Tableau de bord</Link>
-    <Link href="/"><Globe2 size={17}/>Voir le site</Link></nav>
+ const nav:[string,string,React.ReactNode][]=[["#apercu","Aperçu",<LayoutDashboard key="i" size={20}/>],
+  ["#trafic","Trafic",<TrendingUp key="i" size={20}/>],["#utilisateurs","Membres",<Users key="i" size={20}/>],
+  ["#missions","Missions",<Briefcase key="i" size={20}/>],["#ventes","Ventes",<Wallet key="i" size={20}/>],
+  ["#support","Support",<LifeBuoy key="i" size={20}/>]];
+ const demoCount=a.users.filter(u=>u.demo).length;
+ const v22Members=[...a.users].sort((x,y)=>Number(y.demo??false)-Number(x.demo??false)).slice(0,6)
+  .map(u=>({id:u.id,name:u.name,demo:u.demo,sub:`${u.role==="company"?"Entreprise":"Commercial"} · ${u.city} · ${u.sector}`}));
+ const v22Events=[
+  ...a.sales.filter(x=>x.confirmDeadline&&x.status==="déclarée").map(x=>({date:x.confirmDeadline as string,label:`Confirmer : ${x.missionTitle}`})),
+  ...a.sales.filter(x=>x.transferDeadline&&x.status==="confirmée"&&x.paymentStatus==="à payer").map(x=>({date:x.transferDeadline as string,label:`Paiement dû : ${x.missionTitle}`})),
+  ...a.contact.filter(c=>c.at).map(c=>({date:c.at,label:`Support : ${c.subject??c.id??"demande"}`}))];
+ const focusPct=a.missions.length?Math.round((a.applications.filter(x=>x.status==="acceptée").length/Math.max(1,a.applications.length))*100):0;
+ return <div className="adm-shell v22" data-theme={theme}><div className="container-x py-6 lg:py-8"><div className="v22-layout">
+  <aside className="v22-rail" aria-label="Administration">
+   <span className="v22-rail-avatar" aria-hidden="true"><ShieldCheck size={26} className="text-[#38BDF8]"/></span>
+   <nav className="contents" aria-label="Navigation administration">{nav.map(([h,l,icon])=>
+    <a key={h} href={h} className="v22-rail-link" aria-label={l} title={l}>{icon}<span>{l}</span></a>)}
+    <Link href="/dashboard" className="v22-rail-link" aria-label="Tableau de bord" title="Tableau de bord"><LayoutDashboard size={20}/><span>Dashboard</span></Link>
+    <Link href="/" className="v22-rail-link" aria-label="Voir le site" title="Voir le site"><Globe2 size={20}/><span>Site</span></Link></nav>
   </aside>
-  <div className="adm-main">
+  <div className="adm-main v22-main">
   <div className="flex flex-wrap items-start justify-between gap-3" id="apercu">
    <div><h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">Pilotage de la plateforme</h1>
    <p className="text-slate-500 mt-1.5">Vue d'ensemble réelle. Les comptes « démo » sont étiquetés et ne représentent pas de vrais utilisateurs.</p></div>
    <button type="button" className="adm-toggle" onClick={toggle} aria-pressed={theme==="dark"} aria-label="Mode sombre">
     {theme==="light"?<Moon size={17}/>:<Sun size={17}/>}Mode sombre</button>
   </div>
+  <V22Hero eyebrow="Administration · Dashboard V22" badge={demoCount?`${demoCount} compte(s) démo étiqueté(s)`:"Données réelles"}
+   title="Pilotage de la plateforme, en un coup d'œil."
+   subtitle={`${a.users.length} utilisateur(s) · ${a.missions.length} mission(s) · ${a.sales.length} vente(s) · ${a.contact.length} demande(s) support. Les comptes démo sont étiquetés et ne représentent pas de vrais utilisateurs.`}
+   ctaLabel="Voir les utilisateurs" ctaHref="#utilisateurs" secondaryLabel="Demandes support" secondaryHref="#support"/>
+  <div className="v22-grid">
+   <V22Calendar title="Calendrier & échéances" events={v22Events}
+    note="Aucune échéance à venir : confirmations, paiements dus et demandes support datées apparaîtront ici."/>
+   <V22Notifications title="Notifications plateforme"
+    items={a.contact.map((c,i)=>({id:c.id??String(i),text:`Support : ${c.subject??"demande"} (${c.status??"nouvelle"})`,link:"#support",read:c.status!=="nouvelle"&&!!c.status,at:c.at}))}
+    empty="Aucune notification. Les demandes support et alertes plateforme apparaîtront ici."/>
+   <V22Members title="Membres récents" members={v22Members}
+    empty="Aucun membre enregistré pour le moment." ctaLabel="Tous les utilisateurs" ctaHref="#utilisateurs"/>
+   <V22FocusImpact focusPct={focusPct} focusLabel="Candidatures acceptées"
+    impact={[{label:"Missions",value:a.missions.length},{label:"Candidatures",value:a.applications.length},
+     {label:"Ventes",value:a.sales.length},{label:"Payées",value:a.sales.filter(x=>x.paymentStatus==="payée").length}]}
+    note="Chiffres réels de la plateforme ; les comptes et missions démo restent étiquetés « démo » dans les tableaux."/>
+  </div>
   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-   {cards.map(c=><div key={c.k} className="card adm-kpi p-5"><p className="text-sm font-semibold text-slate-500">{c.k}</p>
+   {cards.map(c=><div key={c.k} className="card adm-kpi v22-stat p-5"><p className="text-sm font-semibold text-slate-500">{c.k}</p>
     <p className="text-3xl font-extrabold mt-1 tabular-nums">{c.v}</p><Spark data={c.spark} label={c.k}/></div>)}
   </div>
   <div className="grid lg:grid-cols-2 gap-4 mt-4">
