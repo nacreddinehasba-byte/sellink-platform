@@ -9,7 +9,7 @@ import { loginPasskey, passkeySupported } from "@/components/passkey";
 import { OAuthButtons } from "@/components/oauth-buttons";
 import { useEffect } from "react";
 
-export default function LoginClient({ demoPassword }: { demoPassword: string }) {
+export default function LoginClient({ demoPassword, oauth }: { demoPassword: string; oauth: { google: boolean; github: boolean } }) {
   const { auth } = useDB();
   const { loc } = useLocale();
   const tr = (k: Parameters<typeof t>[1]) => t(loc, k);
@@ -91,7 +91,7 @@ export default function LoginClient({ demoPassword }: { demoPassword: string }) 
           </form>
 
           {oauthMsg && <p role="status" className="text-sm font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 mt-4">{oauthMsg}</p>}
-          <OAuthButtons />
+          <OAuthButtons initialConfigured={oauth} />
           {passkeySupported() && (
             <button type="button" onClick={passkey} disabled={busy} className="btn btn-o w-full mt-3">
               <KeyRound size={15} />Se connecter avec une passkey

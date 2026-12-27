@@ -85,6 +85,11 @@ export function oauthConfig(provider: OAuthProvider): OAuthConfig | null {
   if (!id || !secret) return null;
   return { ...PROVIDERS[provider], clientId: id, clientSecret: secret };
 }
+/** État public serveur des boutons OAuth affichés (jamais de secret) :
+ *  permet le rendu serveur sans flash « Bientôt ». */
+export function oauthConfigured(): { google: boolean; github: boolean } {
+  return { google: oauthConfig("google") !== null, github: oauthConfig("github") !== null };
+}
 export const pkceChallenge = (verifier: string) =>
   createHash("sha256").update(verifier).digest("base64url");
 export function oauthAuthorizeUrl(cfg: OAuthConfig, redirectUri: string, state: string, nonce: string, verifier: string): string {
