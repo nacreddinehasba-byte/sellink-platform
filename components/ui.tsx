@@ -176,7 +176,7 @@ export function Nav() {
                   <div role="menu" aria-label={t(loc, "nav.accountMenu")} className="absolute end-0 mt-2 w-[min(15rem,calc(100vw-2rem))] card p-2 shadow-2xl anim-fade-up z-50">
                     <p className="px-3 py-2 text-xs font-bold uppercase tracking-wide text-slate-500">{t(loc, me.role === "company" ? "nav.companySpace" : "nav.agentSpace")}</p>
                     {([["/dashboard", "nav.dashboard", LayoutDashboard], ["/paiement", "nav.payments", BadgeCheck], ["/messages", "nav.messages", MessageSquare], ["/parametres", "nav.profileSettings", Settings]] as const).map(([h, label, Icon]) => (
-                      <Link key={h + label} href={h} role="menuitem" onClick={() => setUserMenu(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-orange-50 hover:text-[#FDBA74]"><Icon size={16} />{t(loc, label)}</Link>
+                      <Link key={h + label} href={h} role="menuitem" onClick={() => setUserMenu(false)} className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold hover:bg-orange-50 hover:text-[#C2410C]"><Icon size={16} />{t(loc, label)}</Link>
                     ))}
                     <button role="menuitem" onClick={async () => { await auth("/api/auth/logout", {}); location.href = "/"; }} className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl text-sm font-semibold text-red-600 hover:bg-red-50"><LogOut size={16} />{t(loc, "nav.logout")}</button>
                   </div>
@@ -266,8 +266,8 @@ export function Verified() { return <span className="badge badge-green"><BadgeCh
 
 export function MissionCard({ m, showViews = false, dark = false }: { m: Mission; showViews?: boolean; dark?: boolean }) {
   const c = dark
-    ? { card: "card-dark card-dark-hover", meta: "text-slate-400", sector: "badge-accent-dark", title: "group-hover:text-[#FDBA74]", desc: "text-slate-300", commission: "text-[#FB923C]", sub: "text-slate-500", view: "btn-o-dark" }
-    : { card: "card card-hover", meta: "text-slate-400", sector: "badge-accent-dark", title: "group-hover:text-[#FDBA74]", desc: "text-slate-300", commission: "text-[#FB923C]", sub: "text-slate-500", view: "btn-o" };
+    ? { card: "card-dark card-dark-hover", meta: "text-slate-400", sector: "badge-accent-dark", title: "group-hover:text-[#C2410C]", desc: "text-slate-600", commission: "text-[#C2410C]", sub: "text-slate-500", view: "btn-o" }
+    : { card: "card card-hover", meta: "text-slate-400", sector: "badge-accent-dark", title: "group-hover:text-[#C2410C]", desc: "text-slate-600", commission: "text-[#C2410C]", sub: "text-slate-500", view: "btn-o" };
   return (
     <article className={`${c.card} p-5 flex flex-col group`}>
       <div className={`flex gap-2 items-center flex-wrap text-xs ${c.meta}`}>
@@ -380,14 +380,14 @@ export function ApplicationTracker({ status }: { status: string }) {
   );
 }
 
-/** En-tête de section standard (dark = sur fond navy) */
-export function SectionHead({ eyebrow, title, sub, action, dark = false }: { eyebrow?: string; title: string; sub?: string; action?: React.ReactNode; dark?: boolean }) {
+/** En-tête de section standard (light paper; `dark` kept for call-site compat) */
+export function SectionHead({ eyebrow, title, sub, action }: { eyebrow?: string; title: string; sub?: string; action?: React.ReactNode; dark?: boolean }) {
   return (
     <div className="flex flex-wrap justify-between items-end gap-4">
       <div className="max-w-2xl">
-        {eyebrow && <p className={dark ? "eyebrow-light" : "eyebrow"}>{eyebrow}</p>}
-        <h2 className="text-[length:var(--text-title)] font-extrabold mt-2 leading-tight text-white">{title}</h2>
-        {sub && <p className="text-slate-300 mt-2 leading-relaxed">{sub}</p>}
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+        <h2 className="text-[length:var(--text-title)] font-bold mt-2 leading-tight text-slate-900">{title}</h2>
+        {sub && <p className="text-slate-600 mt-2 leading-relaxed">{sub}</p>}
       </div>
       {action}
     </div>

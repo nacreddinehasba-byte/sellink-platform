@@ -56,3 +56,20 @@ hidden in print). No thermal, no stars, no heavy assets.
 - `components/marketplace.css` / `components/dashboard.css` — scoped layers,
   same palette.
 - `components/ui.tsx` — Logo, Nav + tabbar, Footer, cards, locale hook.
+
+## Refero Brex adaptation (2026-12-27)
+Source: https://styles.refero.design/ — chosen style Brex, "White concrete,
+single ember" (adaptation only; no Brex logo, assets or fonts copied).
+- Light paper body `#F6F8FC`, white cards, navy `#070D1F` frame
+  (header, footer, hero, navy panels), single orange accent `#F97316`,
+  orange text on light `#C2410C` (AA). One primary action per region.
+- Flat 12px radius (buttons/inputs/cards), 6px chips/badges, hairline
+  1px borders `#E5E9F2`, minimal/no shadows, no glow orbs, no film noise,
+  no glass blur outside the navy header.
+- Inter tracking: -0.01em body, -0.02em h2, -0.03em display.
+  Section gap 48–80px (`--space-section`), card padding 24–32px.
+- Marketplace (`.mk`) and dashboard (`.db-shell`) scoped layers flipped
+  to the same light-paper tokens; legacy class names (`card-dark`,
+  `btn-o-dark`, `surface-dark`) now render light outside navy frames.
+- Preserved: Link-S logo, demo labelling, 10 % = 7 % + 3 %, footer
+  minimal, FR/EN/AR RTL, passkeys/auth, tap targets ≥ 44px, AA contrast.
