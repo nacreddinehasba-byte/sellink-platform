@@ -6,7 +6,9 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useDB, useLocale, Empty, MissionCard, UserCard, Skeleton, StatusBadge, ApplicationTracker, Toast, Avatar, MatchBar, downloadCSV, fmtMAD, fmtDate } from "@/components/ui";
 import { matchScore, MATCH_CRITERIA } from "@/lib/match";
-import { profileCompletion, SECTORS, MOROCCAN_CITIES } from "@/lib/store";
+import { profileCompletion, profileMissing, SECTORS, MOROCCAN_CITIES } from "@/lib/store";
+import { ProspectKanban } from "@/components/prospects";
+import { repTrust, companyTrust } from "@/lib/trust";
 import "@/components/dashboard.css";
 import { Bell, PlusCircle, Briefcase, Users, Search, TrendingUp, Wallet, MessageSquare, Download, Copy, Eye, CheckCircle2, Circle, ArrowRight, FileText, ShieldCheck } from "lucide-react";
 
@@ -46,7 +48,7 @@ export default function Page() {
   const { db, act } = useDB();
   const { loc } = useLocale();
   const tr = (k: Parameters<typeof t>[1]) => t(loc, k);
-  const [f, setF] = useState({ title: "", sector: "", city: "Casablanca", description: "", commissionPayer: "entreprise", mode: "Terrain" });
+  const [f, setF] = useState({ title: "", sector: "", city: "Casablanca", description: "", commissionPayer: "entreprise", mode: "Terrain", kitText: "", kitLinks: "", kitChecklist: "", territoryCity: "", territorySector: "", territoryDays: 0 });
   const [sale, setSale] = useState<{ missionId: string; amount: string; clientRef: string; evidence: string; doc: { id: string; name: string } | null }>({ missionId: "", amount: "", clientRef: "", evidence: "", doc: null });
   const [docBusy, setDocBusy] = useState(false);
   const [docErr, setDocErr] = useState("");
@@ -156,7 +158,7 @@ export default function Page() {
 
   const navItems: [string, string][] = [
     ["#apercu", "Aperçu"], ["#notifications", "Notifications"],
-    ...(isCompany ? [["#publier", "Publier une mission"], ["#mes-missions", "Mes missions"], ["#candidatures", "Candidatures reçues"], ["/agents", "Trouver le bon agent"]] as [string, string][] : [["#candidatures", "Mes candidatures"], ["#vente", "Déclarer une vente"], ["/missions", "Découvrir des missions"]] as [string, string][]),
+    ...(isCompany ? [["#publier", "Publier une mission"], ["#mes-missions", "Mes missions"], ["#candidatures", "Candidatures reçues"], ["/agents", "Trouver le bon agent"]] as [string, string][] : [["#candidatures", "Mes candidatures"], ["#prospects", "Pipeline prospects"], ["#vente", "Déclarer une vente"], ["/missions", "Découvrir des missions"]] as [string, string][]),
     ["#ventes", "Ventes"], ["#paiements", "Paiements"], ["/messages", "Messages"], ["/parametres", "Profil et paramètres"],
     ...(db.admin ? [["/admin", "Administration"]] as [string, string][] : []),
   ];
@@ -202,10 +204,26 @@ export default function Page() {
         <div className="card p-5 mt-5 max-w-xl">
           <div className="flex justify-between text-sm font-bold"><span>{tr("dash.profileComplete")}</span><span className="text-[#FB923C]">{profileCompletion(me)}%</span></div>
           <div className="h-2.5 bg-slate-100 rounded-full mt-2.5 overflow-hidden"><div className="h-2.5 bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style={{ width: profileCompletion(me) + "%" }} /></div>
-          {profileCompletion(me) < 100 && <Link href="/parametres" className="text-sm text-[#FB923C] font-bold mt-2.5 inline-flex items-center gap-1">Compléter mon profil <ArrowRight size={14} /></Link>}
+          {profileMissing(me).length > 0 && <p className="text-sm text-slate-500 mt-2.5">Manquant : <b className="text-slate-700">{profileMissing(me).join(", ")}</b></p>}
+          <div className="flex flex-wrap gap-2 mt-3">
+            <Link href="/parametres" className="btn btn-o !py-2 text-sm">Compléter mon profil <ArrowRight size={14} /></Link>
+            <Link href="/facture/mensuelle" className="btn btn-o !py-2 text-sm"><FileText size={14} /> Facture mensuelle</Link>
+            {!isCompany && <Link href={`/certificat/${me.id}`} className="btn btn-o !py-2 text-sm"><ShieldCheck size={14} /> Mon certificat vérifiable</Link>}
+            <Link href="/simulateur" className="btn btn-o !py-2 text-sm">Simulateur revenu / coût</Link>
+          </div>
         </div>
         {me.demo && <p className="card p-4 mt-4 !bg-amber-50 !border-amber-200 text-sm font-bold text-amber-800 flex gap-2"><ShieldCheck size={18} className="shrink-0" />{tr("dash.demoBanner")}</p>}
 
+        {(() => { const tr2 = isCompany ? companyTrust(db.sales, me.id) : repTrust(db.sales, me.id); return (
+          <p className="card p-4 mt-4 text-sm font-semibold text-slate-600 flex flex-wrap gap-x-4 gap-y-1" aria-label="Score de confiance basé sur vos ventes réelles">
+            <span className="font-extrabold text-slate-800">Confiance (données réelles)</span>
+            {"label" in tr2 && tr2.label === "nouveau"
+              ? <span>Nouveau sur Sellink — votre score apparaîtra après votre première vente confirmée.</span>
+              : <><span>{tr2.confirmed} vente(s) confirmée(s)</span>
+                {"confirmationRate" in tr2 && tr2.confirmationRate !== null && <span>Taux de confirmation : {tr2.confirmationRate} %</span>}
+                <span>Délai moyen de paiement : {tr2.avgPaymentDays !== null ? `${tr2.avgPaymentDays} jour(s)` : "pas encore de paiement confirmé"}</span>
+                {"paysOnTime" in tr2 && tr2.paysOnTime && <span className="badge badge-green">Paie à temps (≤ 15 j)</span>}</>}
+          </p> ); })()}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
           <section className="card p-5" aria-label="Prochaines actions">
             <h2 className="font-extrabold flex items-center gap-2"><TrendingUp size={18} className="text-[#FB923C]" />{tr("dash.nextActions")}</h2>
@@ -294,6 +312,7 @@ export default function Page() {
           </div>
         </section>
 
+        {!isCompany && <ProspectKanban prospects={db.prospects ?? []} act={act} />}
         {/* Publier (entreprise) */}
         {isCompany && (
           <>
@@ -307,7 +326,7 @@ export default function Page() {
               <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 mt-5">
                 <form className="grid grid-cols-1 sm:grid-cols-2 gap-4" onSubmit={async e => {
                   e.preventDefault();
-                  if (await run("publishMission", f, "Mission publiée. Elle est visible par les agents.")) setF({ title: "", sector: "", city: "Casablanca", description: "", commissionPayer: "entreprise", mode: "Terrain" });
+                  if (await run("publishMission", f, "Mission publiée. Les commerciaux de la ville/secteur sont alertés.")) setF({ title: "", sector: "", city: "Casablanca", description: "", commissionPayer: "entreprise", mode: "Terrain", kitText: "", kitLinks: "", kitChecklist: "", territoryCity: "", territorySector: "", territoryDays: 0 });
                 }}>
                   <div className="sm:col-span-2"><label>Titre<input required className="input mt-1.5" value={f.title} onChange={e => setF({ ...f, title: e.target.value })} placeholder="Ex. Vendre une crème aux boutiques — Casablanca" /></label></div>
                   <div><label>Secteur
@@ -324,6 +343,18 @@ export default function Page() {
                     <option value="entreprise">L'entreprise (10% : 7% commercial + 3% Sellink)</option>
                     <option value="partagée">Partagée selon contrat (détail dans la description)</option></select></label></div>
                   <div><label>Mode de travail<select className="input mt-1.5" value={f.mode} onChange={e => setF({ ...f, mode: e.target.value })}><option>Terrain</option><option>À distance</option><option>Hybride</option></select></label></div>
+                  <details className="sm:col-span-2 rounded-2xl border border-slate-200 p-4">
+                    <summary className="font-bold cursor-pointer min-h-11 flex items-center">Kit de vente + territoire protégé (optionnel, recommandé)</summary>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
+                      <div className="sm:col-span-2"><label>Argumentaire / script de vente<textarea rows={3} className="input mt-1.5" value={f.kitText} onChange={e => setF({ ...f, kitText: e.target.value })} placeholder="Produit, prix, marge, objections fréquentes, réponses…" /></label></div>
+                      <div className="sm:col-span-2"><label>Liens utiles (catalogue, photos — un par ligne)<textarea rows={2} className="input mt-1.5" value={f.kitLinks} onChange={e => setF({ ...f, kitLinks: e.target.value })} placeholder="Catalogue : https://…" /></label></div>
+                      <div className="sm:col-span-2"><label>Checklist onboarding (une étape par ligne, à cocher avant candidature)<textarea rows={3} className="input mt-1.5" value={f.kitChecklist} onChange={e => setF({ ...f, kitChecklist: e.target.value })} placeholder={"Lire l'argumentaire\nConnaître les prix\nPréparer 5 cibles"} /></label></div>
+                      <div><label>Territoire protégé — ville<input className="input mt-1.5" value={f.territoryCity} onChange={e => setF({ ...f, territoryCity: e.target.value })} placeholder="Ex. Casablanca" /></label></div>
+                      <div><label>Territoire — secteur<input className="input mt-1.5" value={f.territorySector} onChange={e => setF({ ...f, territorySector: e.target.value })} placeholder="Ex. Cosmétiques" /></label></div>
+                      <div><label>Durée de protection (jours)<input type="number" min="0" max="730" className="input mt-1.5" value={f.territoryDays} onChange={e => setF({ ...f, territoryDays: Number(e.target.value) })} /></label>
+                      <p className="hint">0 = pas de territoire protégé. Affiché sur la mission.</p></div>
+                    </div>
+                  </details>
                   <div className="sm:col-span-2 flex flex-wrap gap-3 items-center">
                     <button className="btn btn-p" disabled={busy}>{busy ? "Publication…" : "Publier la mission"}</button>
                     <span className="text-xs font-bold text-slate-500">Gratuit · visible immédiatement</span>

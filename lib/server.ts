@@ -22,7 +22,7 @@ const uid = () => randomBytes(8).toString("hex");
 export const now = () => new Date().toISOString();
 const demoPw = () => process.env.SELLINK_DEMO_PASSWORD || randomBytes(12).toString("hex");
 function seed(): ServerDB { const pw=hashPwSync(demoPw()); return {
-  savedBy:{}, savedMissionsBy:{}, sessions:[], contact:[], applications:[], messages:[], sales:[], notifications:[], documents:[], emailTokens:[],
+  savedBy:{}, savedMissionsBy:{}, sessions:[], contact:[], applications:[], messages:[], sales:[], notifications:[], prospects:[], documents:[], emailTokens:[],
   users:[
    {id:"demo-co1",name:"Entreprise démo — Cosmétiques",email:"demo-entreprise@sellink.local",passwordHash:pw,role:"company",city:"Casablanca",sector:"Cosmétiques",bio:"Profil de démonstration. Remplacez-le par votre vraie entreprise après inscription.",skills:"",languages:"Français, Darija",experience:"",demo:true,emailVerified:true},
    {id:"demo-co2",name:"Entreprise démo — Agroalimentaire",email:"demo-agro@sellink.local",passwordHash:pw,role:"company",city:"Agadir",sector:"Agroalimentaire",bio:"Profil de démonstration.",skills:"",languages:"Français, Arabe",experience:"",demo:true,emailVerified:true},
@@ -31,7 +31,7 @@ function seed(): ServerDB { const pw=hashPwSync(demoPw()); return {
    {id:"demo-rep3",name:"Agent démo — Marrakech",email:"demo-agent3@sellink.local",passwordHash:pw,role:"rep",city:"Marrakech",sector:"Tourisme",bio:"Profil de démonstration : vente aux hôtels et agences.",skills:"Prospection, négociation, fidélisation",languages:"Darija, Français, Anglais",experience:"7 ans",demo:true,emailVerified:true,availability:"Disponible",title:"Agent commercial tourisme"},
    {id:"demo-rep4",name:"Agente démo — Agadir",email:"demo-agent4@sellink.local",passwordHash:pw,role:"rep",city:"Agadir",sector:"Agroalimentaire",bio:"Profil de démonstration : distribution et points de vente.",skills:"Distribution, merchandising, suivi client",languages:"Darija, Arabe, Français",experience:"2 ans",demo:true,emailVerified:true,availability:"À partir du mois prochain",title:"Agente commerciale terrain"}],
   missions:[
-   {id:"demo-m1",companyId:"demo-co1",companyName:"Entreprise démo — Cosmétiques",title:"Mission démo : vendre une crème aux boutiques",sector:"Cosmétiques",city:"Casablanca",description:"Exemple de mission. L'entreprise paie seulement après une vente confirmée : 10% du montant, dont 7% pour le commercial et 3% pour Sellink.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",status:"publiée",mode:"Terrain",demo:true,views:128},
+   {id:"demo-m1",companyId:"demo-co1",companyName:"Entreprise démo — Cosmétiques",title:"Mission démo : vendre une crème aux boutiques",sector:"Cosmétiques",city:"Casablanca",description:"Exemple de mission. L'entreprise paie seulement après une vente confirmée : 10% du montant, dont 7% pour le commercial et 3% pour Sellink.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",status:"publiée",mode:"Terrain",demo:true,views:128,kitText:"Argumentaire démo : crème naturelle, marge boutique 40 %, livraison 48 h, paiement à la livraison (COD).",kitLinks:"Catalogue démo : https://sellink-platform.vercel.app/missions",kitChecklist:"Lire l'argumentaire produit\nConnaître les prix et la marge boutique\nPréparer 5 boutiques cibles à Casablanca",territoryCity:"Casablanca",territorySector:"Cosmétiques",territoryDays:90},
    {id:"demo-m2",companyId:"demo-co2",companyName:"Entreprise démo — Agroalimentaire",title:"Mission démo : ouvrir des points de vente",sector:"Agroalimentaire",city:"Agadir",description:"Exemple de mission terrain auprès des épiceries et supérettes.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",status:"publiée",mode:"Hybride",demo:true,views:86},
    {id:"demo-m3",companyId:"demo-co1",companyName:"Entreprise démo — Cosmétiques",title:"Mission démo : pharmacies et parapharmacies",sector:"Cosmétiques",city:"Rabat",description:"Exemple de mission : présenter la gamme aux pharmacies de Rabat-Salé.",commission:"10% après vente confirmée",contract:"Indépendant",createdAt:"2026-12-23",status:"publiée",mode:"Terrain",demo:true,views:64}]}; }
 let cache: ServerDB|null=null;
@@ -53,6 +53,7 @@ export function dbReady(): Promise<void> {
       if (!remote.documents) remote.documents = [];
       if (!remote.emailTokens) remote.emailTokens = [];
       if (!remote.sessions) remote.sessions = [];
+      if (!remote.prospects) remote.prospects = [];
       cache = remote;
       saveState(cache);
     }
@@ -66,7 +67,7 @@ export function dbReady(): Promise<void> {
 
 export function db(): ServerDB { if(cache) return cache;
   const stored = loadState<ServerDB>();
-  if(stored){ if(!stored.documents) stored.documents=[]; if(!stored.emailTokens) stored.emailTokens=[]; if(!stored.sessions) stored.sessions=[];
+  if(stored){ if(!stored.documents) stored.documents=[]; if(!stored.emailTokens) stored.emailTokens=[]; if(!stored.sessions) stored.sessions=[]; if(!stored.prospects) stored.prospects=[];
     cache=stored; if(prune(cache)) persist(); return cache; }
   cache=seed(); persist(); return cache; }
 
@@ -192,6 +193,7 @@ export function view(me:ServerUser|null): DB { const d=db();
     messages: me? d.messages.filter(m=>m.fromId===me.id||m.toId===me.id) : [],
     sales: me? d.sales.filter(s=>s.companyId===me.id||s.repId===me.id) : [],
     notifications: me? d.notifications.filter(n=>n.userId===me.id).slice(0,50) : [],
+    prospects: me? (d.prospects??[]).filter(p=>p.repId===me.id).map(p=>({...p,duplicate:(d.prospects??[]).some(x=>x.repId!==me.id&&x.contactHash===p.contactHash&&x.stage!=="perdu")})) : [],
     admin: (me&&isAdminUser(me))
      ? { users:d.users.map(publicUser), missions:d.missions, applications:d.applications, sales:d.sales,
          contact:d.contact.map(c=>({id:c.id,name:c.name,email:c.email,phone:c.phone,subject:c.subject,message:c.message,status:c.status,at:c.at})),

@@ -12,7 +12,7 @@ const ALL_PAGES: [string, string][] = [
   ["/remboursement", "Annulation et remboursement"],
   ["/mentions-legales", "Mentions légales"],
   ["/paiement", "Paiement"],
-  ["/aide", "Centre d'aide"],
+  ["/faq", "Centre d'aide"],
 ];
 
 export function LegalShell({ eyebrow, title, description, updated = "Dernière mise à jour : décembre 2026", sections, note, related = true, children }: {

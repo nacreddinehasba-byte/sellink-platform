@@ -1,14 +1,15 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { useDB, useLocale, MissionCard, SectionHead, Avatar, fmtMAD } from "@/components/ui";
+import { useDB, useLocale, MissionCard, SectionHead, fmtMAD } from "@/components/ui";
 import { MOROCCAN_CITIES } from "@/lib/store";
 import { commission } from "@/lib/commission";
 import type { LucideIcon } from "lucide-react";
-import { AuroraField, WordReveal, Reveal } from "@/components/cinematic";
+import { WordReveal, Reveal } from "@/components/cinematic";
+import { MarketplaceWheel, type WheelCard } from "@/components/wheel";
 import {
   ArrowRight, BadgeCheck, Building2, Calculator, Check, FileText, MapPin,
-  Scale, ShieldCheck, Target, TrendingUp, UserRound, Users, Wallet,
+  Scale, ShieldCheck, Target, TrendingUp, UserRound, Users, Wallet, KanbanSquare, Award, BookOpen,
 } from "lucide-react";
 
 /* Homepage v2 — hierarchy A→I (J = footer, in layout):
@@ -84,6 +85,13 @@ const TRUST: [LucideIcon, string, string][] = [
   [Scale, "Désaccords traités", "Preuves des deux parties, médiation Sellink sous 10 jours ouvrés, décision enregistrée. Annulation ou retour sous 14 jours : la commission tombe."],
 ];
 
+const TOOLS: [LucideIcon, string, string, string][] = [
+  [KanbanSquare, "Pipeline prospects + anti-doublon", "Kanban Nouveau → Gagné, dates de relance, et alerte si un autre commercial suit déjà votre prospect (contact hashé, identité jamais révélée).", "/dashboard#prospects"],
+  [Award, "Certificat vérifiable", "Vos ventes confirmées, taux de confirmation et délai de paiement réels, sur un lien public avec code de vérification. Nouveau = « nouveau », aucun score inventé.", "/agents"],
+  [Calculator, "Simulateur revenu / coût", "Commercial : vos 7 %. Entreprise : 10 % après vente contre le coût fixe d'un recrutement, hypothèses étiquetées.", "/simulateur"],
+  [BookOpen, "Guides Maroc", "Statut d'agent indépendant, commission 7 % + 3 %, vente en paiement à la livraison (COD) : les règles, sans zones grises.", "/guides"],
+];
+
 const PRESETS = [5000, 10000, 25000, 50000];
 
 export default function Home() {
@@ -100,150 +108,69 @@ export default function Home() {
   const featured = [...published]
     .sort((x, y) => Number(!!x.demo) - Number(!!y.demo) || y.createdAt.localeCompare(x.createdAt))
     .slice(0, 6);
-  const heroMission = featured[0];
-  const heroAgent = [...(db?.users ?? [])]
-    .filter(u => u.role === "rep")
-    .sort((x, y) => Number(!!x.demo) - Number(!!y.demo))[0];
   const realMissions = published.filter(m => !m.demo).length;
   const realAgents = (db?.users ?? []).filter(u => u.role === "rep" && !u.demo).length;
   const realCompanies = (db?.users ?? []).filter(u => u.role === "company" && !u.demo).length;
 
+  const wheelAgents = [...(db?.users ?? [])].filter(u => u.role === "rep")
+    .sort((x, y) => Number(!!x.demo) - Number(!!y.demo)).slice(0, 4);
+  const wheelCards: WheelCard[] = [];
+  featured.slice(0, 5).forEach((m, i) => {
+    wheelCards.push({ id: "m" + m.id, href: `/missions/${m.id}`, kind: "mission", title: m.title,
+      meta: m.sector, city: m.city, demo: m.demo, accent: m.commission });
+    const ag = wheelAgents[i];
+    if (ag) wheelCards.push({ id: "a" + ag.id, href: `/agents/${ag.id}`, kind: "agent", title: ag.name,
+      meta: ag.sector, city: ag.city, demo: ag.demo, accent: "7 % / vente confirmée" });
+  });
+
   return (
     <div className="surface-dark">
-      {/* ============ A · HERO ============ */}
+      {/* ============ A · HERO — Satsuma wheel structure ============ */}
       <section className="hero-bg relative overflow-hidden">
         <div className="absolute inset-0 hero-grid" aria-hidden="true" />
-        <AuroraField />
-        <div className="container-x relative pt-14 pb-16 lg:pt-20 lg:pb-24 grid grid-cols-1 lg:grid-cols-[1.05fr_.95fr] gap-12 items-center">
-          <div className="anim-fade-up">
-            <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest bg-white/5 border border-white/15 rounded-full px-3.5 py-1.5">
-              <span className="pulse-dot w-2 h-2 rounded-full bg-[#FB923C]" aria-hidden="true" />{t.badge}
-            </p>
-            <h1 className="text-[length:var(--text-display)] font-extrabold mt-6">
-              <WordReveal text={t.h1a} /><br />
-              <WordReveal text={t.h1b} delay={0.22} className="grad-anim bg-gradient-to-r from-[#FB923C] via-[#F97316] to-[#FDBA74] bg-clip-text text-transparent" />
-            </h1>
-            <p className="mt-5 text-slate-300 text-lg leading-relaxed max-w-xl">{t.sub}</p>
-            <p className="mt-3 text-slate-400 leading-relaxed max-w-xl">{t.note}</p>
-            <div className="flex flex-wrap gap-3 mt-8">
-              <Link href="/inscription?role=company" className="btn btn-p !px-6 !py-3.5">{t.ctaPublish} <ArrowRight size={17} className="rtl:rotate-180" /></Link>
-              <Link href="/missions" className="btn btn-o-dark !px-6 !py-3.5">{t.ctaFind}</Link>
-            </div>
-            <p className="mt-4 text-sm text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <Check size={15} className="text-emerald-400" aria-hidden="true" /> Inscription gratuite
-              <span aria-hidden="true">·</span> Sans carte bancaire
-              <span aria-hidden="true">·</span>
-              <Link href="/comment-ca-marche" className="underline font-bold text-slate-200 hover:text-white">Comment ça marche</Link>
-            </p>
+        <div className="container-x relative pt-12 pb-10 lg:pt-16 text-center">
+          <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest bg-white/5 border border-white/15 rounded-full px-3.5 py-1.5">
+            <span className="pulse-dot w-2 h-2 rounded-full bg-[#FB923C]" aria-hidden="true" />{t.badge}
+          </p>
+          <h1 className="text-[length:var(--text-display)] font-extrabold mt-6 max-w-4xl mx-auto">
+            <WordReveal text={t.h1a} /><br />
+            <WordReveal text={t.h1b} delay={0.22} className="grad-anim bg-gradient-to-r from-[#FB923C] via-[#F97316] to-[#FDBA74] bg-clip-text text-transparent" />
+          </h1>
+          <p className="mt-5 text-slate-300 text-lg leading-relaxed max-w-2xl mx-auto">{t.sub}</p>
+          <p className="mt-3 text-slate-400 leading-relaxed max-w-2xl mx-auto">{t.note}</p>
+          <div className="flex flex-wrap justify-center gap-3 mt-8">
+            <Link href="/inscription?role=company" className="btn btn-p !px-6 !py-3.5">{t.ctaPublish} <ArrowRight size={17} className="rtl:rotate-180" /></Link>
+            <Link href="/missions" className="btn btn-o-dark !px-6 !py-3.5">{t.ctaFind}</Link>
           </div>
-
-          {/* Marketplace visual: one mission, one agent, the split, live counts */}
-          <div className="relative anim-fade-up" style={{ animationDelay: ".12s" }} aria-label="Aperçu de la marketplace Sellink">
-            <div className="absolute -inset-6 bg-gradient-to-tr from-slate-500/15 to-orange-500/15 blur-3xl rounded-full" aria-hidden="true" />
-            <div className="hero-panel relative panel-dark p-5 sm:p-6">
-              <span className="float-chip hidden sm:inline-flex absolute -top-4 -inset-inline-start-3 z-10 badge badge-accent-dark shadow-lg" aria-hidden="true">7 % commercial</span>
-              <span className="float-chip float-chip-d hidden sm:inline-flex absolute -bottom-4 -inset-inline-end-3 z-10 badge badge-green shadow-lg" aria-hidden="true">Virement 15 jours</span>
-              <div className="flex items-center justify-between gap-3">
-                <p className="font-extrabold text-white">Marketplace Sellink</p>
-                <span className="badge badge-accent-dark">Inscription gratuite</span>
-              </div>
-
-              <div className="mt-5">
-                {!db && !error && (
-                  <div className="space-y-2" aria-busy="true" aria-label="Chargement de l'aperçu">
-                    <div className="skeleton-dark h-4 w-28 rounded" />
-                    <div className="skeleton-dark h-5 w-full rounded" />
-                    <div className="skeleton-dark h-4 w-2/3 rounded" />
-                  </div>
-                )}
-                {heroMission && (
-                  <Link href={`/missions/${heroMission.id}`} className="block rounded-2xl border border-white/10 bg-white/[.04] p-4 hover:border-orange-400/50 transition group">
-                    <div className="flex gap-2 items-center text-xs text-slate-400 flex-wrap">
-                      <span className="badge badge-accent-dark">{heroMission.sector}</span>
-                      <span className="font-semibold inline-flex items-center gap-1"><MapPin size={12} />{heroMission.city}</span>
-                      {heroMission.demo && <span className="badge badge-amber">démo</span>}
-                      <span className="badge badge-green ms-auto">{heroMission.status ?? "publiée"}</span>
-                    </div>
-                    <p className="font-bold mt-2.5 text-white group-hover:text-[#FDBA74] transition">{heroMission.title}</p>
-                    <p className="text-xs font-bold text-[#FB923C] mt-1.5">{heroMission.commission}</p>
-                  </Link>
-                )}
-                {db && !heroMission && (
-                  <p className="text-sm text-slate-300 border border-dashed border-white/20 rounded-2xl p-4">
-                    Les premières missions arrivent bientôt. <Link href="/inscription?role=company" className="font-bold text-[#FDBA74] underline">Publiez la vôtre gratuitement.</Link>
-                  </p>
-                )}
-              </div>
-
-              {heroAgent && (
-                <Link href={`/agents/${heroAgent.id}`} className="mt-3 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.04] p-3.5 hover:border-orange-400/50 transition">
-                  <Avatar name={heroAgent.name} size={42} />
-                  <span className="text-sm min-w-0">
-                    <span className="font-bold text-white block truncate">{heroAgent.name}{heroAgent.demo && <span className="badge badge-amber ms-2">démo</span>}</span>
-                    <span className="text-xs text-slate-400">{heroAgent.city} · {heroAgent.sector}</span>
-                  </span>
-                  <span className="ms-auto text-xs font-extrabold text-emerald-400 shrink-0">7 % / vente confirmée</span>
-                </Link>
-              )}
-
-              <div className="mt-5 rounded-2xl border border-white/10 bg-white/[.03] p-4">
-                <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <p className="font-bold text-slate-200">Commission après vente confirmée</p>
-                  <p className="text-xs text-slate-400">exemple : {fmtMAD(10000)}</p>
-                </div>
-                <div className="split-anim flex h-3 rounded-full overflow-hidden mt-3" aria-hidden="true">
-                  <div className="bg-gradient-to-r from-[#EA580C] to-[#FB923C]" style={{ width: "70%" }} />
-                  <div className="bg-[#475569]" style={{ width: "30%" }} />
-                </div>
-                <div className="flex justify-between text-xs font-bold mt-2">
-                  <span className="text-[#FDBA74]">Commercial 7 % · {fmtMAD(700)}</span>
-                  <span className="text-[#FDBA74]">Sellink 3 % · {fmtMAD(300)}</span>
-                </div>
-              </div>
-
-              <dl className="grid grid-cols-3 gap-2 mt-4 text-center" aria-label="La plateforme en direct, hors exemples démo">
-                {[
-                  [db ? String(realMissions) : "—", "missions publiées"],
-                  [db ? String(realAgents) : "—", "agents inscrits"],
-                  [db ? String(realCompanies) : "—", "entreprises"],
-                ].map(([value, label]) => (
-                  <div key={label} className="rounded-2xl bg-white/[.04] border border-white/10 px-2 py-3">
-                    <dd className="font-extrabold text-xl text-white leading-none">{value}</dd>
-                    <dt className="text-[11px] text-slate-400 mt-1 leading-tight">{label}</dt>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
+          <p className="mt-4 text-sm text-slate-400 flex flex-wrap justify-center items-center gap-x-2 gap-y-1">
+            <Check size={15} className="text-emerald-400" aria-hidden="true" /> Inscription gratuite
+            <span aria-hidden="true">·</span> Sans carte bancaire
+            <span aria-hidden="true">·</span>
+            <Link href="/comment-ca-marche" className="underline font-bold text-slate-200 hover:text-white">Comment ça marche</Link>
+          </p>
         </div>
-        {/* Coverage strip (cities, not partner logos) */}
-        <div className="relative border-t border-white/10">
-          <div className="container-x py-4 flex items-center gap-6 text-sm font-bold text-slate-400" aria-label="Villes couvertes">
-            <span className="text-slate-500 uppercase tracking-widest text-xs shrink-0">Partout au Maroc</span>
-            <div className="marquee flex-1" aria-hidden="true">
-              <div className="marquee-track">
-                {[...MOROCCAN_CITIES, ...MOROCCAN_CITIES].map((c, i) => <span key={`${c}-${i}`} className="shrink-0">{c} <span className="text-[#FB923C] ms-8">·</span></span>)}
+        <div className="relative pb-8">
+          {!db && !error && <div className="container-x" aria-busy="true" aria-label="Chargement de la marketplace"><div className="skeleton-dark h-56 rounded-3xl" /></div>}
+          {db && wheelCards.length > 0 && <MarketplaceWheel cards={wheelCards} label="Missions et commerciaux sur la marketplace Sellink" />}
+          {db && wheelCards.length === 0 && (
+            <p className="container-x text-center text-slate-300">Les premières missions arrivent bientôt. <Link href="/inscription?role=company" className="font-bold text-[#FDBA74] underline">Publiez la vôtre gratuitement.</Link></p>
+          )}
+          <dl className="container-x grid grid-cols-3 gap-2 max-w-xl mx-auto mt-6 text-center" aria-label="La plateforme en direct, hors exemples démo">
+            {[
+              [db ? String(realMissions) : "—", "missions publiées"],
+              [db ? String(realAgents) : "—", "agents inscrits"],
+              [db ? String(realCompanies) : "—", "entreprises"],
+            ].map(([value, label]) => (
+              <div key={label} className="rounded-2xl bg-white/[.04] border border-white/10 px-2 py-3">
+                <dd className="font-extrabold text-xl text-white leading-none">{value}</dd>
+                <dt className="text-[11px] text-slate-400 mt-1 leading-tight">{label}</dt>
               </div>
-            </div>
-            <span className="sr-only">{MOROCCAN_CITIES.join(", ")}</span>
-          </div>
-        </div>
-      </section>
-
-      {/* ============ B · VALUE ============ */}
-      <section className="container-x section-pad" aria-labelledby="value-h">
-        <SectionHead dark eyebrow="La proposition" title={t.value} sub="Un modèle basé sur la performance, pensé pour les entreprises qui veulent vendre plus sans alourdir leur structure — et pour les commerciaux qui veulent plus d'opportunités." />
-        <Reveal>
-          <div className="stagger grid grid-cols-1 md:grid-cols-3 gap-4 mt-9">
-            {VALUE.map(([Icon, title, d]) => (
-              <article key={title} className="card-dark card-dark-hover spotlight p-6 sm:p-7">
-                <span className="glass-icon glass-icon-accent w-12 h-12"><Icon size={23} /></span>
-                <h3 className="font-extrabold text-lg text-white mt-4">{title}</h3>
-                <p className="text-sm text-slate-300 mt-2 leading-relaxed">{d}</p>
-              </article>
             ))}
-          </div>
-        </Reveal>
+          </dl>
+          <p className="container-x text-center text-sm font-bold text-slate-400 mt-6" aria-label="Villes couvertes">
+            Partout au Maroc — {MOROCCAN_CITIES.slice(0, 8).join(" · ")}
+          </p>
+        </div>
       </section>
 
       {/* ============ C · MARKETPLACE PREVIEW ============ */}
@@ -297,7 +224,7 @@ export default function Home() {
         <SectionHead dark eyebrow="Processus" title={t.how}
           action={<Link href="/comment-ca-marche" className="btn btn-o-dark">Le détail complet <ArrowRight size={16} className="rtl:rotate-180" /></Link>} />
         <Reveal>
-          <ol className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-9">
+          <ol className="stagger journey mt-9">
             {STEPS.map(([n, title, d]) => (
               <li key={n} className="card-dark card-dark-hover p-6">
                 <p className="step-num text-4xl font-extrabold bg-gradient-to-br from-[#FB923C] via-[#EA580C] to-[#FDBA74] bg-clip-text text-transparent">{n}</p>
@@ -306,6 +233,22 @@ export default function Home() {
               </li>
             ))}
           </ol>
+        </Reveal>
+      </section>
+
+      {/* ============ B · VALUE ============ */}
+      <section className="container-x section-pad" aria-labelledby="value-h">
+        <SectionHead dark eyebrow="La proposition" title={t.value} sub="Un modèle basé sur la performance, pensé pour les entreprises qui veulent vendre plus sans alourdir leur structure — et pour les commerciaux qui veulent plus d'opportunités." />
+        <Reveal>
+          <div className="stagger bento mt-9">
+            {VALUE.map(([Icon, title, d]) => (
+              <article key={title} className="card-dark card-dark-hover spotlight p-6 sm:p-7">
+                <span className="glass-icon glass-icon-accent w-12 h-12"><Icon size={23} /></span>
+                <h3 className="font-extrabold text-lg text-white mt-4">{title}</h3>
+                <p className="text-sm text-slate-300 mt-2 leading-relaxed">{d}</p>
+              </article>
+            ))}
+          </div>
         </Reveal>
       </section>
 
@@ -476,11 +419,28 @@ export default function Home() {
         </p>
       </section>
 
+      {/* ============ H2 · OUTILS (valeur ajoutée) ============ */}
+      <section className="container-x section-pad" aria-labelledby="tools-h">
+        <SectionHead dark eyebrow="Outils inclus, gratuits" title="Plus qu'une marketplace : vos outils de vente"
+          sub="Pipeline, anti-doublon, certificat vérifiable, simulateur et guides — inclus dans le compte gratuit, calculés sur des données réelles." />
+        <Reveal>
+          <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-9">
+            {TOOLS.map(([Icon, title, d, href]) => (
+              <Link key={title} href={href} className="card-dark card-dark-hover p-6 block group">
+                <span className="glass-icon glass-icon-accent w-11 h-11"><Icon size={21} /></span>
+                <h3 className="font-bold text-white mt-4">{title}</h3>
+                <p className="text-sm text-slate-300 mt-1.5 leading-relaxed">{d}</p>
+                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#FB923C] mt-3.5">Ouvrir <ArrowRight size={14} className="rtl:rotate-180 group-hover:translate-x-0.5 transition" /></span>
+              </Link>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
       {/* ============ I · FINAL CTA ============ */}
       <section className="container-x pb-20" aria-labelledby="final-h">
         <div className="panel-dark relative overflow-hidden p-8 sm:p-12">
           <div className="absolute inset-0 hero-grid opacity-60" aria-hidden="true" />
-          <AuroraField />
           <div className="relative">
             <h2 id="final-h" className="text-[length:var(--text-title)] font-extrabold text-white leading-tight max-w-2xl">{t.final}</h2>
             <p className="mt-3 text-slate-300 max-w-xl">{t.finalSub}</p>

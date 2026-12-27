@@ -455,6 +455,9 @@ main [class*="text-[#FDBA74]"], main [class*="text-[#FB923C]"] { color: var(--co
 main .border-white\/10, main .border-white\/15 { border-color: var(--color-line); }
 main .hover\:text-white:hover { color: var(--color-ink); }
 /* Restore inside navy frames */
+main .hero-bg, main .panel-dark { color: #fff; }
+main .hero-bg .text-blue-100, main .panel-dark .text-blue-100 { color: #dbeafe; }
+main .hero-bg .text-blue-50\/90, main .panel-dark .text-blue-50\/90 { color: rgba(239, 246, 255, 0.9); }
 main .hero-bg .text-white, main .panel-dark .text-white,
 main .hero-bg .hover\:text-white:hover, main .panel-dark .hover\:text-white:hover { color: #fff; }
 main .hero-bg .text-slate-200, main .panel-dark .text-slate-200 { color: #e2e8f0; }
@@ -462,6 +465,14 @@ main .hero-bg .text-slate-300, main .panel-dark .text-slate-300 { color: #cbd5e1
 main .hero-bg .text-slate-400, main .panel-dark .text-slate-400 { color: #94a3b8; }
 main .hero-bg [class*="text-[#FDBA74]"], main .panel-dark [class*="text-[#FDBA74]"] { color: #fdba74; }
 main .hero-bg [class*="text-[#FB923C]"], main .panel-dark [class*="text-[#FB923C]"] { color: #fb923c; }
+/* Navy utility panels (bg-[#070D1F] / bg-[#0A1128]) restore light text too */
+main [class*="bg-[#070D1F]"], main [class*="bg-[#0A1128]"] { color: #fff; }
+main [class*="bg-[#070D1F]"] .text-white, main [class*="bg-[#0A1128]"] .text-white { color: #fff; }
+main [class*="bg-[#070D1F]"] .text-slate-200, main [class*="bg-[#0A1128]"] .text-slate-200 { color: #e2e8f0; }
+main [class*="bg-[#070D1F]"] .text-slate-300, main [class*="bg-[#0A1128]"] .text-slate-300 { color: #cbd5e1; }
+main [class*="bg-[#070D1F]"] .text-slate-400, main [class*="bg-[#0A1128]"] .text-slate-400 { color: #94a3b8; }
+main [class*="bg-[#070D1F]"] [class*="text-[#FDBA74]"], main [class*="bg-[#0A1128]"] [class*="text-[#FDBA74]"] { color: #fdba74; }
+main [class*="bg-[#070D1F]"] [class*="text-[#FB923C]"], main [class*="bg-[#0A1128]"] [class*="text-[#FB923C]"] { color: #fb923c; }
 main .hero-bg .border-white\/10, main .panel-dark .border-white\/10,
 main .hero-bg .border-white\/15, main .panel-dark .border-white\/15 { border-color: rgba(255, 255, 255, 0.12); }
 
@@ -562,3 +573,35 @@ body::after { content: none; } /* Brex flat: no film noise */
   .marquee-track { animation: none !important; flex-wrap: wrap; width: auto; }
 }
 .word-reveal.grad-anim { animation: wordIn .7s var(--ease-out) forwards, gradSlide 5s ease-in-out infinite alternate; }
+
+/* ===== Satsuma template structure (OpenLandingPage MIT adaptation) ===== */
+.pill-nav { position: sticky; top: .6rem; z-index: 40; padding-inline: .6rem; }
+.pill-nav-inner { max-width: 80rem; margin-inline: auto; border-radius: 999px;
+  background: rgba(7,13,31,.92); border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 18px 40px -22px rgba(2,6,23,.85); backdrop-filter: blur(12px); }
+.pill-nav #mobile-menu { border-radius: 1.4rem; margin-top: .5rem; border: 1px solid rgba(255,255,255,.1); }
+.wheel-wrap { position: relative; }
+.wheel-stage { position: relative; height: 300px; perspective: 1100px; overflow: hidden;
+  cursor: grab; touch-action: pan-y; outline-offset: 4px;
+  mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent); }
+.wheel-stage:active { cursor: grabbing; }
+.wheel-card { position: absolute; left: 50%; top: 50%; width: min(300px, 78vw); min-height: 168px;
+  padding: 1.1rem 1.2rem; border-radius: 1.4rem; text-decoration: none;
+  background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+  border: 1px solid rgba(255,255,255,.14); box-shadow: 0 24px 44px -20px rgba(2,6,23,.8);
+  will-change: transform, opacity; user-select: none; -webkit-user-drag: none; }
+.wheel-card:hover { border-color: rgba(249,115,22,.55); }
+.wheel-btn { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.05); color: #fff; }
+.wheel-btn:hover { border-color: #F97316; }
+.journey { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding-bottom: 1rem; scrollbar-width: thin; }
+.journey > li { scroll-snap-align: start; flex: 0 0 min(320px, 85vw); }
+.bento { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+@media (min-width: 900px) {
+  .bento { grid-template-columns: 1.4fr 1fr 1fr; }
+  .bento > :first-child { grid-row: span 2; }
+  .wheel-stage { height: 340px; }
+}
+@media (prefers-reduced-motion: reduce) { .wheel-stage { cursor: default; } }

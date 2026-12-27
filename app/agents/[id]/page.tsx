@@ -11,6 +11,7 @@ import { profileCompletion, fmtMAD } from "@/lib/store";
 import { MkAvatar, MkDemoBadge, MkMissionCard, MkTrustBadge } from "@/components/mission/mission-card";
 import { AgentActions } from "@/components/agent/agent-actions";
 import { InviteForm } from "@/components/agent/invite-form";
+import { repTrust } from "@/lib/trust";
 
 // Profil agent rendu côté serveur à chaque requête : h1, bio et compétences dans le HTML initial.
 // Les actions personnelles (shortlist, invitation) sont des îlots clients.
@@ -27,6 +28,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const suggestions = d.missions.filter(m => (m.status ?? "publiée") === "publiée" && (m.sector === agent.sector || m.city === agent.city)).slice(0, 3);
   const skills = (agent.skills || "").split(",").map(s => s.trim()).filter(Boolean);
   const languages = (agent.languages || "").split(",").map(s => s.trim()).filter(Boolean);
+  const trust = repTrust(d.sales, agent.id);
   const availableNow = (agent.availability || "").trim().toLowerCase().startsWith("disponible");
   const rows: [string, string, React.ComponentType<{ size?: number }>][] = [
     ["Secteur principal", agent.sector, Briefcase],
@@ -96,7 +98,15 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                   <MessageSquare size={15} />Proposer une collaboration
                 </Link>
                 <AgentActions agentId={agent.id} />
+                {agent.cvUrl && <a href={agent.cvUrl} target="_blank" rel="noopener noreferrer" className="mk-btn mk-btn-ghost mk-btn-sm">Voir le CV</a>}
+                <Link href={`/certificat/${agent.id}`} className="mk-btn mk-btn-ghost mk-btn-sm"><ShieldCheck size={15} />Certificat vérifiable</Link>
               </div>
+              <p className="mk-profile-note" style={{ marginTop: ".9rem" }} aria-label="Score de confiance basé sur les ventes réelles">
+                <Star size={14} />
+                {trust.label === "nouveau"
+                  ? "Nouveau sur Sellink — pas encore de vente confirmée, donc pas de score inventé."
+                  : `${trust.confirmed} vente(s) confirmée(s)${trust.confirmationRate !== null ? ` · taux de confirmation ${trust.confirmationRate} %` : ""}${trust.avgPaymentDays !== null ? ` · paiement reçu en ${trust.avgPaymentDays} jour(s) en moyenne` : ""}`}
+              </p>
 
               <hr className="mk-hr" />
               <h2 className="mk-h2">À propos</h2>

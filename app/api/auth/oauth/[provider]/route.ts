@@ -2,18 +2,18 @@ import { randomBytes } from "crypto";
 import { oauthConfig, oauthAuthorizeUrl, type OAuthProvider } from "@/lib/security";
 import { rateLimited } from "@/lib/server";
 
-// Démarrage OAuth (Authorization Code + PKCE). Sans credentials env : 501,
-// jamais de faux bouton fonctionnel. État/nonce/verifier en cookies httpOnly.
+// Démarrage OAuth (Authorization Code + PKCE). Sans credentials env :
+// redirection claire vers la connexion (jamais un 501 brut, jamais un faux bouton).
+// État/nonce/verifier/rôle en cookies httpOnly.
 const PROVIDERS = ["google", "github", "microsoft", "apple"];
 export async function GET(req: Request, ctx: { params: Promise<{ provider: string }> }) {
   const { provider } = await ctx.params;
-  if (!PROVIDERS.includes(provider)) return Response.json({ error: "Fournisseur inconnu." }, { status: 404 });
-  if (rateLimited(req, "oauth-start", 20)) return Response.json({ error: "Trop de tentatives." }, { status: 429 });
-  const cfg = oauthConfig(provider as OAuthProvider);
-  if (!cfg) return Response.json(
-    { error: `Connexion ${provider} non configurée sur cet environnement.`, blocked: "missing-credentials" },
-    { status: 501 });
   const origin = new URL(req.url).origin;
+  if (!PROVIDERS.includes(provider)) return Response.redirect(`${origin}/connexion?oauth=inconnu`, 303);
+  if (rateLimited(req, "oauth-start", 20)) return Response.redirect(`${origin}/connexion?oauth=trop-de-tentatives`, 303);
+  const cfg = provider === "apple" ? null : oauthConfig(provider as OAuthProvider);
+  if (!cfg) return Response.redirect(`${origin}/connexion?oauth=non-configure-${provider}`, 303);
+  const role = new URL(req.url).searchParams.get("role");
   const redirectUri = `${origin}/api/auth/callback/${provider}`;
   const state = randomBytes(24).toString("hex");
   const nonce = randomBytes(24).toString("hex");
@@ -25,5 +25,6 @@ export async function GET(req: Request, ctx: { params: Promise<{ provider: strin
   headers.append("Set-Cookie", cookie("oauth_state", state));
   headers.append("Set-Cookie", cookie("oauth_nonce", nonce));
   headers.append("Set-Cookie", cookie("oauth_verifier", verifier));
+  if (role === "company" || role === "rep") headers.append("Set-Cookie", cookie("oauth_role", role));
   return new Response(null, { status: 303, headers });
 }

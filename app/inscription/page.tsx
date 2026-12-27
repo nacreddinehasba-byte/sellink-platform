@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Building2, UserRound, Eye, EyeOff, Check, ArrowLeft, ArrowRight, ShieldCheck, BadgePercent, Users } from "lucide-react";
 import { useDB, useLocale } from "@/components/ui";
 import { MOROCCAN_CITIES, type Role } from "@/lib/store";
+import { OAuthButtons } from "@/components/oauth-buttons";
 const SECTORS=["E-commerce","Technologie","Télécommunications","Immobilier","Automobile","Mode","Cosmétiques","Agroalimentaire","Agriculture","Éducation","Finance","Santé","Tourisme","Commerce de détail","Autre"];
 const SKILLS=["Prospection","Négociation","Closing","Relation client","Génération de leads","Vente B2B","Vente B2C","Télémarketing","Vente terrain","Vente digitale","Fidélisation"];
 const LANGS=["Arabe","Darija","Français","Anglais","Amazigh","Espagnol","Autre"];
@@ -140,6 +141,7 @@ export default function Page(){
    <div className="h-full bg-[#C2410C] rounded-full transition-all motion-reduce:transition-none" style={{width:`${(step+1)/total*100}%`}}/></div></div>}
    <h2 className="text-xl font-extrabold mb-5">{!role?t.free.split(".")[0]+".":step===total-1?t.review:""}</h2>
    {stepBody()}
+   {(!role||step===0)&&<OAuthButtons role={role} requireRole/>}
    {touched&&stepError()&&<p role="alert" className="auth-error">{stepError()}</p>}
    {err&&<p role="alert" className="auth-error">{err}</p>}
    {role&&<div className="auth-actions">

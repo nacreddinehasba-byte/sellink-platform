@@ -12,6 +12,8 @@ import { MkAvatar, MkDemoBadge, MkMissionCard, MkTrustBadge } from "@/components
 import { ApplyForm } from "@/components/mission/apply-form";
 import { CommissionSimulator } from "@/components/mission/commission-simulator";
 import { MissionActions } from "@/components/mission/mission-actions";
+import { WhatsAppPitch } from "@/components/mission/pitch";
+import { companyTrust } from "@/lib/trust";
 
 const fmtDate = (iso: string) => new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(new Date(iso));
 
@@ -32,6 +34,9 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const open = (m.status ?? "publiée") === "publiée";
   const related = d.missions.filter(x => x.id !== m.id && (x.status ?? "publiée") === "publiée" && (x.sector === m.sector || x.city === m.city)).slice(0, 3);
   const applicants = d.applications.filter(a => a.missionId === m.id).length;
+  const coTrust = companyTrust(d.sales, m.companyId);
+  const kitLinks = (m.kitLinks ?? "").split("\n").map(x=>x.trim()).filter(Boolean);
+  const checklist = (m.kitChecklist ?? "").split("\n").map(x=>x.trim()).filter(Boolean);
   const activeMissions = company ? d.missions.filter(x => x.companyId === company.id && (x.status ?? "publiée") === "publiée").length : 0;
 
   const jsonLd = {
@@ -97,6 +102,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                   {company && <MkAvatar name={company.name} size={38} square />}
                   <span style={{ fontWeight: 700, fontSize: ".94rem" }}>{m.companyName}</span>
                   {company && <MkTrustBadge u={company} feminine />}
+                  {coTrust.paysOnTime && <span className="mk-badge mk-badge-open" title={`Délai moyen réel : ${coTrust.avgPaymentDays} jour(s) sur ${coTrust.paid} paiement(s)`}>Paie à temps ≤ 15 j</span>}
                 </span>
                 <span className="mk-meta" style={{ marginTop: 0 }}>
                   <span><Clock size={14} />Publiée {timeAgo(m.createdAt)}</span>
@@ -168,6 +174,33 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               )}
             </article>
 
+            {(m.territoryCity || m.territoryDays) && (
+              <section className="mk-section" aria-labelledby="territory-h">
+                <h2 id="territory-h" className="mk-h2"><MapPin size={20} />Territoire protégé</h2>
+                <p className="mk-body" style={{ whiteSpace: "normal" }}>
+                  L&apos;entreprise réserve {m.territoryCity ? <><b>{m.territoryCity}</b></> : "cette zone"}
+                  {m.territorySector ? <> · secteur <b>{m.territorySector}</b></> : ""}
+                  {m.territoryDays ? <> pendant <b>{m.territoryDays} jours</b> au commercial accepté</> : ""} :
+                  pas de concurrent Sellink sur votre zone pendant cette durée.
+                </p>
+              </section>
+            )}
+            {(m.kitText || kitLinks.length > 0) && (
+              <section className="mk-section" aria-labelledby="kit-h">
+                <h2 id="kit-h" className="mk-h2"><Package size={20} />Kit de vente de l&apos;entreprise</h2>
+                {m.kitText && <div className="mk-body">{m.kitText}</div>}
+                {kitLinks.length > 0 && (
+                  <ul style={{ marginTop: ".9rem", display: "grid", gap: ".5rem" }}>
+                    {kitLinks.map(l => {
+                      const url = l.match(/https:\/\/\S+/)?.[0];
+                      return <li key={l} style={{ fontSize: ".92rem" }}>{url
+                        ? <a href={url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--mk-accent-2)", fontWeight: 700 }}>{l}</a>
+                        : l}</li>;
+                    })}
+                  </ul>
+                )}
+              </section>
+            )}
             <section className="mk-section" aria-labelledby="commission-h">
               <h2 id="commission-h" className="mk-h2"><ShieldCheck size={20} />Comment vous êtes payé</h2>
               <p className="mk-body" style={{ whiteSpace: "normal" }}>{m.commission}</p>
@@ -206,7 +239,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                   ? "Gratuit. Une seule candidature par mission — vous pouvez la retirer depuis votre tableau de bord."
                   : "Cette mission n'accepte plus de candidatures."}
               </p>
-              <ApplyForm missionId={m.id} open={open} />
+              <ApplyForm missionId={m.id} open={open} checklist={checklist} />
+              <WhatsAppPitch title={m.title} companyName={m.companyName} city={m.city} sector={m.sector} />
             </section>
 
             {related.length > 0 && (
