@@ -1,0 +1,49 @@
+/* Kanbo board — hop / pile / timeline-pose / workload / drag (video-inspired, original) */
+.kanbo{margin-top:1.5rem;border-radius:28px;padding:1.25rem;background:linear-gradient(160deg,rgba(13,27,62,.92),rgba(4,10,28,.96));border:1px solid rgba(56,189,248,.25);box-shadow:0 24px 60px rgba(2,8,30,.45),inset 0 1px 0 rgba(255,255,255,.08);color:#e8f2ff;overflow:hidden;position:relative}
+.kanbo::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 220px at 15% -10%,rgba(56,189,248,.22),transparent 60%),radial-gradient(500px 200px at 90% 0%,rgba(139,92,246,.18),transparent 60%);pointer-events:none}
+.kanbo>*{position:relative}
+.kanbo-head{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;justify-content:space-between}
+.kanbo-eyebrow{font-size:.68rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#38bdf8}
+.kanbo-title{font-size:1.35rem;font-weight:800;line-height:1.15;margin-top:.25rem}
+.kanbo-sub{font-size:.82rem;color:#9db8dd;margin-top:.3rem;max-width:34rem}
+.kanbo-workload{display:flex;gap:.6rem;flex-wrap:wrap}
+.kanbo-wl{min-width:6.2rem;border-radius:16px;padding:.6rem .8rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(10px)}
+.kanbo-wl b{display:block;font-size:1.25rem;line-height:1;font-variant-numeric:tabular-nums}
+.kanbo-wl span{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9db8dd}
+.kanbo-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:.45rem;overflow:hidden}
+.kanbo-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#38bdf8);transition:width .9s cubic-bezier(.22,1,.36,1)}
+.kanbo-timeline{display:flex;gap:0;margin:1.1rem 0 .4rem;perspective:900px}
+.kanbo-tl{flex:1;text-align:center;position:relative;padding-top:.9rem;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7d97bd;animation:kanbo-pose .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*90ms)}
+.kanbo-tl::before{content:"";position:absolute;top:0;left:50%;width:11px;height:11px;border-radius:50%;transform:translateX(-50%);background:#16294f;border:2px solid #33507f;z-index:1}
+.kanbo-tl::after{content:"";position:absolute;top:5px;left:calc(-50% + 8px);right:calc(50% + 8px);height:2px;background:linear-gradient(90deg,#2563eb,#38bdf8);opacity:.55}
+.kanbo-tl:first-child::after{display:none}
+.kanbo-tl.is-on{color:#e8f2ff}.kanbo-tl.is-on::before{background:#38bdf8;border-color:#bae6fd;box-shadow:0 0 14px rgba(56,189,248,.8)}
+@keyframes kanbo-pose{from{opacity:0;transform:translateY(26px) rotateX(38deg) rotateZ(-2deg) scale(.92)}to{opacity:1;transform:none}}
+.kanbo-cols{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(13.5rem,1fr));gap:.8rem;margin-top:1rem;overflow-x:auto;padding-bottom:.4rem;scrollbar-width:thin}
+.kanbo-col{border-radius:20px;padding:.75rem;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);min-height:11rem;transition:border-color .25s,background .25s,transform .25s}
+.kanbo-col.is-over{border-color:#38bdf8;background:rgba(56,189,248,.1);transform:translateY(-3px)}
+.kanbo-col-head{display:flex;align-items:center;gap:.45rem;font-size:.78rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.kanbo-dot{width:9px;height:9px;border-radius:50%;background:var(--c,#38bdf8);box-shadow:0 0 10px var(--c,#38bdf8)}
+.kanbo-count{margin-inline-start:auto;font-size:.72rem;background:rgba(255,255,255,.1);border-radius:99px;padding:.08rem .5rem;font-variant-numeric:tabular-nums}
+.kanbo-cards{display:flex;flex-direction:column;gap:.55rem;margin-top:.7rem;perspective:800px}
+.kanbo-card{border-radius:16px;padding:.75rem .85rem;background:linear-gradient(165deg,rgba(255,255,255,.11),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 22px rgba(2,8,30,.35),inset 0 1px 0 rgba(255,255,255,.16);cursor:grab;animation:kanbo-pose .7s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*70ms);transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
+.kanbo-card:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 16px 34px rgba(2,8,30,.5),0 0 0 1px rgba(56,189,248,.35)}
+.kanbo-card:active{cursor:grabbing}
+.kanbo-card.is-drag{opacity:.45;transform:rotate(2deg) scale(.97)}
+.kanbo-card.is-hop{animation:kanbo-hop .95s cubic-bezier(.34,1.3,.64,1) both}
+@keyframes kanbo-hop{0%{transform:translateY(0) scale(1,1)}18%{transform:translateY(6px) scale(1.04,.92)}45%{transform:translateY(-78px) rotate(-3deg) scale(.96,1.05)}68%{transform:translateY(-10px) rotate(1.5deg) scale(1.02,.97)}84%{transform:translateY(0) scale(1.05,.94)}100%{transform:translateY(0) scale(1,1)}}
+.kanbo-card h4{font-size:.88rem;font-weight:800;line-height:1.3}
+.kanbo-card p{font-size:.76rem;color:#a9c2e4;margin-top:.25rem;line-height:1.45}
+.kanbo-meta{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.55rem}
+.kanbo-tag{font-size:.64rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:99px;padding:.16rem .5rem;background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.3)}
+.kanbo-tag.gold{background:rgba(245,197,66,.14);color:#fcd34d;border-color:rgba(245,197,66,.35)}
+.kanbo-move{display:flex;gap:.35rem;margin-top:.6rem}
+.kanbo-move button{font-size:.68rem;font-weight:800;border-radius:99px;padding:.28rem .6rem;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);color:#dbeafe;transition:background .2s,transform .2s}
+.kanbo-move button:hover{background:#2563eb;transform:translateY(-1px)}
+.kanbo-empty{border:1.5px dashed rgba(255,255,255,.18);border-radius:16px;padding:1rem .8rem;text-align:center;font-size:.76rem;color:#7d97bd}
+.kanbo-pile{position:relative;height:7.5rem;margin-top:1rem;perspective:900px}
+.kanbo-pile-card{position:absolute;inset-inline:8%;top:0;border-radius:18px;padding:.8rem 1rem;background:linear-gradient(165deg,rgba(37,99,235,.5),rgba(14,30,70,.9));border:1px solid rgba(125,211,252,.4);font-size:.8rem;font-weight:700;box-shadow:0 18px 40px rgba(2,8,30,.5);transform:translateY(calc(var(--i)*13px)) rotateX(calc(14deg - var(--i)*4deg)) rotate(calc((var(--i) - 1)*1.6deg)) scale(calc(1 - var(--i)*.045));opacity:calc(1 - var(--i)*.22);transform-origin:bottom center;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.kanbo-pile:hover .kanbo-pile-card{transform:translateY(calc(var(--i)*-16px)) rotate(calc((var(--i) - 1)*3deg)) scale(1)}
+.kanbo-hint{font-size:.72rem;color:#7d97bd;margin-top:.7rem}
+@media(max-width:640px){.kanbo{padding:1rem;border-radius:22px}.kanbo-cols{grid-template-columns:repeat(var(--cols,4),minmax(12rem,82vw))}.kanbo-wl{min-width:5.2rem}}
+@media(prefers-reduced-motion:reduce){.kanbo-card,.kanbo-tl{animation:none}.kanbo-card.is-hop{animation:none}.kanbo-bar i,.kanbo-pile-card{transition:none}}

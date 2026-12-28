@@ -3,6 +3,7 @@ import "@/components/marketplace.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useDB, useLocale } from "@/components/ui";
+import { KanboBoard } from "@/components/kanbo";
 import { MkMissionCard } from "@/components/mission/mission-card";
 import { t } from "@/lib/i18n";
 import { SECTORS } from "@/lib/store";
@@ -29,6 +30,7 @@ export default function Page() {
   const [sort, setSort] = useState("recent");
   const [page, setPage] = useState(1);
   const [showFilters, setShowFilters] = useState(false);
+  const [view, setView] = useState<"list" | "board">("board");
 
   // Filtres partageables : ?q=, ?city=, ?sector=, ?mode=, ?commission=
   // (liens du chatbot, sitemap, partages). ?type= reste lu pour les anciens liens.
@@ -225,6 +227,34 @@ export default function Page() {
             )}
 
             {db && list.length > 0 && (
+              <div className="mk-chip-row" style={{ marginBottom: ".9rem" }} role="group" aria-label="Affichage des missions">
+                <button type="button" aria-pressed={view === "board"} onClick={() => setView("board")} className="mk-chip">▦ Board Kanbo</button>
+                <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")} className="mk-chip">☰ Liste</button>
+              </div>
+            )}
+            {db && list.length > 0 && view === "board" && (
+              <KanboBoard
+                eyebrow="Missions en colonnes"
+                title="Choisissez votre terrain de vente"
+                sub="Les missions sont organisées par mode de travail, comme un board : terrain, à distance, hybride."
+                workload={[
+                  { label: "Missions", value: list.length, pct: Math.min(100, list.length * 10) },
+                  { label: "Villes", value: cities.length, pct: Math.min(100, cities.length * 15) },
+                  { label: "Terrain", value: list.filter(m => m.mode === "Terrain").length },
+                  { label: "À distance", value: list.filter(m => m.mode === "À distance").length },
+                ]}
+                columns={MODES.map(([mo, labelKey], i) => ({
+                  key: mo, label: tr(labelKey), color: ["#38bdf8", "#8b5cf6", "#34d399"][i],
+                  empty: "Aucune mission dans ce mode pour ces filtres.",
+                  cards: list.filter(m => m.mode === mo).slice(0, 9).map(m => ({
+                    id: m.id, title: m.title, sub: `${m.companyName} · ${m.description.slice(0, 90)}…`,
+                    tags: [{ label: m.city }, { label: m.sector }, ...(m.demo ? [{ label: "Démo", gold: true }] : [])],
+                    href: `/missions/${m.id}`,
+                  })),
+                }))}
+              />
+            )}
+            {db && list.length > 0 && view === "list" && (
               <div className="mk-grid">
                 {list.slice((cur - 1) * PER, cur * PER).map(m => <MkMissionCard key={m.id} m={m} />)}
               </div>
