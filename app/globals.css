@@ -991,3 +991,33 @@ body .hover\:bg-blue-100:hover, body .hover\:bg-sky-100:hover { background-color
   .ha-prompt{border-radius:1.2rem;font-size:.86rem}
 }
 @media (prefers-reduced-motion:reduce){.ha-dash,.ha-bar,.ha-orb,.ha-beam,.ha-orbit,.ha-orbit-item,.ha-match,.ha-notifs,.ha-phone,.ha-cities-track,.ha-chart-line{animation:none!important;opacity:1!important;transform:none!important}}
+
+/* Motion utilities adopted from copy-any-ui dry-run (calm preset, DESIGN.sellink.md,
+   2026-12-28). Only these utilities were adopted: the full apply would have imposed a
+   light theme, deleted Sellink tokens and installed a font package, so it was not run.
+   Black+blue identity unchanged; transforms are direction-neutral (RTL safe). */
+:root{
+  --cui-duration-fast:160ms;--cui-duration-base:320ms;--cui-duration-slow:480ms;--cui-delay:0ms;
+  --cui-ease-out:cubic-bezier(0.22,0.61,0.36,1);
+  --cui-ease-spring:linear(0,0.012,0.044,0.089,0.143,0.201,0.262,0.323,0.382,0.439,0.493,0.543,0.59,0.634,0.673,0.709,0.742,0.771,0.798,0.822,0.843,0.862,0.878,0.893,0.906,0.918,0.928,0.937,0.945,0.952,0.958,0.964,1);
+  --cui-enter-distance:4px;--cui-press-scale:0.99;--cui-hover-lift:-2px;--cui-stagger:30ms;
+}
+@keyframes cui-enter{from{opacity:0;transform:translateY(var(--cui-enter-distance))}}
+@utility cui-hover{
+  transition-property:transform,box-shadow,background-color,border-color,color;
+  transition-duration:var(--cui-duration-fast);transition-timing-function:var(--cui-ease-out);
+  &:hover{transform:translateY(var(--cui-hover-lift))}
+}
+@utility cui-press{
+  transition-property:transform,background-color,color;
+  transition-duration:var(--cui-duration-fast);transition-timing-function:var(--cui-ease-spring);
+  &:active{transform:scale(var(--cui-press-scale))}
+}
+@utility cui-enter{
+  animation:cui-enter var(--cui-duration-slow) var(--cui-ease-spring) both;
+  animation-delay:calc(var(--cui-delay) + var(--cui-index,0) * var(--cui-stagger));
+}
+@media (prefers-reduced-motion:reduce){
+  :root{--cui-enter-distance:0px;--cui-press-scale:1;--cui-hover-lift:0px;--cui-stagger:0ms;--cui-delay:0ms;--cui-duration-slow:var(--cui-duration-fast)}
+  .cui-enter{animation:none}
+}

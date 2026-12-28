@@ -152,7 +152,7 @@ export default function Home() {
       <section className="hero-bg relative overflow-hidden">
         <div className="absolute inset-0 hero-grid" aria-hidden="true" />
         <div className="container-x relative pt-12 pb-10 lg:pt-16 text-center">
-          <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest bg-white/5 border border-white/15 rounded-full px-3.5 py-1.5">
+          <p className="cui-enter inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest bg-white/5 border border-white/15 rounded-full px-3.5 py-1.5">
             <span className="pulse-dot w-2 h-2 rounded-full bg-[#38BDF8]" aria-hidden="true" />{t.badge}
           </p>
           <h1 className="text-[length:var(--text-display)] font-extrabold mt-6 max-w-4xl mx-auto">
@@ -162,9 +162,9 @@ export default function Home() {
           <p className="mt-5 text-slate-300 text-lg leading-relaxed max-w-2xl mx-auto">{t.sub}</p>
           <p className="mt-3 text-slate-400 leading-relaxed max-w-2xl mx-auto">{t.note}</p>
           <div className="flex flex-wrap justify-center gap-3 mt-8">
-            <Link href="/inscription?role=company" className="btn btn-p !px-6 !py-3.5">{t.ctaPublish} <ArrowRight size={17} className="rtl:rotate-180" /></Link>
-            <Link href="/missions" className="btn btn-o-dark !px-6 !py-3.5">{t.ctaFind}</Link>
-            <Link href="/commande/nouvelle?mission=demo-m1" className="btn btn-o-dark !px-6 !py-3.5">Commander en COD — démo, 1 clic</Link>
+            <Link href="/inscription?role=company" className="btn btn-p cui-hover cui-press !px-6 !py-3.5">{t.ctaPublish} <ArrowRight size={17} className="rtl:rotate-180" /></Link>
+            <Link href="/missions" className="btn btn-o-dark cui-hover cui-press !px-6 !py-3.5">{t.ctaFind}</Link>
+            <Link href="/commande/nouvelle?mission=demo-m1" className="btn btn-o-dark cui-hover cui-press !px-6 !py-3.5">Commander en COD — démo, 1 clic</Link>
           </div>
           <p className="mt-4 text-sm text-slate-400 flex flex-wrap justify-center items-center gap-x-2 gap-y-1">
             <Check size={15} className="text-sky-400" aria-hidden="true" /> Inscription gratuite
