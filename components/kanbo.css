@@ -47,3 +47,24 @@
 .kanbo-hint{font-size:.72rem;color:#7d97bd;margin-top:.7rem}
 @media(max-width:640px){.kanbo{padding:1rem;border-radius:22px}.kanbo-cols{grid-template-columns:repeat(var(--cols,4),minmax(12rem,82vw))}.kanbo-wl{min-width:5.2rem}}
 @media(prefers-reduced-motion:reduce){.kanbo-card,.kanbo-tl{animation:none}.kanbo-card.is-hop{animation:none}.kanbo-bar i,.kanbo-pile-card{transition:none}}
+/* Continuous obvious motion (video audit round 2) */
+@keyframes kanbo-bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-.5deg)}}
+.kanbo-card{animation:kanbo-pose .8s cubic-bezier(.22,1,.36,1) both,kanbo-bob 3.6s ease-in-out infinite;animation-delay:calc(var(--i)*90ms),calc(1s + var(--i)*450ms)}
+.kanbo-card:hover{animation-play-state:paused}
+@keyframes kanbo-pose-strong{0%{opacity:0;transform:translateY(120px) rotateX(50deg) rotateZ(-14deg) scale(.76)}55%{opacity:1;transform:translateY(-46px) rotateX(40deg) rotateZ(-8deg) scale(.87)}100%{opacity:1;transform:none}}
+.kanbo-tl{animation:kanbo-pose-strong 1s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i)*140ms)}
+@keyframes kanbo-dot-pulse{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,.7)}50%{box-shadow:0 0 0 9px rgba(56,189,248,0)}}
+.kanbo-tl.is-on::before{animation:kanbo-dot-pulse 1.8s ease-out infinite}
+.kanbo-timeline{position:relative}
+.kanbo-timeline::after{content:"";position:absolute;top:2px;left:0;width:14px;height:14px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 18px #38bdf8;animation:kanbo-travel 4.5s ease-in-out infinite alternate}
+@keyframes kanbo-travel{from{left:2%}to{left:96%}}
+@keyframes kanbo-fan{0%,18%{transform:translateY(calc(var(--i)*13px)) rotateX(calc(14deg - var(--i)*4deg)) rotate(calc((var(--i) - 1)*1.6deg)) scale(calc(1 - var(--i)*.045));opacity:calc(1 - var(--i)*.22)}45%,72%{transform:translateY(calc(var(--i)*-22px)) rotate(calc((var(--i) - 1)*4deg)) scale(1);opacity:1}100%{transform:translateY(calc(var(--i)*13px)) rotateX(calc(14deg - var(--i)*4deg)) rotate(calc((var(--i) - 1)*1.6deg)) scale(calc(1 - var(--i)*.045));opacity:calc(1 - var(--i)*.22)}}
+.kanbo-pile-card{animation:kanbo-fan 5s ease-in-out infinite;animation-delay:calc(var(--i)*120ms)}
+@keyframes kanbo-shimmer{from{background-position:-200px 0}to{background-position:200px 0}}
+.kanbo-bar i{background:linear-gradient(90deg,#2563eb,#38bdf8,#a5f3fc,#38bdf8);background-size:200px 100%;animation:kanbo-shimmer 1.6s linear infinite}
+@keyframes kanbo-num-pop{0%,100%{transform:scale(1)}50%{transform:scale(1.12);color:#7dd3fc}}
+.kanbo-wl b{animation:kanbo-num-pop 2.8s ease-in-out infinite;transform-origin:left center}
+.kanbo-col.is-over{transform:translateY(-6px) scale(1.015);box-shadow:0 0 0 2px #38bdf8,0 24px 50px rgba(2,8,30,.55)}
+.kanbo-card.is-drag{opacity:.35;transform:rotate(3deg) scale(.95);outline:2px dashed #38bdf8}
+.kanbo-ghost{position:fixed;top:-1000px;left:-1000px;pointer-events:none;transform:rotate(-4deg) scale(1.04);box-shadow:0 30px 60px rgba(2,8,30,.7),0 0 0 2px #38bdf8;border-radius:16px;background:linear-gradient(165deg,#1d4ed8,#0b1e4b);color:#fff;padding:.8rem 1rem;font-weight:800;z-index:9999}
+@media(prefers-reduced-motion:reduce){.kanbo-card,.kanbo-tl,.kanbo-pile-card,.kanbo-wl b,.kanbo-bar i,.kanbo-timeline::after,.kanbo-tl.is-on::before{animation:none}}

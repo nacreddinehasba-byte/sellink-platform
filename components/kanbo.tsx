@@ -54,6 +54,16 @@ export function KanboBoard({ eyebrow, title, sub, columns, workload, pile, onMov
   const [over, setOver] = useState("");
   const [drag, setDrag] = useState("");
   const [hop, setHop] = useState("");
+  // Demo hop loop: a different card hops every 2.8s so the motion is always visible.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const ids = columns.flatMap(c => c.cards.map(x => x.id));
+    if (!ids.length) return;
+    let n = 0;
+    const t = setInterval(() => { setHop(ids[n++ % ids.length]); setTimeout(() => setHop(""), 1000); }, 2800);
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [columns.map(c => c.cards.length).join(",")]);
   const drop = (to: string) => {
     const [from, id] = drag.split("::");
     setOver(""); setDrag("");
@@ -84,7 +94,10 @@ export function KanboBoard({ eyebrow, title, sub, columns, workload, pile, onMov
                 <article key={card.id} draggable={!!card.draggable && !!onMove}
                   className={`kanbo-card ${drag.endsWith("::" + card.id) ? "is-drag" : ""} ${hop === card.id ? "is-hop" : ""}`}
                   style={{ "--i": i } as CSSProperties}
-                  onDragStart={e => { setDrag(col.key + "::" + card.id); e.dataTransfer.setData("text/plain", card.id); e.dataTransfer.effectAllowed = "move"; }}
+                  onDragStart={e => { setDrag(col.key + "::" + card.id); e.dataTransfer.setData("text/plain", card.id); e.dataTransfer.effectAllowed = "move";
+                    const g = document.createElement("div"); g.className = "kanbo-ghost"; g.textContent = card.title;
+                    g.style.width = (e.currentTarget as HTMLElement).offsetWidth + "px"; document.body.appendChild(g);
+                    e.dataTransfer.setDragImage(g, 24, 24); setTimeout(() => g.remove(), 0); }}
                   onDragEnd={() => { setDrag(""); setOver(""); }}>
                   <h4>{card.href ? <Link href={card.href} className="hover:underline">{card.title}</Link> : card.title}</h4>
                   {card.sub && <p>{card.sub}</p>}
