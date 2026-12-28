@@ -11,6 +11,7 @@ import { ProspectKanban } from "@/components/prospects";
 import { repTrust, companyTrust } from "@/lib/trust";
 import "@/components/dashboard.css";
 import { Bell, PlusCircle, Briefcase, Users, Search, TrendingUp, Wallet, MessageSquare, Download, Copy, Eye, CheckCircle2, Circle, ArrowRight, FileText, ShieldCheck, LayoutDashboard, Compass, Settings, LifeBuoy, PackageCheck } from "lucide-react";
+import { KanboBoard, type KanboColumn } from "@/components/kanbo";
 import { V22Hero, V22Calendar, V22Members, V22Notifications, V22FocusImpact } from "@/components/dashboard-v22";
 
 const TEMPLATES = [
@@ -252,6 +253,40 @@ export default function Page() {
           secondaryHref={isCompany ? "/agents" : "/simulateur"}
         />
 
+        <KanboBoard
+          eyebrow="Board Kanbo"
+          title={isCompany ? "Votre activité, organisée en colonnes" : "Votre parcours, organisé en colonnes"}
+          sub="Glissez une candidature en attente vers Acceptée ou Refusée — ou utilisez les boutons. Les ventes avancent toutes seules quand elles sont confirmées et payées."
+          workload={[
+            { label: "À traiter", value: isCompany ? pendingApps : mine.filter(a => a.status === "en attente").length, pct: Math.min(100, (isCompany ? pendingApps : mine.length) * 20) },
+            { label: "En cours", value: isCompany ? acceptedApps : accepted.length, pct: Math.min(100, (isCompany ? acceptedApps : accepted.length) * 20) },
+            { label: "Ventes conf.", value: confirmed.length, pct: Math.min(100, confirmed.length * 20) },
+            { label: "Payées", value: payDone.length, pct: confirmed.length ? Math.round(payDone.length / confirmed.length * 100) : 0 },
+          ]}
+          pile={nextActions.map(a => a.label)}
+          hint="Astuce : survolez la pile pour déplier vos prochaines actions."
+          onMove={(id, _from, to) => { if (to === "acceptée" || to === "refusée") void run("decideApplication", { id, status: to }, to === "acceptée" ? "Candidature acceptée. Le commercial peut déclarer des ventes." : "Candidature refusée."); }}
+          columns={((): KanboColumn[] => {
+            const appCard = (a: typeof received[number]) => {
+              const m = db.missions.find(x => x.id === a.missionId);
+              return { id: a.id, title: isCompany ? a.repName : (m?.title ?? "Mission"),
+                sub: isCompany ? (m?.title ?? "") : `${m?.companyName ?? ""} · ${m?.city ?? ""}`,
+                tags: [{ label: a.status }, ...(m ? [{ label: m.city }] : [])],
+                href: isCompany ? `/agents/${a.repId}` : (m ? `/missions/${m.id}` : undefined),
+                draggable: isCompany && a.status === "en attente",
+                moves: isCompany && a.status === "en attente" ? [{ label: "✓ Accepter", to: "acceptée" }, { label: "✕ Refuser", to: "refusée" }] : undefined };
+            };
+            const saleCard = (x: typeof db.sales[number]) => ({ id: "sale-" + x.id, title: x.missionTitle,
+              sub: `${x.repName} · ${fmtMAD(x.amount)}`, tags: [{ label: x.status }, { label: x.paymentStatus, gold: x.paymentStatus === "payée" }] });
+            const apps = isCompany ? received : mine;
+            return [
+              { key: "en attente", label: "À traiter", color: "#f5c542", empty: "Rien en attente. Tout est traité.", cards: apps.filter(a => a.status === "en attente").slice(0, 8).map(appCard) },
+              { key: "acceptée", label: "En cours", color: "#38bdf8", empty: isCompany ? "Acceptez une candidature pour la voir ici." : "Postulez à une mission pour commencer.", cards: apps.filter(a => a.status === "acceptée").slice(0, 8).map(appCard) },
+              { key: "ventes", label: "Ventes", color: "#8b5cf6", empty: "Aucune vente déclarée pour le moment.", cards: db.sales.filter(x => x.status !== "confirmée" || x.paymentStatus !== "payée").slice(0, 8).map(saleCard) },
+              { key: "payées", label: "Payées", color: "#34d399", empty: "Les commissions payées apparaîtront ici.", cards: payDone.slice(0, 8).map(saleCard) },
+            ];
+          })()}
+        />
         <div className="card p-5 mt-5 max-w-xl">
           <div className="flex justify-between text-sm font-bold"><span>{tr("dash.profileComplete")}</span><span className="text-[#38BDF8]">{profileCompletion(me)}%</span></div>
           <div className="h-2.5 bg-slate-100 rounded-full mt-2.5 overflow-hidden"><div className="h-2.5 bg-gradient-to-r from-sky-500 to-blue-400 rounded-full transition-all duration-500" style={{ width: profileCompletion(me) + "%" }} /></div>
