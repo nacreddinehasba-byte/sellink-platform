@@ -9,6 +9,7 @@ import { WordReveal, Reveal } from "@/components/cinematic";
 import { MarketplaceWheel, type WheelCard } from "@/components/wheel";
 import SalesMachine from "@/components/sales-machine";
 import HeroAnimated from "@/components/hero-animated";
+import CinematicLayer from "@/components/cinematic-layer";
 import {
   ArrowRight, BadgeCheck, Building2, Calculator, Check, FileText, MapPin,
   Scale, ShieldCheck, Target, TrendingUp, UserRound, Users, Wallet, KanbanSquare, Award, BookOpen,
@@ -150,8 +151,9 @@ export default function Home() {
     <div className="surface-dark">
       {/* ============ A · HERO — Satsuma wheel structure ============ */}
       <section className="hero-bg relative overflow-hidden">
+        <CinematicLayer />
         <div className="absolute inset-0 hero-grid" aria-hidden="true" />
-        <div className="container-x relative pt-12 pb-10 lg:pt-16 text-center">
+        <div className="container-x relative pt-12 pb-10 lg:pt-16 text-center cine-dolly">
           <p className="cui-enter inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest bg-white/5 border border-white/15 rounded-full px-3.5 py-1.5">
             <span className="pulse-dot w-2 h-2 rounded-full bg-[#38BDF8]" aria-hidden="true" />{t.badge}
           </p>

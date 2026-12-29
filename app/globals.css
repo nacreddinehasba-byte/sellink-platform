@@ -1021,3 +1021,22 @@ body .hover\:bg-blue-100:hover, body .hover\:bg-sky-100:hover { background-color
   :root{--cui-enter-distance:0px;--cui-press-scale:1;--cui-hover-lift:0px;--cui-stagger:0ms;--cui-delay:0ms;--cui-duration-slow:var(--cui-duration-fast)}
   .cui-enter{animation:none}
 }
+
+/* ===== Cinematic layer (GetLayers-inspired, original) =====
+   Motion + depth + atmosphere behind the hero: canvas orbits,
+   film grain, vignette, letterbox reveal, scroll dolly. */
+.cine-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cine-canvas{position:absolute;inset:0}
+.cine-vignette{position:absolute;inset:0;background:radial-gradient(ellipse 90% 70% at 50% 42%,transparent 55%,rgba(2,6,17,.72) 100%)}
+.cine-grain{position:absolute;inset:-40px;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");animation:cine-grain 1.1s steps(4) infinite}
+@keyframes cine-grain{0%{transform:translate(0,0)}25%{transform:translate(-14px,9px)}50%{transform:translate(11px,-13px)}75%{transform:translate(-8px,-6px)}100%{transform:translate(0,0)}}
+.cine-bar{position:absolute;left:0;right:0;height:7vh;background:#01030a;z-index:3;animation:cine-letterbox 1.6s cubic-bezier(.22,.61,.36,1) .25s both}
+.cine-bar-top{top:0;transform-origin:top}
+.cine-bar-bottom{bottom:0;transform-origin:bottom}
+@keyframes cine-letterbox{from{transform:scaleY(1)}to{transform:scaleY(0)}}
+.hero-bg .cine-dolly{transform:scale(calc(1 - var(--cine-scroll,0)*.045)) translateY(calc(var(--cine-scroll,0)*26px));opacity:calc(1 - var(--cine-scroll,0)*.55);will-change:transform,opacity}
+@media (prefers-reduced-motion:reduce){
+  .cine-grain{animation:none}
+  .cine-bar{display:none}
+  .hero-bg .cine-dolly{transform:none;opacity:1}
+}
