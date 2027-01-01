@@ -374,7 +374,7 @@ export function ApplicationTracker({ status }: { status: string }) {
         return (
           <li key={label} className="flex items-start flex-1 last:flex-none min-w-0">
             <span className="flex flex-col items-center text-center w-16 sm:w-20">
-              <span aria-hidden="true" className={`w-6 h-6 rounded-full grid place-items-center text-xs font-bold shrink-0 ${done ? (bad && last ? "bg-red-500 text-white" : "bg-sky-500 text-white") : "bg-white/10 text-slate-400"}`}>{done ? "✓" : i + 1}</span>
+              <span aria-hidden="true" className={`w-6 h-6 rounded-full grid place-items-center text-xs font-bold shrink-0 ${done ? (bad && last ? "bg-red-500 text-white" : "bg-[#38BDF8] text-[#0B1220]") : "bg-white/10 text-slate-400"}`}>{done ? "✓" : i + 1}</span>
               <span className={`text-[11px] mt-1.5 leading-tight ${done ? "font-bold text-slate-200" : "text-slate-500"}`}>{label}</span>
             </span>
             {!last && <span aria-hidden="true" className={`h-0.5 flex-1 mt-3 rounded ${i < reached - 1 ? "bg-sky-500" : "bg-white/10"}`} />}

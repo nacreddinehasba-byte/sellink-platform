@@ -31,6 +31,7 @@ const T = {
     value: "Pourquoi Sellink", missions: "Missions ouvertes sur la marketplace",
     missionsSub: "Les missions publiées par les entreprises, en direct. Les exemples sont marqués « démo ».",
     allMissions: "Toutes les missions", how: "Comment ça marche",
+    matching: "Matching : secteur 40 · ville 30 · compétences 20 · langues 10.",
     companies: "Pour les entreprises", agents: "Pour les commerciaux",
     calc: "Simulez la commission", calcSub: "Un modèle transparent, basé sur les résultats : vous ne payez qu'après une vente confirmée.",
     trust: "Confiance et transparence",
@@ -46,6 +47,7 @@ const T = {
     value: "Why Sellink", missions: "Open missions on the marketplace",
     missionsSub: "Missions published by companies, live. Examples are marked “demo”.",
     allMissions: "All missions", how: "How it works",
+    matching: "Matching: sector 40 · city 30 · skills 20 · languages 10.",
     companies: "For companies", agents: "For sales reps",
     calc: "Simulate the commission", calcSub: "A transparent, results-based model: you only pay after a confirmed sale.",
     trust: "Trust and transparency",
@@ -61,6 +63,7 @@ const T = {
     value: "لماذا Sellink", missions: "مهام مفتوحة على المنصة",
     missionsSub: "المهام التي تنشرها الشركات مباشرة. الأمثلة موسومة بـ «démo».",
     allMissions: "كل المهام", how: "كيف تعمل المنصة",
+    matching: "المطابقة: القطاع 40 · المدينة 30 · المهارات 20 · اللغات 10.",
     companies: "للشركات", agents: "للمندوبين التجاريين",
     calc: "حاكي العمولة", calcSub: "نموذج شفاف قائم على النتائج: تدفع فقط بعد بيع مؤكد.",
     trust: "الثقة والشفافية",
@@ -258,6 +261,7 @@ export default function Home() {
             ))}
           </ol>
         </Reveal>
+        <p className="mt-5 text-sm font-bold text-slate-300">{t.matching}</p>
       </section>
 
       {/* ============ D2 · LA MACHINE À VENTES (créatif interactif) ============ */}
