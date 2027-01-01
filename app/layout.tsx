@@ -14,7 +14,7 @@ import { CommandPaletteLazy } from "@/components/command-palette-lazy";
 export const metadata: Metadata = {
   metadataBase: new URL("https://sellink-platform.vercel.app"),
   title: { default: "Sellink — Développez vos ventes. Sans recrutement fixe.", template: "%s · Sellink" },
-  description: "Sellink connecte les entreprises marocaines aux commerciaux indépendants. Publiez vos missions gratuitement, trouvez le bon agent par ville et secteur, payez commission seulement après une vente confirmée (commission partagée).",
+  description: "Sellink connecte les entreprises marocaines à des commerciaux indépendants, par ville et secteur. Inscription gratuite, commission seulement après une vente confirmée.",
   keywords: ["marketplace commerciale Maroc", "agents commerciaux indépendants", "missions commerciales", "commission après vente", "Casablanca", "Rabat"],
   icons: { icon: "/icon.svg", apple: "/icon.svg" },
   manifest: "/manifest.webmanifest",
